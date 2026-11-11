@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.log
+
+# Secrets and local configuration (the example file stays)
+.env
+.env.*
+!.env.example
+.claude/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+~$*
+
+# Personal documents: proposal drafts and backups contain student and supervisor contact details
+*.docx
+*.xlsx
+*.pdf
+output/
+tmp/
+
+# Private working notes and historical handoffs
+CLAUDE_HANDOFF.md
+docs/archive/
+
+# Third-party material that should not be republished
+tools/agency-agents/
+customer-view/design-evidence/
