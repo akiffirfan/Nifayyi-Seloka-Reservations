@@ -1,0 +1,179 @@
+import { DoorClosed, Images, ShoppingBag, Users, Utensils } from 'lucide-react';
+import { useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, orderTypes, earliestBookingDate, minDaysAhead } from './visit';
+import type { Visit, VisitErrors } from './visit';
+import type { BrandSite } from './site';
+import { getOutletIdentity } from './site';
+import Preorder from './Preorder';
+import ArrivalTime from './ArrivalTime';
+import Review from './Review';
+import { basketLines, changeQuantity, getMenu, money } from './menu';
+import type { Basket } from './menu';
+import type { Contact } from './request';
+import { noExtras, roomTerms, roomsFor } from './rooms';
+import type { Extras, Room } from './rooms';
+import RoomGallery from './RoomGallery';
+
+/** Whole-ringgit amounts for room cards, e.g. RM1,200. */
+const ringgit = (sen: number) => `RM${(sen / 100).toLocaleString('en-MY', { maximumFractionDigits: 2 })}`;
+function Arrow() { return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg>; }
+function BackArrow() { return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg>; }
+function LocationPin() { return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>; }
+
+export default function App({ site }: { site: BrandSite }) {
+  const [visit, setVisit] = useState<Visit>({ outlet: '', orderType: '', room: '', date: '', time: '', guests: '' });
+  const [errors, setErrors] = useState<VisitErrors>({});
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [contact, setContact] = useState<Contact>({ name: '', phone: '', notes: '' });
+  const [extras, setExtras] = useState<Extras>(noExtras);
+  const [galleryRoom, setGalleryRoom] = useState<Room | null>(null);
+  const [basket, setBasket] = useState<Basket>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const selected = site.outlets.find((outlet) => outlet.id === visit.outlet);
+  const identity = getOutletIdentity(site, visit.outlet);
+  const times = bookingTimes(visit.date);
+  function update(field: keyof Visit, value: string) {
+    if (field === 'outlet' && value !== visit.outlet && Object.keys(basket).length) {
+      if (!window.confirm('Changing restaurants will clear your preorder. Continue?')) return;
+      setBasket({});
+    }
+    setVisit((current) => ({ ...current, [field]: value, ...(field === 'date' && !bookingTimes(value).includes(current.time) ? { time: '' } : {}), ...(field === 'outlet' || field === 'orderType' ? { room: '' } : {}) }));
+    if (field === 'outlet' || field === 'orderType') setExtras(noExtras);
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  }
+  function moveToStep(target: 1 | 2 | 3) {
+    // The visit stays in this parent state while either step is displayed.
+    setStep(target);
+    requestAnimationFrame(() => {
+      headingRef.current?.focus({ preventScroll: true });
+      panelRef.current?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+  }
+  function continueToPreorder(event: FormEvent) {
+    event.preventDefault();
+    const validation = validateVisit(visit, site.outlets.map((outlet) => outlet.id));
+    setErrors(validation);
+    const firstError = (['outlet', 'orderType', 'room', 'date', 'time', 'guests'] as const).find((field) => validation[field]);
+    if (firstError) { formRef.current?.querySelector<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>(`[name="${firstError}"]`)?.focus(); return; }
+    moveToStep(2);
+  }
+  const outletRooms = roomsFor(visit.outlet);
+  const chosenRoom = outletRooms.find(room => room.id === visit.room);
+  const orderLines = step === 2 ? basketLines(getMenu(visit.outlet), basket) : [];
+  const orderCount = orderLines.reduce((sum, line) => sum + line.quantity, 0);
+  const orderSubtotal = orderLines.reduce((sum, line) => sum + line.totalSen, 0);
+  const summary = <dl className="visit-summary">
+    <div><dt>Restaurant</dt><dd>{selected?.name ?? 'Choose your outlet'}</dd></div>
+    <div><dt>Order type</dt><dd>{orderTypes.find(type => type.id === visit.orderType)?.label ?? 'Not chosen'}</dd></div>
+    {visit.orderType === 'dine-in' && outletRooms.length > 0 && <div><dt>Room</dt><dd>{chosenRoom?.name ?? 'Not chosen'}</dd></div>}
+    <div><dt>Date</dt><dd>{formatVisitDate(visit.date)}</dd></div>
+    <div><dt>Time</dt><dd>{formatVisitTime(visit.time)}</dd></div>
+    <div><dt>Guests</dt><dd>{visit.guests || 'Not entered'}</dd></div>
+  </dl>;
+  return <div className={`brand-site ${site.id}`} data-outlet-theme={identity.appearance}>
+    <a className="skip-link" href="#reservation">Skip to reservation</a>
+    <header className="brand-header">
+      <a className="brand-home" href="/" aria-label={`${site.name} home`}><img src="/logo.png" alt={site.name} width={128} height="72" /></a>
+      {selected && <span className="header-outlet">{selected.name}</span>}
+      <nav aria-label="Main navigation"><a href="#reservation" className="reserve-link">Plan your visit <Arrow /></a></nav>
+    </header>
+    <main className="restaurant-layout">
+      <section className="restaurant-scene" aria-label={identity.caption}>
+        <img key={identity.image} className="scene-photo" src={identity.image} alt={identity.imageAlt} fetchPriority="high" />
+        <div className="scene-caption"><span>{identity.caption}</span><span>Ipoh, Perak</span></div>
+        <div className="scene-title"><p>{identity.welcome}</p><a href="#reservation">A place at our table <Arrow /></a></div>
+      </section>
+      <section className="reservation-panel" id="reservation" ref={panelRef} aria-labelledby="reservation-heading">
+        <ol className="booking-progress" aria-label="Reservation progress">
+          <li className={step === 1 ? 'current' : 'complete'} aria-current={step === 1 ? 'step' : undefined}><span aria-hidden="true">1</span>Visit details</li>
+          <li className={step === 2 ? 'current' : step === 3 ? 'complete' : ''} aria-current={step === 2 ? 'step' : undefined}><span aria-hidden="true">2</span>Preorder</li>
+          <li className={step === 3 ? 'current' : ''} aria-current={step === 3 ? 'step' : undefined}><span aria-hidden="true">3</span>Review &amp; Submit Request</li>
+        </ol>
+        <div className="step-content" key={step}>
+        <div className="reservation-intro">
+          <h1 id="reservation-heading" ref={headingRef} tabIndex={-1}>{step === 3 ? 'Review your request' : step === 2 ? 'Preorder' : identity.heading}</h1>
+          <p>{step === 3 ? 'Bring it all together. Check your dishes and tell us how to reach you.' : step === 2 ? 'Your visit details stay with your preorder. You can edit them before submitting your request.' : identity.description}</p>
+        </div>
+        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={(item, delta, choices) => setBasket(current => changeQuantity(current, item, delta, choices))} /><div className="order-bar" role="region" aria-label="Your preorder"><a className="order-bar-summary" href="#preorder-basket"><strong>{orderCount ? `${orderCount} ${orderCount === 1 ? 'item' : 'items'}` : 'No dishes yet'}</strong><span>{orderCount ? `${money(orderSubtotal)} · View order` : 'Add dishes or continue'}</span></a><button type="button" className="primary-button order-bar-continue" onClick={() => { const validation = validateVisit(visit, site.outlets.map(outlet => outlet.id)); setErrors(validation); if (Object.keys(validation).length) { moveToStep(1); return; } moveToStep(3); }}>Continue to Review <Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
+          <fieldset className="outlet-section" aria-describedby={errors.outlet ? 'outlet-error' : undefined}>
+            <legend>Where would you like to dine?</legend>
+            <div className="outlet-options">{site.outlets.map((outlet) => <label key={outlet.id} className={`outlet-option${outlet.identity ? ' has-photo' : ''}${visit.outlet === outlet.id ? ' is-selected' : ''}`}>
+              <input className="outlet-radio" type="radio" name="outlet" value={outlet.id} checked={visit.outlet === outlet.id} required onChange={() => update('outlet', outlet.id)} aria-invalid={Boolean(errors.outlet)} aria-describedby={errors.outlet ? 'outlet-error' : undefined} />
+              {outlet.identity && <span className="outlet-photo"><img src={outlet.identity.image} alt="" loading="lazy" /></span>}
+              <span className="outlet-card-top"><span className="location-badge"><LocationPin />{outlet.detail}</span><span className="selection-marker" aria-hidden="true">{visit.outlet === outlet.id && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}</span></span>
+              <strong className="outlet-name">{outlet.name}</strong>
+              <span className="outlet-card-bottom"><span className="selection-label">{visit.outlet === outlet.id ? 'Selected' : 'Choose this outlet'}</span>{visit.outlet !== outlet.id && <Arrow />}</span>
+            </label>)}</div>
+            {errors.outlet && <p className="field-error" id="outlet-error" role="alert">{errors.outlet}</p>}
+          </fieldset>
+          <fieldset className="order-type-section" aria-describedby={errors.orderType ? 'order-type-error' : undefined}>
+            <legend>Dine-in or takeaway?</legend>
+            <div className="order-type-options">{orderTypes.map(type => <label key={type.id} className={`order-type-option${visit.orderType === type.id ? ' is-selected' : ''}`}>
+              <input type="radio" name="orderType" value={type.id} checked={visit.orderType === type.id} onChange={() => update('orderType', type.id)} aria-invalid={Boolean(errors.orderType)} />
+              <span className="order-type-icon" aria-hidden="true">{type.id === 'dine-in' ? <Utensils size={22} strokeWidth={1.75} /> : <ShoppingBag size={22} strokeWidth={1.75} />}</span><span><strong>{type.label}</strong><small>{type.detail}</small></span>
+            </label>)}</div>
+            {errors.orderType && <p className="field-error" id="order-type-error" role="alert">{errors.orderType}</p>}
+          </fieldset>
+          {visit.orderType === 'dine-in' && outletRooms.length > 0 && <fieldset className="room-section" aria-describedby={errors.room ? 'room-error' : 'room-help'}>
+            <legend>Choose your room</legend>
+            <p className="booking-notice" id="room-help">Each booking is for {outletRooms[0].hours} hours. {visit.date ? 'Prices shown for your chosen date.' : 'Weekend rates apply on Saturday and Sunday.'}</p>
+            <div className="room-options">{outletRooms.map(room => { const terms = roomTerms(room, visit.date); return <div key={room.id} className={`room-option${visit.room === room.id ? ' is-selected' : ''}`}>
+              {room.gallery.length
+                ? <button type="button" className="room-photo" onClick={() => setGalleryRoom(room)} aria-label={`View ${room.gallery.length} photos of the ${room.name}`}>
+                    <img src={room.image ?? room.gallery[0].src} alt="" width="960" height="540" loading="lazy" decoding="async" />
+                    <span className="room-photo-count"><Images size={15} aria-hidden="true" />{room.gallery.length} photos</span>
+                  </button>
+                : <span className="room-photo" aria-hidden="true">{room.kind === 'private' ? <DoorClosed size={30} strokeWidth={1.5} /> : <Users size={30} strokeWidth={1.5} />}</span>}
+              <label className="room-body">
+              <input className="outlet-radio" type="radio" name="room" value={room.id} checked={visit.room === room.id} onChange={() => update('room', room.id)} aria-invalid={Boolean(errors.room)} />
+                <span className="room-title"><strong>{room.name}</strong><span className="room-capacity">Up to {room.capacity} guests</span></span>
+                <span className="room-features">{room.features.join(' · ')}</span>
+                {visit.date
+                  ? <span className="room-prices">
+                      <span className="room-price-head">{terms.weekend ? 'Weekend rate' : 'Weekday rate'}</span><span />
+                      <span>Min. spend</span><strong>{ringgit(terms.minSpendSen)}</strong>
+                      <span>Deposit</span><strong>{ringgit(terms.depositSen)}</strong>
+                    </span>
+                  : <span className="room-prices three">
+                      <span /><span className="room-price-head">Weekday</span><span className="room-price-head">Weekend</span>
+                      <span>Min. spend</span><strong>{ringgit(room.minSpendSen.weekday)}</strong><strong>{ringgit(room.minSpendSen.weekend)}</strong>
+                      <span>Deposit</span><strong>{ringgit(room.depositSen.weekday)}</strong><strong>{ringgit(room.depositSen.weekend)}</strong>
+                    </span>}
+                <span className="room-select-hint">{visit.room === room.id ? 'Selected' : 'Select this room'}</span>
+              </label>
+            </div>; })}</div>
+            {galleryRoom && <RoomGallery room={galleryRoom} onClose={() => setGalleryRoom(null)} />}
+            {errors.room && <p className="field-error" id="room-error" role="alert">{errors.room}</p>}
+          </fieldset>}
+          <fieldset className="visit-section">
+            <legend>Make it a date.</legend>
+            <p className="selected-context">{selected?.name ?? 'Select a restaurant, then tell us your plans.'}</p>
+            <p className="booking-notice" id="time-help">Bookings open {minDaysAhead} days in advance. Choose a date to see available times.</p>
+            <div className="field-grid">
+              <div className="field"><label htmlFor="visit-date">Visit date</label><input id="visit-date" name="date" type="date" required min={earliestBookingDate()} value={visit.date} onChange={(event) => update('date', event.target.value)} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'date-error' : undefined} />{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
+              <div className="field"><label htmlFor="visit-time">{visit.orderType === 'takeaway' ? 'Collection time' : 'Arrival time'}</label><ArrivalTime value={times.includes(visit.time) ? visit.time : ''} times={times} onChange={value => update('time', value)} invalid={Boolean(errors.time)} describedBy={errors.time ? 'time-error' : 'time-help'} />{errors.time && <p className="field-error" id="time-error" role="alert">{errors.time}</p>}</div>
+              <div className="field guest-field"><label htmlFor="visit-guests">Guests</label><input id="visit-guests" name="guests" type="number" min="1" step="1" inputMode="numeric" required value={visit.guests} placeholder="How many?" onChange={(event) => update('guests', event.target.value)} aria-invalid={Boolean(errors.guests)} aria-describedby={errors.guests ? 'guests-error' : undefined} />{errors.guests && <p className="field-error" id="guests-error" role="alert">{errors.guests}</p>}</div>
+
+            </div>
+          </fieldset>
+          <button type="submit" className="primary-button">Continue to Preorder <Arrow /></button>
+        </form>}
+        <section className="visit-summary-card bottom-visit-summary" aria-labelledby="visit-summary-heading">
+          <div className="visit-summary-card-header">
+            <h2 id="visit-summary-heading">Your visit details</h2>
+            {step !== 1 && <button type="button" className="edit-visit-button" onClick={() => moveToStep(1)}><BackArrow />Edit visit details</button>}
+          </div>
+          {summary}
+        </section>
+        </div>
+      </section>
+    </main>
+    <footer className="brand-footer"><span>{site.name}</span><span>{site.footer}</span><a href="#reservation">Reservations <Arrow /></a></footer>
+  </div>;
+}

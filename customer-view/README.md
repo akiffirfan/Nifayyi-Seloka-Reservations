@@ -1,0 +1,36 @@
+# Nifayyi customer website
+
+Start or close sessions through [the session guide](../docs/agents/README.md). Current requirements: [PRODUCT.md](../PRODUCT.md). UI decisions: [DESIGN.md](../DESIGN.md). Verification results and pending checks: [QA/review](../docs/agents/qa-review.md).
+
+Current scope, 5 November 2026: focus exclusively on Nifayyi Warung Kafe and Warung Theater @ Cathay.
+
+Run from `customer-view/`:
+
+```powershell
+npm.cmd run dev
+npm.cmd test
+npm.cmd run build
+npm.cmd run preview
+```
+
+Development: http://127.0.0.1:5173/ . Build output: `dist/nifayyi/`, for hosting at a website root. `dev:nifayyi` and `build:nifayyi` remain available. No production domain is configured.
+
+`nifayyi/` is the website entry; `src/nifayyi-site.ts` defines both outlets and their own images/copy. `src/App.tsx` owns the three steps and preserves visit, basket and contact drafts. `src/visit.ts` validates Malaysia-local dates, user-confirmed noon–11 PM quarter-hour times and whole guest counts. Local outlet keys are not Zeoniq identifiers.
+
+Both outlets use the same white/light-grey palette and charcoal actions. Authentic logo/venue images and self-hosted font provenance are recorded in `ASSET_SOURCES.md`. Design references: Serai for branch clarity, OpenHouse for hospitality, Bijan for restraint and De.Wan/Inline for clear progression.
+
+Valid Continue opens Preorder directly. Both outlet menus have category sections, dish details and source-based required options; see `src/data/README.md` for snapshot provenance. Arrival uses a controlled clock-style picker and AM/PM labels. Your visit details stays expanded at the bottom of every step. Step 3 collects a name and phone number, optional special requests, and reviews dishes, selected options and menu subtotal. Edit links preserve drafts. These are prototype contact defaults, pending business confirmation. Refresh clears state; customer information is not persisted or logged.
+
+### Submission boundary
+
+There is no reservation backend or database in this project yet. Submit is disabled by default, with an explicit preview notice. No success/reference is simulated. `src/request.ts` validates and prepares one request payload and contains a client adapter for a future API; it does not implement the server.
+
+When an authorised backend is built, configure `VITE_RESERVATION_API_URL` (see `.env.example`). The proposed contract is JSON POST with an `Idempotency-Key` header, receiving a nonempty `{ "reference": "..." }` only after durable server acceptance. Cross-origin endpoints require appropriate CORS. No secrets belong in Vite variables. The backend must authenticate/authorise as appropriate, limit abusive requests, validate contact/visit/choices, recompute all prices from trusted source data, persist reservation and preorder atomically, and enforce idempotency. Client prices and IDs are not authoritative. This is an adapter proposal, not a verified external API.
+
+Database persistence, staff retrieval, live availability/prices, payments and notifications remain unimplemented. Contact/preorder drafts remain on screen after a failed attempt; a reference can appear only after the configured API returns one. A received request is explicitly distinguished from a confirmed reservation.
+
+Optional equipment: user-confirmed microphone, projector and white screen bundle costs RM150 per request. Review keeps it unselected by default, includes it separately in totals/payload when chosen, and preserves selection during edits. Future backend must validate the package/price server-side.
+
+## Development tooling
+
+BrowserAct/uv were installed with user approval. BrowserAct CLI is available under the user's .local/bin (the current shell may need the full executable path); the BrowserAct skill must be read before reuse. The approved browser environment was named nifayyi-menu-research; discover current browser state rather than assuming a remembered session is live. Task-created QA/research sessions were closed. Image audit tools need Pillow/numpy/OpenCV (available in the installed BrowserAct Python environment); these are not frontend runtime dependencies.

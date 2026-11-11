@@ -1,0 +1,19 @@
+# Asset provenance — 4 November 2026
+
+User authorised existing official brand website/social imagery. No generated or stock images are used.
+
+| Shipping asset | Source |
+| --- | --- |
+| `assets/nifayyi/logo.png` | Nifayyi official website https://www.nifayyi.com/ — Wix media `884c16_9f816ba11b0e43edb3c0da4502bfef9e~mv2.png` |
+| `assets/nifayyi/interior.jpg` | Same official website — Wix media `884c16_3f75706e18f84512a624bd596a23d9f5~mv2.jpg`; Fair Park dining room |
+| `assets/nifayyi/detail.jpg` | Same official website — Wix media `884c16_951960f1fc844e389ab5598a21a11116~mv2.jpg`; interior lighting, not a food photograph; retained source asset |
+| `assets/nifayyi/warung-theater.jpg` | Warung Theater venue gallery on https://www.nifayyi.com/services-4 — Wix media `884c16_3386f75617ca4ac286da13f49bbe46b7~mv2.jpg`; downloaded and visually inspected on 4 November 2026; used for the Warung Theater card and selected outlet scene |
+| `assets/nifayyi/display.ttf` | Gelasio medium, Google Fonts stylesheet https://fonts.googleapis.com/css2?family=Gelasio:wght@400;500&display=swap ; fonts.gstatic.com/s/gelasio/v14/cIfiMaFfvUQxTTqS3iKJkLGbI41wQL86lycs.ttf ; OFL.txt from Google Fonts repository accompanies font |
+
+
+Nifayyi source evidence remains in design-evidence/. No reference restaurant assets ship.
+
+- Order-type icons (Utensils, ShoppingBag): Lucide icon set via the lucide-react npm package 1.62.0, ISC licence, https://lucide.dev (added 11 Nov 2026).
+- `assets/nifayyi/rooms/private-room.jpg`: Warung Theater Private Room, supplied by the user from the restaurant (WhatsApp image 2026-11-11 15.48.33), cropped to 16:9 and resized to 960x540 on 11 Nov 2026.
+- `assets/nifayyi/rooms/dining-hall-cover.jpg`: Warung Theater Dining Hall cover, cropped to 16:9 from dining-hall-1.jpg (WhatsApp image 2026-11-11 15.48.48 (1)) on 11 Nov 2026. The earlier 15.54.x photos were Section S, not the Dining Hall, and were removed.
+- `assets/nifayyi/rooms/private-room-1..4.jpg` and `dining-hall-1..5.jpg`: room gallery photos supplied by the user from the restaurant (Downloads/gambar private room and gambar dine in, WhatsApp images 11 Nov 2026). Resized to max 1280 px, JPEG quality 80. Videos in those folders not used.

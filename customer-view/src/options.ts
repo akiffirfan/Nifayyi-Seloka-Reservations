@@ -1,0 +1,72 @@
+export interface OptionGroup {
+  title: string; minimum: number; maximum: number; options: DishOption[];
+}
+export interface DishOption {
+  code: string; name: string; description: string; priceSen: number; available: boolean;
+  maximum: number; units?: number; image: string | null; groups: OptionGroup[];
+}
+export type Choices = Record<string, number>;
+export const groupPath = (prefix: string, index: number) => `${prefix}g${index}`;
+export const optionPath = (group: string, index: number) => `${group}/o${index}`;
+
+export function initialChoices(groups: OptionGroup[], prefix = ''): Choices {
+  const result: Choices = {};
+  groups.forEach((group, gi) => {
+    const active = group.options.map((option, oi) => ({ option, oi })).filter(({ option }) => option.available);
+    if (active.length === 1 && group.minimum > 0) {
+      const { option, oi } = active[0];
+      const path = optionPath(groupPath(prefix, gi), oi);
+      if ((!option.maximum || option.maximum >= group.minimum) && (!group.maximum || group.maximum >= group.minimum)) {
+        result[path] = group.minimum;
+        Object.assign(result, initialChoices(option.groups, `${path}/`));
+      }
+    }
+  });
+  return result;
+}
+
+export function setOption(groups: OptionGroup[], choices: Choices, prefix: string, gi: number, oi: number, quantity: number): Choices {
+  const group = groups[gi];
+  const option = group?.options[oi];
+  if (!option?.available || !Number.isSafeInteger(quantity) || quantity < 0 || (option.maximum > 0 && quantity > option.maximum)) return choices;
+  const gp = groupPath(prefix, gi), path = optionPath(gp, oi);
+  const next = { ...choices };
+  if (group.maximum === 1 && quantity > 0) {
+    Object.keys(next).filter(key => key.startsWith(`${gp}/`)).forEach(key => delete next[key]);
+  }
+  const others = group.options.reduce((sum, _, index) => sum + (index === oi ? 0 : next[optionPath(gp, index)] || 0), 0);
+  if (group.maximum > 0 && others + quantity > group.maximum) return choices;
+  if (!quantity) {
+    Object.keys(next).filter(key => key === path || key.startsWith(`${path}/`)).forEach(key => delete next[key]);
+  } else {
+    next[path] = quantity;
+    if (!choices[path] || group.maximum === 1) Object.assign(next, initialChoices(option.groups, `${path}/`));
+  }
+  return next;
+}
+
+export function evaluateChoices(groups: OptionGroup[], choices: Choices, prefix = '') {
+  const errors: string[] = [], summary: string[] = [], canonical: Choices = {};
+  let priceSen = 0;
+  groups.forEach((group, gi) => {
+    const gp = groupPath(prefix, gi);
+    let count = 0;
+    group.options.forEach((option, oi) => {
+      const path = optionPath(gp, oi), quantity = choices[path] || 0;
+      if (!quantity) return;
+      if (!option.available || !Number.isSafeInteger(quantity) || quantity < 0 || (option.maximum > 0 && quantity > option.maximum)) {
+        errors.push(`Check ${option.name}.`); return;
+      }
+      count += quantity;
+      canonical[path] = quantity;
+      const child = evaluateChoices(option.groups, choices, `${path}/`);
+      errors.push(...child.errors);
+      Object.assign(canonical, child.canonical);
+      priceSen += quantity * (option.units ?? 1) * option.priceSen + child.priceSen;
+      summary.push(`${quantity * (option.units ?? 1)} × ${option.name}`, ...child.summary.map(line => `  ${line}`));
+    });
+    if (count < group.minimum) errors.push(`${group.title}: choose at least ${group.minimum}.`);
+    if (group.maximum > 0 && count > group.maximum) errors.push(`${group.title}: choose no more than ${group.maximum}.`);
+  });
+  return { errors, summary, canonical, priceSen };
+}

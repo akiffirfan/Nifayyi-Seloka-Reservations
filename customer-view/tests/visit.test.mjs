@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { earliestBookingDate, formatVisitTime, kualaLumpurNow, validateVisit } from '../src/visit.ts';
+
+const ids = ['outlet'];
+const now = new Date('2026-11-04T16:30:00Z'); // 5 November, 00:30 Malaysia
+const valid = { outlet: 'outlet', orderType: 'dine-in', date: '2026-11-08', time: '12:00', guests: '4' };
+test('Malaysia date crosses UTC midnight independently of host timezone', () => {
+  assert.deepEqual(kualaLumpurNow(now), { date: '2026-11-05', time: '00:30' });
+  assert.deepEqual(validateVisit(valid, ids, now), {});
+});
+test('bookings must be at least 3 days ahead in Malaysia time', () => {
+  assert.equal(earliestBookingDate(now), '2026-11-08');
+  for (const date of ['2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'])
+    assert.match(validateVisit({ ...valid, date }, ids, now).date, /at least 3 days ahead/, date);
+  assert.deepEqual(validateVisit({ ...valid, date: '2026-11-09' }, ids, now), {});
+});
+test('malformed and impossible calendar dates and times rejected', () => {
+  for (const date of ['', '2026-02-30', '2026-13-01', '0000-01-01', '05/11/2026'])
+    assert.ok(validateVisit({ ...valid, date }, ids, now).date, date);
+  for (const time of ['', '24:00', '12:60', '9:00'])
+    assert.ok(validateVisit({ ...valid, time }, ids, now).time, time);
+});
+test('required valid outlet and positive safe whole guests without business maximum', () => {
+  assert.ok(validateVisit({ ...valid, outlet: '' }, ids, now).outlet);
+  assert.ok(validateVisit({ ...valid, outlet: 'other' }, ids, now).outlet);
+  for (const guests of ['', '0', '-1', '2.5', '1e2', 'Infinity', '9007199254740992'])
+    assert.ok(validateVisit({ ...valid, guests }, ids, now).guests, guests);
+  assert.deepEqual(validateVisit({ ...valid, guests: '1000' }, ids, now), {});
+});
+test('validation rechecks a visit when the clock crosses midnight', () => {
+  const visit = { ...valid, date: '2026-11-08', time: '23:00' };
+  assert.deepEqual(validateVisit(visit, ids, new Date('2026-11-04T15:59:00Z')), {});
+  assert.ok(validateVisit(visit, ids, new Date('2026-11-05T16:00:00Z')).date);
+});
+
+test('12-hour display handles midnight, noon and evening consistently', () => {
+  for (const [time, expected] of Object.entries({ '00:00': '12:00 AM', '09:05': '9:05 AM', '12:00': '12:00 PM', '18:38': '6:38 PM', '23:59': '11:59 PM' }))
+    assert.equal(formatVisitTime(time), expected);
+  assert.equal(formatVisitTime(''), 'Not entered');
+  assert.equal(formatVisitTime('24:00'), 'Not entered');
+});
+
+test('every minute displays with an unambiguous 12-hour period', () => {
+  for (let index = 0; index < 1440; index++) {
+    const hours = Math.floor(index / 60);
+    const minutes = String(index % 60).padStart(2, '0');
+    const canonical = `${String(hours).padStart(2, '0')}:${minutes}`;
+    assert.equal(formatVisitTime(canonical), `${hours % 12 || 12}:${minutes} ${hours >= 12 ? 'PM' : 'AM'}`);
+  }
+});
+
+test('arrival validation accepts quarter-hours and rejects arbitrary minutes', () => {
+  for (let index = 0; index < 1440; index++) {
+    const time = `${String(Math.floor(index / 60)).padStart(2, '0')}:${String(index % 60).padStart(2, '0')}`;
+    const errors = validateVisit({ ...valid, date: '2026-11-09', time }, ids, now);
+    assert.equal(Boolean(errors.time), index % 15 !== 0 || index < 720 || index > 1380, time);
+  }
+});
+
+test('user-provided opening and closing boundaries are enforced', () => {
+  for (const time of ['12:00', '12:15', '22:45', '23:00'])
+    assert.deepEqual(validateVisit({ ...valid, time }, ids, now), {});
+  for (const time of ['00:00', '11:45', '23:15', '23:45'])
+    assert.match(validateVisit({ ...valid, time }, ids, now).time, /12:00 PM and 11:00 PM/);
+});
+
+test('order type is required and sets the charges', async () => {
+  const { menuCharges } = await import('../src/visit.ts');
+  assert.ok(validateVisit({ ...valid, orderType: '' }, ids, now).orderType);
+  assert.ok(validateVisit({ ...valid, orderType: 'delivery' }, ids, now).orderType);
+  assert.deepEqual(validateVisit({ ...valid, orderType: 'takeaway' }, ids, now), {});
+  assert.deepEqual(menuCharges('dine-in', 10000), { sstSen: 600, serviceChargeSen: 600 });
+  assert.deepEqual(menuCharges('takeaway', 10000), { sstSen: 600, serviceChargeSen: 0 });
+  assert.deepEqual(menuCharges('takeaway', 20710), { sstSen: 1243, serviceChargeSen: 0 });
+});
