@@ -1,15 +1,15 @@
 # Frontend agent progress
 
-Current handoff: 5 November 2026 (Asia/Kuala_Lumpur). Prepared by the primary agent at the user's explicit request to update all relevant role records; this is documentation on the role owner's behalf, not a new delegated or independent review.
+Current handoff: 11 November 2026 (Asia/Kuala_Lumpur). Prepared by the primary agent at the user's explicit request to update all relevant role records; this is documentation on the role owner's behalf, not a new delegated or independent review.
 
 ## Current implementation map / resume here
 
-- App.tsx: step1/2/3 navigation; parent-held visit, basket, contact and equipment selection. Editing preserves drafts; outlet change warns before clearing incompatible basket. Refresh resets state.
-- visit.ts / ArrivalTime.tsx: Malaysia validation, noon–11 PM inclusive, quarter-hours, AM/PM; custom hour/minute popup, no current-minute default, past same-day slots excluded, scrollbar hidden but scrolling retained.
-- Preorder.tsx: category then search, large category headings, compact two-column mobile cards, photo opens details. No front-card add/stepper buttons. Basket has steppers and Back to top. Chef Recommendation section AND its 15 cards are hidden; regular-category copies remain, source/existing basket data is retained. Do not restore FE-036/037's earlier intermediate behaviour.
+- App.tsx: step1/2/3 navigation; parent-held visit (outlet, orderType, room, date, time, guests), basket, contact and extras. Step 1 has dine-in/takeaway cards (Lucide icons) and, for Warung Theater dine-in, room cards with photo galleries (RoomGallery.tsx). Step 2 has a sticky order bar with Continue. Wrapped in ErrorBoundary.tsx. Refresh resets state.
+- visit.ts / ArrivalTime.tsx: Malaysia validation, bookings at least 3 days ahead (minDaysAhead), noon-11 PM quarter-hours, room required and capacity-checked for Theater dine-in; menuCharges gives 6% SST (+6% service charge dine-in). ArrivalTime is the original hour/minute/AM-PM popup (user rejected redesigns).
+- Preorder.tsx / CategoryBar.tsx: search, then an Odaring-style sticky category bar (scroll highlight, chevron list); compact two-column cards, photo opens details; basket with steppers and Back to top.
 - menu.ts / options.ts / OptionGroups.tsx: isolated outlet menus, recursive required/optional options, nested quantities, fixed bundle units and variations, integer-sen pricing and distinct configured basket lines.
 - Review.tsx / request.ts / phone.ts: full configured review; name + phone only, optional auto-growing notes, no e.g. placeholders. libphonenumber-js/max validates/formats local MY and explicit international numbers; payload stores canonical +countrycode digits. No email field/payload. Submit disabled until real endpoint; never simulate a receipt.
-- Equipment: request.ts equipmentPackage is RM150 for microphone/projector/white screen together, once per request. App preserves optional selection, Review shows separate add-on and request total.
+- rooms.ts: Theater Private Room (25) and Dining Hall (60), weekday/weekend minimum spend and deposit, galleries, AV extras RM50/100/150 and extra hours RM100. Extras only priced for room bookings. Review shows minimum-spend progress (guidance) and deposit (paid separately; payment out of scope).
 - data/menu.json: 142 Kafe +183 Theater records and own local photos. data/menu-options.json maps141/142 Kafe and 183/183 Theater using captured public Odaring data. Kafe SET JIMAT WESTERN (2 pax) remains unverified/blocked. Source unavailable flags retained; no live availability or automatic sync.
 - photo-framing.ts / data/photo-framing.json / tools/audit-photo-framing.py: 138 card-only profiles. Final portrait gelato uses contain with 0.94 scale, mixed grill Theater70 scale0.9, separate rice profiles avoid plate corners. Drinks have bounded per-image centring/zoom. Popup images use original full-width natural-height contain; FE-047 viewport height caps were explicitly REVERTED by FE-048. Popup and clock scrollbars hidden while scrolling works.
 
@@ -38,6 +38,14 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.
+
+## FE-066 - fixes from the taste-skill review
+
+11 Nov 2026 (Malaysia), primary agent, ready for review. (1) Sideways scroll at 761-1150 px: order-type grid used 1fr tracks that could not shrink; now minmax(0,1fr) with wrapping text. Room cards were also clipped at 768-800 px; room grid now auto-fits (two across when each card is at least 260 px, else stacked). (2) Outlet-card focus: verified with real Tab presses in headless Chrome that the 3px ring and glow show; checker false positive, no change. (3) h1:focus outline now hidden only for non-keyboard focus (h1:focus:not(:focus-visible)); verified ring shows after keyboard use. (5) Scene photo: interior-800.jpg (100 KB) and interior-1600.jpg (300 KB) with srcset; phone loads 800, desktop 1600, original 3000 px file no longer served. Checks: typecheck, build, 36/36 tests; browser probe at 390/768/800/900/1024/1440 with Theater dine-in selected shows no overflow; taste-skill checker off-viewport, photo-weight and photo-upscale now PASS; its focus-ring FAIL remains because it flags any outline:none rule even when scoped to :not(:focus-visible).
+
+## FE-067 - blank page on Continue to Review
+
+11 Nov 2026 (Malaysia), primary agent. User saw a blank page after Continue to Review on their dev server (running since 14:49 through many hot reloads). Not reproducible: headless Chrome walked outlet, order type, room, date, time, guests, preorder, review, edit preorder, add dish, review, edit visit, review again for Theater/Kafe x dine-in/takeaway on the build and on a fresh dev server, with no console errors. Likely stale hot-reload state. Added src/ErrorBoundary.tsx around App so any render crash shows a Reload message instead of a white page (error logged to console). Checks: typecheck, build, 36/36 tests. Root cause found: the user's long-running Vite dev server served a stale transform of Review.tsx (still using the removed includeEquipment prop; its watcher missed a script write), reproduced with headless Chrome against port 5173. Re-saving the source files made Vite reload them; the same flows then reached Review with no error. Boundary now shows the error text and has its own colours.
 
 ## Historical task evidence
 

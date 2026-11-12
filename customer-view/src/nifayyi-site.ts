@@ -2,12 +2,12 @@ import type { BrandSite } from './site';
 export const nifayyiSite: BrandSite = {
   id: 'nifayyi', name: 'Nifayyi', heading: 'There’s room for good company.',
   description: 'Come together over a meal. Choose your Nifayyi restaurant and plan your visit.',
-  image: '/interior.jpg', imageLabel: 'Inside Nifayyi Warung Kafe',
+  image: '/interior-1600.jpg', imageLabel: 'Inside Nifayyi Warung Kafe',
   imageAlt: 'Nifayyi Warung Kafe dining room with woven lights, greenery and guests sharing a meal.',
   caption: 'Nifayyi Warung Kafe', footer: 'A meal worth gathering for.', welcome: 'Good food.\nBetter together.',
   outlets: [
     { id: 'nifayyi-warung', name: 'Nifayyi Warung Kafe', detail: 'Fair Park', identity: {
-      appearance: 'nifayyi', image: '/interior.jpg', imageAlt: 'The greenery and woven lights of Nifayyi Warung Kafe in Fair Park.',
+      appearance: 'nifayyi', image: '/interior-1600.jpg', imageAlt: 'The greenery and woven lights of Nifayyi Warung Kafe in Fair Park.',
       caption: 'Nifayyi Warung Kafe · Fair Park', heading: 'There’s room for good company.',
       description: 'Plan a gathering at our Fair Park restaurant. Pick your date, time and number of guests.', welcome: 'Good food.\nBetter together.',
     } },

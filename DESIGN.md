@@ -1,6 +1,6 @@
 # Restaurant website design — current decisions
 
-Updated: 5 November 2026 (Asia/Kuala_Lumpur). Ordinary project documentation; current user decisions govern. Retired design tooling remains banned.
+Updated: 5 November 2026 (Asia/Kuala_Lumpur). Ordinary project documentation; current user decisions govern. External design skills are allowed as advisory reviews (11 Nov 2026).
 
 ## Identity
 

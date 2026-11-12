@@ -74,7 +74,7 @@ svg { flex-shrink: 0; }
 
 ::selection { color: #fff; background: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
-h1:focus { outline: none; }
+h1:focus:not(:focus-visible) { outline: none; }
 .skip-link { position: absolute; left: 16px; top: -100px; z-index: 10; padding: 12px 20px; border-radius: 10px; background: var(--surface); }
 .skip-link:focus { top: 12px; }
 
@@ -408,13 +408,13 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 /* Dine-in or takeaway choice (visit details) */
 .order-type-section { margin: 28px 0 0; padding: 0; border: 0; min-width: 0; }
 .order-type-section legend { margin-bottom: 12px; }
-.order-type-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.order-type-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .order-type-option { display: flex; gap: 12px; align-items: center; min-height: 44px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); cursor: pointer; }
 .order-type-option:hover { border-color: var(--selected-line); }
 .order-type-option.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--tint); }
 .order-type-option input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
 .order-type-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.order-type-option span { display: grid; gap: 4px; }
+.order-type-option span { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .order-type-option small { color: var(--muted); font-size: 13px; line-height: 1.4; }
 @media (max-width: 480px) { .order-type-options { grid-template-columns: 1fr; } }
 
@@ -427,7 +427,7 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 .room-section { margin: 28px 0 0; padding: 0; border: 0; min-width: 0; }
 .room-section legend { margin-bottom: 8px; }
 .room-section .booking-notice { margin: 0 0 14px; }
-.room-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.room-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; } /* two across when each card has room, otherwise stacked */
 .room-option { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .room-option:hover { border-color: var(--selected-line); }
 .room-option.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -495,3 +495,13 @@ button.room-photo:hover img { transform: scale(1.03); }
 .clock-columns button:disabled { opacity: .3; cursor: default; }
 .clock-columns button:not(:disabled):not([aria-pressed='true']):hover { background: var(--tint); color: var(--ink); }
 .clock-popup p { margin: 8px 4px 4px; font-size: 11px; color: var(--muted); }
+
+/* Shown only if the page crashes (ErrorBoundary) */
+.page-error { max-width: 480px; margin: 15vh auto; padding: 32px 24px; text-align: center; }
+.page-error h1 { margin: 0 0 8px; font-size: 24px; }
+.page-error { font-family: system-ui, sans-serif; color: #232323; }
+.page-error p { margin: 0 0 24px; color: #606060; }
+.page-error button { min-height: 50px; padding: 12px 24px; border: 0; border-radius: 12px; background: #303030; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.page-error button:hover { background: #151515; }
+.page-error details { margin-top: 24px; color: #606060; font-size: 13px; text-align: left; }
+.page-error code { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #f1f1f1; color: #232323; white-space: pre-wrap; overflow-wrap: anywhere; }

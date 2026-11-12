@@ -17,5 +17,5 @@ For authorized delegated work, pass this file, the session guide, relevant PRODU
 - Preserve the existing application; work incrementally with React, TypeScript and standard modern CSS. Keep code and explanations suitable for learning.
 - PRODUCT.md owns current scope/business decisions. DESIGN.md owns approved visuals/interactions and restaurant reference guidance. Read only sections relevant to the task before acting on those decisions; carry relevant references into development/review handoffs.
 - Do not invent availability, capacity, charges, deposits, approval rules or integration capabilities. Never fabricate submission success or claim unexecuted checks passed.
-- The removed design package is permanently banned. Do not reinstall, invoke or follow its commands, hooks, generated schemas or styling rules. PRODUCT.md and DESIGN.md are ordinary project documentation.
+- Design skills from external repositories (for example taste-skill) are allowed (user decision, 11 Nov 2026; the earlier ban is lifted). Their suggestions are advisory: PRODUCT.md and DESIGN.md remain the source of approved decisions, and changes still need the user's agreement.
 - Preserve unrelated work. Never put credentials or customer personal data into documentation or trackers.

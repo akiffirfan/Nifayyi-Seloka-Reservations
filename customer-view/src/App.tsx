@@ -85,7 +85,7 @@ export default function App({ site }: { site: BrandSite }) {
     </header>
     <main className="restaurant-layout">
       <section className="restaurant-scene" aria-label={identity.caption}>
-        <img key={identity.image} className="scene-photo" src={identity.image} alt={identity.imageAlt} fetchPriority="high" />
+        <img key={identity.image} className="scene-photo" src={identity.image} srcSet={identity.image.endsWith('-1600.jpg') ? `${identity.image.replace('-1600.jpg', '-800.jpg')} 800w, ${identity.image} 1600w` : undefined} sizes="(max-width: 760px) 100vw, 1300px" alt={identity.imageAlt} fetchPriority="high" />
         <div className="scene-caption"><span>{identity.caption}</span><span>Ipoh, Perak</span></div>
         <div className="scene-title"><p>{identity.welcome}</p><a href="#reservation">A place at our table <Arrow /></a></div>
       </section>

@@ -30,3 +30,6 @@ docs/archive/
 # Third-party material that should not be republished
 tools/agency-agents/
 customer-view/design-evidence/
+
+# taste-skill review output
+.taste-skill/

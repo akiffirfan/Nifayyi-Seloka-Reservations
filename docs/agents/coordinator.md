@@ -1,8 +1,17 @@
 # Coordinator - current session handoff
 
-Updated: 10 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 11 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
+
+11 Nov 2026 closed. Proposal: methodology now Iterative Waterfall, 16-week Gantt, short summary, three verified APA 7 references; user is finishing it in Downloads/FRONT & LAST PAGE - PROPOSAL.docx (CO-037 to CO-046). App: Odaring-style category bar, dine-in/takeaway with SST and service charge, 3-day lead time, Warung Theater rooms with photo gallery, minimum spend, deposit and extras, sticky order bar, tablet overflow and photo-size fixes, crash screen (FE-060 to FE-067). First push to GitHub done (3 commits); the later FE-066/067 changes are not committed. taste-skill installed locally (CO-047). Blank Review page was a stale dev server, not a code bug.
+
+## Next assignment
+
+Commit and push the uncommitted app changes when the user asks. Then confirm with the restaurant: weekend days, maximum extra hours, minimum-spend shortfall handling, whether upstairs belongs to the Dining Hall, Section S, and the event gap (PRODUCT.md). Next build step: the backend (save bookings, room availability).
+
+
+## CO-037 to CO-047 - 11 November 2026 evidence
 
 11 Nov 2026: CO-037 done (proposal only, no app code). Section 2.1 Methodology changed from iterative Agile to the Iterative Waterfall model (student + organisation supervisor): six phases (requirements analysis, system design, implementation, testing, deployment, review and maintenance), supervisor review at each phase end, return to earlier phase on problems. Also updated Gantt phase labels/key, Summary and reference (Beck 2001 replaced by Royce 1970). Backup: tmp/proposal/backups/...before-CO-037.docx; script co037_revise.py. Checks: reopen, phrase counts (Agile/Beck 0), SHA-256 match only; rendering and contents page numbers not checked. Earlier CO-031 to CO-036 decisions are in [PRODUCT.md](../../PRODUCT.md).
 
@@ -15,10 +24,7 @@ CO-043: References reduced to three Crossref-verified papers (Egigogo et al. 202
 CO-044: APA 7 formatting for references (italic source/volume, en dashes, 0.5 in hanging indent). Backup before-CO-044.docx.
 CO-045 (11 Nov): organisation confirmed private events/rooms are Warung Theater only; Kafe, Station 18 and Meru are preorder only (dine-in/takeaway). Recorded in PRODUCT.md; app already matches (FE-063). Proposal 1.4/Table 2 still says other outlets' rooms are 'to be confirmed' and needs the user's edit.
 CO-046: applied the Theater-only room wording to Downloads/FRONT & LAST PAGE - PROPOSAL.docx (1.4 scope paragraph, Table 2 event row, Scope Boundaries) by editing text inside existing runs; backup tmp/proposal/backups/FRONT-LAST-PAGE.before-CO-046.docx. Reopened and text checked; not rendered.
-
-## Next assignment
-
-User reviews the methodology and contents page numbers; confirm the 16-week internship length used in the Gantt. Open items in PRODUCT.md remain. No coding without a request.
+CO-047 (11 Nov): user lifted the design-tooling ban (AGENTS.md, DESIGN.md updated). taste-skill 2.5.1 installed project-only at .claude/skills/taste-skill (gitignored) with its Stop hook removed. Ran its consistency checker once on the built step 1 page (1440/390, --quick): 33 FAIL/12 WARN, mostly marketing-page layout rules; real candidates listed to the user, nothing changed yet. Its layout check.mjs cannot read the React app.
 
 ## CO-022 ? documentation consolidation
 
