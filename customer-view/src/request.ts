@@ -12,7 +12,7 @@ export function validateContact(contact: Contact): ContactErrors {
   const errors: ContactErrors = {};
   if (!contact.name.trim()) errors.name = 'Enter your name.';
   else if (contact.name.trim().length > 120) errors.name = 'Use 120 characters or fewer.';
-  if (!normalisePhone(contact.phone)) errors.phone = 'Enter a valid phone number. Use + and the country code for numbers outside Malaysia.';
+  if (!normalisePhone(contact.phone)) errors.phone = 'Enter a valid phone number, e.g. 012-345 6789.';
   if (contact.notes.length > 2000) errors.notes = 'Use 2,000 characters or fewer.';
   return errors;
 }

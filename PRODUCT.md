@@ -47,3 +47,5 @@ PostgreSQL is selected. Backend framework, hosting, schema and credentials remai
 Focus: customer submits an order, server validates/reprices and saves it atomically with room-availability check, staff view and edit in a protected admin view.
 
 To confirm: whether weekend rates are Sat/Sun only (assumed), maximum extra hours, real room photos, Station 18 menu, gap between events, whether minimum spend/deposit apply to takeaway, whether charges apply to extras, nfy-hub access, staff roles, cancellation terms, real internship end date. Preserve original branding and the incremental React/TypeScript/CSS learning workflow.
+
+- Entry route (user, 12 Nov 2026): customers first message the outlet on WhatsApp, and staff reply with the link to this website. So the site does not show a "WhatsApp us" fallback. Likely implication (not measured): most visitors open it on a phone; WhatsApp hands links to the phone's own browser (Chrome or Safari), not an in-app browser.

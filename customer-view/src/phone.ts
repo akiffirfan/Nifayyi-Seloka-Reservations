@@ -13,5 +13,7 @@ export function formatPhoneInput(value: string): string {
 }
 export function formatPhoneComplete(value: string): string {
   const number = parse(value);
-  return number?.isValid() ? number.formatInternational() : value;
+  // Malaysian numbers stay in the familiar local form (012-345 6789); others keep +country code.
+  if (!number?.isValid()) return value;
+  return number.country === 'MY' ? number.formatNational() : number.formatInternational();
 }

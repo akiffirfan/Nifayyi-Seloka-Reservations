@@ -6,7 +6,7 @@ Updated: 5 November 2026 (Asia/Kuala_Lumpur). Ordinary project documentation; cu
 
 Only Nifayyi Warung Kafe and Warung Theater @ Cathay. Same white/light-grey/charcoal palette; distinct own outlet photo/name/copy. Serai, OpenHouse and Bijan inform clear outlets and hospitality; De.Wan/Inline informs progression. Use authentic authorised assets, original composition, rounded cards/fields, soft elevation, readable text and visible focus.
 
-The active .nifayyi CSS variables override generic .brand-site defaults: paper #F1F1F1, surface #FFFFFF, ink #232323, muted #606060, accent/forward action #303030. Do not mistake the generic green variables for the active outlet palette. RestaurantDisplay is the self-hosted headline font; Segoe UI/Arial functional text. See source and ASSET_SOURCES.md for exact assets.
+The active .nifayyi CSS variables override generic .brand-site defaults: paper #F1F1F1, surface #FFFFFF, ink #232323, muted #555555 (darkened from #606060 for contrast, user-approved 12 Nov 2026), accent/forward action #303030. Do not mistake the generic green variables for the active outlet palette. RestaurantDisplay is the self-hosted headline font; Segoe UI/Arial functional text. See source and ASSET_SOURCES.md for exact assets.
 
 ## Flow and responsive controls
 

@@ -1,32 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { formatVisitTime } from './visit';
 
-export default function ArrivalTime({ value, times, onChange, invalid, describedBy }: {
-  value: string; times: string[]; onChange: (value: string) => void; invalid: boolean; describedBy: string;
+// Tap-to-choose time picker (FE-069). Hours are shown as buttons; picking an
+// hour reveals its quarter-hour slots. Only times in `times` (from
+// bookingTimes) are offered, so a customer cannot pick a time that isn't open.
+export default function ArrivalTime({ value, times, onChange, invalid, describedBy, labelId }: {
+  value: string; times: string[]; onChange: (value: string) => void; invalid: boolean; describedBy: string; labelId: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const [hour, setHour] = useState('12');
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const hours = ['12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
-  useEffect(() => {
-    if (!open) return;
-    function outside(event: PointerEvent) { if (!root.current?.contains(event.target as Node)) setOpen(false); }
-    document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
-  }, [open]);
-  return <div className="arrival-clock" ref={root} onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); } }}>
-    <button ref={trigger} id="visit-time" name="time" type="button" className="clock-trigger" aria-haspopup="dialog" aria-expanded={open} aria-invalid={invalid} aria-describedby={describedBy} onClick={() => {
-      if (!open) setHour(value.slice(0, 2) || times[0]?.slice(0, 2) || '12');
-      setOpen(!open);
-    }}><span>{value ? formatVisitTime(value) : '--:-- --'}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 7v5l3 2" /></svg></button>
-    {open && <div className="clock-popup" role="dialog" aria-label="Choose arrival time">
-      <div className="clock-columns">
-        <div role="group" aria-label="Hour">{hours.map(h => <button type="button" key={h} disabled={!times.some(time => time.startsWith(`${h}:`))} aria-pressed={hour === h} onClick={() => setHour(h)}>{String(Number(h) % 12 || 12).padStart(2, '0')}</button>)}</div>
-        <div role="group" aria-label="Minute">{['00', '15', '30', '45'].map(minute => <button type="button" key={minute} disabled={!times.includes(`${hour}:${minute}`)} aria-pressed={value === `${hour}:${minute}`} onClick={() => { onChange(`${hour}:${minute}`); setOpen(false); trigger.current?.focus(); }}>{minute}</button>)}</div>
-        <div role="group" aria-label="Period"><button type="button" disabled>AM</button><button type="button" aria-pressed="true">PM</button></div>
-      </div>
-      <p>Select an hour, then minutes.</p>
+  const hours = [...new Set(times.map(time => time.slice(0, 2)))];
+  const [picked, setPicked] = useState('');
+  const hour = picked && hours.includes(picked) ? picked : value.slice(0, 2);
+  const label = (h: string) => `${Number(h) % 12 || 12} ${Number(h) < 12 ? 'AM' : 'PM'}`;
+
+  if (!times.length) return <p className="time-empty" id="visit-time" aria-describedby={describedBy}>Choose a date first to see times.</p>;
+
+  return <div className={`time-picker${invalid ? ' is-invalid' : ''}`} role="group" aria-invalid={invalid || undefined} aria-labelledby={labelId} aria-describedby={describedBy}>
+    {([['Afternoon', hours.filter(h => Number(h) < 18)], ['Evening', hours.filter(h => Number(h) >= 18)]] as const).filter(([, group]) => group.length).map(([name, group]) =>
+      <div className="time-group" key={name}><span className="time-group-label" id={`time-${name}`}>{name}</span>
+        <div className="time-chips" role="group" aria-labelledby={`time-${name}`}>
+          {group.map(h => <button type="button" key={h} id={h === hours[0] ? 'visit-time' : undefined} name={h === hours[0] ? 'time' : undefined}
+            className="time-chip" aria-pressed={hour === h} onClick={() => setPicked(h)}>{label(h)}</button>)}
+        </div></div>)}
+    {!value && <p className="time-hint">{hour ? `Now pick a time in the ${label(hour)} hour.` : 'Pick an hour, then a time.'}</p>}
+    {hour && <div className="time-chips minutes" role="group" aria-label={`Minutes past ${label(hour)}`}>
+      {times.filter(time => time.startsWith(`${hour}:`)).map(time => <button type="button" key={time} className="time-chip"
+        aria-pressed={value === time} onClick={() => onChange(time)}>{formatVisitTime(time)}</button>)}
     </div>}
   </div>;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ShoppingBag } from 'lucide-react';
 import { basketLines, getMenu, money } from './menu';
 import type { Basket, MenuItem } from './menu';
 import CategoryBar from './CategoryBar';
@@ -43,7 +44,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity }: {
     </div>;
   }
   return <div className="preorder-step">
-    <div className="menu-heading"><div><p className="menu-eyebrow">A meal worth sharing</p><h2>À la carte menu</h2></div><a className="menu-basket-link" href="#preorder-basket">Your preorder · {count} {count === 1 ? 'item' : 'items'}</a></div>
+    <div className="menu-heading"><div><p className="menu-eyebrow">A meal worth sharing</p><h2>À la carte menu</h2></div><a className="menu-basket-link" href="#preorder-basket"><ShoppingBag size={16} strokeWidth={1.8} aria-hidden="true" />Your preorder<span className="basket-count" aria-label={`${count} ${count === 1 ? 'item' : 'items'}`}>{count}</span></a></div>
     <p className="menu-source-note">Menu for {outletName}. Choices and prices follow the outlet’s menu snapshot and are subject to restaurant confirmation.</p>
     <div className="menu-filters">
       <div className="field"><label htmlFor="menu-search">Find a dish or drink</label><input id="menu-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search the menu…" /></div>
@@ -64,9 +65,9 @@ export default function Preorder({ outlet, outletName, basket, onQuantity }: {
       </div>
     </article>)}</div>
     </section>)}
-    {!visible.length && <div className="menu-no-results"><h3>No dishes found</h3><p>Try another search.</p><button className="edit-visit-button" type="button" onClick={() => { setSearch(''); }}>Show all items</button></div>}
+    {!visible.length && <div className="menu-no-results"><h3>No dishes found</h3><p>Try another search.</p><button className="strip-edit" type="button" onClick={() => { setSearch(''); }}>Show all items</button></div>}
     <section id="preorder-basket" className="preorder-basket" aria-labelledby="basket-heading"><div className="menu-heading"><h2 id="basket-heading">Your preorder</h2><div className="basket-heading-actions"><span role="status">{count} {count === 1 ? 'item' : 'items'}</span><button type="button" className="back-to-menu-top" onClick={() => { const top = document.getElementById('menu-search'); top?.focus({ preventScroll: true }); top?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>Back to top <span aria-hidden="true">↑</span></button></div></div>
-      {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, quantity, unitPriceSen, totalSen }) => <li key={key}><div><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{summary.map((text, index) => <li key={index}>{text}</li>)}</ul>}<small>{money(unitPriceSen)} each · {quantity} selected</small></div>{controls(item, selectedChoices, quantity)}<strong>{money(totalSen)}</strong></li>)}</ul> : <p>Choose something delicious. Your selected dishes will appear here.</p>}
+      {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, quantity, unitPriceSen, totalSen }) => <li key={key}><div><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{summary.map((text, index) => <li key={index}>{text}</li>)}</ul>}<small>{money(unitPriceSen)} each</small></div>{controls(item, selectedChoices, quantity)}<strong>{money(totalSen)}</strong></li>)}</ul> : <p>Choose something delicious. Your selected dishes will appear here.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div>
     </section>
     <dialog ref={dialog} className="dish-dialog" aria-labelledby="dish-detail-name" onCancel={() => setDetail(null)} onClose={() => setDetail(null)} onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDetail(); } }}>

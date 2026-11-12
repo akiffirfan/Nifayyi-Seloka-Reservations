@@ -4,7 +4,7 @@ import { normalisePhone, formatPhoneComplete } from '../src/phone.ts';
 
 test('Malaysian national and international numbers serialize identically', () => {
   for (const value of ['0123456789', '012-345 6789', '+60 12 345 6789']) assert.equal(normalisePhone(value), '+60123456789');
-  assert.equal(formatPhoneComplete('0123456789'), '+60 12 345 6789');
+  assert.equal(formatPhoneComplete('0123456789'), '012-345 6789');
   assert.equal(normalisePhone('01112345678'), '+601112345678');
 });
 test('international guests are supported and malformed numbers rejected', () => {
