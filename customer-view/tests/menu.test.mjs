@@ -32,3 +32,23 @@ test('unavailable or unpriced items cannot be added', () => {
     assert.deepEqual(basketLines([item], { [item.id]: 2 }), []);
   }
 });
+
+test('option-priced items show the lowest price, like Odaring "from RM" (FE-099)', async () => {
+  const { getMenu, fromPriceSen } = await import('../src/menu.ts');
+  const tehO = getMenu('nifayyi-warung-kafe').find(item => item.name === 'TEH O') ?? getMenu('nifayyi-warung').find(item => item.name === 'TEH O');
+  assert.ok(tehO, 'TEH O exists');
+  assert.equal(fromPriceSen(tehO), 490);
+});
+
+test('a note to restaurant keeps its own basket line (FE-100)', async () => {
+  const { getMenu, changeQuantity, basketLines } = await import('../src/menu.ts');
+  const menu = getMenu('nifayyi-warung');
+  const item = menu.find(entry => entry.available && entry.verified && entry.priceSen && !entry.groups.length);
+  let basket = changeQuantity({}, item, 2);
+  basket = changeQuantity(basket, item, 1, {}, '  less spicy, sauce on the side  ');
+  const lines = basketLines(menu, basket);
+  assert.equal(lines.length, 2);
+  assert.deepEqual(lines.map(line => [line.quantity, line.note]).sort(), [[1, 'less spicy, sauce on the side'], [2, '']]);
+  basket = changeQuantity(basket, item, -1, {}, 'less spicy, sauce on the side');
+  assert.equal(basketLines(menu, basket).length, 1);
+});

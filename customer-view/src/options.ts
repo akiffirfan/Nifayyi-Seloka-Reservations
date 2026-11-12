@@ -63,7 +63,7 @@ export function evaluateChoices(groups: OptionGroup[], choices: Choices, prefix 
       errors.push(...child.errors);
       Object.assign(canonical, child.canonical);
       priceSen += quantity * (option.units ?? 1) * option.priceSen + child.priceSen;
-      summary.push(`${quantity * (option.units ?? 1)} × ${option.name}`, ...child.summary.map(line => `  ${line}`));
+      summary.push(`${quantity * (option.units ?? 1) > 1 ? `${quantity * (option.units ?? 1)} × ` : ''}${option.name}`, ...child.summary.map(line => `  ${line}`));
     });
     if (count < group.minimum) errors.push(`${group.title}: choose at least ${group.minimum}.`);
     if (group.maximum > 0 && count > group.maximum) errors.push(`${group.title}: choose no more than ${group.maximum}.`);

@@ -4,11 +4,11 @@ Updated: 11 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-12 Nov 2026 (session 3) closed. UI/UX pass on the customer flow using taste-skill and the reference sites (nifayyi.com, Serai, Bijan, OpenHouse; Inline blocked automated browsing): FE-068 to FE-078 in [frontend.md](frontend.md). Steps 1-3 now share one card, heading, button, selected-state and stepper style; tap-to-choose times; review-first step 3; local Malaysian phone format; header CTA, hero link and footer removed. Two subagent reviews run, findings fixed. Merged to master and pushed. Not checked: real phone, screen reader, keyboard Tab-through of step 1.
+12 Nov 2026 (session 3) closed. FE-066 to FE-078 are on master. FE-079 to FE-102 are done but **not committed**: dish pop-up and basket now follow Odaring (plain tap-to-select option rows, add-on - n +, one description at the top, "from RM" prices, tap a basket line to edit with Update, per-item "Note to restaurant" sent as items[].note), plus notes box, visit strip, search icon and required-field tweaks. Per-item counters and tabs were tried and dropped. Evidence: [frontend.md](frontend.md). Checks: tsc, build, 38 tests, scripted browser runs at 390/1440; no real phone or screen reader.
 
 ## Next assignment
 
-Test the flow once on a real phone. Then confirm with the restaurant the open items in PRODUCT.md (weekend days, maximum extra hours, minimum-spend shortfall, upstairs/Dining Hall, Section S, event gap), and start the backend (save bookings, room availability).
+Review and commit FE-079 to FE-102. Confirm the backend will store items[].note. Then: hot/cold split decision (FE-083; Odaring keeps Kafe drinks combined), real-phone test, open restaurant questions in PRODUCT.md, and backend planning from a Zeoniq menu/modifier CSV (no customer data).
 
 ## CO-037 to CO-047 - 11 November 2026 evidence
 

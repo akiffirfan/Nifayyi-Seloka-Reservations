@@ -18,11 +18,14 @@ export function getMenu(outlet: string): MenuItem[] {
   });
 }
 export const money = (sen: number) => `RM ${(sen / 100).toFixed(2)}`;
-export function changeQuantity(basket: Basket, item: MenuItem, delta: number, choices: Choices = {}): Basket {
+// FE-100: an optional per-item note ("Note to restaurant") is part of the line key, so different notes are separate lines
+export function changeQuantity(basket: Basket, item: MenuItem, delta: number, choices: Choices = {}, note = ''): Basket {
   if (!item.available || !item.verified || item.priceSen === null || !Number.isSafeInteger(delta)) return basket;
   const selection = evaluateChoices(item.groups, choices);
   if (selection.errors.length) return basket;
-  const key = Object.keys(selection.canonical).length ? `${item.id}::${JSON.stringify(selection.canonical)}` : item.id;
+  const cleanNote = note.trim().slice(0, 200);
+  const encodedChoices = Object.keys(selection.canonical).length ? JSON.stringify(selection.canonical) : '';
+  const key = cleanNote ? `${item.id}::${encodedChoices}::${encodeURIComponent(cleanNote)}` : encodedChoices ? `${item.id}::${encodedChoices}` : item.id;
   const quantity = Math.max(0, (basket[key] ?? 0) + delta);
   if (!Number.isSafeInteger(quantity) || !Number.isSafeInteger(quantity * (item.priceSen + selection.priceSen))) return basket;
   const next = { ...basket };
@@ -32,7 +35,7 @@ export function changeQuantity(basket: Basket, item: MenuItem, delta: number, ch
 }
 export function basketLines(menu: MenuItem[], basket: Basket) {
   return Object.entries(basket).flatMap(([key, quantity]) => {
-    const [id, encoded] = key.split('::');
+    const [id, encoded, encodedNote] = key.split('::');
     const item = menu.find(item => item.id === id);
     if (!item?.available || !item.verified || item.priceSen === null || !Number.isSafeInteger(quantity) || quantity < 1) return [];
     try {
@@ -41,7 +44,18 @@ export function basketLines(menu: MenuItem[], basket: Basket) {
       const evaluated = evaluateChoices(item.groups, choices);
       const unitPriceSen = item.priceSen + evaluated.priceSen;
       if (evaluated.errors.length || !Number.isSafeInteger(unitPriceSen * quantity)) return [];
-      return [{ key, item, choices: evaluated.canonical, summary: evaluated.summary, quantity, unitPriceSen, totalSen: unitPriceSen * quantity }];
+      const note = encodedNote ? decodeURIComponent(encodedNote) : '';
+      return [{ key, item, choices: evaluated.canonical, summary: evaluated.summary, note, quantity, unitPriceSen, totalSen: unitPriceSen * quantity }];
     } catch { return []; }
   });
+}
+
+// FE-099 (Odaring): lowest possible price for items priced by a required choice (shown as "from RM x")
+export function fromPriceSen(item: MenuItem): number | null {
+  if (item.priceSen === null) return null;
+  return item.priceSen + item.groups.reduce((sum, group) => {
+    if (!group.minimum) return sum;
+    const prices = group.options.filter(option => option.available).map(option => option.priceSen * (option.units ?? 1));
+    return sum + (prices.length ? Math.min(...prices) * group.minimum : 0);
+  }, 0);
 }
