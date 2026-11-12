@@ -34,7 +34,7 @@ export function prepareRequest(visit: Visit, outletIds: readonly string[], menu:
     room: room ? { id: room.id, name: room.name, ...roomTerms(room, visit.date) } : null,
     visit: { date: visit.date, time: visit.time, guests: Number(visit.guests), timeZone: 'Asia/Kuala_Lumpur' },
     contact: { name: contact.name.trim(), phone: normalisePhone(contact.phone)! }, notes: contact.notes.trim(),
-    items: lines.map(line => ({ itemId: line.item.id, name: line.item.name, quantity: line.quantity, choices: line.choices, selectionSummary: line.summary, unitPriceSen: line.unitPriceSen, totalSen: line.totalSen })),
+    items: lines.map(line => ({ itemId: line.item.id, name: line.item.name, quantity: line.quantity, choices: line.choices, selectionSummary: line.summary, ...(line.note ? { note: line.note } : {}), unitPriceSen: line.unitPriceSen, totalSen: line.totalSen })),
     extras: extrasPriced,
     currency: 'MYR', subtotalSen, sstSen, serviceChargeSen, extrasSen, totalSen,
   };

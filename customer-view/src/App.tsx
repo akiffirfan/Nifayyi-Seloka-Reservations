@@ -67,14 +67,12 @@ export default function App({ site }: { site: BrandSite }) {
   const orderLines = step === 2 ? basketLines(getMenu(visit.outlet), basket) : [];
   const orderCount = orderLines.reduce((sum, line) => sum + line.quantity, 0);
   const orderSubtotal = orderLines.reduce((sum, line) => sum + line.totalSen, 0);
-  const summary = <dl className="visit-summary">
-    <div><dt>Restaurant</dt><dd>{selected?.name ?? 'Choose your outlet'}</dd></div>
-    <div><dt>Order type</dt><dd>{orderTypes.find(type => type.id === visit.orderType)?.label ?? 'Not chosen'}</dd></div>
-    {visit.orderType === 'dine-in' && outletRooms.length > 0 && <div><dt>Room</dt><dd>{chosenRoom?.name ?? 'Not chosen'}</dd></div>}
-    <div><dt>Date</dt><dd>{formatVisitDate(visit.date)}</dd></div>
-    <div><dt>Time</dt><dd>{formatVisitTime(visit.time)}</dd></div>
-    <div><dt>Guests</dt><dd>{visit.guests ? `${visit.guests} ${visit.guests === '1' ? 'guest' : 'guests'}` : 'Not entered'}</dd></div>
-  </dl>;
+  // Visit strip (steps 2-3): restaurant, then when, then what. FE-080
+  const summary = <div className="strip-text">
+    <p className="strip-title">{selected?.name ?? 'Choose your outlet'}</p>
+    <div className="strip-facts"><p className="strip-when"><span>{formatVisitDate(visit.date)}</span><span>{formatVisitTime(visit.time)}</span></p>
+    <p className="strip-what">{[orderTypes.find(type => type.id === visit.orderType)?.label, visit.orderType === 'dine-in' ? chosenRoom?.name : undefined, visit.guests ? `${visit.guests} ${visit.guests === '1' ? 'guest' : 'guests'}` : undefined].filter(Boolean).map(fact => <span key={fact}>{fact}</span>)}</p></div>
+  </div>;
   return <div className={`brand-site ${site.id}`} data-outlet-theme={identity.appearance}>
     <a className="skip-link" href="#reservation">Skip to reservation</a>
     <header className="brand-header">
@@ -98,7 +96,7 @@ export default function App({ site }: { site: BrandSite }) {
           <p>{step === 3 ? 'Bring it all together. Check your dishes and tell us how to reach you.' : step === 2 ? 'Your visit details stay with your preorder. You can edit them before submitting your request.' : identity.description}</p>
         </div>
         {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details">Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={(item, delta, choices) => setBasket(current => changeQuantity(current, item, delta, choices))} /><div className="order-bar" role="region" aria-label="Your preorder"><a className="order-bar-summary" href="#preorder-basket"><strong>{orderCount ? `${orderCount} ${orderCount === 1 ? 'item' : 'items'} · ${money(orderSubtotal)}` : 'No dishes yet'}</strong><span>{orderCount ? 'View order' : 'Add dishes or continue'}</span></a><button type="button" className="primary-button order-bar-continue" onClick={() => { const validation = validateVisit(visit, site.outlets.map(outlet => outlet.id)); setErrors(validation); if (Object.keys(validation).length) { moveToStep(1); return; } moveToStep(3); }}><span><span className="wide-only">Continue to </span>Review</span><Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
+        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={(item, delta, choices, note) => setBasket(current => changeQuantity(current, item, delta, choices, note))} /><div className="order-bar" role="region" aria-label="Your preorder"><a className="order-bar-summary" href="#preorder-basket"><strong>{orderCount ? `${orderCount} ${orderCount === 1 ? 'item' : 'items'} · ${money(orderSubtotal)}` : 'No dishes yet'}</strong><span>{orderCount ? 'View order' : 'Add dishes or continue'}</span></a><button type="button" className="primary-button order-bar-continue" onClick={() => { const validation = validateVisit(visit, site.outlets.map(outlet => outlet.id)); setErrors(validation); if (Object.keys(validation).length) { moveToStep(1); return; } moveToStep(3); }}><span><span className="wide-only">Continue to </span>Review</span><Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
           <fieldset className="outlet-section" aria-describedby={errors.outlet ? 'outlet-error' : undefined}>
             <legend>Where would you like to dine?<span className="req" aria-hidden="true">*</span></legend>
             <div className="outlet-options">{site.outlets.map((outlet) => <label key={outlet.id} className={`outlet-option${outlet.identity ? ' has-photo' : ''}${visit.outlet === outlet.id ? ' is-selected' : ''}`}>
