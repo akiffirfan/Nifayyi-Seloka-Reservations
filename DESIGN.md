@@ -26,3 +26,13 @@ No marketing copy, price/availability guarantee, tax/deposit rule, or false conf
 ## Reference sources
 
 Study [Serai Group](https://seraigroup.com.my/), [OpenHouse](https://www.openhouse.my/) and [Bijan](https://www.bijanrestaurant.com.my/) for outlet clarity and Malaysian hospitality; [De.Wan](https://dewan.space/) and [Inline](https://inline.app/) inform action hierarchy and progression. References are inspiration, not verified widget specifications or business rules. Inspect relevant live desktop/mobile screens before making new detailed visual claims. Derive original palettes/compositions; do not copy reference logos, exact colours or photography. Existing Nifayyi assets and provenance are recorded in [ASSET_SOURCES.md](customer-view/ASSET_SOURCES.md).
+
+## Session 3 UI decisions (12 Nov 2026, user-approved; detail in docs/agents/frontend.md FE-068 to FE-078)
+
+- Steps 1-3 share one system: grey tint cards with serif titles; one white pill for secondary actions (Edit, Back to top, Add dishes); one selected look (accent border and ring on white); one stepper style; one primary button.
+- Step 1: arrival time as hour chips (Afternoon/Evening) then quarter-hour chips; guests stepper; red * on required fields; no visit summary card.
+- Step 2: compact visit strip (restaurant, then details) with Edit at the top; preorder pill with count and smooth scroll; one-line order bar ("Review" on phones).
+- Step 3 order: visit strip, preorder, room, optional add-ons, estimated cost, contact details, submit. Minimum-spend shortfall is a highlighted note with Add dishes.
+- Phone numbers display in local Malaysian form (012-345 6789) and are stored in international form.
+- Removed: header "Plan your visit", hero "A place at our table" link, page footer. Phone hero shrinks to a slim banner on steps 2-3. Monochrome palette kept to match nifayyi.com.
+

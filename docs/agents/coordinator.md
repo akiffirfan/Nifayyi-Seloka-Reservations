@@ -4,12 +4,11 @@ Updated: 11 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-11 Nov 2026 closed. Proposal: methodology now Iterative Waterfall, 16-week Gantt, short summary, three verified APA 7 references; user is finishing it in Downloads/FRONT & LAST PAGE - PROPOSAL.docx (CO-037 to CO-046). App: Odaring-style category bar, dine-in/takeaway with SST and service charge, 3-day lead time, Warung Theater rooms with photo gallery, minimum spend, deposit and extras, sticky order bar, tablet overflow and photo-size fixes, crash screen (FE-060 to FE-067). First push to GitHub done (3 commits); the later FE-066/067 changes are not committed. taste-skill installed locally (CO-047). Blank Review page was a stale dev server, not a code bug.
+12 Nov 2026 (session 3) closed. UI/UX pass on the customer flow using taste-skill and the reference sites (nifayyi.com, Serai, Bijan, OpenHouse; Inline blocked automated browsing): FE-068 to FE-078 in [frontend.md](frontend.md). Steps 1-3 now share one card, heading, button, selected-state and stepper style; tap-to-choose times; review-first step 3; local Malaysian phone format; header CTA, hero link and footer removed. Two subagent reviews run, findings fixed. Merged to master and pushed. Not checked: real phone, screen reader, keyboard Tab-through of step 1.
 
 ## Next assignment
 
-Commit and push the uncommitted app changes when the user asks. Then confirm with the restaurant: weekend days, maximum extra hours, minimum-spend shortfall handling, whether upstairs belongs to the Dining Hall, Section S, and the event gap (PRODUCT.md). Next build step: the backend (save bookings, room availability).
-
+Test the flow once on a real phone. Then confirm with the restaurant the open items in PRODUCT.md (weekend days, maximum extra hours, minimum-spend shortfall, upstairs/Dining Hall, Section S, event gap), and start the backend (save bookings, room availability).
 
 ## CO-037 to CO-047 - 11 November 2026 evidence
 
