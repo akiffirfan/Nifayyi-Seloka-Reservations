@@ -647,7 +647,7 @@ div.min-spend-status p { margin: 0; }
   .strip-facts { display: flex; flex-wrap: wrap; }
   .strip-facts .strip-what { order: 1; }
   .strip-facts .strip-when { order: 2; }
-  .strip-facts .strip-when::before { content: '·'; padding: 0 7px; }
+  .strip-facts .strip-what::after { content: '·'; padding: 0 7px; }
 }
 .each-plate { margin: 6px 0 0; color: var(--muted); font-size: 12px; font-weight: 600; }
 .basket-lines .change-plates { flex-basis: 100%; justify-content: center; background: var(--surface); }
@@ -719,3 +719,43 @@ div.min-spend-status p { margin: 0; }
 .dish-note textarea { min-height: 64px; }
 .line-note { margin: 6px 0 0; color: var(--ink); font-size: 12px; font-style: italic; overflow-wrap: anywhere; }
 .dish-note textarea { overflow-y: auto; }
+
+/* FE-105 (QA-009 fixes, 13 Nov 2026) */
+/* Page background matches the brand paper so overscroll and step changes never flash white */
+html { background: #F6F3EB; }
+html:has(.nifayyi) { background: #F1F1F1; }
+/* Keyboard focus scrolls clear of the sticky order bar on step 2 (WCAG 2.4.11) */
+html:has(.order-bar) { scroll-padding-bottom: 104px; }
+/* Order bar follows its own width, not the screen: the two-column tablet panel is phone-narrow */
+.order-bar { container-type: inline-size; }
+.order-bar-summary { min-height: 44px; align-content: center; }
+@container (max-width: 440px) {
+  .order-bar .wide-only { display: none; }
+  .order-bar-continue.primary-button { padding: 12px 14px; font-size: 15px; }
+}
+@container (max-width: 300px) {
+  .order-bar-summary strong { white-space: normal; }
+}
+.back-to-menu-top { white-space: nowrap; }
+.menu-results-heading > span { font-size: 13px; }
+/* FE-106: sticky menu panel (Odaring): outlet name + search icon above the category tabs */
+.menu-sticky { position: sticky; top: 0; z-index: 5; margin: 16px calc(-1 * clamp(22px, 2.4vw, 38px)) 0; padding: 0 clamp(22px, 2.4vw, 38px); background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 6px 12px -10px rgb(0 0 0 / 18%); }
+.menu-sticky .category-bar { position: static; margin: 0; padding: 0; border-bottom: 0; box-shadow: none; }
+.menu-sticky-head { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.menu-sticky-title { flex: 1; min-width: 0; margin: 0; overflow: hidden; color: var(--ink); font-size: 16px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.menu-sticky-search { flex: 1; min-width: 0; }
+.menu-sticky-search input { width: 100%; min-height: 44px; padding: 8px 12px 8px 44px; border: 1px solid var(--input-line); border-radius: 10px; color: var(--ink); background: var(--surface); font: inherit; font-size: 16px; }
+.menu-sticky-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.menu-sticky-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.menu-sticky-icon:hover { background: var(--tint); }
+.menu-sticky-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu-category-title { scroll-margin-top: 116px; }
+/* the X button beside the field clears and closes; hide the browser's own clear icon */
+.menu-sticky-search input::-webkit-search-cancel-button { display: none; }
+/* FE-108 (user, 13 Nov 2026: follow recommendation A+B): below 1024px bring the first dishes onto step 2's first screen
+   by hiding the step-2 intro line, the "A meal worth sharing" eyebrow and the menu-source note */
+@media (max-width: 1023px) {
+  .restaurant-layout.step-2 .reservation-intro p,
+  .preorder-step > .menu-heading .menu-eyebrow,
+  .preorder-step > .menu-source-note { display: none; }
+}

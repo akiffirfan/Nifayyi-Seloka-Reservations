@@ -57,7 +57,9 @@ export default function CategoryBar({ categories }: { categories: { name: string
   return <nav ref={bar} className="category-bar" aria-label="Menu categories">
     <div className="category-tabs">
       {categories.map(({ name, id }) => <button key={id} ref={element => { tabs.current[id] = element; }} type="button"
-        className={id === active ? 'category-tab active' : 'category-tab'} aria-current={id === active ? 'true' : undefined} onClick={() => go(id)}>{name}</button>)}
+        className={id === active ? 'category-tab active' : 'category-tab'} aria-current={id === active ? 'true' : undefined} onClick={() => go(id)}
+        // FE-105: keyboard focus on a tab also scrolls the page so the tab clears the bottom order bar (WCAG 2.4.11)
+        onFocus={event => { if (event.currentTarget.matches(':focus-visible')) event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}>{name}</button>)}
     </div>
     <button type="button" className="category-more" aria-expanded={open} aria-label="Show all categories" onClick={() => setOpen(value => !value)}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>

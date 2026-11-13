@@ -4,11 +4,11 @@ Updated: 11 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-12 Nov 2026 (session 3) closed. FE-066 to FE-078 are on master. FE-079 to FE-102 are done but **not committed**: dish pop-up and basket now follow Odaring (plain tap-to-select option rows, add-on - n +, one description at the top, "from RM" prices, tap a basket line to edit with Update, per-item "Note to restaurant" sent as items[].note), plus notes box, visit strip, search icon and required-field tweaks. Per-item counters and tabs were tried and dropped. Evidence: [frontend.md](frontend.md). Checks: tsc, build, 38 tests, scripted browser runs at 390/1440; no real phone or screen reader.
+13 Nov 2026 (session 4). Draft-1 shipped (tag draft-1-2026-11-13). QA-009 findings fixed as FE-103 to FE-108 on fix/qa-009-layout-and-pricing and merged to master locally (not pushed; pushing master may deploy on Vercel). Includes Odaring-style sticky menu panel with search icon. Backend decided: Supabase + Vercel; plan in tmp/overnight-2026-11-13/06-backend-plan-supabase.md. Evidence: [frontend.md](frontend.md), [qa-review.md](qa-review.md).
 
 ## Next assignment
 
-Review and commit FE-079 to FE-102. Confirm the backend will store items[].note. Then: hot/cold split decision (FE-083; Odaring keeps Kafe drinks combined), real-phone test, open restaurant questions in PRODUCT.md, and backend planning from a Zeoniq menu/modifier CSV (no customer data).
+Ask the user to push master. Then raise: SET JIMAT WESTERN price/hide, Seloka menus (Meru sheet, Station 18 source), hot/cold split. Then Supabase iteration 1 (project, tables, one server-repriced booking) once the user provides Supabase/Vercel access.
 
 ## CO-037 to CO-047 - 11 November 2026 evidence
 

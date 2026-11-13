@@ -20,6 +20,16 @@ Not yet verified: final equipment UI, email-removal layout, latest rice/gelato/m
 
 Next review acceptance: two outlet menus remain isolated; cards only open popup; hidden recommendation cards stay absent; required and nested choices cannot bypass validation; per-variant quantities/prices correct; optional AV adds exactly RM150 once and toggles out cleanly; name/phone only; notes auto-grow; drafts persist during editing; expanded summary and AM/PM retained; no false submission success; full photo popup remains natural-height contain. Review actual diff/current source before extending historical statuses.
 
+## QA-009 - overnight report-only checks, 13 Nov 2026 (session 4)
+
+Run by primary-agent-delegated subagents at the user's request, report only: no source edits or commits. Not an independent human review. Reports in tmp/overnight-2026-11-13 (01-06). Build used: master 6a37da3 (tag draft-1-2026-11-13).
+- Code review: tsc clean, 38 tests pass. Medium: dish pop-up shows RM 0.00 / "Add for RM 0.00" before a required choice (Preorder.tsx:47,:103,:112; card uses fromPriceSen). Low: Update removes the old line before adding the new one (can lose it); no quantity cap; fromPriceSen ignores nested required choices (no current item affected). Note key encoding proven safe.
+- Security: npm audit 0; no XSS sinks, storage or tracked secrets. High once backend exists: server must reprice (request.ts sends client totals). Medium: no vercel.json security headers/CSP; length limits browser-only.
+- Accessibility (automated axe + keyboard, desktop keyboard only, no screen reader): flow completes by keyboard, dialog focus OK. Medium: phone order bar hides focused element (20/250 Tab stops). Low: totals not announced, duplicate "Your preorder" label, 43px link, vague time error.
+- Viewport sweep (36 flows, 9 widths, Chrome+Edge): no horizontal scroll, all flows complete. High: below 1024 no dishes on step 2 first screen. Fail at 768: order bar squashed ("No d...") - primary agent confirmed from screenshot. 320: subtotal cut off. Body lacks background (white bands). 12px "168 items". Review placeholder uses "e.g." (DESIGN.md disallows).
+- Menu data: Kafe 142/142, Theater 183/183 match sources; Seloka outlets have no menu; SET JIMAT WESTERN (2 pax) available but unpriced; data README points to old Theater folder name; 430/1108 option images null.
+Not checked: real phone, real screen reader, Safari.
+
 ## Historical record — superseded where inconsistent
 
 
