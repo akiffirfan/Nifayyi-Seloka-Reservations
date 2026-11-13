@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, ShoppingBag } from 'lucide-react';
+import { Search, ShoppingBag, X } from 'lucide-react';
 import { basketLines, getMenu, money, fromPriceSen } from './menu';
 import type { Basket, MenuItem } from './menu';
 import CategoryBar from './CategoryBar';
@@ -8,10 +8,16 @@ import { evaluateChoices, initialChoices } from './options';
 import type { Choices } from './options';
 import { getPhotoStyle } from './photo-framing';
 
-export default function Preorder({ outlet, outletName, basket, onQuantity }: {
+export default function Preorder({ outlet, outletName, basket, onQuantity, onReplace }: {
   outlet: string; outletName: string; basket: Basket; onQuantity: (item: MenuItem, delta: number, choices?: Choices, note?: string) => void;
+  // FE-104: Update swaps a basket line in one step, so a rejected new line never deletes the old one
+  onReplace: (item: MenuItem, from: { choices: Choices; quantity: number; note: string }, to: { choices: Choices; quantity: number; note: string }) => void;
 }) {
   const [search, setSearch] = useState('');
+  // FE-106 (Odaring): search lives in the sticky menu header; the icon opens it, X clears and closes it
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (searchOpen) searchInput.current?.focus(); }, [searchOpen]);
   const [detail, setDetail] = useState<MenuItem | null>(null);
   const [choices, setChoices] = useState<Choices>({});
   const [draftQuantity, setDraftQuantity] = useState(1);
@@ -45,6 +51,8 @@ export default function Preorder({ outlet, outletName, basket, onQuantity }: {
   const evaluated = plates[0] ?? evaluateChoices(detail?.groups ?? [], choices);
   const plateErrors = [...new Set(plates.flatMap(plate => plate.errors))];
   const plateTotalSen = plates.reduce((sum, plate) => sum + (detail?.priceSen ?? 0) + plate.priceSen, 0);
+  // FE-103: until required choices are made, show the same "from" price as the menu card instead of RM 0.00
+  const fromSen = detail && plateErrors.length ? fromPriceSen(detail) : null;
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!detail) return;
@@ -68,12 +76,18 @@ export default function Preorder({ outlet, outletName, basket, onQuantity }: {
     </div>;
   }
   return <div className="preorder-step">
-    <div className="menu-heading"><div><p className="menu-eyebrow">A meal worth sharing</p><h2>À la carte menu</h2></div><a className="menu-basket-link" href="#preorder-basket"><ShoppingBag size={16} strokeWidth={1.8} aria-hidden="true" />Your preorder<span className="basket-count" aria-label={`${count} ${count === 1 ? 'item' : 'items'}`}>{count}</span></a></div>
+    <div className="menu-heading" id="menu-start"><div><p className="menu-eyebrow">A meal worth sharing</p><h2>À la carte menu</h2></div><a className="menu-basket-link" href="#preorder-basket"><ShoppingBag size={16} strokeWidth={1.8} aria-hidden="true" />Your preorder<span className="basket-count" aria-label={`${count} ${count === 1 ? 'item' : 'items'}`}>{count}</span></a></div>
     <p className="menu-source-note">Menu for {outletName}. Choices and prices follow the outlet’s menu snapshot and are subject to restaurant confirmation.</p>
-    <div className="menu-filters">
-      <div className="field"><label htmlFor="menu-search">Find a dish or drink</label><div className="search-box"><Search className="search-icon" size={18} strokeWidth={1.8} aria-hidden="true" /><input id="menu-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search the menu…" /></div></div>
+    {/* FE-106 (Odaring): one sticky panel = outlet name + search icon, then the category tabs */}
+    <div className="menu-sticky" id="menu-top">
+      <div className="menu-sticky-head">
+        {searchOpen
+          ? <div className="search-box menu-sticky-search"><Search className="search-icon" size={18} strokeWidth={1.8} aria-hidden="true" /><input ref={searchInput} id="menu-search" type="search" aria-label="Search the menu" value={search} onChange={event => setSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { setSearch(''); setSearchOpen(false); } }} placeholder="Search the menu…" /></div>
+          : <p className="menu-sticky-title">{outletName}</p>}
+        <button type="button" className="menu-sticky-icon" aria-label={searchOpen ? 'Close search' : 'Search the menu'} aria-expanded={searchOpen} aria-controls={searchOpen ? 'menu-search' : undefined} onClick={() => { if (searchOpen) setSearch(''); setSearchOpen(open => !open); }}>{searchOpen ? <X size={20} strokeWidth={1.8} aria-hidden="true" /> : <Search size={20} strokeWidth={1.8} aria-hidden="true" />}</button>
+      </div>
+      <CategoryBar categories={groups.map((group, index) => ({ name: group.name, id: `menu-group-${index}` }))} />
     </div>
-    <CategoryBar categories={groups.map((group, index) => ({ name: group.name, id: `menu-group-${index}` }))} />
     <div className="menu-results-heading"><span role="status">{visible.length} items</span></div>
     {groups.map((group, index) => <section className="menu-category-section" key={group.name} aria-labelledby={group.name === 'CHEF RECOMMENDATION' ? undefined : `menu-group-${index}`}>
     {group.name !== 'CHEF RECOMMENDATION' && <h3 className="menu-category-title" id={`menu-group-${index}`}>{group.name}</h3>}
@@ -89,8 +103,9 @@ export default function Preorder({ outlet, outletName, basket, onQuantity }: {
       </div>
     </article>)}</div>
     </section>)}
-    {!visible.length && <div className="menu-no-results"><h3>No dishes found</h3><p>Try another search.</p><button className="strip-edit" type="button" onClick={() => { setSearch(''); }}>Show all items</button></div>}
-    <section id="preorder-basket" className="preorder-basket" aria-labelledby="basket-heading"><div className="menu-heading"><h2 id="basket-heading">Your preorder</h2><div className="basket-heading-actions"><span role="status">{count} {count === 1 ? 'item' : 'items'}</span><button type="button" className="back-to-menu-top" onClick={() => { const top = document.getElementById('menu-search'); top?.focus({ preventScroll: true }); top?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>Back to top <span aria-hidden="true">↑</span></button></div></div>
+    {!visible.length && <div className="menu-no-results"><h3>No dishes found</h3><p>Try another search.</p><button className="strip-edit" type="button" onClick={() => { setSearch(''); setSearchOpen(false); }}>Show all items</button></div>}
+    <section id="preorder-basket" className="preorder-basket" aria-labelledby="basket-heading"><div className="menu-heading"><h2 id="basket-heading">Your preorder</h2><div className="basket-heading-actions"><span role="status">{count} {count === 1 ? 'item' : 'items'}</span><button type="button" className="back-to-menu-top" onClick={() => { // FE-107: scroll to the (non-sticky) menu heading; the sticky panel itself always counts as "in view"
+ document.getElementById('menu-top')?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }); document.getElementById('menu-start')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>Back to top <span aria-hidden="true">↑</span></button></div></div>
       {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, note: lineNote, quantity, unitPriceSen, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{summary.map((text, index) => <li key={index}>{text}</li>)}</ul>}{lineNote && <p className="line-note">Note: {lineNote}</p>}<small>{money(unitPriceSen)} each</small></div>{controls(item, selectedChoices, quantity, lineNote)}<strong>{money(totalSen)}</strong></li>)}</ul> : <p>Choose something delicious. Your selected dishes will appear here.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div>
     </section>
@@ -100,7 +115,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity }: {
         {detail.image && <img className="dish-detail-photo" src={detail.image} alt={detail.name} />}
         <div className="dish-detail-content">
           {detail.category !== 'CHEF RECOMMENDATION' && <p className="menu-eyebrow">{detail.category}</p>}
-          <div className="dish-detail-heading"><h2 id="dish-detail-name">{detail.name}</h2><strong>{detail.priceSen === null ? 'Price to be confirmed' : money(detail.priceSen + evaluated.priceSen)}</strong></div>
+          <div className="dish-detail-heading"><h2 id="dish-detail-name">{detail.name}</h2><strong>{detail.priceSen === null ? 'Price to be confirmed' : fromSen !== null ? `from ${money(fromSen)}` : money(detail.priceSen + evaluated.priceSen)}</strong></div>
           {detailDescription && <p className="dish-detail-description">{detailDescription}</p>}
           
           {detail.verified && <OptionGroups groups={detail.groups} choices={choices} onChange={setChoices} />}
@@ -109,7 +124,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity }: {
           <div className="dish-add-footer">
             <div className="dish-detail-order"><span>Quantity</span><div className="quantity-control"><button type="button" aria-label="Decrease dish quantity" disabled={draftQuantity <= 1} onClick={() => changeQuantityDraft(-1)}>−</button><span>{draftQuantity}</span><button type="button" aria-label="Increase dish quantity" onClick={() => changeQuantityDraft(1)}>+</button></div></div>
             
-            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className="primary-button" onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { errorRef.current?.focus(); errorRef.current?.scrollIntoView({ block: 'center' }); }); return; } if (splitFrom) onQuantity(detail, -splitFrom.quantity, splitFrom.choices, splitFrom.note); onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
+            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className="primary-button" onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { errorRef.current?.focus(); errorRef.current?.scrollIntoView({ block: 'center' }); }); return; } if (splitFrom) onReplace(detail, splitFrom, { choices, quantity: draftQuantity, note }); else onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
           </div>
         </div>
       </>}

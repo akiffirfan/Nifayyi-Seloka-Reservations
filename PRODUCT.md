@@ -40,7 +40,7 @@ Submission is disabled without a real backend endpoint. No reference/success is 
 
 142 Kafe and 183 Theater source records/photos imported; 324 of 325 Odaring mappings verified; SET JIMAT WESTERN (2 pax) blocked. No Seloka menu data imported yet. Snapshot data does not auto-sync; nfy-hub/Zeoniq integration not yet available. See customer-view/src/data/README.md.
 
-PostgreSQL is selected. Backend framework, hosting, schema and credentials remain undecided. Prices, charges, availability and request contents must be validated/recalculated on a trusted server.
+PostgreSQL is selected. Backend: Supabase (Postgres, staff Auth, Row Level Security); the frontend is hosted on Vercel (user, 13 Nov 2026). Schema, server logic placement and credentials are not yet built; draft plan in tmp/overnight-2026-11-13/06-backend-plan-supabase.md. Prices, charges, availability and request contents must be validated/recalculated on a trusted server.
 
 ## Next milestone / unresolved
 
