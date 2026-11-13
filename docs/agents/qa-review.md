@@ -30,6 +30,10 @@ Run by primary-agent-delegated subagents at the user's request, report only: no 
 - Menu data: Kafe 142/142, Theater 183/183 match sources; Seloka outlets have no menu; SET JIMAT WESTERN (2 pax) available but unpriced; data README points to old Theater folder name; 430/1108 option images null.
 Not checked: real phone, real screen reader, Safari.
 
+## QA-010 - final check of master bcc34e9, 13 Nov 2026 (session 4)
+
+Subagent, verify only (tmp/overnight-2026-11-13/09-final-check.md). 20 flows (Chrome+Edge x 320/390/768/1024/1440 x Theater/Kafe) all reached Review; basket edit via Update kept totals; no horizontal scroll or page errors. Sticky panel stays at top (101px), search filters and closes (X/Escape), category jump lands below panel. Back to top lands #menu-start at 0px in 20/20. Pop-up from/exact price correct (exact price checked on Theater only). Keyboard 390: 0 fully hidden, 2 partly hidden dish photo buttons under the order bar; none under the panel. axe 0 violations at 390/1440. Open: one console 404 at 320 Theater (URL unknown). Not checked: real phone, Safari, screen reader.
+
 ## Historical record — superseded where inconsistent
 
 
