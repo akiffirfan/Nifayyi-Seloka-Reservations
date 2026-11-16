@@ -4,7 +4,7 @@
   "installCommand": "cd .. && npm ci",
   "buildCommand": "cd .. && npm run build:staff",
   "outputDirectory": "dist",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../src ../assets ../package.json ../package-lock.json ../tsconfig.json ../vite.staff.config.ts",
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ../src ../assets ../package.json ../package-lock.json ../tsconfig.json ../vite.staff.config.ts",
   "headers": [
     {
       "source": "/(.*)",
