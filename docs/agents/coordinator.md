@@ -8,7 +8,7 @@ Updated: 16 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Next assignment
 
-User creates the staff Vercel project (README steps) and enables Deployment Protection; check its link and headers. User shows the staff prototype and BACKEND.md section 9 questions to the supervisor/company and records answers (Q1, Q7, Q9, Q21, Q23, FE-113 assumptions, attendance system for Q10). Then BACKEND.md step 0 (Supabase setup, pooler test).
+Staff Vercel project is set up (FE-115: production off, preview-only behind Vercel login); confirm a preview link asks for login. User shows the staff prototype and BACKEND.md section 9 questions to the supervisor/company and records answers (Q1, Q7, Q9, Q21, Q23, FE-113 assumptions, attendance system for Q10). Then BACKEND.md step 0 (Supabase setup, pooler test).
 
 ## Session 6 - 16 November 2026
 
