@@ -4,11 +4,16 @@ Updated: 11 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-13 Nov 2026 (session 4) closed. Draft-1 tagged (draft-1-2026-11-13). QA-009 findings fixed as FE-103 to FE-108 (incl. Odaring-style sticky menu panel with search, Back to top fix, shorter step 2 header below 1024px), merged and pushed to master (bcc34e9). Final check QA-010 passed (20 flows, axe 0); minor: 2 partly hidden focus stops, one unexplained 404 at 320. Backend decided: Supabase, Vercel later; plan in tmp/overnight-2026-11-13/06-backend-plan-supabase.md. Evidence: [frontend.md](frontend.md), [qa-review.md](qa-review.md).
+13 Nov 2026 (session 5) closed. Branch feat/zeoniq-codes-and-seloka-menu, **uncommitted**: FE-110 (theme tick icons in dish pop-up) and FE-109 (Zeoniq codes on all dishes, SET JIMAT free-drink sets, Seloka Meru/Station 18 menu data via tools/import-zeoniq.py; no Seloka view yet). tsc, build, 38 tests pass; not browser-checked. Company decisions recorded in PRODUCT.md (Vercel/Zeoniq link at go-live, preorder only, standalone build). Open questions for the company: tmp/zeoniq-import-report.txt and [frontend.md](frontend.md) FE-109.
 
 ## Next assignment
 
-User decisions (13 Nov 2026): no change to date/guests width (heights already match at 54px); SET JIMAT WESTERN, Seloka menus and hot/cold split wait for the Zeoniq data. Next: Supabase iteration 1 (project, tables, one server-repriced booking) once the user provides Supabase access, or menu import when the Zeoniq data arrives.
+User is creating Vercel and Supabase accounts. Next session: user browser-checks Warung Kafe (SET JIMAT, ticks), then commit and merge on approval; then a Vercel preview link for the supervisor (option A), then Supabase iteration 1 (tables, one server-repriced preorder). Seloka view waits for branding/photos (user decision).
+
+## Session 6 - 16 November 2026
+
+CO-048 done: Vercel preview project created by the user (Hobby, root `customer-view`, deploys master). First deploy 404'd at `/` because the output is `dist/nifayyi`, not `dist`; user set Output Directory override. Redeploy not yet confirmed live (last check: `/` 404).
+CO-049 done: user allowed backend skills (AGENTS.md). Installed supabase/agent-skills (MIT, commit c9be0e9, 2 Oct 2026): `supabase` 0.1.2 and `supabase-postgres-best-practices` 1.1.1, project-only at .claude/skills (gitignored), licence beside them. Files reviewed first: Markdown only, no scripts. Trail of Bits audit skills deferred until a backend exists; built-in /security-review covers changed-code review.
 
 ## CO-037 to CO-047 - 11 November 2026 evidence
 

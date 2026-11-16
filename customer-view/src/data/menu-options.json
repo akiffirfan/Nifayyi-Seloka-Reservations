@@ -1,8 +1,4 @@
 {
-  "nifayyi-warung-1": {
-    "verified": false,
-    "groups": []
-  },
   "nifayyi-warung-2": {
     "verified": true,
     "sourceCode": "KJDS02",
@@ -16188,5 +16184,213 @@
     "sourceName": "GELATO PINEAPPLE SORBET",
     "priceSen": 1190,
     "groups": []
+  },
+  "nifayyi-warung-kjds01": {
+    "verified": true,
+    "sourceCode": "KJDS01",
+    "sourceName": "SET JIMAT WESTERN (free drink)",
+    "priceSen": 0,
+    "groups": [
+      {
+        "title": "FOOD",
+        "minimum": 1,
+        "maximum": 1,
+        "options": [
+          {
+            "code": "WT01",
+            "name": "GRILL CHICKEN CHOP",
+            "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw, cheese pasta salad (SERVED COLD) & straight cut french fries.",
+            "priceSen": 2790,
+            "available": true,
+            "units": 1,
+            "maximum": 1,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "WT17",
+            "name": "CHARCOAL GRILL CHICKEN CHOP RICE",
+            "description": "Nifayyi Signature charcoal grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw and Jasmine fragrant rice.",
+            "priceSen": 2490,
+            "available": true,
+            "units": 1,
+            "maximum": 1,
+            "image": null,
+            "groups": []
+          }
+        ]
+      },
+      {
+        "title": "Beverage",
+        "minimum": 1,
+        "maximum": 1,
+        "options": [
+          {
+            "code": "BV05B",
+            "name": "NIFAYYI WHITE COFFEE (COLD)",
+            "description": "Ice cold signature white coffee with a creamy, sweet and aromatic coffee with a smooth texture",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 1,
+            "image": null,
+            "groups": [
+              {
+                "title": "SUGAR LEVEL",
+                "minimum": 0,
+                "maximum": 1,
+                "options": [
+                  {
+                    "code": "MDF13",
+                    "name": "LESS SUGAR",
+                    "description": "",
+                    "priceSen": 0,
+                    "available": true,
+                    "units": 1,
+                    "maximum": 1,
+                    "image": null,
+                    "groups": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BV08B",
+            "name": "NIFAYYI MILK TEA (COLD)",
+            "description": "Full-bodied tea with rich cream and remarkable hint of sugar which enhances the supreme taste of Malaysian Teh Ais .",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 1,
+            "image": null,
+            "groups": [
+              {
+                "title": "SUGAR LEVEL",
+                "minimum": 0,
+                "maximum": 1,
+                "options": [
+                  {
+                    "code": "MDF13",
+                    "name": "LESS SUGAR",
+                    "description": "",
+                    "priceSen": 0,
+                    "available": true,
+                    "units": 1,
+                    "maximum": 1,
+                    "image": null,
+                    "groups": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "nifayyi-warung-kjds01a": {
+    "verified": true,
+    "sourceCode": "KJDS01A",
+    "sourceName": "SET JIMAT LOKAL (free drink)",
+    "priceSen": 0,
+    "groups": [
+      {
+        "title": "SET JIMAT LOKAL (free drink)",
+        "minimum": 1,
+        "maximum": 1,
+        "options": [
+          {
+            "code": "MCO03",
+            "name": "SALTED EGG YOLK CHICKEN RICE",
+            "description": "Chicken fried coated in a sauce made from bright yellow salted egg yolks which are steam, mashed and cook in a special sauce serve together with rice and egg. It’s crunchy, juicy, and full of savory umami flavors.",
+            "priceSen": 1990,
+            "available": true,
+            "units": 1,
+            "maximum": 1,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "WT06",
+            "name": "CRISPY SWEET & SOUR CHICKEN CHOP RICE",
+            "description": "Crispy and tender deep fried boneless chicken meat serves with sweet and sour sauce, along with aromatic rice & sunny side up egg.",
+            "priceSen": 1790,
+            "available": true,
+            "units": 1,
+            "maximum": 1,
+            "image": null,
+            "groups": []
+          }
+        ]
+      },
+      {
+        "title": "SET JIMAT LOKAL (free drink)",
+        "minimum": 1,
+        "maximum": 1,
+        "options": [
+          {
+            "code": "BV05B",
+            "name": "NIFAYYI WHITE COFFEE (COLD)",
+            "description": "Ice cold signature white coffee with a creamy, sweet and aromatic coffee with a smooth texture",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 1,
+            "image": null,
+            "groups": [
+              {
+                "title": "SUGAR LEVEL",
+                "minimum": 0,
+                "maximum": 1,
+                "options": [
+                  {
+                    "code": "MDF13",
+                    "name": "LESS SUGAR",
+                    "description": "",
+                    "priceSen": 0,
+                    "available": true,
+                    "units": 1,
+                    "maximum": 1,
+                    "image": null,
+                    "groups": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BV08B",
+            "name": "NIFAYYI MILK TEA (COLD)",
+            "description": "Full-bodied tea with rich cream and remarkable hint of sugar which enhances the supreme taste of Malaysian Teh Ais .",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 1,
+            "image": null,
+            "groups": [
+              {
+                "title": "SUGAR LEVEL",
+                "minimum": 0,
+                "maximum": 1,
+                "options": [
+                  {
+                    "code": "MDF13",
+                    "name": "LESS SUGAR",
+                    "description": "",
+                    "priceSen": 0,
+                    "available": true,
+                    "units": 1,
+                    "maximum": 1,
+                    "image": null,
+                    "groups": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

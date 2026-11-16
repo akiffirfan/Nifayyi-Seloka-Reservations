@@ -2,6 +2,11 @@ import { groupPath, optionPath, setOption } from './options';
 import type { Choices, OptionGroup } from './options';
 import { money } from './menu';
 
+// Same line-drawn tick as the outlet cards on step 1 (selection-marker), so checks look the same everywhere.
+function Tick({ size = 12 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>;
+}
+
 // Option rows follow Odaring (FE-091/096): plain rows, tap to select; choices apply to the whole quantity.
 export default function OptionGroups({ groups, choices, onChange, prefix = '' }: {
   groups: OptionGroup[]; choices: Choices; onChange: (choices: Choices) => void; prefix?: string;
@@ -11,7 +16,7 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '' }:
     const count = group.options.reduce((sum, _, oi) => sum + (choices[optionPath(gp, oi)] || 0), 0);
     const optionsOn = group.options.filter((_, oi) => (choices[optionPath(gp, oi)] || 0) > 0).length;
     return <fieldset className="dish-option-group" key={gp}>
-      <legend><span>{group.title}</span><span className="option-requirement">{group.minimum ? 'Required' : 'Optional'}{count >= group.minimum && count > 0 ? ' ✓' : ''}</span></legend>
+      <legend><span>{group.title}</span>{(() => { const done = count >= group.minimum && count > 0; return <span className={`option-requirement${done ? ' is-done' : ''}`}>{done && <Tick size={10} />}{group.minimum ? 'Required' : 'Optional'}{done && <span className="visually-hidden"> (done)</span>}</span>; })()}</legend>
       {group.options.map((option, oi) => {
         const path = optionPath(gp, oi), quantity = choices[path] || 0;
         const single = group.maximum === 1;
@@ -29,7 +34,7 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '' }:
         const rowContent = <>
           {option.image && <img src={option.image} alt="" width="56" height="56" loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; }} />}
           <div className="dish-option-copy"><strong>{option.name}</strong>{(option.units ?? 1) > 1 && <small>× {option.units} included</small>}{!option.available && <small>Unavailable</small>}</div>
-          {(price || stepper || (!counted && quantity > 0)) && <div className="opt-side">{price && <span className="opt-price">{price}</span>}{stepper}{!counted && quantity > 0 && <span className="opt-check" aria-hidden="true">✓</span>}</div>}
+          {(price || stepper || (!counted && quantity > 0)) && <div className="opt-side">{price && <span className="opt-price">{price}</span>}{stepper}{!counted && quantity > 0 && <span className="opt-check" aria-hidden="true"><Tick /></span>}</div>}
         </>;
         return <div className={`dish-option${quantity ? ' selected' : ''}${option.available ? '' : ' unavailable'}`} key={path}>
           {counted

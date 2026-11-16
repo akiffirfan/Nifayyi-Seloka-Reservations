@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getMenu, changeQuantity, basketLines } from '../src/menu.ts';
+import { changeQuantity, basketLines } from '../src/menu.ts';
+import { getMenu } from '../src/nifayyi-menu.ts';
+import { getSelokaMenu } from '../src/seloka-menu.ts';
 import { initialChoices, evaluateChoices, setOption } from '../src/options.ts';
 
 test('Theater Dulang source includes fixed dishes and required glass quantity', () => {
@@ -52,8 +54,9 @@ test('required, maximum, inactive nested choices and add-on arithmetic are enfor
 });
 
 test('unmatched source item cannot bypass configuration verification', () => {
-  const item = getMenu('nifayyi-warung').find(item => !item.verified);
-  assert.equal(item.name, 'SET JIMAT WESTERN (2 pax)');
+  // FE-109: Station 18 sets whose Zeoniq choices are not captured stay unverified
+  const item = getSelokaMenu('seloka-station-18').find(item => !item.verified);
+  assert.equal(item.code, 'ADS01');
   assert.deepEqual(changeQuantity({}, item, 1), {});
 });
 

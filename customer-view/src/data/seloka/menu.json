@@ -1,0 +1,2336 @@
+{
+  "seloka-meru": [
+    {
+      "id": "seloka-meru-a1",
+      "code": "A1",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "NASI LEMAK AYAM CRISPY",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice served with whole-leg crispy fried chicken, homemade sambal, anchovies, roasted peanuts, egg, fresh cucumber, acar timun",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a8",
+      "code": "A8",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "NASI LEMAK AYAM CRISPY (CUT CHICKEN)",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice served with homemade sambal, anchovies, roasted peanuts, egg, fresh cucumber, acar timun",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s18",
+      "code": "S18",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "NEW SATAY SELOKA (AYAM) 6PCS",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s19",
+      "code": "S19",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "NEW SATAY SELOKA (DAGING TENDERLOIN) 6PCS",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s22",
+      "code": "S22",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "LONTONG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s0",
+      "code": "S0",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "NASI DAGANG IKAN TONGKOL",
+      "priceSen": null,
+      "available": true,
+      "description": "Nasi Dagang served with gulai fish and traditional Nasi Dagang condiments.",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a2",
+      "code": "A2",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "NASI LEMAK AYAM GEPREK",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice served with whole-leg ayam geprek, homemade sambal, anchovies, roasted peanuts,egg, fresh cucumber, acar timun & keropok ikan.",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-c1",
+      "code": "C1",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "2-pc RICE COMBO (nasi+sambal+coleslaw)",
+      "priceSen": null,
+      "available": true,
+      "description": "Two pieces of crispy fried chicken served with fragrant nasi lemak rice, homemade sambal & coleslaw.",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-c2",
+      "code": "C2",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "5-pc RICE COMBO (nasi+sambal+coleslaw)",
+      "priceSen": null,
+      "available": true,
+      "description": "Five pieces of crispy fried chicken served with fragrant nasi lemak rice, homemade sambal, and coleslaw.",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s23",
+      "code": "S23",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "BIHUN GORENG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s24",
+      "code": "S24",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "BIHUN GORENG AYAM CRISPY",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s35",
+      "code": "S35",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "ROTI BAKOR TELUR KAMPUNG GOYANG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s54",
+      "code": "S54",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "HAINAN CHICKEN RICE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s55",
+      "code": "S55",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "SALTED EGG CHICKEN RICE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s56",
+      "code": "S56",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "SWEET & SOUR CHICKEN RICE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s57",
+      "code": "S57",
+      "category": "SELOKA CHEF'S SPECIAL",
+      "name": "SELOKA SARAPAN BESAR",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a4",
+      "code": "A4",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK SAMBAL SOTONG",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice served with sambal sotong, homemade sambal, anchovies, roasted peanuts,egg, fresh cucumber, acar timun & keropok ikan.",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a5",
+      "code": "A5",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK DAGING DENDENG",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice served with daging dendeng, homemade sambal, anchovies, roasted peanuts,egg, fresh cucumber, acar timun & keropok ikan.",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a6",
+      "code": "A6",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK SAMBAL UDANG PETAI (4PCS)",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice served with sambal udang petai, homemade sambal, anchovies, roasted peanuts,egg, fresh cucumber, acar timun & keropok ikan.",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a0",
+      "code": "A0",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK CLASSIC",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice served with homemade sambal, anchovies, roasted peanuts,egg, fresh cucumber, acar timun & keropok ikan.",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a9",
+      "code": "A9",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK AYAM GEPUK (CUT CHICKEN)",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice served with ayam gepuk, homemade sambal, anchovies, roasted peanuts, egg, fresh cucumber & acar timun",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a10",
+      "code": "A10",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK CRISPY CHICKEN CHOP",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a12",
+      "code": "A12",
+      "category": "NASI LEMAK",
+      "name": "SIGNATURE NASI LEMAK GORENG BUNGA KANTAN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a13",
+      "code": "A13",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK GORENG BUNGA KANTAN CHICKEN CHOP",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a14",
+      "code": "A14",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK GORENG BUNGA KANTAN DENDENG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-a15",
+      "code": "A15",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK GORENG BUNGA KANTAN SAMBAL SOTONG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-b1",
+      "code": "B1",
+      "category": "FRIED CHICKEN",
+      "name": "1-pc CHICKEN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-b2",
+      "code": "B2",
+      "category": "FRIED CHICKEN",
+      "name": "2-pc CHICKEN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-b3",
+      "code": "B3",
+      "category": "FRIED CHICKEN",
+      "name": "3-pc CHICKEN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-b4",
+      "code": "B4",
+      "category": "FRIED CHICKEN",
+      "name": "5-pc CHICKEN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-b5",
+      "code": "B5",
+      "category": "FRIED CHICKEN",
+      "name": "CRISPY CHICKEN POPCORN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-b6",
+      "code": "B6",
+      "category": "FRIED CHICKEN",
+      "name": "2 PCS FRIED CHICKEN SET",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-b7",
+      "code": "B7",
+      "category": "FRIED CHICKEN",
+      "name": "FRIES",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s7",
+      "code": "S7",
+      "category": "FRIED CHICKEN",
+      "name": "1-PC CHICKEN WHOLELEG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s33",
+      "code": "S33",
+      "category": "HIDANGAN LOKAL",
+      "name": "2X TELUR KAMPUNG 1/2 MASAK",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s34",
+      "code": "S34",
+      "category": "HIDANGAN LOKAL",
+      "name": "ROTI BAKOR KAYA GULA MELAKA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s29",
+      "code": "S29",
+      "category": "HIDANGAN LOKAL",
+      "name": "NASI HIMPIT KUAH KACANG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s40",
+      "code": "S40",
+      "category": "HIDANGAN LOKAL",
+      "name": "CHAR KWAY TEOW",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s41",
+      "code": "S41",
+      "category": "HIDANGAN LOKAL",
+      "name": "SELOKA SIGNATURE CURRY MEE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s42",
+      "code": "S42",
+      "category": "HIDANGAN LOKAL",
+      "name": "PRAWN NOODLE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s43",
+      "code": "S43",
+      "category": "HIDANGAN LOKAL",
+      "name": "ASAM LAKSA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s44",
+      "code": "S44",
+      "category": "HIDANGAN LOKAL",
+      "name": "WAT TAN HOR",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s45",
+      "code": "S45",
+      "category": "HIDANGAN LOKAL",
+      "name": "WONTON NOODLE DRY",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s46",
+      "code": "S46",
+      "category": "HIDANGAN LOKAL",
+      "name": "ROTI BENGALI KAYA BUTTER TOAST",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s47",
+      "code": "S47",
+      "category": "HIDANGAN LOKAL",
+      "name": "ROTI BENGALI DAGING DENDENG & EGG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s48",
+      "code": "S48",
+      "category": "HIDANGAN LOKAL",
+      "name": "TOASTED ROTI BENGALI EGG MAYO & MELTED CHEESE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s49",
+      "code": "S49",
+      "category": "HIDANGAN LOKAL",
+      "name": "TRIO OF MANTOU",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s50",
+      "code": "S50",
+      "category": "HIDANGAN LOKAL",
+      "name": "DEEP FRIED MINI MANTOU",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s51",
+      "code": "S51",
+      "category": "HIDANGAN LOKAL",
+      "name": "DEEP FRIED WONTON (12 PCS)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s52",
+      "code": "S52",
+      "category": "HIDANGAN LOKAL",
+      "name": "DEEP FRIED MANTOU SALTED EGG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s8",
+      "code": "S8",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "RENDANG KERANG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s11",
+      "code": "S11",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "SAMBAL SOTONG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s12",
+      "code": "S12",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "GULAI IKAN TONGKOL",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s13",
+      "code": "S13",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "DAGING DENDENG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s14",
+      "code": "S14",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "SAMBAL UDANG PETAI (4PCS)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s4",
+      "code": "S4",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "TELUR MATA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s3",
+      "code": "S3",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "TELUR REBUS",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s5",
+      "code": "S5",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "SAMBAL NASI LEMAK",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s6",
+      "code": "S6",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "SAMBAL GEPREK",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s1",
+      "code": "S1",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "NASI PUTIH",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s2",
+      "code": "S2",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "NASI LEMAK",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s28",
+      "code": "S28",
+      "category": "MAKAN BERSAMA (ALA-CARTE)",
+      "name": "NASI DAGANG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-w3",
+      "code": "W3",
+      "category": "DESSERT",
+      "name": "AIYU JELLY LIMAU",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-w2",
+      "code": "W2",
+      "category": "DESSERT",
+      "name": "SAGO GULA MELAKA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-s53",
+      "code": "S53",
+      "category": "DESSERT",
+      "name": "BUBUR PULUT HITAM",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv1",
+      "code": "LV1",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "PINK ROSE COFFEE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv2",
+      "code": "LV2",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "SNOWY MILO DINO",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv3",
+      "code": "LV3",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "3 LAYERS PANDAN MILK TEA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv4",
+      "code": "LV4",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "3 LAYERS PANDAN COFFEE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv5",
+      "code": "LV5",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "TEH C SPECIAL",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv6",
+      "code": "LV6",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "KOPI C SPECIAL",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv8",
+      "code": "LV8",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "PINK ROSE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv11",
+      "code": "LV11",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "HONEY CHRYSANTHEMUM LEMON",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv13",
+      "code": "LV13",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "ROSSELLE LEMON",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv14",
+      "code": "LV14",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "BARLEY LEMON",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-lv15",
+      "code": "LV15",
+      "category": "SELOKA SPECIAL DRINKS",
+      "name": "PINK ROSE LEMON",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-k1",
+      "code": "K1",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI O (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-k2",
+      "code": "K2",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI O (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-k3",
+      "code": "K3",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-k4",
+      "code": "K4",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-k5",
+      "code": "K5",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI CINCAU",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t1",
+      "code": "T1",
+      "category": "TEA",
+      "name": "TEH O (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t2",
+      "code": "T2",
+      "category": "TEA",
+      "name": "TEH O (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t3",
+      "code": "T3",
+      "category": "TEA",
+      "name": "TEH O LIMAU (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t4",
+      "code": "T4",
+      "category": "TEA",
+      "name": "TEH O LIMAU (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t5",
+      "code": "T5",
+      "category": "TEA",
+      "name": "LEMON TEA (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t6",
+      "code": "T6",
+      "category": "TEA",
+      "name": "LEMON TEA (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t7",
+      "code": "T7",
+      "category": "TEA",
+      "name": "MILK TEA (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t8",
+      "code": "T8",
+      "category": "TEA",
+      "name": "MILK TEA (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t9",
+      "code": "T9",
+      "category": "TEA",
+      "name": "MILK TEA CINCAU",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y1",
+      "code": "Y1",
+      "category": "OTHER DRINKS",
+      "name": "SOYA MILK (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y2",
+      "code": "Y2",
+      "category": "OTHER DRINKS",
+      "name": "SOYA MILK (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y3",
+      "code": "Y3",
+      "category": "OTHER DRINKS",
+      "name": "HONEY LEMON (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y4",
+      "code": "Y4",
+      "category": "OTHER DRINKS",
+      "name": "HONEY LEMON (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y5",
+      "code": "Y5",
+      "category": "OTHER DRINKS",
+      "name": "MILO (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y6",
+      "code": "Y6",
+      "category": "OTHER DRINKS",
+      "name": "MILO (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y7",
+      "code": "Y7",
+      "category": "OTHER DRINKS",
+      "name": "RIBENA JUICE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-t10",
+      "code": "T10",
+      "category": "OTHER DRINKS",
+      "name": "LIMAU (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y8",
+      "code": "Y8",
+      "category": "OTHER DRINKS",
+      "name": "COLD WATER",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-y9",
+      "code": "Y9",
+      "category": "OTHER DRINKS",
+      "name": "HOT WATER",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-f1",
+      "code": "F1",
+      "category": "SOFT DRINKS",
+      "name": "A&W RB",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-f2",
+      "code": "F2",
+      "category": "SOFT DRINKS",
+      "name": "COCA COLA (slice of lemon)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-f3",
+      "code": "F3",
+      "category": "SOFT DRINKS",
+      "name": "100 PLUS",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-meru-f4",
+      "code": "F4",
+      "category": "SOFT DRINKS",
+      "name": "KICKAPOO",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    }
+  ],
+  "seloka-station-18": [
+    {
+      "id": "seloka-station-18-a0",
+      "code": "A0",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK CLASSIC",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-a1",
+      "code": "A1",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK AYAM CRISPY PREMIUM (WHOLE LEG CHICKEN)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-a2",
+      "code": "A2",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK AYAM GEPUK PREMIUM (WHOLE LEG CHICKEN)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-a3",
+      "code": "A3",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK AYAM GORENG BEREMPAH",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-a4",
+      "code": "A4",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK SAMBAL SOTONG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-a5",
+      "code": "A5",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK DAGING DENDENG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-a6",
+      "code": "A6",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK SAMBAL UDANG PETAI (4PCS)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-a7",
+      "code": "A7",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK AYAM CRISPY (CUT CHICKEN)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-a8",
+      "code": "A8",
+      "category": "NASI LEMAK",
+      "name": "NASI LEMAK AYAM GEPUK (CUT CHICKEN)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ads01",
+      "code": "ADS01",
+      "category": "OTHER",
+      "name": "Breakfast Set",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ads02",
+      "code": "ADS02",
+      "category": "OTHER",
+      "name": "Seloka Classic Nasi Lemak",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ads03",
+      "code": "ADS03",
+      "category": "OTHER",
+      "name": "Seloka Classic Noodles Fix",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ads04",
+      "code": "ADS04",
+      "category": "OTHER",
+      "name": "Seloka Rangup",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-b1",
+      "code": "B1",
+      "category": "FRIED CHICKEN",
+      "name": "1-pc CUT CHICKEN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-b2",
+      "code": "B2",
+      "category": "FRIED CHICKEN",
+      "name": "1-PC CHICKEN WHOLELEG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-b3",
+      "code": "B3",
+      "category": "FRIED CHICKEN",
+      "name": "2-pc CHICKEN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-b4",
+      "code": "B4",
+      "category": "FRIED CHICKEN",
+      "name": "5-pc CHICKEN",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-c01",
+      "code": "C01",
+      "category": "OTHER",
+      "name": "1-pc Crispy Chicken",
+      "priceSen": null,
+      "available": true,
+      "description": "Crispy fried chicken.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-c02",
+      "code": "C02",
+      "category": "OTHER",
+      "name": "Ayam Berempah",
+      "priceSen": null,
+      "available": true,
+      "description": "Fried chicken marinated with aromatic spices.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-c03",
+      "code": "C03",
+      "category": "OTHER",
+      "name": "Salted Egg Chicken",
+      "priceSen": null,
+      "available": true,
+      "description": "Chicken cooked in creamy salted egg sauce.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-c04",
+      "code": "C04",
+      "category": "OTHER",
+      "name": "Ayam Masak Merah",
+      "priceSen": null,
+      "available": true,
+      "description": "Chicken cooked in a mildly spicy tomato-based sauce.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-c05",
+      "code": "C05",
+      "category": "OTHER",
+      "name": "Ayam Masak Kunyit",
+      "priceSen": null,
+      "available": true,
+      "description": "Chicken cooked with turmeric and spices.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-c06",
+      "code": "C06",
+      "category": "OTHER",
+      "name": "Ayam Masak Kicap",
+      "priceSen": null,
+      "available": true,
+      "description": "Chicken cooked in savoury soy sauce.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-c1",
+      "code": "C1",
+      "category": "FRIED CHICKEN",
+      "name": "2-pc RICE COMBO (nasi+sambal+coleslaw)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-c2",
+      "code": "C2",
+      "category": "FRIED CHICKEN",
+      "name": "5-pc RICE COMBO (nasi+sambal+coleslaw)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-cf01",
+      "code": "CF01",
+      "category": "OTHER",
+      "name": "White Coffee (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "Iced local-style white coffee.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-d01",
+      "code": "D01",
+      "category": "OTHER",
+      "name": "Aiyu Jelly Limau",
+      "priceSen": null,
+      "available": true,
+      "description": "Aiyu jelly served with lime.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-d02",
+      "code": "D02",
+      "category": "OTHER",
+      "name": "Sago Gula Melaka",
+      "priceSen": null,
+      "available": true,
+      "description": "Sago served with coconut milk and palm sugar.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-e01",
+      "code": "E01",
+      "category": "OTHER",
+      "name": "Telur Rebus",
+      "priceSen": null,
+      "available": true,
+      "description": "Boiled egg.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-e02",
+      "code": "E02",
+      "category": "OTHER",
+      "name": "Telur Mata",
+      "priceSen": null,
+      "available": true,
+      "description": "Fried egg.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-f01",
+      "code": "F01",
+      "category": "OTHER",
+      "name": "Gulai Ikan Tongkol",
+      "priceSen": null,
+      "available": true,
+      "description": "Tuna cooked in traditional spiced gravy.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-f02",
+      "code": "F02",
+      "category": "OTHER",
+      "name": "Ikan Goreng",
+      "priceSen": null,
+      "available": true,
+      "description": "Fried fish.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-f03",
+      "code": "F03",
+      "category": "OTHER",
+      "name": "Kari Asam Ikan Nyok-Nyok",
+      "priceSen": null,
+      "available": true,
+      "description": "Fish cooked in tangy curry gravy.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-f04",
+      "code": "F04",
+      "category": "OTHER",
+      "name": "Yong Tau Foo",
+      "priceSen": null,
+      "available": true,
+      "description": "Stuffed vegetables and tofu.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-f1",
+      "code": "F1",
+      "category": "OTHER DRINKS",
+      "name": "A&W RB",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-f2",
+      "code": "F2",
+      "category": "OTHER DRINKS",
+      "name": "COCA COLA (slice of lemon)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl1",
+      "code": "HL1",
+      "category": "OTHER",
+      "name": "NASI DAGANG IKAN TONGKOL",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl10",
+      "code": "HL10",
+      "category": "OTHER",
+      "name": "ROTI BAKOR TELUR KAMPUNG GOYANG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl13",
+      "code": "HL13",
+      "category": "OTHER",
+      "name": "NEW MIX SATAY SELOKA (AYAM & DAGING) 12PCS",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl2",
+      "code": "HL2",
+      "category": "OTHER",
+      "name": "BIHUN GORENG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl3",
+      "code": "HL3",
+      "category": "OTHER",
+      "name": "BIHUN GORENG AYAM CRISPY",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl4",
+      "code": "HL4",
+      "category": "OTHER",
+      "name": "LONTONG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl5",
+      "code": "HL5",
+      "category": "OTHER",
+      "name": "MEE KARI SELOKA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl6",
+      "code": "HL6",
+      "category": "OTHER",
+      "name": "WANTAN MEE",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl7",
+      "code": "HL7",
+      "category": "OTHER",
+      "name": "NASI HIMPIT KUAH KACANG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl8",
+      "code": "HL8",
+      "category": "OTHER",
+      "name": "2X TELUR KAMPUNG 1/2 MASAK",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-hl9",
+      "code": "HL9",
+      "category": "OTHER",
+      "name": "ROTI BAKOR KAYA GULA MELAKA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht01",
+      "code": "HT01",
+      "category": "OTHER",
+      "name": "Peach Tea (Hot)",
+      "priceSen": null,
+      "available": true,
+      "description": "Hot peach-flavoured tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht02",
+      "code": "HT02",
+      "category": "OTHER",
+      "name": "Peach Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "Iced peach-flavoured tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht03",
+      "code": "HT03",
+      "category": "OTHER",
+      "name": "Jasmine Green Tea (Hot)",
+      "priceSen": null,
+      "available": true,
+      "description": "Hot jasmine green tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht04",
+      "code": "HT04",
+      "category": "OTHER",
+      "name": "Jasmine Green Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "Iced jasmine green tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht05",
+      "code": "HT05",
+      "category": "OTHER",
+      "name": "Chamomile Tea (Hot)",
+      "priceSen": null,
+      "available": true,
+      "description": "Hot chamomile tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht06",
+      "code": "HT06",
+      "category": "OTHER",
+      "name": "Chamomile Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "Iced chamomile tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht07",
+      "code": "HT07",
+      "category": "OTHER",
+      "name": "Mint Tea (Hot)",
+      "priceSen": null,
+      "available": true,
+      "description": "Hot mint tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht08",
+      "code": "HT08",
+      "category": "OTHER",
+      "name": "Mint Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "Iced mint tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht1",
+      "code": "HT1",
+      "category": "OTHER",
+      "name": "Peach Tea (Hot)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht2",
+      "code": "HT2",
+      "category": "OTHER",
+      "name": "Peach Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht3",
+      "code": "HT3",
+      "category": "OTHER",
+      "name": "Jasmine Green Tea (Hot)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht4",
+      "code": "HT4",
+      "category": "OTHER",
+      "name": "Jasmine Green Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht5",
+      "code": "HT5",
+      "category": "OTHER",
+      "name": "Chamomile Tea (Hot)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht6",
+      "code": "HT6",
+      "category": "OTHER",
+      "name": "Chamomile Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht7",
+      "code": "HT7",
+      "category": "OTHER",
+      "name": "Mint Tea (Hot)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-ht8",
+      "code": "HT8",
+      "category": "OTHER",
+      "name": "Mint Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-k1",
+      "code": "K1",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI O (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-k2",
+      "code": "K2",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI O (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-k3",
+      "code": "K3",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-k4",
+      "code": "K4",
+      "category": "IPOH WHITE COFFEE",
+      "name": "KOPI (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-l01",
+      "code": "L01",
+      "category": "OTHER",
+      "name": "Lontong",
+      "priceSen": null,
+      "available": true,
+      "description": "Rice cakes served with vegetables in coconut gravy.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-l02",
+      "code": "L02",
+      "category": "OTHER",
+      "name": "Nasi Himpit Kuah Kacang",
+      "priceSen": null,
+      "available": true,
+      "description": "Rice cakes served with peanut sauce.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb1",
+      "code": "MB1",
+      "category": "OTHER",
+      "name": "AYAM BEREMPAH",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb10",
+      "code": "MB10",
+      "category": "OTHER",
+      "name": "TELUR MATA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb11",
+      "code": "MB11",
+      "category": "OTHER",
+      "name": "SAMBAL NASI LEMAK",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb12",
+      "code": "MB12",
+      "category": "OTHER",
+      "name": "SAMBAL GEPREK",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb13",
+      "code": "MB13",
+      "category": "OTHER",
+      "name": "RENDANG KERANG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb2",
+      "code": "MB2",
+      "category": "OTHER",
+      "name": "SAMBAL SOTONG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb3",
+      "code": "MB3",
+      "category": "OTHER",
+      "name": "GULAI IKAN TONGKOL",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb4",
+      "code": "MB4",
+      "category": "OTHER",
+      "name": "DAGING DENDENG",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb5",
+      "code": "MB5",
+      "category": "OTHER",
+      "name": "SAMBAL UDANG PETAI",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb6",
+      "code": "MB6",
+      "category": "OTHER",
+      "name": "NEW SATAY SELOKA (AYAM) 6PCS",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb7",
+      "code": "MB7",
+      "category": "OTHER",
+      "name": "NEW SATAY SELOKA (DAGING TENDERLOIN) 6PCS",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb8",
+      "code": "MB8",
+      "category": "OTHER",
+      "name": "NASI LEMAK",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-mb9",
+      "code": "MB9",
+      "category": "OTHER",
+      "name": "TELUR REBUS",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-o01",
+      "code": "O01",
+      "category": "OTHER",
+      "name": "Steamed Egg",
+      "priceSen": null,
+      "available": true,
+      "description": "Soft steamed egg.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-o02",
+      "code": "O02",
+      "category": "OTHER",
+      "name": "Chicken Soup",
+      "priceSen": null,
+      "available": true,
+      "description": "Light chicken soup.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-o03",
+      "code": "O03",
+      "category": "OTHER",
+      "name": "Coleslaw",
+      "priceSen": null,
+      "available": true,
+      "description": "Shredded vegetables in creamy dressing.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-o04",
+      "code": "O04",
+      "category": "OTHER",
+      "name": "Acar bunga kantan",
+      "priceSen": null,
+      "available": true,
+      "description": "Sweet, tangy and sour appetiser infused with kantan leaf",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-pd01",
+      "code": "PD01",
+      "category": "OTHER",
+      "name": "Sunquick Apple",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-pd02",
+      "code": "PD02",
+      "category": "OTHER",
+      "name": "Sunquick Orange",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-pd03",
+      "code": "PD03",
+      "category": "OTHER",
+      "name": "Sunquick Mixed Berry",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-pd04",
+      "code": "PD04",
+      "category": "OTHER",
+      "name": "Sunquick Manggo",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-r01",
+      "code": "R01",
+      "category": "OTHER",
+      "name": "Nasi Putih",
+      "priceSen": null,
+      "available": true,
+      "description": "Steamed white rice.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-r02",
+      "code": "R02",
+      "category": "OTHER",
+      "name": "Nasi Lemak",
+      "priceSen": null,
+      "available": true,
+      "description": "Fragrant coconut rice.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-s01",
+      "code": "S01",
+      "category": "OTHER",
+      "name": "Sambal Nasi Lemak",
+      "priceSen": null,
+      "available": true,
+      "description": "Traditional spicy nasi lemak sambal.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-s02",
+      "code": "S02",
+      "category": "OTHER",
+      "name": "Sambal Geprek",
+      "priceSen": null,
+      "available": true,
+      "description": "Spicy chilli sambal.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-s03",
+      "code": "S03",
+      "category": "OTHER",
+      "name": "Sambal Sotong",
+      "priceSen": null,
+      "available": true,
+      "description": "Squid cooked in spicy sambal.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-s04",
+      "code": "S04",
+      "category": "OTHER",
+      "name": "Rendang Kerang",
+      "priceSen": null,
+      "available": true,
+      "description": "Cockles cooked in rich rendang spices.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-s05",
+      "code": "S05",
+      "category": "OTHER",
+      "name": "Rendang Dendeng",
+      "priceSen": null,
+      "available": true,
+      "description": "Sliced beef cooked with rendang spices.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-sd01",
+      "code": "SD01",
+      "category": "OTHER",
+      "name": "A&W Root Beer",
+      "priceSen": null,
+      "available": true,
+      "description": "A&W Root Beer.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-sd02",
+      "code": "SD02",
+      "category": "OTHER",
+      "name": "Coca-Cola with Lemon Slice",
+      "priceSen": null,
+      "available": true,
+      "description": "Coca-Cola served with a lemon slice.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-sd03",
+      "code": "SD03",
+      "category": "OTHER",
+      "name": "Spritzer Mineral Water",
+      "priceSen": null,
+      "available": true,
+      "description": "Coca-Cola served with a lemon slice.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-sn01",
+      "code": "SN01",
+      "category": "OTHER",
+      "name": "1-pc Goreng Pisang Madu",
+      "priceSen": null,
+      "available": true,
+      "description": "Honey banana fritter, fried until golden.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-sn02",
+      "code": "SN02",
+      "category": "OTHER",
+      "name": "5-pcs Goreng Pisang Madu (Free 1)",
+      "priceSen": null,
+      "available": true,
+      "description": "Honey banana fritters, 5 pieces with 1 free.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-sn03",
+      "code": "SN03",
+      "category": "OTHER",
+      "name": "Cekodok Pisang x 10pcs",
+      "priceSen": null,
+      "available": true,
+      "description": "Traditional banana fritters.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-sn04",
+      "code": "SN04",
+      "category": "OTHER",
+      "name": "Keropok Lekor",
+      "priceSen": null,
+      "available": true,
+      "description": "Fried traditional fish crackers.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t01",
+      "code": "T01",
+      "category": "OTHER",
+      "name": "Teh O (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "Iced black tea.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t02",
+      "code": "T02",
+      "category": "OTHER",
+      "name": "Lemon Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "Iced tea with lemon.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t03",
+      "code": "T03",
+      "category": "OTHER",
+      "name": "Milk Tea (Cold)",
+      "priceSen": null,
+      "available": true,
+      "description": "Iced tea with milk.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t1",
+      "code": "T1",
+      "category": "TEA",
+      "name": "TEH O (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t2",
+      "code": "T2",
+      "category": "TEA",
+      "name": "TEH O (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t3",
+      "code": "T3",
+      "category": "TEA",
+      "name": "TEH O LIMAU (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t4",
+      "code": "T4",
+      "category": "TEA",
+      "name": "TEH O LIMAU (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t5",
+      "code": "T5",
+      "category": "TEA",
+      "name": "LEMON TEA (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t6",
+      "code": "T6",
+      "category": "TEA",
+      "name": "LEMON TEA (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t7",
+      "code": "T7",
+      "category": "TEA",
+      "name": "MILK TEA (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-t8",
+      "code": "T8",
+      "category": "TEA",
+      "name": "MILK TEA (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-v01",
+      "code": "V01",
+      "category": "OTHER",
+      "name": "Sayur Lodeh",
+      "priceSen": null,
+      "available": true,
+      "description": "Mixed vegetables cooked in coconut gravy.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-v02",
+      "code": "V02",
+      "category": "OTHER",
+      "name": "Bayam Masak Lemak Putih",
+      "priceSen": null,
+      "available": true,
+      "description": "Spinach cooked in creamy coconut milk gravy.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-v03",
+      "code": "V03",
+      "category": "OTHER",
+      "name": "Cabbage with Salted Fish",
+      "priceSen": null,
+      "available": true,
+      "description": "Stir-fried cabbage with salted fish.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-v04",
+      "code": "V04",
+      "category": "OTHER",
+      "name": "Salted Egg Green Beans",
+      "priceSen": null,
+      "available": true,
+      "description": "Green beans cooked with salted egg.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-v05",
+      "code": "V05",
+      "category": "OTHER",
+      "name": "Thai Sauce Fu Chuk Salad",
+      "priceSen": null,
+      "available": true,
+      "description": "Fu chuk served with Thai-style sauce.",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-w2",
+      "code": "W2",
+      "category": "DESSERT",
+      "name": "SAGO GULA MELAKA",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-w3",
+      "code": "W3",
+      "category": "DESSERT",
+      "name": "AIYU JELLY LIMAU",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-y1",
+      "code": "Y1",
+      "category": "OTHER DRINKS",
+      "name": "SOYA MILK (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-y2",
+      "code": "Y2",
+      "category": "OTHER DRINKS",
+      "name": "SOYA MILK (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-y3",
+      "code": "Y3",
+      "category": "OTHER DRINKS",
+      "name": "HONEY LEMON (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-y4",
+      "code": "Y4",
+      "category": "OTHER DRINKS",
+      "name": "HONEY LEMON (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-y5",
+      "code": "Y5",
+      "category": "OTHER DRINKS",
+      "name": "MILO (HOT)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-y6",
+      "code": "Y6",
+      "category": "OTHER DRINKS",
+      "name": "MILO DINO (COLD)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    },
+    {
+      "id": "seloka-station-18-y7",
+      "code": "Y7",
+      "category": "OTHER DRINKS",
+      "name": "Spritzer Mineral Water",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": null
+    }
+  ]
+}

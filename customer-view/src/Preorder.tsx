@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Search, ShoppingBag, X } from 'lucide-react';
-import { basketLines, getMenu, money, fromPriceSen } from './menu';
+import { basketLines, money, fromPriceSen, MENU_AS_OF } from './menu';
+import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
 import CategoryBar from './CategoryBar';
 import OptionGroups from './OptionGroups';
@@ -77,7 +78,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   }
   return <div className="preorder-step">
     <div className="menu-heading" id="menu-start"><div><p className="menu-eyebrow">A meal worth sharing</p><h2>À la carte menu</h2></div><a className="menu-basket-link" href="#preorder-basket"><ShoppingBag size={16} strokeWidth={1.8} aria-hidden="true" />Your preorder<span className="basket-count" aria-label={`${count} ${count === 1 ? 'item' : 'items'}`}>{count}</span></a></div>
-    <p className="menu-source-note">Menu for {outletName}. Choices and prices follow the outlet’s menu snapshot and are subject to restaurant confirmation.</p>
+    <p className="menu-source-note">Menu for {outletName}. Choices and prices follow the outlet’s menu as of {MENU_AS_OF} and are subject to restaurant confirmation.</p>
     {/* FE-106 (Odaring): one sticky panel = outlet name + search icon, then the category tabs */}
     <div className="menu-sticky" id="menu-top">
       <div className="menu-sticky-head">

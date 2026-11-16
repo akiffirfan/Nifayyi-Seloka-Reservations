@@ -1,17 +1,20 @@
-import data from './data/menu.json' with { type: 'json' };
-import configurations from './data/menu-options.json' with { type: 'json' };
+// Shared menu logic only. This file holds no menu data: each brand loads its own menus
+// (nifayyi-menu.ts, seloka-menu.ts) so one brand's site never ships the other brand's menu.
 import { evaluateChoices } from './options.ts';
 import type { Choices, OptionGroup } from './options.ts';
 
 export interface MenuItem {
-  id: string; category: string; name: string; description: string;
+  id: string; code?: string; category: string; name: string; description: string;
   priceSen: number | null; available: boolean; image: string | null;
   groups: OptionGroup[]; verified: boolean;
 }
 export type Basket = Record<string, number>;
-export function getMenu(outlet: string): MenuItem[] {
-  const items = outlet === 'nifayyi-warung' ? data['nifayyi-warung'] : outlet === 'warung-theater' ? data['theater-source'] : [];
-  const options = configurations as Record<string, { verified: boolean; priceSen?: number; groups: OptionGroup[] }>;
+// FE-109: the menu is a dated snapshot (Odaring + Zeoniq codes) until the company's live Zeoniq link is connected at go-live.
+export const MENU_AS_OF = '13 Nov 2026';
+export type MenuRecord = Omit<MenuItem, 'groups' | 'verified'>;
+export type MenuOptions = Record<string, { verified: boolean; priceSen?: number; groups: OptionGroup[] }>;
+// Joins a brand's menu records with its choice/price configurations.
+export function buildMenu(items: MenuRecord[], options: MenuOptions): MenuItem[] {
   return items.map(item => {
     const config = options[item.id];
     return { ...item, groups: config?.groups ?? [], verified: config?.verified ?? false, priceSen: config?.verified ? config.priceSen! : item.priceSen };

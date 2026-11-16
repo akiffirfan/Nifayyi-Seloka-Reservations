@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareRequest, validateContact, sendRequest } from '../src/request.ts';
-import { getMenu, changeQuantity } from '../src/menu.ts';
+import { changeQuantity } from '../src/menu.ts';
+import { getMenu } from '../src/nifayyi-menu.ts';
 import { initialChoices } from '../src/options.ts';
 
 const visit = { outlet: 'warung-theater', orderType: 'takeaway', date: '2026-11-08', time: '12:00', guests: '4' };
