@@ -1,0 +1,11 @@
+{
+  "name": "nifayyi-reservation-backend-tools",
+  "private": true,
+  "description": "Backend tooling only (Supabase CLI, BACKEND.md step 0). The customer and staff apps live in customer-view/.",
+  "scripts": {
+    "supabase": "supabase"
+  },
+  "devDependencies": {
+    "supabase": "2.122.1"
+  }
+}
