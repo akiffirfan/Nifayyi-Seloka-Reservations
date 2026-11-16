@@ -33,3 +33,14 @@ customer-view/design-evidence/
 
 # taste-skill review output
 .taste-skill/
+
+# Credentials and local platform state (16 Nov 2026 audit)
+*.pem
+*.key
+*.p12
+.npmrc
+.vercel/
+supabase/.temp/
+supabase/.branches/
+# Raw exports (e.g. Zeoniq CSVs) stay in tmp/ and are never committed
+*.csv
