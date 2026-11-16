@@ -6,16 +6,17 @@ import { money } from '../menu.ts';
 import { findRoom } from '../rooms.ts';
 import { formatVisitTime } from '../visit.ts';
 import { canTransition, itemCount, maxReasonLength, minSpendStatus, visitLabel, waLink } from './staff-logic.ts';
-import type { StaffPreorder } from './staff-logic.ts';
-import { endTime, orderTypeLabel, outletName, phoneDisplay, receivedTime, shortDate } from './format.ts';
+import type { StaffAction, StaffPreorder } from './staff-logic.ts';
+import { endTime, outletName, phoneDisplay, receivedTime, shortDate } from './format.ts';
 import { StatusBadge } from './RequestList';
 
 type Props = {
   headingRef: RefObject<HTMLHeadingElement | null>; preorder: StaffPreorder; today: string;
-  onChange: (reference: string, to: 'confirmed' | 'cancelled', reason?: string) => void;
+  onChange: (reference: string, to: StaffAction, reason?: string) => void;
 };
 
-const actionText = { submitted: 'Request received', confirmed: 'Confirmed', cancelled: 'Cancelled' } as const;
+const actionText = { submitted: 'Request received', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' } as const;
+const sheetStatus = { confirmed: 'CONFIRMED', pending: 'PENDING: not yet confirmed', cancelled: 'CANCELLED: do not prepare', completed: 'COMPLETED: event is over' } as const;
 
 function Lines({ preorder }: { preorder: StaffPreorder }) {
   return <table className="lines">
@@ -36,7 +37,7 @@ function Totals({ preorder }: { preorder: StaffPreorder }) {
   return <dl className="totals">
     <div><dt>Menu subtotal</dt><dd>{money(preorder.subtotalSen)}</dd></div>
     <div><dt>SST 6%</dt><dd>{money(preorder.sstSen)}</dd></div>
-    {preorder.orderType === 'dine-in' && <div><dt>Service charge 6%</dt><dd>{money(preorder.serviceChargeSen)}</dd></div>}
+    <div><dt>Service charge 6%</dt><dd>{money(preorder.serviceChargeSen)}</dd></div>
     {preorder.extras.length > 0 && <div><dt>Room extras</dt><dd>{money(preorder.extrasSen)}</dd></div>}
     <div className="grand"><dt>Estimated total</dt><dd>{money(preorder.totalSen)}</dd></div>
   </dl>;
@@ -49,13 +50,12 @@ function KitchenSheet({ preorder }: { preorder: StaffPreorder }) {
     <p className="sheet-flag">Prototype with sample data. Nothing is saved.</p>
     <header>
       <h2>Order sheet · {preorder.reference}</h2>
-      <p className={`sheet-status sheet-${preorder.status}`}>{preorder.status === 'confirmed' ? 'CONFIRMED' : preorder.status === 'pending' ? 'PENDING: not yet confirmed' : 'CANCELLED: do not prepare'}</p>
+      <p className={`sheet-status sheet-${preorder.status}`}>{sheetStatus[preorder.status]}</p>
     </header>
     <dl className="sheet-facts">
       <div><dt>Outlet</dt><dd>{outletName(preorder.outletId)}</dd></div>
       <div><dt>Date</dt><dd>{shortDate(preorder.visitDate)}</dd></div>
       <div><dt>Arrival</dt><dd>{formatVisitTime(preorder.arrivalTime)}</dd></div>
-      <div><dt>Type</dt><dd>{orderTypeLabel(preorder.orderType)}</dd></div>
       <div><dt>Guests</dt><dd>{preorder.guestCount}</dd></div>
       <div><dt>Customer</dt><dd>{preorder.contactName}</dd></div>
       {room && <div><dt>Room</dt><dd>{room.name}, until {endTime(preorder.arrivalTime, room.hours + extraHours)}</dd></div>}
@@ -92,6 +92,13 @@ export default function RequestDetail({ headingRef, preorder, today, onChange }:
     onChange(preorder.reference, 'confirmed');
     setMessage('Request confirmed and added to the activity log. Prototype: not saved.');
   };
+  // Proposal (BACKEND.md 4.2, not yet a user rule): an event can be marked completed only once its date has come.
+  const canComplete = canTransition(preorder.status, 'completed') && preorder.visitDate <= today;
+  const complete = () => {
+    onChange(preorder.reference, 'completed');
+    setMessage('Request marked completed and added to the activity log. Prototype: not saved.');
+    requestAnimationFrame(() => headingRef.current?.focus()); // the button is gone now
+  };
   const openCancel = () => { setReason(''); setReasonError(''); dialog.current?.showModal(); };
   const closeCancel = () => dialog.current?.close();
   // After the dialog closes, return focus to Cancel; if the request is now cancelled that button is gone, so use the heading.
@@ -109,7 +116,7 @@ export default function RequestDetail({ headingRef, preorder, today, onChange }:
     <div className="detail-head">
       <div>
         <h1 id="detail-title" ref={headingRef} tabIndex={-1}>{preorder.reference}</h1>
-        <p className="detail-sub">{outletName(preorder.outletId)} · {orderTypeLabel(preorder.orderType)}{preorder.roomName ? ` · ${preorder.roomName}` : ''}</p>
+        <p className="detail-sub">{outletName(preorder.outletId)}{preorder.roomName ? ` · ${preorder.roomName}` : ''}</p>
       </div>
       <StatusBadge status={preorder.status} />
     </div>
@@ -117,6 +124,7 @@ export default function RequestDetail({ headingRef, preorder, today, onChange }:
     <div className="actions" role="group" aria-label="Request actions">
       {canTransition(preorder.status, 'confirmed') && <button type="button" className="primary-button" onClick={confirm}>Confirm request</button>}
       {canTransition(preorder.status, 'cancelled') && <button type="button" ref={cancelButton} className="danger-button" onClick={openCancel}>Cancel request</button>}
+      {canComplete && <button type="button" className="primary-button" onClick={complete}>Mark completed</button>}
       <button type="button" className="secondary-button" onClick={() => window.print()}>Print order sheet</button>
       <span className="edit-soon"><button type="button" className="secondary-button" disabled aria-describedby="edit-note">Edit order</button>
         <span id="edit-note" className="muted">Coming in step 4</span></span>
@@ -129,7 +137,7 @@ export default function RequestDetail({ headingRef, preorder, today, onChange }:
           <h2 id="order-title">Order <span className="muted">({itemCount(preorder)} items)</span></h2>
           <Lines preorder={preorder} />
           <Totals preorder={preorder} />
-          <p className="fine">Charges as calculated by the customer site: SST 6% on the menu subtotal; service charge 6% for dine-in only; no charges on room extras (not confirmed).</p>
+          <p className="fine">Charges as calculated by the customer site: SST 6% and service charge 6%, each on the menu subtotal plus room extras.</p>
         </section>
         <section className="panel" aria-labelledby="notes-title">
           <h2 id="notes-title">Customer notes</h2>
@@ -145,7 +153,6 @@ export default function RequestDetail({ headingRef, preorder, today, onChange }:
             <div><dt>Arrival</dt><dd>{formatVisitTime(preorder.arrivalTime)}</dd></div>
             <div><dt>Guests</dt><dd>{preorder.guestCount}</dd></div>
             <div><dt>Outlet</dt><dd>{outletName(preorder.outletId)}</dd></div>
-            <div><dt>Order type</dt><dd>{orderTypeLabel(preorder.orderType)}</dd></div>
             <div><dt>Received</dt><dd>{receivedTime(preorder.createdAt)}</dd></div>
           </dl>
         </section>

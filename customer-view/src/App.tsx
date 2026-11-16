@@ -1,7 +1,7 @@
-import { DoorClosed, Images, ShoppingBag, Users, Utensils } from 'lucide-react';
+import { DoorClosed, Images, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, orderTypes, earliestBookingDate, minDaysAhead } from './visit';
+import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead } from './visit';
 import type { Visit, VisitErrors } from './visit';
 import type { BrandSite } from './site';
 import { getOutletIdentity } from './site';
@@ -22,7 +22,7 @@ function Arrow() { return <svg viewBox="0 0 24 24" width="22" height="22" fill="
 function LocationPin() { return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>; }
 
 export default function App({ site }: { site: BrandSite }) {
-  const [visit, setVisit] = useState<Visit>({ outlet: '', orderType: '', room: '', date: '', time: '', guests: '' });
+  const [visit, setVisit] = useState<Visit>({ outlet: '', room: '', date: '', time: '', guests: '' });
   const [errors, setErrors] = useState<VisitErrors>({});
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [contact, setContact] = useState<Contact>({ name: '', phone: '', notes: '' });
@@ -40,8 +40,8 @@ export default function App({ site }: { site: BrandSite }) {
       if (!window.confirm('Changing restaurants will clear your preorder. Continue?')) return;
       setBasket({});
     }
-    setVisit((current) => ({ ...current, [field]: value, ...(field === 'date' && !bookingTimes(value).includes(current.time) ? { time: '' } : {}), ...(field === 'outlet' || field === 'orderType' ? { room: '' } : {}) }));
-    if (field === 'outlet' || field === 'orderType') setExtras(noExtras);
+    setVisit((current) => ({ ...current, [field]: value, ...(field === 'date' && !bookingTimes(value).includes(current.time) ? { time: '' } : {}), ...(field === 'outlet' ? { room: '' } : {}) }));
+    if (field === 'outlet') setExtras(noExtras);
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
   function moveToStep(target: 1 | 2 | 3) {
@@ -59,7 +59,7 @@ export default function App({ site }: { site: BrandSite }) {
     event.preventDefault();
     const validation = validateVisit(visit, site.outlets.map((outlet) => outlet.id));
     setErrors(validation);
-    const firstError = (['outlet', 'orderType', 'room', 'date', 'time', 'guests'] as const).find((field) => validation[field]);
+    const firstError = (['outlet', 'room', 'date', 'time', 'guests'] as const).find((field) => validation[field]);
     if (firstError) { const target = formRef.current?.querySelector<HTMLElement>(`[name="${firstError}"]`) ?? (firstError === 'time' ? formRef.current?.querySelector<HTMLElement>('#visit-date') : null); target?.focus(); return; }
     moveToStep(2);
   }
@@ -72,7 +72,7 @@ export default function App({ site }: { site: BrandSite }) {
   const summary = <div className="strip-text">
     <p className="strip-title">{selected?.name ?? 'Choose your outlet'}</p>
     <div className="strip-facts"><p className="strip-when"><span>{formatVisitDate(visit.date)}</span><span>{formatVisitTime(visit.time)}</span></p>
-    <p className="strip-what">{[orderTypes.find(type => type.id === visit.orderType)?.label, visit.orderType === 'dine-in' ? chosenRoom?.name : undefined, visit.guests ? `${visit.guests} ${visit.guests === '1' ? 'guest' : 'guests'}` : undefined].filter(Boolean).map(fact => <span key={fact}>{fact}</span>)}</p></div>
+    <p className="strip-what">{[chosenRoom?.name, visit.guests ? `${visit.guests} ${visit.guests === '1' ? 'guest' : 'guests'}` : undefined].filter(Boolean).map(fact => <span key={fact}>{fact}</span>)}</p></div>
   </div>;
   return <div className={`brand-site ${site.id}`} data-outlet-theme={identity.appearance}>
     <a className="skip-link" href="#reservation">Skip to reservation</a>
@@ -109,15 +109,7 @@ export default function App({ site }: { site: BrandSite }) {
             </label>)}</div>
             {errors.outlet && <p className="field-error" id="outlet-error" role="alert">{errors.outlet}</p>}
           </fieldset>
-          <fieldset className="order-type-section" aria-describedby={errors.orderType ? 'order-type-error' : undefined}>
-            <legend>Dine-in or takeaway?<span className="req" aria-hidden="true">*</span></legend>
-            <div className="order-type-options">{orderTypes.map(type => <label key={type.id} className={`order-type-option${visit.orderType === type.id ? ' is-selected' : ''}`}>
-              <input type="radio" name="orderType" value={type.id} checked={visit.orderType === type.id} onChange={() => update('orderType', type.id)} aria-invalid={Boolean(errors.orderType)} />
-              <span className="order-type-icon" aria-hidden="true">{type.id === 'dine-in' ? <Utensils size={22} strokeWidth={1.75} /> : <ShoppingBag size={22} strokeWidth={1.75} />}</span><span><strong>{type.label}</strong><small>{type.detail}</small></span>
-            </label>)}</div>
-            {errors.orderType && <p className="field-error" id="order-type-error" role="alert">{errors.orderType}</p>}
-          </fieldset>
-          {visit.orderType === 'dine-in' && outletRooms.length > 0 && <fieldset className="room-section" aria-describedby={errors.room ? 'room-error' : 'room-help'}>
+          {outletRooms.length > 0 && <fieldset className="room-section" aria-describedby={errors.room ? 'room-error' : 'room-help'}>
             <legend>Choose your room<span className="req" aria-hidden="true">*</span></legend>
             <p className="booking-notice" id="room-help">Each booking is for {outletRooms[0].hours} hours. {visit.date ? 'Prices shown for your chosen date.' : 'Weekend rates apply on Saturday and Sunday.'}</p>
             <div className="room-options">{outletRooms.map(room => { const terms = roomTerms(room, visit.date); return <div key={room.id} className={`room-option${visit.room === room.id ? ' is-selected' : ''}`}>
@@ -155,7 +147,7 @@ export default function App({ site }: { site: BrandSite }) {
             <div className="field-grid">
               <div className="field"><label htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><input id="visit-date" name="date" type="date" required min={earliestBookingDate()} value={visit.date} onChange={(event) => update('date', event.target.value)} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'date-error' : undefined} />{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
               <div className="field guest-field"><label htmlFor="visit-guests">Guests<span className="req" aria-hidden="true">*</span></label><div className="guest-stepper"><button type="button" aria-label="Fewer guests" disabled={Number(visit.guests) <= 1} onClick={() => update('guests', String(Math.max(1, (Number(visit.guests) || 1) - 1)))}>−</button><input id="visit-guests" name="guests" type="number" min="1" step="1" inputMode="numeric" required value={visit.guests} placeholder="0" onChange={(event) => update('guests', event.target.value)} aria-invalid={Boolean(errors.guests)} aria-describedby={errors.guests ? 'guests-error' : undefined} /><button type="button" aria-label="More guests" disabled={Boolean(chosenRoom) && Number(visit.guests) >= (chosenRoom?.capacity ?? 0)} onClick={() => update('guests', String((Number(visit.guests) || 0) + 1))}>+</button></div>{errors.guests && <p className="field-error" id="guests-error" role="alert">{errors.guests}</p>}</div>
-              <div className="field time-field"><span className="field-label" id="visit-time-label">{visit.orderType === 'takeaway' ? 'Collection time' : 'Arrival time'}<span className="req" aria-hidden="true">*</span></span><ArrivalTime labelId="visit-time-label" value={times.includes(visit.time) ? visit.time : ''} times={times} onChange={value => update('time', value)} invalid={Boolean(errors.time)} describedBy={errors.time ? 'time-error' : 'time-help'} />{errors.time && <p className="field-error" id="time-error" role="alert">{errors.time}</p>}</div>
+              <div className="field time-field"><span className="field-label" id="visit-time-label">Arrival time<span className="req" aria-hidden="true">*</span></span><ArrivalTime labelId="visit-time-label" value={times.includes(visit.time) ? visit.time : ''} times={times} onChange={value => update('time', value)} invalid={Boolean(errors.time)} describedBy={errors.time ? 'time-error' : 'time-help'} />{errors.time && <p className="field-error" id="time-error" role="alert">{errors.time}</p>}</div>
             </div>
           </fieldset>
           <button type="submit" className="primary-button">Continue to Preorder <Arrow /></button>

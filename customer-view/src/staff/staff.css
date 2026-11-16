@@ -15,6 +15,7 @@
   --pending-bg: #FFF1CC; --pending-ink: #6B4700; --pending-line: #E0B54A;
   --confirmed-bg: #E2F2E6; --confirmed-ink: #1D5E33;
   --cancelled-bg: #EEEEEE; --cancelled-ink: #555555;
+  --completed-bg: #E3ECF7; --completed-ink: #1F4470;
   --danger: #A12C27; --danger-hover: #7F1F1B;
   font-family: 'Segoe UI', Arial, sans-serif; color: var(--ink); color-scheme: light;
 }
@@ -104,6 +105,7 @@ h1[tabindex='-1']:focus { outline: none; }
 .status-pending { background: var(--pending-bg); color: var(--pending-ink); box-shadow: inset 0 0 0 1px var(--pending-line); }
 .status-confirmed { background: var(--confirmed-bg); color: var(--confirmed-ink); }
 .status-cancelled { background: var(--cancelled-bg); color: var(--cancelled-ink); }
+.status-completed { background: var(--completed-bg); color: var(--completed-ink); }
 
 .req-cards { display: none; list-style: none; margin: 0; padding: 0; gap: 10px; }
 .req-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }

@@ -3,19 +3,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSamplePreorders } from '../src/staff/sample-data.ts';
-import { applyTransition, canTransition, filterPreorders, minSpendStatus, noFilters, sortByVisit } from '../src/staff/staff-logic.ts';
+import { applyTransition, canTransition, filterPreorders, minSpendStatus, noFilters, sortByVisit, statusLabels } from '../src/staff/staff-logic.ts';
 import { basketLines, changeQuantity } from '../src/menu.ts';
 import { getMenu } from '../src/nifayyi-menu.ts';
-import { menuCharges } from '../src/visit.ts';
+import { chargesOn } from '../src/visit.ts';
 
 const today = '2026-11-16';
 const samples = buildSamplePreorders(today);
 
 test('sample data covers the cases staff need to see, with fake contacts only', () => {
   assert.ok(samples.length >= 10);
-  assert.deepEqual(new Set(samples.map(p => p.status)), new Set(['pending', 'confirmed', 'cancelled']));
+  assert.deepEqual(new Set(samples.map(p => p.status)), new Set(['pending', 'confirmed', 'cancelled', 'completed']));
   assert.deepEqual(new Set(samples.map(p => p.outletId)), new Set(['nifayyi-warung', 'warung-theater']));
-  assert.deepEqual(new Set(samples.map(p => p.orderType)), new Set(['dine-in', 'takeaway']));
+  assert.equal(samples.some(p => 'orderType' in p), false, 'no takeaway/order type (removed 16 Nov 2026)');
   assert.ok(samples.some(p => p.roomId && p.extras.length), 'a Theater room request with extras');
   assert.ok(samples.some(p => minSpendStatus(p)?.met === false), 'a request below minimum spend');
   assert.ok(samples.some(p => p.items.some(item => item.note)), 'item notes');
@@ -23,7 +23,7 @@ test('sample data covers the cases staff need to see, with fake contacts only', 
     assert.match(p.reference, /^NF-[0-9A-HJKMNP-TV-Z]{8}$/); // BACKEND.md reference format
     assert.match(p.contactName, /^Sample Customer \d+$/);
     assert.match(p.contactPhone, /^\+6012000\d{4}$/);
-    assert.equal(p.orderType === 'takeaway' && p.roomId !== null, false, 'takeaway never books a room');
+    assert.equal(p.outletId === 'warung-theater', p.roomId !== null, 'every Theater request books a room; Kafe has none');
   }
 });
 
@@ -35,7 +35,7 @@ test('sample totals match basketLines and the customer charge logic', () => {
     const lines = basketLines(menu, basket);
     assert.deepEqual(p.items.map(i => [i.itemId, i.quantity, i.unitPriceSen, i.lineTotalSen]), lines.map(l => [l.item.id, l.quantity, l.unitPriceSen, l.totalSen]));
     const subtotal = lines.reduce((sum, l) => sum + l.totalSen, 0);
-    const { sstSen, serviceChargeSen } = menuCharges(p.orderType, subtotal);
+    const { sstSen, serviceChargeSen } = chargesOn(subtotal + p.extrasSen); // extras are charged too
     assert.equal(p.subtotalSen, subtotal);
     assert.equal(p.sstSen, sstSen);
     assert.equal(p.serviceChargeSen, serviceChargeSen);
@@ -47,6 +47,8 @@ test('sample totals match basketLines and the customer charge logic', () => {
 test('filters by status, outlet, date range and search by reference or name', () => {
   assert.equal(filterPreorders(samples, noFilters).length, samples.length);
   assert.ok(filterPreorders(samples, { ...noFilters, status: 'pending' }).every(p => p.status === 'pending'));
+  const done = filterPreorders(samples, { ...noFilters, status: 'completed' });
+  assert.ok(done.length > 0 && done.every(p => p.status === 'completed'));
   assert.ok(filterPreorders(samples, { ...noFilters, outletId: 'nifayyi-warung' }).every(p => p.outletId === 'nifayyi-warung'));
   const ranged = filterPreorders(samples, { ...noFilters, from: '2026-11-19', to: '2026-11-22' });
   assert.ok(ranged.length > 0 && ranged.every(p => p.visitDate >= '2026-11-19' && p.visitDate <= '2026-11-22'));
@@ -61,13 +63,19 @@ test('sorts by visit date then arrival time, both directions', () => {
   assert.deepEqual(sortByVisit(samples, 'desc').map(p => p.reference), sortByVisit(samples).map(p => p.reference).reverse());
 });
 
-test('status changes: pending -> confirmed/cancelled, confirmed -> cancelled, nothing from cancelled', () => {
+test('status changes: pending -> confirmed/cancelled, confirmed -> cancelled/completed, cancelled and completed are final', () => {
   assert.equal(canTransition('pending', 'confirmed'), true);
   assert.equal(canTransition('pending', 'cancelled'), true);
   assert.equal(canTransition('confirmed', 'cancelled'), true);
   assert.equal(canTransition('confirmed', 'pending'), false);
   assert.equal(canTransition('confirmed', 'confirmed'), false);
-  for (const to of ['pending', 'confirmed', 'cancelled']) assert.equal(canTransition('cancelled', to), false);
+  assert.deepEqual(statusLabels, { pending: 'Pending', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' });
+  assert.equal(canTransition('confirmed', 'completed'), true);
+  assert.equal(canTransition('pending', 'completed'), false, 'a request must be confirmed before it is completed');
+  for (const to of ['pending', 'confirmed', 'cancelled', 'completed']) {
+    assert.equal(canTransition('cancelled', to), false);
+    assert.equal(canTransition('completed', to), false);
+  }
 
   const pending = samples.find(p => p.status === 'pending');
   const at = new Date('2026-11-16T03:00:00Z');
@@ -79,6 +87,10 @@ test('status changes: pending -> confirmed/cancelled, confirmed -> cancelled, no
   const cancelled = applyTransition(confirmed, 'cancelled', 'Tester', at, ' Customer changed plans ');
   assert.equal(cancelled.changes.at(-1).reason, 'Customer changed plans');
   assert.throws(() => applyTransition(cancelled, 'confirmed', 'Tester', at), /cannot/);
+  const completed = applyTransition(confirmed, 'completed', 'Tester', at);
+  assert.equal(completed.status, 'completed');
+  assert.deepEqual(completed.changes.at(-1), { at: at.toISOString(), actor: 'Tester', action: 'completed' });
+  assert.throws(() => applyTransition(completed, 'cancelled', 'Tester', at, 'Too late'), /cannot/);
 });
 
 test('customer site entry never imports staff code', () => {

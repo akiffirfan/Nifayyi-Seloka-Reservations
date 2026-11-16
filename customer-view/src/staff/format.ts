@@ -1,11 +1,9 @@
 // Display helpers shared by the staff screens.
 import { nifayyiSite } from '../nifayyi-site.ts';
 import { formatPhoneComplete } from '../phone.ts';
-import type { OrderType } from '../visit.ts';
 
 export const outlets = nifayyiSite.outlets.map(outlet => ({ id: outlet.id, name: outlet.name }));
 export const outletName = (id: string) => outlets.find(outlet => outlet.id === id)?.name ?? id;
-export const orderTypeLabel = (type: OrderType) => type === 'dine-in' ? 'Dine-in' : 'Takeaway';
 export const phoneDisplay = formatPhoneComplete;
 
 /** "Thu, 20 Nov 2026" for a YYYY-MM-DD visit date (a calendar date, so formatted in UTC). */

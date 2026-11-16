@@ -3,10 +3,9 @@
 // Field and status names follow BACKEND.md section 4.2 (app.preorders, preorder_items,
 // preorder_extras) and 4.3 (preorder_changes), written in camelCase for TypeScript.
 import type { Choices } from '../options.ts';
-import type { OrderType } from '../visit.ts';
 
-/** BACKEND.md 4.2: `status check in ('pending','confirmed','cancelled')`. */
-export type PreorderStatus = 'pending' | 'confirmed' | 'cancelled';
+/** BACKEND.md 4.2: `status check in ('pending','confirmed','cancelled','completed')` (user, 16 Nov 2026). */
+export type PreorderStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
 
 export type PreorderItem = {
   itemId: string; itemName: string; zeoniqCode: string | null; quantity: number;
@@ -16,10 +15,10 @@ export type PreorderItem = {
 export type PreorderExtra = { extraId: string; extraName: string; quantity: number; unitPriceSen: number; lineTotalSen: number };
 
 /** One line of the audit trail (BACKEND.md 4.3 `preorder_changes`: who, when, action). */
-export type PreorderChange = { at: string; actor: string; action: 'submitted' | 'confirmed' | 'cancelled'; reason?: string };
+export type PreorderChange = { at: string; actor: string; action: 'submitted' | 'confirmed' | 'cancelled' | 'completed'; reason?: string };
 
 export type StaffPreorder = {
-  reference: string; brand: 'nifayyi'; outletId: string; orderType: OrderType;
+  reference: string; brand: 'nifayyi'; outletId: string;
   roomId: string | null; roomName: string | null;
   visitDate: string; arrivalTime: string; guestCount: number;
   contactName: string; contactPhone: string; notes: string;
@@ -33,18 +32,23 @@ export type StaffPreorder = {
 };
 
 // ---- Status changes -------------------------------------------------------------------
-/** Allowed status changes: pending -> confirmed or cancelled; confirmed -> cancelled; nothing from cancelled. */
+/** Allowed status changes: pending -> confirmed or cancelled; confirmed -> cancelled or completed;
+ *  cancelled and completed are final. */
 const allowed: Record<PreorderStatus, PreorderStatus[]> = {
   pending: ['confirmed', 'cancelled'],
-  confirmed: ['cancelled'],
+  confirmed: ['cancelled', 'completed'],
   cancelled: [],
+  completed: [],
 };
 export function canTransition(from: PreorderStatus, to: PreorderStatus) { return allowed[from].includes(to); }
 
 export const maxReasonLength = 300; // prototype limit; the real limit is a backend decision
 
+/** The status changes staff can make (a request is never set back to pending). */
+export type StaffAction = 'confirmed' | 'cancelled' | 'completed';
+
 /** Returns a new preorder with the status changed and an audit entry added, or throws if not allowed. */
-export function applyTransition(preorder: StaffPreorder, to: 'confirmed' | 'cancelled', actor: string, at: Date, reason = ''): StaffPreorder {
+export function applyTransition(preorder: StaffPreorder, to: StaffAction, actor: string, at: Date, reason = ''): StaffPreorder {
   if (!canTransition(preorder.status, to)) throw new Error(`A ${preorder.status} request cannot be ${to}.`);
   const cleanReason = reason.trim();
   if (to === 'cancelled' && !cleanReason) throw new Error('Give a reason for cancelling.');
@@ -86,7 +90,8 @@ export function visitLabel(visitDate: string, today: string) {
   return days <= 7 ? `In ${days} days` : '';
 }
 
-/** Minimum spend is guidance only (PRODUCT.md): staff may accept a shortfall. Compared with the menu subtotal, as the customer review does. */
+/** Minimum spend is guidance only (PRODUCT.md): staff may accept a shortfall. Compared with the menu subtotal before SST and
+ *  service charge (user, 16 Nov 2026), as the customer review does; whether extras count is still open (BACKEND.md Q25). */
 export function minSpendStatus(preorder: Pick<StaffPreorder, 'minSpendSen' | 'subtotalSen'>) {
   if (preorder.minSpendSen === null) return null;
   const shortSen = Math.max(0, preorder.minSpendSen - preorder.subtotalSen);
@@ -94,7 +99,7 @@ export function minSpendStatus(preorder: Pick<StaffPreorder, 'minSpendSen' | 'su
 }
 
 export const itemCount = (preorder: Pick<StaffPreorder, 'items'>) => preorder.items.reduce((sum, item) => sum + item.quantity, 0);
-export const statusLabels: Record<PreorderStatus, string> = { pending: 'Pending', confirmed: 'Confirmed', cancelled: 'Cancelled' };
+export const statusLabels: Record<PreorderStatus, string> = { pending: 'Pending', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' };
 
 /** WhatsApp chat link for a stored E.164 phone number (+60120000001 -> https://wa.me/60120000001). */
 export function waLink(phoneE164: string) { return `https://wa.me/${phoneE164.replace(/\D/g, '')}`; }

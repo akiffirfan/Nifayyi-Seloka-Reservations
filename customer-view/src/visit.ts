@@ -12,19 +12,14 @@ export function earliestBookingDate(now = new Date()) {
   return date.toISOString().slice(0, 10);
 }
 
-export type OrderType = 'dine-in' | 'takeaway';
-export type Visit = { outlet: string; orderType: OrderType | ''; room: string; date: string; time: string; guests: string };
+/** Every request is dine-in; there is no order-type choice (user decision, 16 Nov 2026). */
+export type Visit = { outlet: string; room: string; date: string; time: string; guests: string };
 
-export const orderTypes: { id: OrderType; label: string; detail: string }[] = [
-  { id: 'dine-in', label: 'Dine-in', detail: 'Eat at the outlet' },
-  { id: 'takeaway', label: 'Takeaway', detail: 'Pick up at the outlet' },
-];
-
-/** Charges from PRODUCT.md: dine-in 6% SST + 6% service charge; takeaway 6% SST only.
- *  Applied to the menu subtotal only, because charges on extras are not yet confirmed. */
-export function menuCharges(orderType: OrderType | '', subtotalSen: number) {
-  const sstSen = orderType ? Math.round(subtotalSen * 0.06) : 0;
-  const serviceChargeSen = orderType === 'dine-in' ? Math.round(subtotalSen * 0.06) : 0;
+/** Charges from PRODUCT.md: 6% SST + 6% service charge, each on the menu subtotal plus any
+ *  room extras (extras are charged the same way as the package: user decision, 16 Nov 2026). */
+export function chargesOn(chargeableSen: number) {
+  const sstSen = Math.round(chargeableSen * 0.06);
+  const serviceChargeSen = Math.round(chargeableSen * 0.06);
   return { sstSen, serviceChargeSen };
 }
 export type VisitErrors = Partial<Record<keyof Visit, string>>;
@@ -55,13 +50,12 @@ function isValidDate(value: string) {
 export function validateVisit(visit: Visit, outletIds: readonly string[], now = new Date()): VisitErrors {
   const errors: VisitErrors = {};
   if (!outletIds.includes(visit.outlet)) errors.outlet = 'Choose an outlet to continue.';
-  if (visit.orderType !== 'dine-in' && visit.orderType !== 'takeaway') errors.orderType = 'Choose dine-in or takeaway.';
   if (!isValidDate(visit.date)) errors.date = 'Enter a valid visit date.';
   else if (visit.date < earliestBookingDate(now)) errors.date = `Book at least ${minDaysAhead} days ahead. The earliest date is ${formatVisitDate(earliestBookingDate(now))}.`;
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(visit.time)) errors.time = 'Enter a valid time.';
   else if (visit.time < arrivalHours.opens || visit.time > arrivalHours.closes) errors.time = 'Choose a time between 12:00 PM and 11:00 PM.';
   else if (Number(visit.time.slice(3)) % 15 !== 0) errors.time = 'Choose a time in 15-minute intervals.';
-  const needsRoom = visit.orderType === 'dine-in' && roomsFor(visit.outlet).length > 0;
+  const needsRoom = roomsFor(visit.outlet).length > 0;
   const room = needsRoom ? findRoom(visit.outlet, visit.room) : undefined;
   if (needsRoom && !room) errors.room = 'Choose a room for your event.';
   if (!/^\d+$/.test(visit.guests) || !Number.isSafeInteger(Number(visit.guests)) || Number(visit.guests) < 1)

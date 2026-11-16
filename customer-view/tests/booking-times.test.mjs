@@ -9,7 +9,7 @@ test('booking choices contain only quarter-hours within restaurant hours', () =>
   assert.equal(times[0], '12:00');
   assert.equal(times.at(-1), '23:00');
   assert.ok(times.every(time => ['00', '15', '30', '45'].includes(time.slice(3))));
-  for (const time of times) assert.deepEqual(validateVisit({ outlet: 'test', orderType: 'dine-in', date: '2026-11-08', time, guests: '2' }, ['test'], now), {});
+  for (const time of times) assert.deepEqual(validateVisit({ outlet: 'test', date: '2026-11-08', time, guests: '2' }, ['test'], now), {});
 });
 test('no times are offered less than 3 days ahead in Malaysia', () => {
   const now = new Date('2026-11-05T06:53:00Z'); // 5 November, 2:53 PM Malaysia

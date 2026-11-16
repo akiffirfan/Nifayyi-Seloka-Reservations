@@ -10,9 +10,10 @@ test('imported outlet menus are distinct and every photo exists', () => {
   assert.equal(getMenu('nifayyi-warung').length, 143);
   assert.equal(getMenu('warung-theater').length, 183);
   assert.equal(getSelokaMenu('seloka-meru').length, 104);
-  assert.equal(getSelokaMenu('seloka-station-18').length, 129);
+  // Station 18 uses the same preorder items as Meru (user decision, 16 Nov 2026)
+  assert.deepEqual(getSelokaMenu('seloka-station-18'), getSelokaMenu('seloka-meru'));
   assert.deepEqual(getMenu('unknown'), []);
-  const items = [...['nifayyi-warung', 'warung-theater'].flatMap(outlet => getMenu(outlet)), ...['seloka-meru', 'seloka-station-18'].flatMap(outlet => getSelokaMenu(outlet))];
+  const items = [...['nifayyi-warung', 'warung-theater'].flatMap(outlet => getMenu(outlet)), ...getSelokaMenu('seloka-meru')];
   assert.equal(new Set(items.map(item => item.id)).size, items.length);
   for (const item of items) {
     assert.ok(item.name && item.category);
@@ -21,8 +22,6 @@ test('imported outlet menus are distinct and every photo exists', () => {
     // Dishes without a photo (Seloka for now) have image null
     if (item.image) assert.ok(existsSync(new URL(`../assets/nifayyi${item.image}`, import.meta.url)));
   }
-  // Each outlet keeps its own prices, e.g. Nasi Lemak Classic differs between Seloka outlets
-  assert.notEqual(getSelokaMenu('seloka-meru').find(item => item.code === 'A0').priceSen, getSelokaMenu('seloka-station-18').find(item => item.code === 'A0').priceSen);
   // Both SET JIMAT free-drink sets have their Odaring photo
   for (const code of ['KJDS01', 'KJDS01A']) assert.ok(getMenu('nifayyi-warung').find(item => item.code === code)?.image);
 });

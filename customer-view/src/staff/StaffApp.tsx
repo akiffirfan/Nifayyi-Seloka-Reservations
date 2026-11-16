@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { kualaLumpurNow } from '../visit.ts';
 import { buildSamplePreorders } from './sample-data.ts';
 import { applyTransition, noFilters } from './staff-logic.ts';
-import type { StaffFilters, StaffPreorder } from './staff-logic.ts';
+import type { StaffAction, StaffFilters, StaffPreorder } from './staff-logic.ts';
 import SignIn from './SignIn';
 import RequestList from './RequestList';
 import RequestDetail from './RequestDetail';
@@ -39,7 +39,7 @@ export default function StaffApp() {
   const go = (hash: string) => { window.location.hash = hash; };
   const signIn = () => { setSignedIn(true); go('/requests'); };
   const signOut = () => { setSignedIn(false); go('/'); };
-  const change = (reference: string, to: 'confirmed' | 'cancelled', reason?: string) =>
+  const change = (reference: string, to: StaffAction, reason?: string) =>
     setPreorders(list => list.map(item => item.reference === reference ? applyTransition(item, to, actor, new Date(), reason) : item));
 
   const showSignIn = !signedIn || route.name === 'sign-in';

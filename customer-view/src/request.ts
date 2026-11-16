@@ -1,6 +1,6 @@
 import { basketLines } from './menu.ts';
 import type { Basket, MenuItem } from './menu.ts';
-import { menuCharges, validateVisit } from './visit.ts';
+import { chargesOn, validateVisit } from './visit.ts';
 import type { Visit } from './visit.ts';
 import { normalisePhone } from './phone.ts';
 import { extraLines, findRoom, noExtras, roomTerms } from './rooms.ts';
@@ -23,14 +23,14 @@ export function prepareRequest(visit: Visit, outletIds: readonly string[], menu:
   const lines = basketLines(menu, basket);
   if (lines.length !== Object.keys(basket).length) throw new Error('Some preorder items need updating. Please edit your preorder.');
   const subtotalSen = lines.reduce((sum, line) => sum + line.totalSen, 0);
-  const { sstSen, serviceChargeSen } = menuCharges(visit.orderType, subtotalSen);
-  const room = visit.orderType === 'dine-in' ? findRoom(visit.outlet, visit.room) : undefined;
+  const room = findRoom(visit.outlet, visit.room);
   const extrasPriced = room ? extraLines(extras) : []; // extras belong to a room booking
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
+  const { sstSen, serviceChargeSen } = chargesOn(subtotalSen + extrasSen);
   const totalSen = subtotalSen + sstSen + serviceChargeSen + extrasSen;
   if (!Number.isSafeInteger(subtotalSen) || !Number.isSafeInteger(totalSen)) throw new Error('Your preorder total needs updating. Please edit your preorder.');
   return {
-    outletId: visit.outlet, orderType: visit.orderType,
+    outletId: visit.outlet,
     room: room ? { id: room.id, name: room.name, ...roomTerms(room, visit.date) } : null,
     visit: { date: visit.date, time: visit.time, guests: Number(visit.guests), timeZone: 'Asia/Kuala_Lumpur' },
     contact: { name: contact.name.trim(), phone: normalisePhone(contact.phone)! }, notes: contact.notes.trim(),

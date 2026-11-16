@@ -6,7 +6,7 @@ import { prepareRequest, sendRequest, validateContact } from './request';
 import { avOptions, extraHourSen, extraLines, findRoom, maxExtraHours, roomTerms } from './rooms';
 import type { AvOption, Extras } from './rooms';
 import type { Contact, ContactErrors } from './request';
-import { menuCharges } from './visit';
+import { chargesOn } from './visit';
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
 
@@ -63,11 +63,11 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
   }
   if (reference) return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>Request received</h2><p>Your reference: <strong>{reference}</strong></p><p>This is a request, not a confirmed reservation.</p><p>{contact.name}, your request includes {lines.reduce((sum, line) => sum + line.quantity, 0)} preordered items.</p></section>;
   const subtotalSen = lines.reduce((sum, line) => sum + line.totalSen, 0);
-  const charges = menuCharges(visit.orderType, subtotalSen);
-  const room = visit.orderType === 'dine-in' ? findRoom(visit.outlet, visit.room) : undefined;
+  const room = findRoom(visit.outlet, visit.room);
   const terms = room ? roomTerms(room, visit.date) : undefined;
   const extrasPriced = room ? extraLines(extras) : [];
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
+  const charges = chargesOn(subtotalSen + extrasSen);
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
     <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder">Edit</button></div>
       {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong>{line.summary.length > 0 && <ul className="review-selections">{line.summary.map((selection, index) => <li key={index}>{selection}</li>)}</ul>}{line.note && <p className="line-note">Note: {line.note}</p>}<small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
@@ -86,7 +86,7 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
       <p className="group-label" id="extra-hours-label">Need more time? <span className="optional">(optional)</span></p><div className="extra-hours" role="group" aria-labelledby="extra-hours-label"><span><strong>{extras.extraHours ? `${extras.extraHours} extra ${extras.extraHours === 1 ? 'hour' : 'hours'}` : `No extra hours`}</strong><small>Includes {room.hours} hours. Add more at {money(extraHourSen)} per hour.</small></span><div className="quantity-control" aria-label="Extra hours"><button type="button" disabled={pending || !extras.extraHours} onClick={() => onExtras({ ...extras, extraHours: extras.extraHours - 1 })} aria-label="Remove one extra hour">−</button><span aria-live="polite">{extras.extraHours}</span><button type="button" disabled={pending || extras.extraHours >= maxExtraHours} onClick={() => onExtras({ ...extras, extraHours: extras.extraHours + 1 })} aria-label="Add one extra hour">+</button></div></div>
     </section>}
     <section className="review-totals" aria-labelledby="totals-heading"><h2 id="totals-heading" className="card-title">Estimated cost</h2>
-      <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div>{visit.orderType === 'dine-in' && <div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>}{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen)}</dd></div></dl><p className="review-help">{visit.orderType === 'dine-in' ? 'Dine-in: 6% SST and 6% service charge on menu items.' : 'Takeaway: 6% SST on menu items.'}{extrasPriced.length ? ' Whether charges apply to extras is still to be confirmed.' : ''}</p>
+      <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen)}</dd></div></dl><p className="review-help">{extrasPriced.length ? '6% SST and 6% service charge on menu items and extras.' : '6% SST and 6% service charge on menu items.'}</p>
     </section>
     <fieldset disabled={pending} className="contact-details"><legend><span className="card-title">Your contact details</span></legend><p className="review-help">Tell us how to reach you about your visit. Fields marked <span className="req">*</span> are required.</p>
       <div className="contact-grid">{([

@@ -5,7 +5,7 @@ import { money } from '../menu.ts';
 import { formatVisitTime } from '../visit.ts';
 import { daysUntil, filterPreorders, itemCount, noFilters, sortByVisit, statusLabels, visitLabel } from './staff-logic.ts';
 import type { PreorderStatus, StaffFilters, StaffPreorder } from './staff-logic.ts';
-import { orderTypeLabel, outletName, outlets, receivedTime, shortDate } from './format.ts';
+import { outletName, outlets, receivedTime, shortDate } from './format.ts';
 
 type Props = {
   headingRef: RefObject<HTMLHeadingElement | null>; preorders: StaffPreorder[]; today: string;
@@ -50,8 +50,8 @@ export default function RequestList({ headingRef, preorders, today, filters, onF
           onChange={event => set('search', event.target.value)} /></label>
       <label className="filter"><span>Status</span>
         <select value={filters.status} onChange={event => set('status', event.target.value as StaffFilters['status'])}>
-          <option value="all">All statuses</option><option value="pending">Pending</option>
-          <option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option>
+          <option value="all">All statuses</option>
+          {Object.entries(statusLabels).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
         </select></label>
       <label className="filter"><span>Outlet</span>
         <select value={filters.outletId} onChange={event => set('outletId', event.target.value)}>
@@ -81,7 +81,7 @@ export default function RequestList({ headingRef, preorders, today, filters, onF
           <thead><tr>
             <th scope="col">Reference</th><th scope="col">Outlet</th>
             <th scope="col" aria-sort={direction === 'asc' ? 'ascending' : 'descending'}>Visit</th>
-            <th scope="col">Type</th><th scope="col" className="num">Guests</th><th scope="col">Customer</th>
+            <th scope="col">Room</th><th scope="col" className="num">Guests</th><th scope="col">Customer</th>
             <th scope="col" className="num">Items</th><th scope="col" className="num">Subtotal</th>
             <th scope="col">Status</th><th scope="col">Received</th>
           </tr></thead>
@@ -92,7 +92,7 @@ export default function RequestList({ headingRef, preorders, today, filters, onF
               <td>{outletName(item.outletId)}</td>
               <td className="nowrap"><span className="visit-date">{shortDate(item.visitDate)}</span> {formatVisitTime(item.arrivalTime)}
                 {label && <span className={`when when-${label === 'Past' ? 'past' : 'soon'}`}>{label}</span>}</td>
-              <td>{orderTypeLabel(item.orderType)}{item.roomName && <span className="sub">{item.roomName}</span>}</td>
+              <td>{item.roomName ?? <span className="muted">No room</span>}</td>
               <td className="num">{item.guestCount}</td>
               <td>{item.contactName}</td>
               <td className="num">{itemCount(item)}</td>
@@ -113,7 +113,7 @@ export default function RequestList({ headingRef, preorders, today, filters, onF
           </div>
           <p className="card-visit"><strong>{shortDate(item.visitDate)}, {formatVisitTime(item.arrivalTime)}</strong>
             {label && <span className={`when when-${label === 'Past' ? 'past' : 'soon'}`}>{label}</span>}</p>
-          <p>{outletName(item.outletId)} · {orderTypeLabel(item.orderType)}{item.roomName ? ` · ${item.roomName}` : ''}</p>
+          <p>{outletName(item.outletId)}{item.roomName ? ` · ${item.roomName}` : ''}</p>
           <p>{item.contactName} · {item.guestCount} guests</p>
           <p className="card-foot"><span>{itemCount(item)} items · <strong>{money(item.subtotalSen)}</strong></span><span className="muted">Received {receivedTime(item.createdAt)}</span></p>
         </li>;

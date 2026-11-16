@@ -5,7 +5,7 @@ import { changeQuantity } from '../src/menu.ts';
 import { getMenu } from '../src/nifayyi-menu.ts';
 import { initialChoices } from '../src/options.ts';
 
-const visit = { outlet: 'warung-theater', orderType: 'takeaway', date: '2026-11-08', time: '12:00', guests: '4' };
+const visit = { outlet: 'warung-theater', room: 'theater-private-room', date: '2026-11-08', time: '12:00', guests: '4' }; // 8 Nov 2026 is a Sunday
 const contact = { name: ' Test Guest ', phone: '+60 12-345 6789', notes: 'Window table if possible' };
 const now = new Date('2026-11-05T00:00:00Z');
 const menu = getMenu('warung-theater');
@@ -41,24 +41,25 @@ test('submission never invents a reference when no endpoint exists', async () =>
   await assert.rejects(sendRequest('', payload, 'test-key'), /Nothing has been sent/);
 });
 
-test('extras are optional, only priced for a room booking, and added to the total', () => {
+test('extras are optional, only priced for a room booking, and charged like the menu (16 Nov 2026)', () => {
   const without = prepareRequest(visit, ['warung-theater'], menu, {}, contact, now);
   assert.deepEqual(without.extras, []);
-  assert.equal(without.room, null);
   assert.equal(without.totalSen, 0);
   const extras = { av: 'projector-microphone', extraHours: 2 };
-  // takeaway: extras ignored because there is no room booking
-  assert.deepEqual(prepareRequest(visit, ['warung-theater'], menu, {}, contact, now, extras).extras, []);
+  // Warung Kafe has no rooms: extras ignored because there is no room booking
+  const kafe = prepareRequest({ ...visit, outlet: 'nifayyi-warung', room: '' }, ['nifayyi-warung'], menu, {}, contact, now, extras);
+  assert.equal(kafe.room, null);
+  assert.deepEqual(kafe.extras, []);
   const item = menu.find(item => item.name === 'DULANG RIUH AYAM (3-4 pax)');
   const basket = changeQuantity({}, item, 2, initialChoices(item.groups));
-  const dineIn = { ...visit, orderType: 'dine-in', room: 'theater-private-room' }; // 8 Nov 2026 is a Sunday
-  const payload = prepareRequest(dineIn, ['warung-theater'], menu, basket, contact, now, extras);
+  const payload = prepareRequest(visit, ['warung-theater'], menu, basket, contact, now, extras);
   assert.equal(payload.subtotalSen, 20710);
-  assert.equal(payload.sstSen, 1243);
-  assert.equal(payload.serviceChargeSen, 1243);
+  // SST and service charge are each 6% of menu subtotal + extras: (20710 + 35000) x 6% = 3342.6 -> 3343
+  assert.equal(payload.sstSen, 3343);
+  assert.equal(payload.serviceChargeSen, 3343);
   assert.deepEqual(payload.extras.map(line => [line.id, line.quantity, line.totalSen]), [['projector-microphone', 1, 15000], ['extra-hour', 2, 20000]]);
   assert.equal(payload.extrasSen, 35000);
-  assert.equal(payload.totalSen, 20710 + 1243 + 1243 + 35000);
+  assert.equal(payload.totalSen, 20710 + 35000 + 3343 + 3343);
   assert.deepEqual(payload.room, { id: 'theater-private-room', name: 'Private Room', weekend: true, minSpendSen: 100000, depositSen: 50000 });
 });
 

@@ -4,7 +4,7 @@ import { earliestBookingDate, formatVisitTime, kualaLumpurNow, validateVisit } f
 
 const ids = ['outlet'];
 const now = new Date('2026-11-04T16:30:00Z'); // 5 November, 00:30 Malaysia
-const valid = { outlet: 'outlet', orderType: 'dine-in', date: '2026-11-08', time: '12:00', guests: '4' };
+const valid = { outlet: 'outlet', date: '2026-11-08', time: '12:00', guests: '4' };
 test('Malaysia date crosses UTC midnight independently of host timezone', () => {
   assert.deepEqual(kualaLumpurNow(now), { date: '2026-11-05', time: '00:30' });
   assert.deepEqual(validateVisit(valid, ids, now), {});
@@ -65,12 +65,18 @@ test('user-provided opening and closing boundaries are enforced', () => {
     assert.match(validateVisit({ ...valid, time }, ids, now).time, /12:00 PM and 11:00 PM/);
 });
 
-test('order type is required and sets the charges', async () => {
-  const { menuCharges } = await import('../src/visit.ts');
-  assert.ok(validateVisit({ ...valid, orderType: '' }, ids, now).orderType);
-  assert.ok(validateVisit({ ...valid, orderType: 'delivery' }, ids, now).orderType);
-  assert.deepEqual(validateVisit({ ...valid, orderType: 'takeaway' }, ids, now), {});
-  assert.deepEqual(menuCharges('dine-in', 10000), { sstSen: 600, serviceChargeSen: 600 });
-  assert.deepEqual(menuCharges('takeaway', 10000), { sstSen: 600, serviceChargeSen: 0 });
-  assert.deepEqual(menuCharges('takeaway', 20710), { sstSen: 1243, serviceChargeSen: 0 });
+test('every request is dine-in: SST and service charge both apply', async () => {
+  const { chargesOn } = await import('../src/visit.ts');
+  assert.deepEqual(chargesOn(10000), { sstSen: 600, serviceChargeSen: 600 });
+  assert.deepEqual(chargesOn(20710), { sstSen: 1243, serviceChargeSen: 1243 });
+  assert.deepEqual(chargesOn(0), { sstSen: 0, serviceChargeSen: 0 });
+});
+
+test('takeaway is not offered anywhere on the site or staff view (user decision, 16 Nov 2026)', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  for (const folder of ['../src/', '../src/staff/']) {
+    const dir = new URL(folder, import.meta.url);
+    for (const file of readdirSync(dir).filter(name => /\.(ts|tsx)$/.test(name)))
+      assert.doesNotMatch(readFileSync(new URL(file, dir), 'utf8'), /take ?away|collection time|orderType/i, `${folder}${file} mentions takeaway`);
+  }
 });

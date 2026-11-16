@@ -54,9 +54,8 @@ test('required, maximum, inactive nested choices and add-on arithmetic are enfor
 });
 
 test('unmatched source item cannot bypass configuration verification', () => {
-  // FE-109: Station 18 sets whose Zeoniq choices are not captured stay unverified
-  const item = getSelokaMenu('seloka-station-18').find(item => !item.verified);
-  assert.equal(item.code, 'ADS01');
+  // No real menu has an unverified item now (Station 18 uses Meru's menu), so mark a copy unverified
+  const item = { ...getSelokaMenu('seloka-meru').find(item => item.verified && item.available && item.priceSen !== null), verified: false };
   assert.deepEqual(changeQuantity({}, item, 1), {});
 });
 

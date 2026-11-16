@@ -5,7 +5,7 @@ import { validateVisit } from '../src/visit.ts';
 
 const now = new Date('2026-11-05T00:00:00Z');
 const ids = ['warung-theater', 'nifayyi-warung'];
-const base = { outlet: 'warung-theater', orderType: 'dine-in', room: 'theater-private-room', date: '2026-11-09', time: '18:00', guests: '20' };
+const base = { outlet: 'warung-theater', room: 'theater-private-room', date: '2026-11-09', time: '18:00', guests: '20' };
 
 test('Warung Theater rooms use the package weekday and weekend rates', () => {
   const [privateRoom, hall] = roomsFor('warung-theater');
@@ -16,13 +16,12 @@ test('Warung Theater rooms use the package weekday and weekend rates', () => {
   assert.deepEqual(roomsFor('nifayyi-warung'), []);
 });
 
-test('dine-in at Warung Theater needs a room and respects its capacity', () => {
+test('Warung Theater needs a room and respects its capacity', () => {
   assert.deepEqual(validateVisit(base, ids, now), {});
   assert.ok(validateVisit({ ...base, room: '' }, ids, now).room);
   assert.ok(validateVisit({ ...base, room: 'unknown' }, ids, now).room);
   assert.match(validateVisit({ ...base, guests: '26' }, ids, now).guests, /up to 25 guests/);
   assert.deepEqual(validateVisit({ ...base, room: 'theater-dining-hall', guests: '60' }, ids, now), {});
-  assert.deepEqual(validateVisit({ ...base, orderType: 'takeaway', room: '', guests: '80' }, ids, now), {});
   assert.deepEqual(validateVisit({ ...base, outlet: 'nifayyi-warung', room: '' }, ids, now), {}); // no rooms confirmed yet
 });
 

@@ -8,7 +8,7 @@ Updated: 16 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Next assignment
 
-Staff Vercel project is set up (FE-115: production off, preview-only behind Vercel login); preview links verified login-protected (302 to Vercel SSO). User shows the staff prototype and BACKEND.md section 9 questions to the supervisor/company and records answers (Q1, Q7, Q9, Q21, Q23, FE-113 assumptions, attendance system for Q10). Then BACKEND.md step 0 (Supabase setup, pooler test).
+User answered most BACKEND.md section 9 questions (CO-054). Remaining user questions: BACKEND.md section 9 items still marked open (Q1 gap, Q2 weekend days, Q7 cancel reasons and instant vs request-to-cancel, Q24 cancel deadline, Q25 extras toward minimum spend, Q15 order day vs visit day, Q14 Station 18 prices, Q19 reference format, Q23 local Supabase vs freeing a Free-plan slot). Then BACKEND.md step 0 (Supabase setup, pooler test).
 
 ## Session 6 - 16 November 2026
 
@@ -18,6 +18,7 @@ CO-050 done: user approved after own preview check; FE-109 to FE-112 committed (
 CO-051 done: BACKEND.md drafted by a Backend Architect subagent (BE-001 to BE-003, [backend.md](backend.md)) and reviewed in three rounds by an independent Security Architect subagent (QA-013): approve. BACKEND.md registered in the session guide and AGENTS.md.
 CO-052 done: user decisions recorded in PRODUCT.md (staff sign-in via existing attendance accounts, Event department and Admin only; staff screens prototyped first). Staff view prototype built by a Frontend subagent (FE-113), checked by the coordinator (tsc, both builds, 45 tests, no staff code in the customer bundle, screenshots reviewed). Committed and pushed on feat/staff-view-prototype, not merged (user: commit and save on GitHub, then close).
 CO-053 done (after close, user requests): staff branch merged to master (f8022ab); S25 recorded (staff view on its own address, same repo, second Vercel project); FE-114 staff Vercel config and build-skip rules; QA-014 GitHub exposure audit (no secrets ever pushed; .gitignore extended; one phone example replaced); repo git email set to the GitHub noreply address (user: hide Gmail; history not rewritten, user decision).
+CO-054 done: FE-115 staff Vercel project secured (production branch `staff-production-off`, no production domain; previews behind Vercel login). User answered section 9 questions; recorded by a Backend subagent (BE-005, BE-006). Takeaway removed from scope, Station 18 uses Meru items, completed status, charges on extras, by a Frontend subagent (FE-116, FE-117). Research: Grab-style cancel notification (status page, staff cancel reason, manual WhatsApp message); attendance system nfy-hub is a separate Supabase project with staff-PIN login (linking left open). Independent review QA-015 (approve with fixes), then QA-016 recheck: approve. Coordinator removed "to be confirmed" from the extra-hour copy (user: RM100/hour on weekdays and weekends per package sheets); 46 tests and both builds pass.
 
 ## CO-037 to CO-047 - 11 November 2026 evidence
 
