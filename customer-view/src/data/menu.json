@@ -1,13 +1,24 @@
 {
   "nifayyi-warung": [
     {
-      "id": "nifayyi-warung-1",
+      "id": "nifayyi-warung-kjds01a",
+      "code": "KJDS01A",
       "category": "KONGSI JIMAT BERSAMA",
-      "name": "SET JIMAT WESTERN (2 pax)",
+      "name": "SET JIMAT LOKAL (free drink)",
       "priceSen": null,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/1.jpg"
+      "image": "/menu/nifayyi-warung/kjds01a.jpg"
+    },
+    {
+      "id": "nifayyi-warung-kjds01",
+      "code": "KJDS01",
+      "category": "KONGSI JIMAT BERSAMA",
+      "name": "SET JIMAT WESTERN (free drink)",
+      "priceSen": null,
+      "available": true,
+      "description": "",
+      "image": "/menu/nifayyi-warung/kjds01.jpg"
     },
     {
       "id": "nifayyi-warung-2",
@@ -16,7 +27,8 @@
       "priceSen": 10670,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/2.jpg"
+      "image": "/menu/nifayyi-warung/2.jpg",
+      "code": "KJDS02"
     },
     {
       "id": "nifayyi-warung-3",
@@ -25,7 +37,8 @@
       "priceSen": 24635,
       "available": false,
       "description": "",
-      "image": "/menu/nifayyi-warung/3.jpg"
+      "image": "/menu/nifayyi-warung/3.jpg",
+      "code": "KJDS03"
     },
     {
       "id": "nifayyi-warung-4",
@@ -34,7 +47,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Fried boneless chicken chop, served with black pepper & mushroom sauce sauce on the side, accompanied by a spicy aglio olio spaghetti and straight-cut french fries.",
-      "image": "/menu/nifayyi-warung/4.jpg"
+      "image": "/menu/nifayyi-warung/4.jpg",
+      "code": "CM0007"
     },
     {
       "id": "nifayyi-warung-5",
@@ -43,7 +57,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Fried boneless chicken chop, served with black pepper & mushroom sauce sauce on the side, accompanied by a spicy aglio olio spaghetti and straight-cut french fries.",
-      "image": "/menu/nifayyi-warung/5.jpg"
+      "image": "/menu/nifayyi-warung/5.jpg",
+      "code": "CM0008"
     },
     {
       "id": "nifayyi-warung-6",
@@ -52,7 +67,8 @@
       "priceSen": 4590,
       "available": true,
       "description": "Garlic and rosemary marinated lamb shoulder, topped with black pepper sauce and served with mint sauce on the side, accompanied by a spicy aglio olio spaghetti, coleslaw and straight-cut french fries.",
-      "image": "/menu/nifayyi-warung/6.jpg"
+      "image": "/menu/nifayyi-warung/6.jpg",
+      "code": "CM0009"
     },
     {
       "id": "nifayyi-warung-7",
@@ -61,7 +77,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Spaghetti in house-made pesto sauce, paired with slices of smoked duck, mushrooms, and cherry tomatoes. Garnish with ulam raja, dried parsley, paprika and cashew nuts. **Contains cheese (in pesto sauce)**",
-      "image": "/menu/nifayyi-warung/7.jpg"
+      "image": "/menu/nifayyi-warung/7.jpg",
+      "code": "IT28"
     },
     {
       "id": "nifayyi-warung-8",
@@ -70,7 +87,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Spaghetti in house-made pesto sauce cooked with streaky beef, mushrooms, and cherry tomatoes. Garnish with ulam raja, dried parsley, paprika and cashew nuts. **Contains cheese (in pesto sauce)**",
-      "image": "/menu/nifayyi-warung/8.jpg"
+      "image": "/menu/nifayyi-warung/8.jpg",
+      "code": "IT27"
     },
     {
       "id": "nifayyi-warung-9",
@@ -79,7 +97,8 @@
       "priceSen": 2290,
       "available": true,
       "description": "Spicy aglio olio spaghetti with beef loaf slices, cherry tomatoes and mushroom buttons.",
-      "image": "/menu/nifayyi-warung/9.jpg"
+      "image": "/menu/nifayyi-warung/9.jpg",
+      "code": "IT06"
     },
     {
       "id": "nifayyi-warung-10",
@@ -88,7 +107,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Chef's Specialty Seafood Aglio Olio infused with rich pungent flavour anchovies, olive, prawns, clams, mussels, fresh tomatoes and white button mushroom to delight diners with the rich taste of the sea.",
-      "image": "/menu/nifayyi-warung/10.jpg"
+      "image": "/menu/nifayyi-warung/10.jpg",
+      "code": "IT24"
     },
     {
       "id": "nifayyi-warung-11",
@@ -97,7 +117,8 @@
       "priceSen": 2490,
       "available": true,
       "description": "Nifayyi Signature charcoal grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw and Jasmine fragrant rice.",
-      "image": "/menu/nifayyi-warung/11.jpg"
+      "image": "/menu/nifayyi-warung/11.jpg",
+      "code": "WT17"
     },
     {
       "id": "nifayyi-warung-12",
@@ -106,7 +127,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and smothered with mushroom sauce on top, accompanied by an italian dish of aglio olio spaghetti and straight cut french fries.",
-      "image": "/menu/nifayyi-warung/12.jpg"
+      "image": "/menu/nifayyi-warung/12.jpg",
+      "code": "WT11"
     },
     {
       "id": "nifayyi-warung-13",
@@ -115,7 +137,8 @@
       "priceSen": 2890,
       "available": false,
       "description": "Lamb bone broth with 3 slices of bread on the side (sesame, charcoal, oat) given with butter on the side",
-      "image": "/menu/nifayyi-warung/13.jpg"
+      "image": "/menu/nifayyi-warung/13.jpg",
+      "code": "CS001"
     },
     {
       "id": "nifayyi-warung-14",
@@ -124,7 +147,8 @@
       "priceSen": 690,
       "available": true,
       "description": "Golden fried mantou served with your choice of dipping sauce: condensed milk or salted egg gravy",
-      "image": "/menu/nifayyi-warung/14.jpg"
+      "image": "/menu/nifayyi-warung/14.jpg",
+      "code": "SD004"
     },
     {
       "id": "nifayyi-warung-15",
@@ -133,7 +157,8 @@
       "priceSen": 790,
       "available": true,
       "description": "Freshly made shredded cabbage, carrots, and other vegetables mixed with our secret mayonnaise recipe sauce.",
-      "image": "/menu/nifayyi-warung/15.jpg"
+      "image": "/menu/nifayyi-warung/15.jpg",
+      "code": "WT08"
     },
     {
       "id": "nifayyi-warung-16",
@@ -142,7 +167,8 @@
       "priceSen": 990,
       "available": true,
       "description": "A cold dish. Mixture of fresh peppers, cheese and fusilli pasta",
-      "image": "/menu/nifayyi-warung/16.jpg"
+      "image": "/menu/nifayyi-warung/16.jpg",
+      "code": "IT20"
     },
     {
       "id": "nifayyi-warung-17",
@@ -151,7 +177,8 @@
       "priceSen": 1290,
       "available": true,
       "description": "Straight cut fries with mayo & cheese sauce on the side",
-      "image": "/menu/nifayyi-warung/17.jpg"
+      "image": "/menu/nifayyi-warung/17.jpg",
+      "code": "WT10"
     },
     {
       "id": "nifayyi-warung-18",
@@ -160,7 +187,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Potato wedges with cheese and mayonnaise on the side.",
-      "image": "/menu/nifayyi-warung/18.jpg"
+      "image": "/menu/nifayyi-warung/18.jpg",
+      "code": "IT11"
     },
     {
       "id": "nifayyi-warung-19",
@@ -169,7 +197,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "Full of flavoured with garlic, onions and herbs in a bowl of deliciously chef homemade earthy flavours creamy mushroom soup with the tender bites of mushroom pieces. Serves with 3 slices of bread (sesame, charcoal, oat), butter on the side",
-      "image": "/menu/nifayyi-warung/19.jpg"
+      "image": "/menu/nifayyi-warung/19.jpg",
+      "code": "WT14"
     },
     {
       "id": "nifayyi-warung-20",
@@ -178,7 +207,8 @@
       "priceSen": 1690,
       "available": false,
       "description": "3 skewers of marinated boneless BBQ chicken thigh meat kabobs with fresh bell peppers.",
-      "image": "/menu/nifayyi-warung/20.jpg"
+      "image": "/menu/nifayyi-warung/20.jpg",
+      "code": "LM19"
     },
     {
       "id": "nifayyi-warung-21",
@@ -187,7 +217,8 @@
       "priceSen": 1890,
       "available": true,
       "description": "12pcs of chicken nuggets with cheese and mayonnaise on the side",
-      "image": "/menu/nifayyi-warung/21.jpg"
+      "image": "/menu/nifayyi-warung/21.jpg",
+      "code": "SD003"
     },
     {
       "id": "nifayyi-warung-22",
@@ -196,7 +227,8 @@
       "priceSen": 1690,
       "available": false,
       "description": "3 skewers of marinated boneless BBQ chicken thigh meat kabobs with fresh bell peppers.",
-      "image": "/menu/nifayyi-warung/22.jpg"
+      "image": "/menu/nifayyi-warung/22.jpg",
+      "code": "LM19"
     },
     {
       "id": "nifayyi-warung-23",
@@ -205,7 +237,8 @@
       "priceSen": 1790,
       "available": true,
       "description": "Crispy and tender deep fried boneless chicken meat serves with sweet and sour sauce, along with aromatic rice & sunny side up egg.",
-      "image": "/menu/nifayyi-warung/23.jpg"
+      "image": "/menu/nifayyi-warung/23.jpg",
+      "code": "WT06"
     },
     {
       "id": "nifayyi-warung-24",
@@ -214,7 +247,8 @@
       "priceSen": 1990,
       "available": true,
       "description": "Chicken fried coated in a sauce made from bright yellow salted egg yolks which are steam, mashed and cook in a special sauce serve together with rice and egg. It’s crunchy, juicy, and full of savory umami flavors.",
-      "image": "/menu/nifayyi-warung/24.jpg"
+      "image": "/menu/nifayyi-warung/24.jpg",
+      "code": "MCO03"
     },
     {
       "id": "nifayyi-warung-25",
@@ -223,7 +257,8 @@
       "priceSen": 2490,
       "available": true,
       "description": "Marinated pomfret, fried to perfection, serves with two of our signature sweet and spicy sambal sauce. Perfectly accompanied by kriuk crunchy bits, fresh ulam raja, acar, kangkong, tempe, tofu, aromatic rice and hot clear soup.",
-      "image": "/menu/nifayyi-warung/25.jpg"
+      "image": "/menu/nifayyi-warung/25.jpg",
+      "code": "LM24"
     },
     {
       "id": "nifayyi-warung-26",
@@ -232,7 +267,8 @@
       "priceSen": 2490,
       "available": true,
       "description": "Nifayyi Signature charcoal grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw and Jasmine fragrant rice.",
-      "image": "/menu/nifayyi-warung/26.jpg"
+      "image": "/menu/nifayyi-warung/26.jpg",
+      "code": "WT17"
     },
     {
       "id": "nifayyi-warung-27",
@@ -241,7 +277,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Roasted whole chicken leg, serves with two of our signature sweet and spicy sambals. Perfectly accompanied by fresh ulam raja, acar, kangkong, tempe, tofu, aromatic rice, and hot clear soup.\"",
-      "image": "/menu/nifayyi-warung/27.jpg"
+      "image": "/menu/nifayyi-warung/27.jpg",
+      "code": "LM11"
     },
     {
       "id": "nifayyi-warung-28",
@@ -250,7 +287,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Marinated whole chicken leg, fried to perfection, serves with two of our signature sweet and spicy sambal sauce. Perfectly accompanied by kriuk crunchy bits, fresh ulam raja, acar, kangkong, tempe, tofu, aromatic rice and hot clear soup.",
-      "image": "/menu/nifayyi-warung/28.jpg"
+      "image": "/menu/nifayyi-warung/28.jpg",
+      "code": "LM10"
     },
     {
       "id": "nifayyi-warung-29",
@@ -259,7 +297,8 @@
       "priceSen": 2790,
       "available": true,
       "description": "Crispy and tender deep fried boneless chicken meat serves with sweet and sour sauce, along with freshly made coleslaw and straight cut french fries.",
-      "image": "/menu/nifayyi-warung/29.jpg"
+      "image": "/menu/nifayyi-warung/29.jpg",
+      "code": "WT02"
     },
     {
       "id": "nifayyi-warung-30",
@@ -268,7 +307,8 @@
       "priceSen": 2890,
       "available": false,
       "description": "Lamb bone broth with 3 slices of bread on the side (sesame, charcoal, oat) given with butter on the side",
-      "image": "/menu/nifayyi-warung/30.jpg"
+      "image": "/menu/nifayyi-warung/30.jpg",
+      "code": "CS001"
     },
     {
       "id": "nifayyi-warung-31",
@@ -277,7 +317,8 @@
       "priceSen": 300,
       "available": true,
       "description": "Jamine Sunwhite fragrant rice",
-      "image": "/menu/nifayyi-warung/31.jpg"
+      "image": "/menu/nifayyi-warung/31.jpg",
+      "code": "LM111"
     },
     {
       "id": "nifayyi-warung-32",
@@ -286,7 +327,8 @@
       "priceSen": 390,
       "available": true,
       "description": "Thick & soft fluffy texture of nutritious omelet",
-      "image": "/menu/nifayyi-warung/32.jpg"
+      "image": "/menu/nifayyi-warung/32.jpg",
+      "code": "LM22"
     },
     {
       "id": "nifayyi-warung-33",
@@ -295,7 +337,8 @@
       "priceSen": 460,
       "available": true,
       "description": "Thick & soft fluffy texture of nutritious omelet, smothered with a slight of red chili and onion",
-      "image": "/menu/nifayyi-warung/33.jpg"
+      "image": "/menu/nifayyi-warung/33.jpg",
+      "code": "LM23"
     },
     {
       "id": "nifayyi-warung-34",
@@ -304,7 +347,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "Full of flavoured with garlic, onions and herbs in a bowl of deliciously chef homemade earthy flavours creamy mushroom soup with the tender bites of mushroom pieces. Serves with 3 slices of bread (sesame, charcoal, oat), butter on the side",
-      "image": "/menu/nifayyi-warung/34.jpg"
+      "image": "/menu/nifayyi-warung/34.jpg",
+      "code": "WT14"
     },
     {
       "id": "nifayyi-warung-35",
@@ -313,7 +357,8 @@
       "priceSen": 1690,
       "available": false,
       "description": "3 skewers of marinated boneless BBQ chicken thigh meat kabobs with fresh bell peppers.",
-      "image": "/menu/nifayyi-warung/35.jpg"
+      "image": "/menu/nifayyi-warung/35.jpg",
+      "code": "LM19"
     },
     {
       "id": "nifayyi-warung-36",
@@ -322,7 +367,8 @@
       "priceSen": 1790,
       "available": true,
       "description": "Crispy and tender deep fried boneless chicken meat serves with sweet and sour sauce, along with aromatic rice & sunny side up egg.",
-      "image": "/menu/nifayyi-warung/36.jpg"
+      "image": "/menu/nifayyi-warung/36.jpg",
+      "code": "WT06"
     },
     {
       "id": "nifayyi-warung-37",
@@ -331,7 +377,8 @@
       "priceSen": 2090,
       "available": true,
       "description": "Juicy beef patty with charcoal burger bun on top, filled with cheddar slice cheese, savory pickles, fresh salads and tomatoes, sunny side up egg, cheese slice, mushroom sauce and straight cut french fries on the side",
-      "image": "/menu/nifayyi-warung/37.jpg"
+      "image": "/menu/nifayyi-warung/37.jpg",
+      "code": "WT04"
     },
     {
       "id": "nifayyi-warung-38",
@@ -340,7 +387,8 @@
       "priceSen": 2090,
       "available": true,
       "description": "Crispy and tender deep fried boneless chicken with charcoal burger bun on top, filled with mozzarella cheese, nachos, Japanese cucumber, fresh salads and tomatoes, mushroom sauce and straight cut french fries on the side.",
-      "image": "/menu/nifayyi-warung/38.jpg"
+      "image": "/menu/nifayyi-warung/38.jpg",
+      "code": "WT05"
     },
     {
       "id": "nifayyi-warung-39",
@@ -349,7 +397,8 @@
       "priceSen": 2490,
       "available": true,
       "description": "Nifayyi Signature charcoal grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw and Jasmine fragrant rice.",
-      "image": "/menu/nifayyi-warung/39.jpg"
+      "image": "/menu/nifayyi-warung/39.jpg",
+      "code": "WT17"
     },
     {
       "id": "nifayyi-warung-40",
@@ -358,7 +407,8 @@
       "priceSen": 2790,
       "available": true,
       "description": "Crispy and tender deep fried boneless chicken meat serves with sweet and sour sauce, along with freshly made coleslaw and straight cut french fries.",
-      "image": "/menu/nifayyi-warung/40.jpg"
+      "image": "/menu/nifayyi-warung/40.jpg",
+      "code": "WT02"
     },
     {
       "id": "nifayyi-warung-41",
@@ -367,7 +417,8 @@
       "priceSen": 2690,
       "available": true,
       "description": "Golden-battered Alaska Pollock served with our signature tangy passion sauce, accompanied by freshly made coleslaw & skin on fries.",
-      "image": "/menu/nifayyi-warung/41.jpg"
+      "image": "/menu/nifayyi-warung/41.jpg",
+      "code": "WT20"
     },
     {
       "id": "nifayyi-warung-42",
@@ -376,7 +427,8 @@
       "priceSen": 2790,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw, cheese pasta salad (SERVED COLD) & straight cut french fries.",
-      "image": "/menu/nifayyi-warung/42.jpg"
+      "image": "/menu/nifayyi-warung/42.jpg",
+      "code": "WT01"
     },
     {
       "id": "nifayyi-warung-43",
@@ -385,7 +437,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and smothered with mushroom sauce on top, accompanied by an italian dish of aglio olio spaghetti and straight cut french fries.",
-      "image": "/menu/nifayyi-warung/43.jpg"
+      "image": "/menu/nifayyi-warung/43.jpg",
+      "code": "WT11"
     },
     {
       "id": "nifayyi-warung-44",
@@ -394,7 +447,8 @@
       "priceSen": 2790,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and smothered with mushroom sauce on top, accompanied by a savory italian dish of pomodoro spaghetti (non-spicy) and straight cut french fries.",
-      "image": "/menu/nifayyi-warung/44.jpg"
+      "image": "/menu/nifayyi-warung/44.jpg",
+      "code": "WT12"
     },
     {
       "id": "nifayyi-warung-45",
@@ -403,7 +457,8 @@
       "priceSen": 3390,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, smothered with cheese and mushroom sauce on top, accompanied by freshly made coleslaw, cheese pasta salad (SERVED COLD) & straight cut french fries.",
-      "image": "/menu/nifayyi-warung/45.jpg"
+      "image": "/menu/nifayyi-warung/45.jpg",
+      "code": "WT07"
     },
     {
       "id": "nifayyi-warung-46",
@@ -412,7 +467,8 @@
       "priceSen": 4590,
       "available": true,
       "description": "Garlic and rosemary marinated lamb shoulder top with black pepper and mint sauce. Comes with skin on-fries and side salad (serve cold)",
-      "image": "/menu/nifayyi-warung/46.jpg"
+      "image": "/menu/nifayyi-warung/46.jpg",
+      "code": "WT16"
     },
     {
       "id": "nifayyi-warung-47",
@@ -421,7 +477,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Spaghetti in house-made pesto sauce cooked with streaky beef, mushrooms, and cherry tomatoes. Garnish with ulam raja, dried parsley, paprika and cashew nuts. **Contains cheese (in pesto sauce)**",
-      "image": "/menu/nifayyi-warung/47.jpg"
+      "image": "/menu/nifayyi-warung/47.jpg",
+      "code": "IT27"
     },
     {
       "id": "nifayyi-warung-48",
@@ -430,7 +487,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Spaghetti in house-made pesto sauce, paired with slices of smoked duck, mushrooms, and cherry tomatoes. Garnish with ulam raja, dried parsley, paprika and cashew nuts. **Contains cheese (in pesto sauce)**",
-      "image": "/menu/nifayyi-warung/48.jpg"
+      "image": "/menu/nifayyi-warung/48.jpg",
+      "code": "IT28"
     },
     {
       "id": "nifayyi-warung-49",
@@ -439,7 +497,8 @@
       "priceSen": 2290,
       "available": true,
       "description": "Spicy aglio olio spaghetti with beef loaf slices, cherry tomatoes and mushroom buttons.",
-      "image": "/menu/nifayyi-warung/49.jpg"
+      "image": "/menu/nifayyi-warung/49.jpg",
+      "code": "IT06"
     },
     {
       "id": "nifayyi-warung-50",
@@ -448,7 +507,8 @@
       "priceSen": 2390,
       "available": true,
       "description": "Creamy carbonara spaghetti with chicken loaf slices and mushroom buttons.",
-      "image": "/menu/nifayyi-warung/50.jpg"
+      "image": "/menu/nifayyi-warung/50.jpg",
+      "code": "IT02"
     },
     {
       "id": "nifayyi-warung-51",
@@ -457,7 +517,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Creamy carbonara spaghetti with beef loaf slices, mushroom buttons, and ebiko on top.",
-      "image": "/menu/nifayyi-warung/51.jpg"
+      "image": "/menu/nifayyi-warung/51.jpg",
+      "code": "IT01"
     },
     {
       "id": "nifayyi-warung-52",
@@ -466,7 +527,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Italian dish with spaghetti pasta topped with a flavorful meat sauce. We take it up a notch by adding extra beef for an extra kick of meaty goodness",
-      "image": "/menu/nifayyi-warung/52.jpg"
+      "image": "/menu/nifayyi-warung/52.jpg",
+      "code": "IT25"
     },
     {
       "id": "nifayyi-warung-53",
@@ -475,7 +537,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Chef's Specialty Seafood Aglio Olio infused with rich pungent flavour anchovies, olive, prawns, clams, mussels, fresh tomatoes and white button mushroom to delight diners with the rich taste of the sea.",
-      "image": "/menu/nifayyi-warung/53.jpg"
+      "image": "/menu/nifayyi-warung/53.jpg",
+      "code": "IT24"
     },
     {
       "id": "nifayyi-warung-54",
@@ -484,7 +547,8 @@
       "priceSen": 790,
       "available": true,
       "description": "Freshly made shredded cabbage, carrots, and other vegetables mixed with our secret mayonnaise recipe sauce.",
-      "image": "/menu/nifayyi-warung/54.jpg"
+      "image": "/menu/nifayyi-warung/54.jpg",
+      "code": "WT08"
     },
     {
       "id": "nifayyi-warung-55",
@@ -493,7 +557,8 @@
       "priceSen": 990,
       "available": true,
       "description": "A cold dish. Mixture of fresh peppers, cheese and fusilli pasta",
-      "image": "/menu/nifayyi-warung/55.jpg"
+      "image": "/menu/nifayyi-warung/55.jpg",
+      "code": "IT20"
     },
     {
       "id": "nifayyi-warung-56",
@@ -502,7 +567,8 @@
       "priceSen": 1990,
       "available": true,
       "description": "Mix salads with smoked duck on top, accompanied by salad dressing on the side.",
-      "image": "/menu/nifayyi-warung/56.jpg"
+      "image": "/menu/nifayyi-warung/56.jpg",
+      "code": "SM02"
     },
     {
       "id": "nifayyi-warung-57",
@@ -511,7 +577,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Mini cocktail chicken sausage with fresh fruits, fries, gummy candies and vitagen at the side",
-      "image": "/menu/nifayyi-warung/57.jpg"
+      "image": "/menu/nifayyi-warung/57.jpg",
+      "code": "KID4"
     },
     {
       "id": "nifayyi-warung-58",
@@ -520,7 +587,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Chicken nuggets with fresh fruits, fries, gummy candies and vitagen at the side",
-      "image": "/menu/nifayyi-warung/58.jpg"
+      "image": "/menu/nifayyi-warung/58.jpg",
+      "code": "KID5"
     },
     {
       "id": "nifayyi-warung-59",
@@ -529,7 +597,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Mini burger of crispy boneless deep dried chicken and straight cut carbo fries on the side, accompanied by gummy candies & vitagen drink to complete the yummy course.",
-      "image": "/menu/nifayyi-warung/59.jpg"
+      "image": "/menu/nifayyi-warung/59.jpg",
+      "code": "KID2"
     },
     {
       "id": "nifayyi-warung-60",
@@ -538,7 +607,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Tender, juicy bite-sized pieces of goodness perfect for kids' meals. It is accompanied by gummy candies, fries & vitagen drinks on the side.",
-      "image": "/menu/nifayyi-warung/60.jpg"
+      "image": "/menu/nifayyi-warung/60.jpg",
+      "code": "KID3"
     },
     {
       "id": "nifayyi-warung-61",
@@ -547,7 +617,8 @@
       "priceSen": 5990,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/61.jpg"
+      "image": "/menu/nifayyi-warung/61.jpg",
+      "code": "SJ01"
     },
     {
       "id": "nifayyi-warung-62",
@@ -556,7 +627,8 @@
       "priceSen": 5990,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/62.jpg"
+      "image": "/menu/nifayyi-warung/62.jpg",
+      "code": "SJ02"
     },
     {
       "id": "nifayyi-warung-63",
@@ -565,7 +637,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/63.jpg"
+      "image": "/menu/nifayyi-warung/63.jpg",
+      "code": "SJ03"
     },
     {
       "id": "nifayyi-warung-64",
@@ -574,7 +647,8 @@
       "priceSen": 2390,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/64.jpg"
+      "image": "/menu/nifayyi-warung/64.jpg",
+      "code": "SJ04"
     },
     {
       "id": "nifayyi-warung-65",
@@ -583,7 +657,8 @@
       "priceSen": 2190,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/65.jpg"
+      "image": "/menu/nifayyi-warung/65.jpg",
+      "code": "SJ05"
     },
     {
       "id": "nifayyi-warung-66",
@@ -592,7 +667,8 @@
       "priceSen": 2190,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/66.jpg"
+      "image": "/menu/nifayyi-warung/66.jpg",
+      "code": "SJ06"
     },
     {
       "id": "nifayyi-warung-67",
@@ -601,7 +677,8 @@
       "priceSen": 990,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/67.jpg"
+      "image": "/menu/nifayyi-warung/67.jpg",
+      "code": "EG01"
     },
     {
       "id": "nifayyi-warung-68",
@@ -610,7 +687,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/68.jpg"
+      "image": "/menu/nifayyi-warung/68.jpg",
+      "code": "EG02"
     },
     {
       "id": "nifayyi-warung-69",
@@ -619,7 +697,8 @@
       "priceSen": 860,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/69.jpg"
+      "image": "/menu/nifayyi-warung/69.jpg",
+      "code": "ESW01"
     },
     {
       "id": "nifayyi-warung-70",
@@ -628,7 +707,8 @@
       "priceSen": 1400,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/70.jpg"
+      "image": "/menu/nifayyi-warung/70.jpg",
+      "code": "ESW02"
     },
     {
       "id": "nifayyi-warung-71",
@@ -637,7 +717,8 @@
       "priceSen": 350,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/71.jpg"
+      "image": "/menu/nifayyi-warung/71.jpg",
+      "code": "FB09"
     },
     {
       "id": "nifayyi-warung-72",
@@ -646,7 +727,8 @@
       "priceSen": 450,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/72.jpg"
+      "image": "/menu/nifayyi-warung/72.jpg",
+      "code": "FB10"
     },
     {
       "id": "nifayyi-warung-73",
@@ -655,7 +737,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/73.jpg"
+      "image": "/menu/nifayyi-warung/73.jpg",
+      "code": "FBB01"
     },
     {
       "id": "nifayyi-warung-74",
@@ -664,7 +747,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/74.jpg"
+      "image": "/menu/nifayyi-warung/74.jpg",
+      "code": "FBB02"
     },
     {
       "id": "nifayyi-warung-75",
@@ -673,7 +757,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/75.jpg"
+      "image": "/menu/nifayyi-warung/75.jpg",
+      "code": "FBB03"
     },
     {
       "id": "nifayyi-warung-76",
@@ -682,7 +767,8 @@
       "priceSen": 890,
       "available": true,
       "description": "Bittersweet, warm and comfortingly rich dark chocolate",
-      "image": "/menu/nifayyi-warung/76.jpg"
+      "image": "/menu/nifayyi-warung/76.jpg",
+      "code": "FB06"
     },
     {
       "id": "nifayyi-warung-77",
@@ -691,7 +777,8 @@
       "priceSen": 990,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/77.jpg"
+      "image": "/menu/nifayyi-warung/77.jpg",
+      "code": "FB17"
     },
     {
       "id": "nifayyi-warung-78",
@@ -700,7 +787,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/78.jpg"
+      "image": "/menu/nifayyi-warung/78.jpg",
+      "code": "FBB04"
     },
     {
       "id": "nifayyi-warung-79",
@@ -709,7 +797,8 @@
       "priceSen": 1290,
       "available": false,
       "description": "",
-      "image": "/menu/nifayyi-warung/79.jpg"
+      "image": "/menu/nifayyi-warung/79.jpg",
+      "code": "FB05"
     },
     {
       "id": "nifayyi-warung-80",
@@ -718,7 +807,8 @@
       "priceSen": 1290,
       "available": false,
       "description": "",
-      "image": "/menu/nifayyi-warung/80.jpg"
+      "image": "/menu/nifayyi-warung/80.jpg",
+      "code": "FB15"
     },
     {
       "id": "nifayyi-warung-81",
@@ -727,7 +817,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "The combination of vanilla ice cream and our latte is equal to creamy, rich, flavorful, and everything you’d want on a hot, summer day",
-      "image": "/menu/nifayyi-warung/81.jpg"
+      "image": "/menu/nifayyi-warung/81.jpg",
+      "code": "FB20"
     },
     {
       "id": "nifayyi-warung-82",
@@ -736,7 +827,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/82.jpg"
+      "image": "/menu/nifayyi-warung/82.jpg",
+      "code": "FBB05"
     },
     {
       "id": "nifayyi-warung-83",
@@ -745,7 +837,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/83.jpg"
+      "image": "/menu/nifayyi-warung/83.jpg",
+      "code": "FBB06"
     },
     {
       "id": "nifayyi-warung-84",
@@ -754,7 +847,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/84.jpg"
+      "image": "/menu/nifayyi-warung/84.jpg",
+      "code": "FBB07"
     },
     {
       "id": "nifayyi-warung-85",
@@ -763,7 +857,8 @@
       "priceSen": 690,
       "available": true,
       "description": "Serving cold, aromatic, thick and creamy white coffee with cincau on top",
-      "image": "/menu/nifayyi-warung/85.jpg"
+      "image": "/menu/nifayyi-warung/85.jpg",
+      "code": "BV31"
     },
     {
       "id": "nifayyi-warung-86",
@@ -772,7 +867,8 @@
       "priceSen": 950,
       "available": false,
       "description": "Ice blended Signature Ipoh white coffee with a creamy, sweet and aromatic coffee with a smooth texture",
-      "image": "/menu/nifayyi-warung/86.jpg"
+      "image": "/menu/nifayyi-warung/86.jpg",
+      "code": "BV051"
     },
     {
       "id": "nifayyi-warung-87",
@@ -781,7 +877,8 @@
       "priceSen": 1190,
       "available": false,
       "description": "",
-      "image": "/menu/nifayyi-warung/87.jpg"
+      "image": "/menu/nifayyi-warung/87.jpg",
+      "code": "BV29"
     },
     {
       "id": "nifayyi-warung-88",
@@ -790,7 +887,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/88.jpg"
+      "image": "/menu/nifayyi-warung/88.jpg",
+      "code": "FBB08"
     },
     {
       "id": "nifayyi-warung-89",
@@ -799,7 +897,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/89.jpg"
+      "image": "/menu/nifayyi-warung/89.jpg",
+      "code": "FBB09"
     },
     {
       "id": "nifayyi-warung-90",
@@ -808,7 +907,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/90.jpg"
+      "image": "/menu/nifayyi-warung/90.jpg",
+      "code": "FBB10"
     },
     {
       "id": "nifayyi-warung-91",
@@ -817,7 +917,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/91.jpg"
+      "image": "/menu/nifayyi-warung/91.jpg",
+      "code": "FBB11"
     },
     {
       "id": "nifayyi-warung-92",
@@ -826,7 +927,8 @@
       "priceSen": 650,
       "available": true,
       "description": "Full-bodied tea infused with cincau, rich cream and remarkable hint of sugar which enhances the supreme taste of Malaysian Teh Ais",
-      "image": "/menu/nifayyi-warung/92.jpg"
+      "image": "/menu/nifayyi-warung/92.jpg",
+      "code": "BV32"
     },
     {
       "id": "nifayyi-warung-93",
@@ -835,7 +937,8 @@
       "priceSen": 490,
       "available": true,
       "description": "Ice cold classic soda with a creamy, sweet and slightly spice taste",
-      "image": "/menu/nifayyi-warung/93.jpg"
+      "image": "/menu/nifayyi-warung/93.jpg",
+      "code": "BV031"
     },
     {
       "id": "nifayyi-warung-94",
@@ -844,7 +947,8 @@
       "priceSen": 490,
       "available": true,
       "description": "Ice cold Coke with a slice of fresh lemon",
-      "image": "/menu/nifayyi-warung/94.jpg"
+      "image": "/menu/nifayyi-warung/94.jpg",
+      "code": "BV001"
     },
     {
       "id": "nifayyi-warung-95",
@@ -853,7 +957,8 @@
       "priceSen": 490,
       "available": true,
       "description": "Refreshing icy cold isotonic drink to rehydrate and replenish electrolytes after exercise or on hot days.",
-      "image": "/menu/nifayyi-warung/95.jpg"
+      "image": "/menu/nifayyi-warung/95.jpg",
+      "code": "BV01"
     },
     {
       "id": "nifayyi-warung-96",
@@ -862,7 +967,8 @@
       "priceSen": 490,
       "available": true,
       "description": "Refreshing cold citrus-flavoured soda with a sweet and tangy taste.",
-      "image": "/menu/nifayyi-warung/96.jpg"
+      "image": "/menu/nifayyi-warung/96.jpg",
+      "code": "BV03"
     },
     {
       "id": "nifayyi-warung-97",
@@ -871,7 +977,8 @@
       "priceSen": 750,
       "available": true,
       "description": "A collaboration of ribena and citrus flavored soft drinks",
-      "image": "/menu/nifayyi-warung/97.jpg"
+      "image": "/menu/nifayyi-warung/97.jpg",
+      "code": "BV25"
     },
     {
       "id": "nifayyi-warung-98",
@@ -880,7 +987,8 @@
       "priceSen": 790,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/98.jpg"
+      "image": "/menu/nifayyi-warung/98.jpg",
+      "code": "BV26"
     },
     {
       "id": "nifayyi-warung-99",
@@ -889,7 +997,8 @@
       "priceSen": 790,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/99.jpg"
+      "image": "/menu/nifayyi-warung/99.jpg",
+      "code": "BV27"
     },
     {
       "id": "nifayyi-warung-100",
@@ -898,7 +1007,8 @@
       "priceSen": 850,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/100.jpg"
+      "image": "/menu/nifayyi-warung/100.jpg",
+      "code": "BV28"
     },
     {
       "id": "nifayyi-warung-101",
@@ -907,7 +1017,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/101.jpg"
+      "image": "/menu/nifayyi-warung/101.jpg",
+      "code": "FBB13"
     },
     {
       "id": "nifayyi-warung-102",
@@ -916,7 +1027,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/102.jpg"
+      "image": "/menu/nifayyi-warung/102.jpg",
+      "code": "FBB15"
     },
     {
       "id": "nifayyi-warung-103",
@@ -925,7 +1037,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/103.jpg"
+      "image": "/menu/nifayyi-warung/103.jpg",
+      "code": "BV39B"
     },
     {
       "id": "nifayyi-warung-104",
@@ -934,7 +1047,8 @@
       "priceSen": 550,
       "available": true,
       "description": "Combination of soya milk & cincau",
-      "image": "/menu/nifayyi-warung/104.jpg"
+      "image": "/menu/nifayyi-warung/104.jpg",
+      "code": "BV40"
     },
     {
       "id": "nifayyi-warung-105",
@@ -943,7 +1057,8 @@
       "priceSen": 550,
       "available": true,
       "description": "Refreshing thirst quencher blackcurrants drink, also a good source of vitamin C, with no artificial colours or flavours.",
-      "image": "/menu/nifayyi-warung/105.jpg"
+      "image": "/menu/nifayyi-warung/105.jpg",
+      "code": "BV24"
     },
     {
       "id": "nifayyi-warung-106",
@@ -952,7 +1067,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/106.jpg"
+      "image": "/menu/nifayyi-warung/106.jpg",
+      "code": "FBB14"
     },
     {
       "id": "nifayyi-warung-107",
@@ -961,7 +1077,8 @@
       "priceSen": 650,
       "available": true,
       "description": "Chocolate flavored malted drink with additional cincau that gives boost to your energy",
-      "image": "/menu/nifayyi-warung/107.jpg"
+      "image": "/menu/nifayyi-warung/107.jpg",
+      "code": "BV37"
     },
     {
       "id": "nifayyi-warung-108",
@@ -970,7 +1087,8 @@
       "priceSen": 750,
       "available": true,
       "description": "A collaboration of ribena and citrus flavored soft drinks",
-      "image": "/menu/nifayyi-warung/108.jpg"
+      "image": "/menu/nifayyi-warung/108.jpg",
+      "code": "BV25"
     },
     {
       "id": "nifayyi-warung-109",
@@ -979,7 +1097,8 @@
       "priceSen": 850,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/109.jpg"
+      "image": "/menu/nifayyi-warung/109.jpg",
+      "code": "BV28"
     },
     {
       "id": "nifayyi-warung-110",
@@ -988,7 +1107,8 @@
       "priceSen": 100,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/110.jpg"
+      "image": "/menu/nifayyi-warung/110.jpg",
+      "code": "BV16"
     },
     {
       "id": "nifayyi-warung-111",
@@ -997,7 +1117,8 @@
       "priceSen": 100,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/111.jpg"
+      "image": "/menu/nifayyi-warung/111.jpg",
+      "code": "BV17"
     },
     {
       "id": "nifayyi-warung-112",
@@ -1006,7 +1127,8 @@
       "priceSen": 450,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/112.png"
+      "image": "/menu/nifayyi-warung/112.png",
+      "code": "BV12"
     },
     {
       "id": "nifayyi-warung-113",
@@ -1015,7 +1137,8 @@
       "priceSen": 450,
       "available": true,
       "description": "Bergamot tea, or Earl Grey, is made from black tea and bergamot citrus extract. Compounds in bergamot and black tea may act as antioxidants, promote healthy digestion, and lower your cholesterol and blood pressure levels",
-      "image": "/menu/nifayyi-warung/113.png"
+      "image": "/menu/nifayyi-warung/113.png",
+      "code": "BV133"
     },
     {
       "id": "nifayyi-warung-114",
@@ -1024,7 +1147,8 @@
       "priceSen": 450,
       "available": true,
       "description": "The flavor of English breakfast tea is stronger and more robust than that of green tea, and many who drink it say its rich flavor brings about a sense of alertness in the morning.",
-      "image": "/menu/nifayyi-warung/114.png"
+      "image": "/menu/nifayyi-warung/114.png",
+      "code": "BV11"
     },
     {
       "id": "nifayyi-warung-115",
@@ -1033,7 +1157,8 @@
       "priceSen": 450,
       "available": true,
       "description": "Jasmine green tea is made by infusing green tea leaves with jasmine flowers. It has a mild caffeine content.",
-      "image": "/menu/nifayyi-warung/115.png"
+      "image": "/menu/nifayyi-warung/115.png",
+      "code": "BV13"
     },
     {
       "id": "nifayyi-warung-116",
@@ -1042,7 +1167,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/nifayyi-warung/116.png"
+      "image": "/menu/nifayyi-warung/116.png",
+      "code": "FBB12"
     },
     {
       "id": "nifayyi-warung-117",
@@ -1051,7 +1177,8 @@
       "priceSen": 450,
       "available": true,
       "description": "Chamomile tea may protect against diarrheas, stomach ulcers, nausea and gas, likely due to its anti-inflammatory effects",
-      "image": "/menu/nifayyi-warung/117.png"
+      "image": "/menu/nifayyi-warung/117.png",
+      "code": "BV132"
     },
     {
       "id": "nifayyi-warung-118",
@@ -1060,7 +1187,8 @@
       "priceSen": 650,
       "available": true,
       "description": "Peach tea contains powerful antioxidants that can help to fight the signs of aging skin & it boast a good amount of calcium and fluoride for dental and bone health.",
-      "image": "/menu/nifayyi-warung/118.jpg"
+      "image": "/menu/nifayyi-warung/118.jpg",
+      "code": "BV131A"
     },
     {
       "id": "nifayyi-warung-119",
@@ -1069,7 +1197,8 @@
       "priceSen": 1490,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/119.jpg"
+      "image": "/menu/nifayyi-warung/119.jpg",
+      "code": "MCT02"
     },
     {
       "id": "nifayyi-warung-120",
@@ -1078,7 +1207,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/120.jpg"
+      "image": "/menu/nifayyi-warung/120.jpg",
+      "code": "MCT01"
     },
     {
       "id": "nifayyi-warung-121",
@@ -1087,7 +1217,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/121.jpg"
+      "image": "/menu/nifayyi-warung/121.jpg",
+      "code": "SD01"
     },
     {
       "id": "nifayyi-warung-122",
@@ -1096,7 +1227,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/122.jpg"
+      "image": "/menu/nifayyi-warung/122.jpg",
+      "code": "SD02"
     },
     {
       "id": "nifayyi-warung-123",
@@ -1105,7 +1237,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/123.jpg"
+      "image": "/menu/nifayyi-warung/123.jpg",
+      "code": "SD04"
     },
     {
       "id": "nifayyi-warung-124",
@@ -1114,7 +1247,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/124.jpg"
+      "image": "/menu/nifayyi-warung/124.jpg",
+      "code": "SD05"
     },
     {
       "id": "nifayyi-warung-125",
@@ -1123,7 +1257,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/125.jpg"
+      "image": "/menu/nifayyi-warung/125.jpg",
+      "code": "SD06"
     },
     {
       "id": "nifayyi-warung-126",
@@ -1132,7 +1267,8 @@
       "priceSen": 1490,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/126.jpg"
+      "image": "/menu/nifayyi-warung/126.jpg",
+      "code": "SD03"
     },
     {
       "id": "nifayyi-warung-127",
@@ -1141,7 +1277,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Finest Belgian chocolate decorated with mini macarons on top of the cake Ingredients: mascarpone cheese, eggs, granulated sugar, almond syrup, ladyfingers, espresso, almonds, dark cocoa powder",
-      "image": "/menu/nifayyi-warung/127.jpg"
+      "image": "/menu/nifayyi-warung/127.jpg",
+      "code": "CK01"
     },
     {
       "id": "nifayyi-warung-128",
@@ -1150,7 +1287,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "Delicious layers of rich chocolate cake frosted with chocolate ganache and chocolate glaze for that ultimate finish Ingredients: butter, sugar, eggs, Hershey's chocolate syrup, vanilla extract, flour, heavy cream, chocolate, instant coffee granules",
-      "image": "/menu/nifayyi-warung/128.jpg"
+      "image": "/menu/nifayyi-warung/128.jpg",
+      "code": "CK011"
     },
     {
       "id": "nifayyi-warung-129",
@@ -1159,7 +1297,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "Six layers of cake. Delicious in the most amazing way and topped with colourful marshmallows Ingredients: flour, baking powder, water, gelatin, sugar, water, honey, food colouring, butter, full cream milk, marshmallow.",
-      "image": "/menu/nifayyi-warung/129.jpg"
+      "image": "/menu/nifayyi-warung/129.jpg",
+      "code": "CK06"
     },
     {
       "id": "nifayyi-warung-130",
@@ -1168,7 +1307,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Thick, creamy and silky smooth. full of Nutella flavour and topped with crushed Ferrero Rocher chocolates Ingredients: cream cheese, white sugar, chocolate-hazelnut spread nutella, vanilla extract, graham cracker crust",
-      "image": "/menu/nifayyi-warung/130.jpg"
+      "image": "/menu/nifayyi-warung/130.jpg",
+      "code": "CK09"
     },
     {
       "id": "nifayyi-warung-131",
@@ -1177,7 +1317,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "Layered red-colored cake with a white icing and a subtle chocolate flavour Ingredients: vegetable oil, flour, cocoa powder, baking powder, sugar, fine salt, buttermilk, vanilla extract, food colouring, eggs, butter, cheese",
-      "image": "/menu/nifayyi-warung/131.jpg"
+      "image": "/menu/nifayyi-warung/131.jpg",
+      "code": "CK24"
     },
     {
       "id": "nifayyi-warung-132",
@@ -1186,7 +1327,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Creamy on the inside and caramelized on the outside, the iconic rich dark top is a showstopper Ingredients: butter, cream cheese, white sugar, fine salt, flour, vanilla extract, eggs, heavy cream",
-      "image": "/menu/nifayyi-warung/132.jpg"
+      "image": "/menu/nifayyi-warung/132.jpg",
+      "code": "CK26"
     },
     {
       "id": "nifayyi-warung-133",
@@ -1195,7 +1337,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "Chocolate mousse sandwiched between fluffy vanilla sponge, coated with roasted hazelnuts and sweet caramelized sugar Ingredients: butter, flour, hazelnuts toasted, baking powder, salt, sugar, eggs, extra-virgin olive, oil, milk, sugar, whipped cream",
-      "image": "/menu/nifayyi-warung/133.jpg"
+      "image": "/menu/nifayyi-warung/133.jpg",
+      "code": "CK31"
     },
     {
       "id": "nifayyi-warung-134",
@@ -1204,7 +1347,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Infused with salted caramel filling, and then a rich luxurious salted caramel sauce is drizzled all over it Ingredients: cracker crumbs, brown sugar, butter, cream cheese, eggs, whipping cream, caramel Sauce, butter",
-      "image": "/menu/nifayyi-warung/134.jpg"
+      "image": "/menu/nifayyi-warung/134.jpg",
+      "code": "CK32"
     },
     {
       "id": "nifayyi-warung-135",
@@ -1213,7 +1357,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Infused with salted caramel filling, and then a rich luxurious salted caramel sauce is drizzled all over it Ingredients: cracker crumbs, brown sugar, butter, cream cheese, eggs, whipping cream, caramel Sauce, butter",
-      "image": "/menu/nifayyi-warung/135.jpg"
+      "image": "/menu/nifayyi-warung/135.jpg",
+      "code": "CK44"
     },
     {
       "id": "nifayyi-warung-136",
@@ -1222,7 +1367,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Infused with salted caramel filling, and then a rich luxurious salted caramel sauce is drizzled all over it Ingredients: cracker crumbs, brown sugar, butter, cream cheese, eggs, whipping cream, caramel Sauce, butter",
-      "image": "/menu/nifayyi-warung/136.jpg"
+      "image": "/menu/nifayyi-warung/136.jpg",
+      "code": "CK45"
     },
     {
       "id": "nifayyi-warung-137",
@@ -1231,7 +1377,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/137.jpg"
+      "image": "/menu/nifayyi-warung/137.jpg",
+      "code": "DS01"
     },
     {
       "id": "nifayyi-warung-138",
@@ -1240,7 +1387,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/138.jpg"
+      "image": "/menu/nifayyi-warung/138.jpg",
+      "code": "DS02"
     },
     {
       "id": "nifayyi-warung-139",
@@ -1249,7 +1397,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/139.jpg"
+      "image": "/menu/nifayyi-warung/139.jpg",
+      "code": "DS04"
     },
     {
       "id": "nifayyi-warung-140",
@@ -1258,7 +1407,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/140.jpg"
+      "image": "/menu/nifayyi-warung/140.jpg",
+      "code": "DS08"
     },
     {
       "id": "nifayyi-warung-141",
@@ -1267,7 +1417,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/141.jpg"
+      "image": "/menu/nifayyi-warung/141.jpg",
+      "code": "DS12"
     },
     {
       "id": "nifayyi-warung-142",
@@ -1276,7 +1427,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/nifayyi-warung/142.jpg"
+      "image": "/menu/nifayyi-warung/142.jpg",
+      "code": "DS13"
     }
   ],
   "theater-source": [
@@ -1287,7 +1439,8 @@
       "priceSen": null,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/1.jpg"
+      "image": "/menu/theater-source/1.jpg",
+      "code": "BBDS01"
     },
     {
       "id": "theater-source-2",
@@ -1296,7 +1449,8 @@
       "priceSen": null,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/2.jpg"
+      "image": "/menu/theater-source/2.jpg",
+      "code": "BBDS02"
     },
     {
       "id": "theater-source-3",
@@ -1305,7 +1459,8 @@
       "priceSen": 10355,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/3.jpg"
+      "image": "/menu/theater-source/3.jpg",
+      "code": "BBDS03"
     },
     {
       "id": "theater-source-4",
@@ -1314,7 +1469,8 @@
       "priceSen": 14095,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/4.jpg"
+      "image": "/menu/theater-source/4.jpg",
+      "code": "BBDS04"
     },
     {
       "id": "theater-source-5",
@@ -1323,7 +1479,8 @@
       "priceSen": 21325,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/5.jpg"
+      "image": "/menu/theater-source/5.jpg",
+      "code": "BBDS05"
     },
     {
       "id": "theater-source-6",
@@ -1332,7 +1489,8 @@
       "priceSen": 1790,
       "available": true,
       "description": "Steamed white rice served with our special ayam bawang along with mix curry gravy, acar, cabbage, eggplant, bendi, big green chili, salted egg & papadom. A flavorful and aromatic dish packed with tradisional Malaysian spices",
-      "image": "/menu/theater-source/6.jpg"
+      "image": "/menu/theater-source/6.jpg",
+      "code": "NK038"
     },
     {
       "id": "theater-source-7",
@@ -1341,7 +1499,8 @@
       "priceSen": 2290,
       "available": true,
       "description": "Fragrant dum biryani rice served with our special ayam bawang along with mix curry gravy, dhal curry, acar, cabbage, eggplant & papadom. A flavorful and aromatic dish packed with tradisional Malaysian spices.",
-      "image": "/menu/theater-source/7.jpg"
+      "image": "/menu/theater-source/7.jpg",
+      "code": "NB015"
     },
     {
       "id": "theater-source-8",
@@ -1350,7 +1509,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "\"Spaghetti in house-made pesto sauce, paired with slices of smoked duck, mushrooms, and cherry tomatoes. Garnish with ulam raja, dried parsley, paprika and cashew nuts. **Contains cheese (in pesto sauce)**\"",
-      "image": "/menu/theater-source/8.jpg"
+      "image": "/menu/theater-source/8.jpg",
+      "code": "PST03"
     },
     {
       "id": "theater-source-9",
@@ -1359,7 +1519,8 @@
       "priceSen": 3890,
       "available": false,
       "description": "Tender lamb masala on a tomato base with mozzarella cheese. Garnished with red chillies, fresh shallots, and a sprinkle of chopped coriander for a bold, aromatic finish.",
-      "image": "/menu/theater-source/9.jpg"
+      "image": "/menu/theater-source/9.jpg",
+      "code": "IT09"
     },
     {
       "id": "theater-source-10",
@@ -1368,7 +1529,8 @@
       "priceSen": 2790,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw, cheese pasta salad (SERVED COLD) & straight cut french fries.",
-      "image": "/menu/theater-source/10.jpg"
+      "image": "/menu/theater-source/10.jpg",
+      "code": "WM04"
     },
     {
       "id": "theater-source-11",
@@ -1377,7 +1539,8 @@
       "priceSen": 2390,
       "available": true,
       "description": "Fragrant biryani rice served with tender chicken in a rich, spicy red tomato sauce along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/11.jpg"
+      "image": "/menu/theater-source/11.jpg",
+      "code": "NB002"
     },
     {
       "id": "theater-source-12",
@@ -1386,7 +1549,8 @@
       "priceSen": 1490,
       "available": true,
       "description": "A Malaysian salad with shredded vegetables, squid, tofu, eggs, and crispy fritters, topped with a sweet and spicy peanut sauce",
-      "image": "/menu/theater-source/12.jpg"
+      "image": "/menu/theater-source/12.jpg",
+      "code": "SA010"
     },
     {
       "id": "theater-source-13",
@@ -1395,7 +1559,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Lamb bone broth with 3 slices of bread on the side (sesame, charcoal, oat) given with butter on the side.",
-      "image": "/menu/theater-source/13.jpg"
+      "image": "/menu/theater-source/13.jpg",
+      "code": "LM02"
     },
     {
       "id": "theater-source-14",
@@ -1404,7 +1569,8 @@
       "priceSen": 1390,
       "available": false,
       "description": "3pcs of crispy, golden-fried chicken wings, seasoned to perfection serve with our signature in-house sambal nasi lemak.",
-      "image": "/menu/theater-source/14.jpg"
+      "image": "/menu/theater-source/14.jpg",
+      "code": "SA017"
     },
     {
       "id": "theater-source-15",
@@ -1413,7 +1579,8 @@
       "priceSen": 3990,
       "available": true,
       "description": "Slow-cooked lamb shank in spiced curry, served à la carte",
-      "image": "/menu/theater-source/15.jpg"
+      "image": "/menu/theater-source/15.jpg",
+      "code": "NO01"
     },
     {
       "id": "theater-source-16",
@@ -1422,7 +1589,8 @@
       "priceSen": 12900,
       "available": true,
       "description": "Sharing set for 4pax. Serve with Signature Dum Biryani, Kari Lambshank, 3 types of chicken and vegetables.",
-      "image": "/menu/theater-source/16.jpg"
+      "image": "/menu/theater-source/16.jpg",
+      "code": "CHEF01"
     },
     {
       "id": "theater-source-17",
@@ -1431,7 +1599,8 @@
       "priceSen": 8500,
       "available": true,
       "description": "Sharing set for 4pax. Signature Dum Biryani with 4 types of chicken and 3 vegetables.",
-      "image": "/menu/theater-source/17.jpg"
+      "image": "/menu/theater-source/17.jpg",
+      "code": "CHEF02"
     },
     {
       "id": "theater-source-18",
@@ -1440,7 +1609,8 @@
       "priceSen": null,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/18.jpg"
+      "image": "/menu/theater-source/18.jpg",
+      "code": "KD001"
     },
     {
       "id": "theater-source-19",
@@ -1449,7 +1619,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/19.jpg"
+      "image": "/menu/theater-source/19.jpg",
+      "code": "DS19"
     },
     {
       "id": "theater-source-20",
@@ -1458,7 +1629,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/20.jpg"
+      "image": "/menu/theater-source/20.jpg",
+      "code": "DS19"
     },
     {
       "id": "theater-source-21",
@@ -1467,7 +1639,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Fried boneless chicken chop, served with black pepper & mushroom sauce sauce on the side, accompanied by a spicy aglio olio spaghetti and straight-cut french fries.",
-      "image": "/menu/theater-source/21.jpg"
+      "image": "/menu/theater-source/21.jpg",
+      "code": "CM0007"
     },
     {
       "id": "theater-source-22",
@@ -1476,7 +1649,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Boneless charcoal-grilled chicken chop, served with black pepper sauce on the side and topped with mushroom sauce, accompanied by creamy carbonara spaghetti, coleslaw and straight-cut french fries.",
-      "image": "/menu/theater-source/22.jpg"
+      "image": "/menu/theater-source/22.jpg",
+      "code": "CM0008"
     },
     {
       "id": "theater-source-23",
@@ -1485,7 +1659,8 @@
       "priceSen": 4590,
       "available": true,
       "description": "Garlic and rosemary marinated lamb shoulder, topped with black pepper sauce and served with mint sauce on the side, accompanied by a spicy aglio olio spaghetti, coleslaw and straight-cut french fries.",
-      "image": "/menu/theater-source/23.jpg"
+      "image": "/menu/theater-source/23.jpg",
+      "code": "CM0009"
     },
     {
       "id": "theater-source-24",
@@ -1494,7 +1669,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Boneless charcoal-grilled chicken chop, served with mushroom sauce on top and kuah campur on the side, accompanied by fragrant biryani rice, straight-cut french fries, and acar timun.",
-      "image": "/menu/theater-source/24.jpg"
+      "image": "/menu/theater-source/24.jpg",
+      "code": "CM0010"
     },
     {
       "id": "theater-source-25",
@@ -1503,7 +1679,8 @@
       "priceSen": 4590,
       "available": true,
       "description": "Garlic and rosemary marinated lamb shoulder, topped with black pepper sauce and served with kuah campur on the side, accompanied by fragrant biryani rice, straight-cut french fries, and acar timun.",
-      "image": "/menu/theater-source/25.jpg"
+      "image": "/menu/theater-source/25.jpg",
+      "code": "CM0011"
     },
     {
       "id": "theater-source-26",
@@ -1512,7 +1689,8 @@
       "priceSen": 3290,
       "available": false,
       "description": "Juicy chicken thigh meat and sweet pineapple on a rich tomato base, topped with mozzarella and garnished with fresh Chinese parsley.",
-      "image": "/menu/theater-source/26.jpg"
+      "image": "/menu/theater-source/26.jpg",
+      "code": "IT06"
     },
     {
       "id": "theater-source-27",
@@ -1521,7 +1699,8 @@
       "priceSen": 3290,
       "available": false,
       "description": "Sliced beef pepperoni and minced meat on a tomato sauce base with mozzarella. Finished with fresh wild rocket leaves.",
-      "image": "/menu/theater-source/27.jpg"
+      "image": "/menu/theater-source/27.jpg",
+      "code": "IT10"
     },
     {
       "id": "theater-source-28",
@@ -1530,7 +1709,8 @@
       "priceSen": 3290,
       "available": false,
       "description": "A rich blend of mixed mushrooms, mozarella and parmesan cheese on a tomato sauce base",
-      "image": "/menu/theater-source/28.jpg"
+      "image": "/menu/theater-source/28.jpg",
+      "code": "IT08"
     },
     {
       "id": "theater-source-29",
@@ -1539,7 +1719,8 @@
       "priceSen": 3890,
       "available": false,
       "description": "Tender lamb masala on a tomato base with mozzarella cheese. Garnished with red chillies, fresh shallots, and a sprinkle of chopped coriander for a bold, aromatic finish.",
-      "image": "/menu/theater-source/29.jpg"
+      "image": "/menu/theater-source/29.jpg",
+      "code": "IT09"
     },
     {
       "id": "theater-source-30",
@@ -1548,7 +1729,8 @@
       "priceSen": 690,
       "available": true,
       "description": "A refreshing dessert of shaved ice, coconut milk, and palm sugar syrup, served with sweet red beans.",
-      "image": "/menu/theater-source/30.jpg"
+      "image": "/menu/theater-source/30.jpg",
+      "code": "ADB23"
     },
     {
       "id": "theater-source-31",
@@ -1557,7 +1739,8 @@
       "priceSen": 890,
       "available": true,
       "description": "Cendol served with vanilla- flavored gelato",
-      "image": "/menu/theater-source/31.jpg"
+      "image": "/menu/theater-source/31.jpg",
+      "code": "ST10"
     },
     {
       "id": "theater-source-32",
@@ -1566,7 +1749,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Cendol served with creamy durian-flavoured gelato",
-      "image": "/menu/theater-source/32.jpg"
+      "image": "/menu/theater-source/32.jpg",
+      "code": "ST11"
     },
     {
       "id": "theater-source-33",
@@ -1575,7 +1759,8 @@
       "priceSen": 1290,
       "available": true,
       "description": "Straight cut french fries with mayo & cheese sauce on the side",
-      "image": "/menu/theater-source/33.jpg"
+      "image": "/menu/theater-source/33.jpg",
+      "code": "SA015"
     },
     {
       "id": "theater-source-34",
@@ -1584,7 +1769,8 @@
       "priceSen": 1890,
       "available": true,
       "description": "12pcs of chicken nuggets with cheese and mayonnaise on the side",
-      "image": "/menu/theater-source/34.jpg"
+      "image": "/menu/theater-source/34.jpg",
+      "code": "SA18"
     },
     {
       "id": "theater-source-35",
@@ -1593,7 +1779,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "3pcs of crispy, golden-fried chicken wings, seasoned to perfection serve with mayo & cheese sauce.",
-      "image": "/menu/theater-source/35.jpg"
+      "image": "/menu/theater-source/35.jpg",
+      "code": "SA009"
     },
     {
       "id": "theater-source-36",
@@ -1602,7 +1789,8 @@
       "priceSen": 1390,
       "available": false,
       "description": "3pcs of crispy, golden-fried chicken wings, seasoned to perfection serve with our signature in-house sambal nasi lemak.",
-      "image": "/menu/theater-source/36.jpg"
+      "image": "/menu/theater-source/36.jpg",
+      "code": "SA017"
     },
     {
       "id": "theater-source-37",
@@ -1611,7 +1799,8 @@
       "priceSen": 1090,
       "available": true,
       "description": "Crispy dumplings filled with seasoned shrimp, served with mayo",
-      "image": "/menu/theater-source/37.jpg"
+      "image": "/menu/theater-source/37.jpg",
+      "code": "SA17"
     },
     {
       "id": "theater-source-38",
@@ -1620,7 +1809,8 @@
       "priceSen": 1490,
       "available": true,
       "description": "A Malaysian salad with shredded vegetables, squid, tofu, eggs, and crispy fritters, topped with a sweet and spicy peanut sauce",
-      "image": "/menu/theater-source/38.jpg"
+      "image": "/menu/theater-source/38.jpg",
+      "code": "SA010"
     },
     {
       "id": "theater-source-39",
@@ -1629,7 +1819,8 @@
       "priceSen": 690,
       "available": true,
       "description": "Golden fried mantou served with your choice of dipping sauce: condensed milk, curry or salted egg gravy",
-      "image": "/menu/theater-source/39.jpg"
+      "image": "/menu/theater-source/39.jpg",
+      "code": "ADB08"
     },
     {
       "id": "theater-source-40",
@@ -1638,7 +1829,8 @@
       "priceSen": 2190,
       "available": true,
       "description": "Fragrant biryani rice served fried chicken with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/40.jpg"
+      "image": "/menu/theater-source/40.jpg",
+      "code": "NB001"
     },
     {
       "id": "theater-source-41",
@@ -1647,7 +1839,8 @@
       "priceSen": 2190,
       "available": true,
       "description": "Fragrant biryani rice served with chicken curry along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/41.jpg"
+      "image": "/menu/theater-source/41.jpg",
+      "code": "NB008"
     },
     {
       "id": "theater-source-42",
@@ -1656,7 +1849,8 @@
       "priceSen": 2290,
       "available": true,
       "description": "Fragrant dum biryani rice served with spicy, dry-fried chicken curry (ayam varuval) along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices",
-      "image": "/menu/theater-source/42.jpg"
+      "image": "/menu/theater-source/42.jpg",
+      "code": "NB013"
     },
     {
       "id": "theater-source-43",
@@ -1665,7 +1859,8 @@
       "priceSen": 2290,
       "available": true,
       "description": "Fragrant dum biryani rice served with our special ayam bawang along with mix curry gravy, dhal curry, acar, cabbage, eggplant & papadom. A flavorful and aromatic dish packed with tradisional Malaysian spices.",
-      "image": "/menu/theater-source/43.jpg"
+      "image": "/menu/theater-source/43.jpg",
+      "code": "NB015"
     },
     {
       "id": "theater-source-44",
@@ -1674,7 +1869,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Fragrant biryani rice served with tender beef cooked in a rich masak hitam sauce along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/44.jpg"
+      "image": "/menu/theater-source/44.jpg",
+      "code": "NB014"
     },
     {
       "id": "theater-source-45",
@@ -1683,7 +1879,8 @@
       "priceSen": 2390,
       "available": true,
       "description": "Fragrant biryani rice served with tender chicken in a rich, spicy red tomato sauce along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/45.jpg"
+      "image": "/menu/theater-source/45.jpg",
+      "code": "NB002"
     },
     {
       "id": "theater-source-46",
@@ -1692,7 +1889,8 @@
       "priceSen": 2490,
       "available": true,
       "description": "Fragrant biryani rice served with sweet honey-glazed chicken. A delicious blend of sweet and savory flavors along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spic",
-      "image": "/menu/theater-source/46.jpg"
+      "image": "/menu/theater-source/46.jpg",
+      "code": "NB010"
     },
     {
       "id": "theater-source-47",
@@ -1701,7 +1899,8 @@
       "priceSen": 2490,
       "available": true,
       "description": "Fragrant biryani rice served with crispy fried pomfret along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices",
-      "image": "/menu/theater-source/47.jpg"
+      "image": "/menu/theater-source/47.jpg",
+      "code": "NB009"
     },
     {
       "id": "theater-source-48",
@@ -1710,7 +1909,8 @@
       "priceSen": 2690,
       "available": true,
       "description": "Fragrant biryani rice served with tender lamb curry along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/48.jpg"
+      "image": "/menu/theater-source/48.jpg",
+      "code": "NB003"
     },
     {
       "id": "theater-source-49",
@@ -1719,7 +1919,8 @@
       "priceSen": 6900,
       "available": true,
       "description": "Fragrant biryani rice served with tender lamb shank along with mix curry gravy, dhal curry, acar, cabbage, eggplant, and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices",
-      "image": "/menu/theater-source/49.jpg"
+      "image": "/menu/theater-source/49.jpg",
+      "code": "NB012"
     },
     {
       "id": "theater-source-50",
@@ -1728,7 +1929,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Steamed white rice served fried chicken along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/50.jpg"
+      "image": "/menu/theater-source/50.jpg",
+      "code": "NK001"
     },
     {
       "id": "theater-source-51",
@@ -1737,7 +1939,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Steamed white rice served with flavorful chicken curry along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/51.jpg"
+      "image": "/menu/theater-source/51.jpg",
+      "code": "NK31"
     },
     {
       "id": "theater-source-52",
@@ -1746,7 +1949,8 @@
       "priceSen": 1790,
       "available": true,
       "description": "Steamed white rice served with spicy, dry-fried chicken curry (ayam varuval) along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/52.jpg"
+      "image": "/menu/theater-source/52.jpg",
+      "code": "NK036"
     },
     {
       "id": "theater-source-53",
@@ -1755,7 +1959,8 @@
       "priceSen": 1790,
       "available": true,
       "description": "Steamed white rice served with our special ayam bawang along with mix curry gravy, acar, cabbage, eggplant, bendi, big green chili, salted egg & papadom. A flavorful and aromatic dish packed with tradisional Malaysian spices",
-      "image": "/menu/theater-source/53.jpg"
+      "image": "/menu/theater-source/53.jpg",
+      "code": "NK038"
     },
     {
       "id": "theater-source-54",
@@ -1764,7 +1969,8 @@
       "priceSen": 2090,
       "available": true,
       "description": "Steamed white rice served with tender beef cooked in a rich masak hitam sauce along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/54.jpg"
+      "image": "/menu/theater-source/54.jpg",
+      "code": "NK037"
     },
     {
       "id": "theater-source-55",
@@ -1773,7 +1979,8 @@
       "priceSen": 1890,
       "available": true,
       "description": "Steamed white rice served with tender chicken in a rich, spicy sauce along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/55.jpg"
+      "image": "/menu/theater-source/55.jpg",
+      "code": "NK002"
     },
     {
       "id": "theater-source-56",
@@ -1782,7 +1989,8 @@
       "priceSen": 1990,
       "available": true,
       "description": "Steamed white rice served with crispy fried pomfret along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/56.jpg"
+      "image": "/menu/theater-source/56.jpg",
+      "code": "NK032"
     },
     {
       "id": "theater-source-57",
@@ -1791,7 +1999,8 @@
       "priceSen": 1990,
       "available": true,
       "description": "Steamed white rice served with sweet honey-glazed chicken. A delicious blend of sweet and savory flavors along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom.",
-      "image": "/menu/theater-source/57.jpg"
+      "image": "/menu/theater-source/57.jpg",
+      "code": "NK033"
     },
     {
       "id": "theater-source-58",
@@ -1800,7 +2009,8 @@
       "priceSen": 2190,
       "available": true,
       "description": "Steamed white rice served with tender lamb curry along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/58.jpg"
+      "image": "/menu/theater-source/58.jpg",
+      "code": "NK003"
     },
     {
       "id": "theater-source-59",
@@ -1809,7 +2019,8 @@
       "priceSen": 6500,
       "available": true,
       "description": "Steamed white rice served with tender lamb shank along with mix curry gravy acar, cabbage, eggplant, bendi, big green chili, salted egg and papadom. A flavorful and aromatic dish packed with traditional Malaysian spices.",
-      "image": "/menu/theater-source/59.jpg"
+      "image": "/menu/theater-source/59.jpg",
+      "code": "NK035"
     },
     {
       "id": "theater-source-60",
@@ -1818,7 +2029,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "Full of flavored with garlic, onions and herbs in a bowl of deliciously chef homemade earthy flavors creamy mushroom soup with the tender bites of mushroom pieces. Serves with 3 slices of bread (sesame, charcoal, oat), butter on the side",
-      "image": "/menu/theater-source/60.jpg"
+      "image": "/menu/theater-source/60.jpg",
+      "code": "WM01"
     },
     {
       "id": "theater-source-61",
@@ -1827,7 +2039,8 @@
       "priceSen": 2090,
       "available": true,
       "description": "Juicy beef patty with charcoal burger bun on top, filled with cheddar slice cheese, savory pickles, fresh salads and tomatoes, sunny side up egg, cheese slice, mushroom sauce and straight cut french fries on the side",
-      "image": "/menu/theater-source/61.jpg"
+      "image": "/menu/theater-source/61.jpg",
+      "code": "WM02"
     },
     {
       "id": "theater-source-62",
@@ -1836,7 +2049,8 @@
       "priceSen": 2090,
       "available": true,
       "description": "Crispy and tender deep fried boneless chicken with charcoal burger bun on top, filled with mozzarella cheese, nachos, Japanese cucumber, fresh salads and tomatoes, mushroom sauce and straight cut french fries on the side.",
-      "image": "/menu/theater-source/62.jpg"
+      "image": "/menu/theater-source/62.jpg",
+      "code": "WM03"
     },
     {
       "id": "theater-source-63",
@@ -1845,7 +2059,8 @@
       "priceSen": 2690,
       "available": true,
       "description": "Golden-battered Alaska Pollock served with our signature tangy passion sauce, accompanied by freshly made coleslaw & skin on fries.",
-      "image": "/menu/theater-source/63.jpg"
+      "image": "/menu/theater-source/63.jpg",
+      "code": "WM11"
     },
     {
       "id": "theater-source-64",
@@ -1854,7 +2069,8 @@
       "priceSen": 2790,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw, cheese pasta salad (SERVED COLD) & straight cut french fries.",
-      "image": "/menu/theater-source/64.jpg"
+      "image": "/menu/theater-source/64.jpg",
+      "code": "WM04"
     },
     {
       "id": "theater-source-65",
@@ -1863,7 +2079,8 @@
       "priceSen": 2790,
       "available": true,
       "description": "Crispy and tender deep fried boneless chicken meat serves with black pepper & mushroom sauce, along with freshly made coleslaw, cheese pasta and straight cut french fries",
-      "image": "/menu/theater-source/65.jpg"
+      "image": "/menu/theater-source/65.jpg",
+      "code": "WM05"
     },
     {
       "id": "theater-source-66",
@@ -1872,7 +2089,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and smothered with mushroom sauce on top, accompanied by an italian dish of aglio olio spaghetti and straight cut french fries",
-      "image": "/menu/theater-source/66.jpg"
+      "image": "/menu/theater-source/66.jpg",
+      "code": "WM06"
     },
     {
       "id": "theater-source-67",
@@ -1881,7 +2099,8 @@
       "priceSen": 2790,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, serves with black pepper sauce on the side and smothered with mushroom sauce on top, accompanied by a savory italian dish of pomodoro spaghetti (non-spicy) and straight cut french fries",
-      "image": "/menu/theater-source/67.jpg"
+      "image": "/menu/theater-source/67.jpg",
+      "code": "WM07"
     },
     {
       "id": "theater-source-68",
@@ -1890,7 +2109,8 @@
       "priceSen": 3390,
       "available": true,
       "description": "Boneless charcoal-grill chicken chop, smothered with cheese and mushroom sauce on top, accompanied by freshly made coleslaw, cheese pasta salad (SERVED COLD) & straight cut french fries",
-      "image": "/menu/theater-source/68.jpg"
+      "image": "/menu/theater-source/68.jpg",
+      "code": "WM08"
     },
     {
       "id": "theater-source-69",
@@ -1899,7 +2119,8 @@
       "priceSen": 4590,
       "available": true,
       "description": "Garlic and rosemary marinated lamb shoulder top with black pepper and mint sauce. Comes with skin on-fries and side salad (serve cold)",
-      "image": "/menu/theater-source/69.jpg"
+      "image": "/menu/theater-source/69.jpg",
+      "code": "WM09"
     },
     {
       "id": "theater-source-70",
@@ -1908,7 +2129,8 @@
       "priceSen": 4590,
       "available": true,
       "description": "A mixture of juicy charcoal grill chicken chop, perfectly grilled marinated lamb shoulder, top it off with sausage, sunny side up eggs. This delightful combo features freshly made coleslaw, creamy cheese pasta, and golden fries.",
-      "image": "/menu/theater-source/70.jpg"
+      "image": "/menu/theater-source/70.jpg",
+      "code": "WM10"
     },
     {
       "id": "theater-source-71",
@@ -1917,7 +2139,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "\"Spaghetti in house-made pesto sauce cooked with streaky beef, mushrooms, and cherry tomatoes. Garnish with ulam raja, dried parsley, paprika and cashew nuts. **Contains cheese (in pesto sauce)**\"",
-      "image": "/menu/theater-source/71.jpg"
+      "image": "/menu/theater-source/71.jpg",
+      "code": "PST02"
     },
     {
       "id": "theater-source-72",
@@ -1926,7 +2149,8 @@
       "priceSen": 2290,
       "available": true,
       "description": "\"\"Spicy aglio olio spaghetti with beef loaf slices, cherry tomatoes and mushroom buttons\"\"",
-      "image": "/menu/theater-source/72.jpg"
+      "image": "/menu/theater-source/72.jpg",
+      "code": "IT02"
     },
     {
       "id": "theater-source-73",
@@ -1935,7 +2159,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "\"Spaghetti in house-made pesto sauce, paired with slices of smoked duck, mushrooms, and cherry tomatoes. Garnish with ulam raja, dried parsley, paprika and cashew nuts. **Contains cheese (in pesto sauce)**\"",
-      "image": "/menu/theater-source/73.jpg"
+      "image": "/menu/theater-source/73.jpg",
+      "code": "PST03"
     },
     {
       "id": "theater-source-74",
@@ -1944,7 +2169,8 @@
       "priceSen": 2390,
       "available": true,
       "description": "Creamy carbonara spaghetti with chicken loaf slices and mushroom buttons",
-      "image": "/menu/theater-source/74.jpg"
+      "image": "/menu/theater-source/74.jpg",
+      "code": "IT01"
     },
     {
       "id": "theater-source-75",
@@ -1953,7 +2179,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "\"\"Creamy carbonara spaghetti with beef loaf slices, mushroom buttons, and ebiko on top\"\"",
-      "image": "/menu/theater-source/75.jpg"
+      "image": "/menu/theater-source/75.jpg",
+      "code": "IT03"
     },
     {
       "id": "theater-source-76",
@@ -1962,7 +2189,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Italian dish with spaghetti pasta topped with a flavorful meat sauce. We take it up a notch by adding extra beef for an extra kick of meaty goodness",
-      "image": "/menu/theater-source/76.jpg"
+      "image": "/menu/theater-source/76.jpg",
+      "code": "IT04"
     },
     {
       "id": "theater-source-77",
@@ -1971,7 +2199,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "\"\"Chef's Specialty Seafood Aglio Olio infused with rich pungent flavour anchovies, olive, prawns, clams, mussels, fresh tomatoes and white button mushroom to delight diners with the rich taste of the sea\"\"",
-      "image": "/menu/theater-source/77.jpg"
+      "image": "/menu/theater-source/77.jpg",
+      "code": "IT05"
     },
     {
       "id": "theater-source-78",
@@ -1980,7 +2209,8 @@
       "priceSen": 2490,
       "available": true,
       "description": "Nifayyi Signature charcoal grill chicken chop, serves with black pepper sauce on the side and infused with mushroom sauce on top, accompanied by freshly made coleslaw and Jasmine fragrant rice",
-      "image": "/menu/theater-source/78.jpg"
+      "image": "/menu/theater-source/78.jpg",
+      "code": "LM01"
     },
     {
       "id": "theater-source-79",
@@ -1989,7 +2219,8 @@
       "priceSen": 2890,
       "available": true,
       "description": "Lamb bone broth with 3 slices of bread on the side (sesame, charcoal, oat) given with butter on the side.",
-      "image": "/menu/theater-source/79.jpg"
+      "image": "/menu/theater-source/79.jpg",
+      "code": "LM02"
     },
     {
       "id": "theater-source-80",
@@ -1998,7 +2229,8 @@
       "priceSen": 300,
       "available": true,
       "description": "Jasmine Sunwhite fragrant rice",
-      "image": "/menu/theater-source/80.jpg"
+      "image": "/menu/theater-source/80.jpg",
+      "code": "LM03"
     },
     {
       "id": "theater-source-81",
@@ -2007,7 +2239,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Mushroom soup served in a bread bowl",
-      "image": "/menu/theater-source/81.jpg"
+      "image": "/menu/theater-source/81.jpg",
+      "code": "BR01"
     },
     {
       "id": "theater-source-82",
@@ -2016,7 +2249,8 @@
       "priceSen": 1790,
       "available": true,
       "description": "Chicken gravy with potatoes served in a bread bowl",
-      "image": "/menu/theater-source/82.jpg"
+      "image": "/menu/theater-source/82.jpg",
+      "code": "BR02"
     },
     {
       "id": "theater-source-83",
@@ -2025,7 +2259,8 @@
       "priceSen": 2390,
       "available": true,
       "description": "Mutton gravy with potatoes served in a bread bowl",
-      "image": "/menu/theater-source/83.jpg"
+      "image": "/menu/theater-source/83.jpg",
+      "code": "BR03"
     },
     {
       "id": "theater-source-84",
@@ -2034,7 +2269,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Mini cocktail chicken sausage with fresh fruits, fries, gummy candies and vitagen at the side",
-      "image": "/menu/theater-source/84.jpg"
+      "image": "/menu/theater-source/84.jpg",
+      "code": "KM01"
     },
     {
       "id": "theater-source-85",
@@ -2043,7 +2279,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Chicken nuggets with fresh fruits, fries, gummy candies and vitagen at the side",
-      "image": "/menu/theater-source/85.jpg"
+      "image": "/menu/theater-source/85.jpg",
+      "code": "KM02"
     },
     {
       "id": "theater-source-86",
@@ -2052,7 +2289,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Mini burger of crispy boneless deep dried chicken and straight cut carbo fries on the side, accompanied by gummy candies & vitagen drink to complete the yummy course",
-      "image": "/menu/theater-source/86.jpg"
+      "image": "/menu/theater-source/86.jpg",
+      "code": "KM04"
     },
     {
       "id": "theater-source-87",
@@ -2061,7 +2299,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Tender, juicy bite-sized pieces of goodness perfect for kids' meals. It is accompanied by gummy candies, fries & vitagen drinks on the side.",
-      "image": "/menu/theater-source/87.jpg"
+      "image": "/menu/theater-source/87.jpg",
+      "code": "KM06"
     },
     {
       "id": "theater-source-88",
@@ -2070,7 +2309,8 @@
       "priceSen": 790,
       "available": true,
       "description": "Freshly made shredded cabbage, carrots, and other vegetables mixed with our secret mayonnaise recipe sauce",
-      "image": "/menu/theater-source/88.jpg"
+      "image": "/menu/theater-source/88.jpg",
+      "code": "SM01"
     },
     {
       "id": "theater-source-89",
@@ -2079,7 +2319,8 @@
       "priceSen": 990,
       "available": true,
       "description": "A cold dish. Mixture of fresh peppers, cheese and fusilli pasta",
-      "image": "/menu/theater-source/89.jpg"
+      "image": "/menu/theater-source/89.jpg",
+      "code": "SM02"
     },
     {
       "id": "theater-source-90",
@@ -2088,7 +2329,8 @@
       "priceSen": 1990,
       "available": true,
       "description": "Mix salads with smoked duck on top, accompanied by salad dressing on the side",
-      "image": "/menu/theater-source/90.jpg"
+      "image": "/menu/theater-source/90.jpg",
+      "code": "SM04"
     },
     {
       "id": "theater-source-91",
@@ -2097,7 +2339,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "\"Six layers of cake. Delicious in the most amazing way and topped with colourful marshmallows Ingredients: flour, baking powder, water, sugar, water, honey, food colouring, butter, full cream milk, marshmallow.\"",
-      "image": "/menu/theater-source/91.jpg"
+      "image": "/menu/theater-source/91.jpg",
+      "code": "CK01"
     },
     {
       "id": "theater-source-92",
@@ -2106,7 +2349,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "\"Layered red-colored cake with a white icing and a subtle chocolate flavour Ingredients: vegetable oil, flour, cocoa powder, baking powder, sugar, fine salt, buttermilk, vanilla extract, food colouring, eggs, butter, cheese\"",
-      "image": "/menu/theater-source/92.jpg"
+      "image": "/menu/theater-source/92.jpg",
+      "code": "CK03"
     },
     {
       "id": "theater-source-93",
@@ -2115,7 +2359,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "\"Finest Belgian chocolate decorated with mini macarons on top of the cake Ingredients: mascarpone cheese, eggs, granulated sugar, almond syrup, ladyfingers, espresso, almonds, dark cocoa powder.\"",
-      "image": "/menu/theater-source/93.jpg"
+      "image": "/menu/theater-source/93.jpg",
+      "code": "CK04"
     },
     {
       "id": "theater-source-94",
@@ -2124,7 +2369,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "\"Infused with salted caramel filling, and then a rich luxurious salted caramel sauce is drizzled all over it. Ingredients: cracker crumbs, brown sugar, butter, cream cheese, eggs, whipping cream, caramel sauce, butter.\"",
-      "image": "/menu/theater-source/94.jpg"
+      "image": "/menu/theater-source/94.jpg",
+      "code": "CK05"
     },
     {
       "id": "theater-source-95",
@@ -2133,7 +2379,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "\"Creamy on the inside and caramelized on the outside, the iconic rich dark top is a showstopper Ingredients: butter, cream cheese, white sugar, fine salt, flour, vanilla extract, eggs, heavy cream.\"",
-      "image": "/menu/theater-source/95.jpg"
+      "image": "/menu/theater-source/95.jpg",
+      "code": "CK06"
     },
     {
       "id": "theater-source-96",
@@ -2142,7 +2389,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "\"Chocolate mousse sandwiched between fluffy vanilla sponge, coated with roasted hazelnuts and sweet caramelized sugar. Ingredients: butter, flour, hazelnuts toasted, baking powder, salt, sugar, eggs, extra-virgin olive, oil, milk, sugar, whipped cream.\"",
-      "image": "/menu/theater-source/96.jpg"
+      "image": "/menu/theater-source/96.jpg",
+      "code": "CK07"
     },
     {
       "id": "theater-source-97",
@@ -2151,7 +2399,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "\"The crunchy side of the cake infused with almonds brings the flavour to a whole new level. Ingredients: mascarpone cheese, eggs, granulated sugar, almond syrup, ladyfingers, espresso, almonds, dark cocoa powder.\"",
-      "image": "/menu/theater-source/97.jpg"
+      "image": "/menu/theater-source/97.jpg",
+      "code": "CK08"
     },
     {
       "id": "theater-source-98",
@@ -2160,7 +2409,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "\"Thick, creamy and silky smooth. full of Nutella flavour and topped with crushed Ferrero Rocher chocolates. Ingredients: cream cheese, white sugar, chocolate-hazelnut spread nutella, vanilla extract, graham cracker crust.\"",
-      "image": "/menu/theater-source/98.jpg"
+      "image": "/menu/theater-source/98.jpg",
+      "code": "CK18"
     },
     {
       "id": "theater-source-99",
@@ -2169,7 +2419,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "\"Delicious layers of rich chocolate cake frosted with chocolate ganache and chocolate glaze for that ultimate finish. Ingredients: butter, sugar, eggs, Hershey's chocolate syrup, vanilla extract, flour, heavy cream, chocolate, instant coffee granules.\"",
-      "image": "/menu/theater-source/99.jpg"
+      "image": "/menu/theater-source/99.jpg",
+      "code": "CK19"
     },
     {
       "id": "theater-source-100",
@@ -2178,7 +2429,8 @@
       "priceSen": 1790,
       "available": true,
       "description": "Creamy baked cheesecake with strawberry mousse on top covered with fresh cream.",
-      "image": "/menu/theater-source/100.jpg"
+      "image": "/menu/theater-source/100.jpg",
+      "code": "CK24"
     },
     {
       "id": "theater-source-101",
@@ -2187,7 +2439,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "\"A twist on classic cheesecake, layered with peach sponge, followed by a rich marble-baked peach cheesecake subtly infused with osmanthus, finished with a light lychee mousse.\"",
-      "image": "/menu/theater-source/101.jpg"
+      "image": "/menu/theater-source/101.jpg",
+      "code": "CK33"
     },
     {
       "id": "theater-source-102",
@@ -2196,7 +2449,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "Pistachio sponge with creamy pistachio frosting and a layer of pistachio praline. Covered with crunchy pistachio.",
-      "image": "/menu/theater-source/102.jpg"
+      "image": "/menu/theater-source/102.jpg",
+      "code": "CK34"
     },
     {
       "id": "theater-source-103",
@@ -2205,7 +2459,8 @@
       "priceSen": 2590,
       "available": true,
       "description": "Black tea infused with a splash of zesty lemon, served cold in jug.",
-      "image": "/menu/theater-source/103.jpg"
+      "image": "/menu/theater-source/103.jpg",
+      "code": "SJ01"
     },
     {
       "id": "theater-source-104",
@@ -2214,7 +2469,8 @@
       "priceSen": 2390,
       "available": true,
       "description": "A kaw, creamy, smooth white coffee served cold in jug.",
-      "image": "/menu/theater-source/104.jpg"
+      "image": "/menu/theater-source/104.jpg",
+      "code": "SJ02"
     },
     {
       "id": "theater-source-105",
@@ -2223,7 +2479,8 @@
       "priceSen": 2190,
       "available": true,
       "description": "A rich and creamy blend of black tea and smooth milk served cold.",
-      "image": "/menu/theater-source/105.jpg"
+      "image": "/menu/theater-source/105.jpg",
+      "code": "SJ03"
     },
     {
       "id": "theater-source-106",
@@ -2232,7 +2489,8 @@
       "priceSen": 2190,
       "available": true,
       "description": "A sweet and fruity blackcurrant drink, rich in flavor and refreshingly tangy served in jug.",
-      "image": "/menu/theater-source/106.jpg"
+      "image": "/menu/theater-source/106.jpg",
+      "code": "SJ04"
     },
     {
       "id": "theater-source-107",
@@ -2241,7 +2499,8 @@
       "priceSen": 5990,
       "available": true,
       "description": "Sweet raspberry flavours mixed with lemon and soda. Light, fruity, and refreshing served in jug.",
-      "image": "/menu/theater-source/107.jpg"
+      "image": "/menu/theater-source/107.jpg",
+      "code": "SJ05"
     },
     {
       "id": "theater-source-108",
@@ -2250,7 +2509,8 @@
       "priceSen": 5990,
       "available": true,
       "description": "A refreshing blend of zesty lime juice, a splash of soda, and a hint of mint served in jug.",
-      "image": "/menu/theater-source/108.jpg"
+      "image": "/menu/theater-source/108.jpg",
+      "code": "SJ06"
     },
     {
       "id": "theater-source-109",
@@ -2259,7 +2519,8 @@
       "priceSen": 990,
       "available": true,
       "description": "Sparkling Evian water with a crisp, refreshing taste. Serve with lemon slices.",
-      "image": "/menu/theater-source/109.jpg"
+      "image": "/menu/theater-source/109.jpg",
+      "code": "ES01"
     },
     {
       "id": "theater-source-110",
@@ -2268,7 +2529,8 @@
       "priceSen": 1690,
       "available": true,
       "description": "A larger bottle of sparkling Evian water with a lemon touch. Serve with lemon slices.",
-      "image": "/menu/theater-source/110.jpg"
+      "image": "/menu/theater-source/110.jpg",
+      "code": "ES02"
     },
     {
       "id": "theater-source-111",
@@ -2277,7 +2539,8 @@
       "priceSen": 860,
       "available": true,
       "description": "Still Evian water with a clean, refreshing taste. Serve with lemon slices.",
-      "image": "/menu/theater-source/111.jpg"
+      "image": "/menu/theater-source/111.jpg",
+      "code": "ESW01"
     },
     {
       "id": "theater-source-112",
@@ -2286,7 +2549,8 @@
       "priceSen": 1400,
       "available": true,
       "description": "Larger bottle of still Evian water, served with lemon slices.",
-      "image": "/menu/theater-source/112.jpg"
+      "image": "/menu/theater-source/112.jpg",
+      "code": "ESW02"
     },
     {
       "id": "theater-source-113",
@@ -2295,7 +2559,8 @@
       "priceSen": 490,
       "available": true,
       "description": "A shot of rich, bold espresso with hot water.",
-      "image": "/menu/theater-source/113.jpg"
+      "image": "/menu/theater-source/113.jpg",
+      "code": "FB01A"
     },
     {
       "id": "theater-source-114",
@@ -2304,7 +2569,8 @@
       "priceSen": 590,
       "available": true,
       "description": "A shot of rich, bold espresso served cold.",
-      "image": "/menu/theater-source/114.jpg"
+      "image": "/menu/theater-source/114.jpg",
+      "code": "FB01B"
     },
     {
       "id": "theater-source-115",
@@ -2313,7 +2579,8 @@
       "priceSen": 890,
       "available": true,
       "description": "Rich espresso in steamed milk, lightly topped with foam.",
-      "image": "/menu/theater-source/115.jpg"
+      "image": "/menu/theater-source/115.jpg",
+      "code": "FB02A"
     },
     {
       "id": "theater-source-116",
@@ -2322,7 +2589,8 @@
       "priceSen": 990,
       "available": true,
       "description": "Rich espresso in steamed milk, lightly topped with foam served cold.",
-      "image": "/menu/theater-source/116.jpg"
+      "image": "/menu/theater-source/116.jpg",
+      "code": "FB02B"
     },
     {
       "id": "theater-source-117",
@@ -2331,7 +2599,8 @@
       "priceSen": 890,
       "available": true,
       "description": "Espresso with steamed milk and a light foam topping.",
-      "image": "/menu/theater-source/117.jpg"
+      "image": "/menu/theater-source/117.jpg",
+      "code": "FB03A"
     },
     {
       "id": "theater-source-118",
@@ -2340,7 +2609,8 @@
       "priceSen": 990,
       "available": true,
       "description": "Espresso with steamed milk and a light foam topping served cold.",
-      "image": "/menu/theater-source/118.jpg"
+      "image": "/menu/theater-source/118.jpg",
+      "code": "FB03B"
     },
     {
       "id": "theater-source-119",
@@ -2349,7 +2619,8 @@
       "priceSen": 1290,
       "available": true,
       "description": "Espresso topped with steamed milk, vanilla-flavored syrup, and finished with caramel drizzle.",
-      "image": "/menu/theater-source/119.jpg"
+      "image": "/menu/theater-source/119.jpg",
+      "code": "FB04A"
     },
     {
       "id": "theater-source-120",
@@ -2358,7 +2629,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Espresso topped with steamed milk, vanilla-flavored syrup, and finished with caramel drizzle. Served cold.",
-      "image": "/menu/theater-source/120.jpg"
+      "image": "/menu/theater-source/120.jpg",
+      "code": "FB04B"
     },
     {
       "id": "theater-source-121",
@@ -2367,7 +2639,8 @@
       "priceSen": 350,
       "available": true,
       "description": "A bold, concentrated shot of coffee served hot.",
-      "image": "/menu/theater-source/121.jpg"
+      "image": "/menu/theater-source/121.jpg",
+      "code": "FB05A"
     },
     {
       "id": "theater-source-122",
@@ -2376,7 +2649,8 @@
       "priceSen": 450,
       "available": true,
       "description": "A stronger espresso with two shots of rich, bold flavour served hot.",
-      "image": "/menu/theater-source/122.jpg"
+      "image": "/menu/theater-source/122.jpg",
+      "code": "FB05B"
     },
     {
       "id": "theater-source-123",
@@ -2385,7 +2659,8 @@
       "priceSen": 490,
       "available": true,
       "description": "A classic Ipoh-style black coffee served hot.",
-      "image": "/menu/theater-source/123.jpg"
+      "image": "/menu/theater-source/123.jpg",
+      "code": "CF01A"
     },
     {
       "id": "theater-source-124",
@@ -2394,7 +2669,8 @@
       "priceSen": 550,
       "available": true,
       "description": "A classic Ipoh-style black coffee served cold.",
-      "image": "/menu/theater-source/124.jpg"
+      "image": "/menu/theater-source/124.jpg",
+      "code": "CF01B"
     },
     {
       "id": "theater-source-125",
@@ -2403,7 +2679,8 @@
       "priceSen": 540,
       "available": true,
       "description": "Signature black coffee with evaporated milk and sugar to create a bold and rich flavours with a smooth finish, perfect for coffee lovers",
-      "image": "/menu/theater-source/125.jpg"
+      "image": "/menu/theater-source/125.jpg",
+      "code": "CF02A"
     },
     {
       "id": "theater-source-126",
@@ -2412,7 +2689,8 @@
       "priceSen": 590,
       "available": true,
       "description": "Iced cold signature black coffee with evaporated milk and sugar to create a bold and rich flavours with a smooth finish, perfect for coffee lovers",
-      "image": "/menu/theater-source/126.jpg"
+      "image": "/menu/theater-source/126.jpg",
+      "code": "CF02B"
     },
     {
       "id": "theater-source-127",
@@ -2421,7 +2699,8 @@
       "priceSen": 550,
       "available": true,
       "description": "A kaw, creamy, smooth white coffee served hot.",
-      "image": "/menu/theater-source/127.jpg"
+      "image": "/menu/theater-source/127.jpg",
+      "code": "CF03A"
     },
     {
       "id": "theater-source-128",
@@ -2430,7 +2709,8 @@
       "priceSen": 590,
       "available": true,
       "description": "A kaw, creamy, smooth white coffee served cold",
-      "image": "/menu/theater-source/128.jpg"
+      "image": "/menu/theater-source/128.jpg",
+      "code": "CF03B"
     },
     {
       "id": "theater-source-129",
@@ -2439,7 +2719,8 @@
       "priceSen": 690,
       "available": true,
       "description": "A kaw, creamy, smooth white coffee served with cincau (grass jelly) for added texture.",
-      "image": "/menu/theater-source/129.jpg"
+      "image": "/menu/theater-source/129.jpg",
+      "code": "CF05"
     },
     {
       "id": "theater-source-130",
@@ -2448,7 +2729,8 @@
       "priceSen": 490,
       "available": true,
       "description": "A classic Malaysian black tea served hot, without milk",
-      "image": "/menu/theater-source/130.jpg"
+      "image": "/menu/theater-source/130.jpg",
+      "code": "TA01A"
     },
     {
       "id": "theater-source-131",
@@ -2457,7 +2739,8 @@
       "priceSen": 550,
       "available": true,
       "description": "A classic Malaysian black tea served cold, without milk",
-      "image": "/menu/theater-source/131.jpg"
+      "image": "/menu/theater-source/131.jpg",
+      "code": "TA01B"
     },
     {
       "id": "theater-source-132",
@@ -2466,7 +2749,8 @@
       "priceSen": 490,
       "available": true,
       "description": "Tea with evaporated milk",
-      "image": "/menu/theater-source/132.jpg"
+      "image": "/menu/theater-source/132.jpg",
+      "code": "TA02A"
     },
     {
       "id": "theater-source-133",
@@ -2475,7 +2759,8 @@
       "priceSen": 550,
       "available": true,
       "description": "Tea with evaporated milk",
-      "image": "/menu/theater-source/133.jpg"
+      "image": "/menu/theater-source/133.jpg",
+      "code": "TA02B"
     },
     {
       "id": "theater-source-134",
@@ -2484,7 +2769,8 @@
       "priceSen": 490,
       "available": true,
       "description": "A rich and creamy blend of black tea and smooth milk served hot.",
-      "image": "/menu/theater-source/134.jpg"
+      "image": "/menu/theater-source/134.jpg",
+      "code": "TA03A"
     },
     {
       "id": "theater-source-135",
@@ -2493,7 +2779,8 @@
       "priceSen": 550,
       "available": true,
       "description": "A rich and creamy blend of black tea and smooth milk served cold.",
-      "image": "/menu/theater-source/135.jpg"
+      "image": "/menu/theater-source/135.jpg",
+      "code": "TA03B"
     },
     {
       "id": "theater-source-136",
@@ -2502,7 +2789,8 @@
       "priceSen": 550,
       "available": true,
       "description": "Black tea infused with a splash of zesty lemon, served hot.",
-      "image": "/menu/theater-source/136.jpg"
+      "image": "/menu/theater-source/136.jpg",
+      "code": "TA04A"
     },
     {
       "id": "theater-source-137",
@@ -2511,7 +2799,8 @@
       "priceSen": 650,
       "available": true,
       "description": "Black tea infused with a splash of zesty lemon, served cold.",
-      "image": "/menu/theater-source/137.jpg"
+      "image": "/menu/theater-source/137.jpg",
+      "code": "TA04B"
     },
     {
       "id": "theater-source-138",
@@ -2520,7 +2809,8 @@
       "priceSen": 650,
       "available": true,
       "description": "A rich and creamy blend of black tea and smooth milk, served with cincau (grass jelly) for added texture.",
-      "image": "/menu/theater-source/138.jpg"
+      "image": "/menu/theater-source/138.jpg",
+      "code": "TA05"
     },
     {
       "id": "theater-source-139",
@@ -2529,7 +2819,8 @@
       "priceSen": 450,
       "available": true,
       "description": "A gentle, caffeine-free herbal tea made from dried chamomile flowers – perfect for relaxation.",
-      "image": "/menu/theater-source/139.png"
+      "image": "/menu/theater-source/139.png",
+      "code": "HT06"
     },
     {
       "id": "theater-source-140",
@@ -2538,7 +2829,8 @@
       "priceSen": 450,
       "available": true,
       "description": "A refreshing herbal tea brewed with natural mint leaves – ideal for a calming, revitalizing sip.",
-      "image": "/menu/theater-source/140.png"
+      "image": "/menu/theater-source/140.png",
+      "code": "HT02"
     },
     {
       "id": "theater-source-141",
@@ -2547,7 +2839,8 @@
       "priceSen": 450,
       "available": true,
       "description": "A bold black tea infused with the distinctive aroma of bergamot citrus – perfect for a refined tea experience.",
-      "image": "/menu/theater-source/141.png"
+      "image": "/menu/theater-source/141.png",
+      "code": "HT03"
     },
     {
       "id": "theater-source-142",
@@ -2556,7 +2849,8 @@
       "priceSen": 450,
       "available": true,
       "description": "Black tea blend with a rich, robust flavor – A timeless favorite",
-      "image": "/menu/theater-source/142.png"
+      "image": "/menu/theater-source/142.png",
+      "code": "HT04"
     },
     {
       "id": "theater-source-143",
@@ -2565,7 +2859,8 @@
       "priceSen": 450,
       "available": true,
       "description": "Delicate green tea scented with fragrant jasmine blossoms – a perfect balance of aroma and taste.",
-      "image": "/menu/theater-source/143.png"
+      "image": "/menu/theater-source/143.png",
+      "code": "HT05"
     },
     {
       "id": "theater-source-144",
@@ -2574,7 +2869,8 @@
       "priceSen": null,
       "available": true,
       "description": "from",
-      "image": "/menu/theater-source/144.png"
+      "image": "/menu/theater-source/144.png",
+      "code": "HT01"
     },
     {
       "id": "theater-source-145",
@@ -2583,7 +2879,8 @@
       "priceSen": 650,
       "available": true,
       "description": "A refreshing tea with the sweet taste of ripe peaches – perfect served hot or cold.",
-      "image": "/menu/theater-source/145.jpg"
+      "image": "/menu/theater-source/145.jpg",
+      "code": "HT01B"
     },
     {
       "id": "theater-source-146",
@@ -2592,7 +2889,8 @@
       "priceSen": 390,
       "available": true,
       "description": "Creamy and smooth soy milk served hot.",
-      "image": "/menu/theater-source/146.jpg"
+      "image": "/menu/theater-source/146.jpg",
+      "code": "OD01A"
     },
     {
       "id": "theater-source-147",
@@ -2601,7 +2899,8 @@
       "priceSen": 450,
       "available": true,
       "description": "Creamy and smooth soy milk served cold.",
-      "image": "/menu/theater-source/147.jpg"
+      "image": "/menu/theater-source/147.jpg",
+      "code": "OD01B"
     },
     {
       "id": "theater-source-148",
@@ -2610,7 +2909,8 @@
       "priceSen": 590,
       "available": true,
       "description": "A soothing blend of warm water, tangy lemon, and honey.",
-      "image": "/menu/theater-source/148.jpg"
+      "image": "/menu/theater-source/148.jpg",
+      "code": "OD02A"
     },
     {
       "id": "theater-source-149",
@@ -2619,7 +2919,8 @@
       "priceSen": 750,
       "available": true,
       "description": "A refreshing mix of chilled water, zesty lemon, and honey.",
-      "image": "/menu/theater-source/149.jpg"
+      "image": "/menu/theater-source/149.jpg",
+      "code": "OD02B"
     },
     {
       "id": "theater-source-150",
@@ -2628,7 +2929,8 @@
       "priceSen": 490,
       "available": true,
       "description": "A warm, creamy drink made with Milo powder and milk.",
-      "image": "/menu/theater-source/150.jpg"
+      "image": "/menu/theater-source/150.jpg",
+      "code": "OD03A"
     },
     {
       "id": "theater-source-151",
@@ -2637,7 +2939,8 @@
       "priceSen": 550,
       "available": true,
       "description": "A chilled drink made with Milo powder and milk.",
-      "image": "/menu/theater-source/151.jpg"
+      "image": "/menu/theater-source/151.jpg",
+      "code": "OD03B"
     },
     {
       "id": "theater-source-152",
@@ -2646,7 +2949,8 @@
       "priceSen": 550,
       "available": true,
       "description": "Warm, and creamy fresh milk.",
-      "image": "/menu/theater-source/152.jpg"
+      "image": "/menu/theater-source/152.jpg",
+      "code": "OD04A"
     },
     {
       "id": "theater-source-153",
@@ -2655,7 +2959,8 @@
       "priceSen": 590,
       "available": true,
       "description": "Chilled, smooth, and creamy fresh milk.",
-      "image": "/menu/theater-source/153.jpg"
+      "image": "/menu/theater-source/153.jpg",
+      "code": "OD04B"
     },
     {
       "id": "theater-source-154",
@@ -2664,7 +2969,8 @@
       "priceSen": 550,
       "available": true,
       "description": "Creamy and smooth soy milk served with cincau (grass jelly) for added texture.",
-      "image": "/menu/theater-source/154.jpg"
+      "image": "/menu/theater-source/154.jpg",
+      "code": "OD05"
     },
     {
       "id": "theater-source-155",
@@ -2673,7 +2979,8 @@
       "priceSen": 650,
       "available": true,
       "description": "A chilled drink made with Milo powder and milk served with cincau (grass jelly) for added texture",
-      "image": "/menu/theater-source/155.jpg"
+      "image": "/menu/theater-source/155.jpg",
+      "code": "OD07"
     },
     {
       "id": "theater-source-156",
@@ -2682,7 +2989,8 @@
       "priceSen": 550,
       "available": true,
       "description": "A sweet and fruity blackcurrant drink, rich in flavor and refreshingly tangy.",
-      "image": "/menu/theater-source/156.jpg"
+      "image": "/menu/theater-source/156.jpg",
+      "code": "OD08"
     },
     {
       "id": "theater-source-157",
@@ -2691,7 +2999,8 @@
       "priceSen": 100,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/157.jpg"
+      "image": "/menu/theater-source/157.jpg",
+      "code": "OD09"
     },
     {
       "id": "theater-source-158",
@@ -2700,7 +3009,8 @@
       "priceSen": 100,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/158.jpg"
+      "image": "/menu/theater-source/158.jpg",
+      "code": "OD10"
     },
     {
       "id": "theater-source-159",
@@ -2709,7 +3019,8 @@
       "priceSen": 490,
       "available": true,
       "description": "A classic root beer with a unique, refreshing flavor.",
-      "image": "/menu/theater-source/159.jpg"
+      "image": "/menu/theater-source/159.jpg",
+      "code": "SD01"
     },
     {
       "id": "theater-source-160",
@@ -2718,7 +3029,8 @@
       "priceSen": 490,
       "available": true,
       "description": "Coca-Cola served with a slice of lemon for extra zest.",
-      "image": "/menu/theater-source/160.jpg"
+      "image": "/menu/theater-source/160.jpg",
+      "code": "SD02"
     },
     {
       "id": "theater-source-161",
@@ -2727,7 +3039,8 @@
       "priceSen": 490,
       "available": true,
       "description": "A citrusy, carbonated drink with a refreshing taste.",
-      "image": "/menu/theater-source/161.jpg"
+      "image": "/menu/theater-source/161.jpg",
+      "code": "SD05"
     },
     {
       "id": "theater-source-162",
@@ -2736,7 +3049,8 @@
       "priceSen": 490,
       "available": true,
       "description": "A lightly carbonated drink, perfect for hydration.",
-      "image": "/menu/theater-source/162.jpg"
+      "image": "/menu/theater-source/162.jpg",
+      "code": "SD08"
     },
     {
       "id": "theater-source-163",
@@ -2745,7 +3059,8 @@
       "priceSen": 750,
       "available": true,
       "description": "A mix of Ribena and Kickapoo for a sweet, fruity fizz.",
-      "image": "/menu/theater-source/163.jpg"
+      "image": "/menu/theater-source/163.jpg",
+      "code": "SD06"
     },
     {
       "id": "theater-source-164",
@@ -2754,7 +3069,8 @@
       "priceSen": 850,
       "available": true,
       "description": "Ribena Kickapoo served with a scoop of ice cream for a float.",
-      "image": "/menu/theater-source/164.jpg"
+      "image": "/menu/theater-source/164.jpg",
+      "code": "SD04"
     },
     {
       "id": "theater-source-165",
@@ -2763,7 +3079,8 @@
       "priceSen": 790,
       "available": true,
       "description": "Coca-Cola served with a scoop of ice cream for a fizzy treat.",
-      "image": "/menu/theater-source/165.jpg"
+      "image": "/menu/theater-source/165.jpg",
+      "code": "SD07"
     },
     {
       "id": "theater-source-166",
@@ -2772,7 +3089,8 @@
       "priceSen": 790,
       "available": true,
       "description": "Root beer topped with ice cream for a creamy, fizzy float.",
-      "image": "/menu/theater-source/166.jpg"
+      "image": "/menu/theater-source/166.jpg",
+      "code": "SD03"
     },
     {
       "id": "theater-source-167",
@@ -2781,7 +3099,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Soda drinks infused with ripe mango flavors.",
-      "image": "/menu/theater-source/167.jpg"
+      "image": "/menu/theater-source/167.jpg",
+      "code": "SOD01"
     },
     {
       "id": "theater-source-168",
@@ -2790,7 +3109,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Soda drinks infused with a burst of blueberry.",
-      "image": "/menu/theater-source/168.jpg"
+      "image": "/menu/theater-source/168.jpg",
+      "code": "SOD02"
     },
     {
       "id": "theater-source-169",
@@ -2799,7 +3119,8 @@
       "priceSen": 1490,
       "available": true,
       "description": "Soda drinks infused with a zesty lemon twist.",
-      "image": "/menu/theater-source/169.jpg"
+      "image": "/menu/theater-source/169.jpg",
+      "code": "SOD03"
     },
     {
       "id": "theater-source-170",
@@ -2808,7 +3129,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Soda drinks infused with smooth peach flavours.",
-      "image": "/menu/theater-source/170.jpg"
+      "image": "/menu/theater-source/170.jpg",
+      "code": "SOD04"
     },
     {
       "id": "theater-source-171",
@@ -2817,7 +3139,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Soda drink infused with refreshing pink guava flavors.",
-      "image": "/menu/theater-source/171.jpg"
+      "image": "/menu/theater-source/171.jpg",
+      "code": "SOD05"
     },
     {
       "id": "theater-source-172",
@@ -2826,7 +3149,8 @@
       "priceSen": 1390,
       "available": true,
       "description": "Soda drink infused with sweet strawberry flavors.",
-      "image": "/menu/theater-source/172.jpg"
+      "image": "/menu/theater-source/172.jpg",
+      "code": "SOD06"
     },
     {
       "id": "theater-source-173",
@@ -2835,7 +3159,8 @@
       "priceSen": 1590,
       "available": true,
       "description": "A refreshing blend of zesty lime juice, a splash of soda, and a hint of mint.",
-      "image": "/menu/theater-source/173.jpg"
+      "image": "/menu/theater-source/173.jpg",
+      "code": "MCT01"
     },
     {
       "id": "theater-source-174",
@@ -2844,7 +3169,8 @@
       "priceSen": 1490,
       "available": true,
       "description": "Sweet raspberry flavours mixed with lemon and soda. Light, fruity, and refreshing.",
-      "image": "/menu/theater-source/174.jpg"
+      "image": "/menu/theater-source/174.jpg",
+      "code": "MCT02"
     },
     {
       "id": "theater-source-175",
@@ -2853,7 +3179,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/175.jpg"
+      "image": "/menu/theater-source/175.jpg",
+      "code": "DS01"
     },
     {
       "id": "theater-source-176",
@@ -2862,7 +3189,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/176.jpg"
+      "image": "/menu/theater-source/176.jpg",
+      "code": "DS02"
     },
     {
       "id": "theater-source-177",
@@ -2871,7 +3199,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/177.jpg"
+      "image": "/menu/theater-source/177.jpg",
+      "code": "DS04"
     },
     {
       "id": "theater-source-178",
@@ -2880,7 +3209,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/178.jpg"
+      "image": "/menu/theater-source/178.jpg",
+      "code": "DS07"
     },
     {
       "id": "theater-source-179",
@@ -2889,7 +3219,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/179.jpg"
+      "image": "/menu/theater-source/179.jpg",
+      "code": "DS08"
     },
     {
       "id": "theater-source-180",
@@ -2898,7 +3229,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/180.jpg"
+      "image": "/menu/theater-source/180.jpg",
+      "code": "DS12"
     },
     {
       "id": "theater-source-181",
@@ -2907,7 +3239,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/181.jpg"
+      "image": "/menu/theater-source/181.jpg",
+      "code": "DS13"
     },
     {
       "id": "theater-source-182",
@@ -2916,7 +3249,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/182.jpg"
+      "image": "/menu/theater-source/182.jpg",
+      "code": "DS18"
     },
     {
       "id": "theater-source-183",
@@ -2925,7 +3259,8 @@
       "priceSen": 1190,
       "available": true,
       "description": "",
-      "image": "/menu/theater-source/183.jpg"
+      "image": "/menu/theater-source/183.jpg",
+      "code": "DS19"
     }
   ]
 }

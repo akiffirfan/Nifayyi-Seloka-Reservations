@@ -27,6 +27,9 @@ Confirmed by the user: customers arrange events through WhatsApp; staff manually
 - Payment is deferred: no payment handling, deposit collection or deposit-paid tracking in the current scope.
 - Staff admin view: authorised staff view and edit requests (dishes, quantities, guests, notes) with totals recalculated.
 - Prices should sync from the restaurant's nfy-hub system (already connected to Zeoniq), subject to access arranged via the supervisor. No access exists yet.
+- Company confirmed (13 Nov 2026, via user): this app links to the company's Vercel system, which is already linked to Zeoniq; the menu is to auto-update live as Odaring does today. The app does not replace Odaring; it is separate, for preorders only, passed to customers like a Google Form in app form. The current menu is a dated snapshot until that link exists. Which Zeoniq items are preorderable, and how the Vercel link is accessed (API, owner), are not yet known.
+- The Vercel/Zeoniq link was built by the head manager; API key access is unknown. Decision (user, 13 Nov 2026): build this system fully standalone with its own menu data now, and connect the API only at go-live. Store Zeoniq item codes with dishes so that switch is a mapping, not a rebuild.
+- Current preorder process (user, 13 Nov 2026): staff send the customer an Odaring menu link (contents change daily); the customer reads it and types their order into the WhatsApp chat.
 
 ## Implemented frontend (unchanged)
 
@@ -38,7 +41,7 @@ Submission is disabled without a real backend endpoint. No reference/success is 
 
 ## Data and integration
 
-142 Kafe and 183 Theater source records/photos imported; 324 of 325 Odaring mappings verified; SET JIMAT WESTERN (2 pax) blocked. No Seloka menu data imported yet. Snapshot data does not auto-sync; nfy-hub/Zeoniq integration not yet available. See customer-view/src/data/README.md.
+142 Kafe and 183 Theater source records/photos imported; 324 of 325 Odaring mappings verified; SET JIMAT WESTERN (2 pax) since replaced by the two free-drink sets (FE-109). Seloka menu data imported 13 Nov 2026 (Meru from Odaring, Station 18 Zeoniq-only draft) but no Seloka website view is built yet. Each brand's menus are kept in separate files and never combined (user decision, 16 Nov 2026): the Nifayyi site cannot load Seloka menus. Snapshot data does not auto-sync; nfy-hub/Zeoniq integration not yet available. See customer-view/src/data/README.md.
 
 PostgreSQL is selected. Backend: Supabase (Postgres, staff Auth, Row Level Security); the frontend is hosted on Vercel (user, 13 Nov 2026). Schema, server logic placement and credentials are not yet built; draft plan in tmp/overnight-2026-11-13/06-backend-plan-supabase.md. Prices, charges, availability and request contents must be validated/recalculated on a trusted server.
 
@@ -46,6 +49,6 @@ PostgreSQL is selected. Backend: Supabase (Postgres, staff Auth, Row Level Secur
 
 Focus: customer submits an order, server validates/reprices and saves it atomically with room-availability check, staff view and edit in a protected admin view.
 
-To confirm: whether weekend rates are Sat/Sun only (assumed), maximum extra hours, real room photos, Station 18 menu, gap between events, whether minimum spend/deposit apply to takeaway, whether charges apply to extras, nfy-hub access, staff roles, cancellation terms, real internship end date. Preserve original branding and the incremental React/TypeScript/CSS learning workflow.
+To confirm: whether dish time windows shown on Odaring apply to preorders (e.g. SET JIMAT LOKAL: Mon-Fri 12:00-18:00, 26 Oct to 31 Dec 2026; not enforced by the site), whether weekend rates are Sat/Sun only (assumed), maximum extra hours, real room photos, Station 18 menu, gap between events, whether minimum spend/deposit apply to takeaway, whether charges apply to extras, nfy-hub access, staff roles, cancellation terms, real internship end date. Preserve original branding and the incremental React/TypeScript/CSS learning workflow.
 
 - Entry route (user, 12 Nov 2026): customers first message the outlet on WhatsApp, and staff reply with the link to this website. So the site does not show a "WhatsApp us" fallback. Likely implication (not measured): most visitors open it on a phone; WhatsApp hands links to the phone's own browser (Chrome or Safari), not an in-app browser.

@@ -310,7 +310,8 @@ html { scroll-behavior: smooth; }
 .dish-option-group { margin: 0 0 24px; }
 .dish-option-group legend { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.5; }
 .dish-option-group legend small { font-size: 12px; font-weight: 400; }
-.option-requirement { flex-shrink: 0; color: var(--muted); font-size: 12px; }
+.option-requirement { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.option-requirement.is-done { color: var(--surface); background: var(--accent); border-color: var(--accent); }
 .dish-option { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; padding: 14px; background: var(--surface); }
 .dish-option.selected { border-color: var(--ink); background: var(--tint); }
 .dish-option-row { display: flex; gap: 12px; align-items: start; }
@@ -690,7 +691,7 @@ div.min-spend-status p { margin: 0; }
 .opt-side { min-height: 20px; }
 .opt-price { font-size: 12px; font-weight: 500; color: var(--muted); }
 .dish-option.selected .opt-price { color: var(--ink); font-weight: 600; }
-.opt-check { color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1; }
+.opt-check { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--surface); flex-shrink: 0; }
 .round-stepper { gap: 10px; }
 .round-stepper button { width: 24px; height: 24px; font-size: 15px; border-width: 1.5px; }
 .round-stepper button::after { inset: -10px; }
@@ -759,3 +760,4 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
   .preorder-step > .menu-heading .menu-eyebrow,
   .preorder-step > .menu-source-note { display: none; }
 }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
