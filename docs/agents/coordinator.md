@@ -1,19 +1,22 @@
 # Coordinator - current session handoff
 
-Updated: 11 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 16 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
 
-13 Nov 2026 (session 5) closed. Branch feat/zeoniq-codes-and-seloka-menu, **uncommitted**: FE-110 (theme tick icons in dish pop-up) and FE-109 (Zeoniq codes on all dishes, SET JIMAT free-drink sets, Seloka Meru/Station 18 menu data via tools/import-zeoniq.py; no Seloka view yet). tsc, build, 38 tests pass; not browser-checked. Company decisions recorded in PRODUCT.md (Vercel/Zeoniq link at go-live, preorder only, standalone build). Open questions for the company: tmp/zeoniq-import-report.txt and [frontend.md](frontend.md) FE-109.
+16 Nov 2026 (session 6) closed. master (289bacd) is live on Vercel with FE-109 to FE-112 (security headers, SET JIMAT photos, Seloka menus kept apart). Branch feat/staff-view-prototype is committed and pushed, **not merged**: [BACKEND.md](../../BACKEND.md) (backend plan, approved by security review QA-013, three rounds) and the staff view prototype FE-113 (sample data, no backend; `npm run dev:staff`). 45 tests pass. Nothing exists in Supabase yet.
 
 ## Next assignment
 
-User is creating Vercel and Supabase accounts. Next session: user browser-checks Warung Kafe (SET JIMAT, ticks), then commit and merge on approval; then a Vercel preview link for the supervisor (option A), then Supabase iteration 1 (tables, one server-repriced preorder). Seloka view waits for branding/photos (user decision).
+User shows the staff prototype and BACKEND.md section 9 questions to the supervisor/company and records answers (at least Q1, Q7, Q9, Q21, Q23, staff-view assumptions in [frontend.md](frontend.md) FE-113, attendance system for Q10). Then merge the branch on approval and start BACKEND.md step 0 (Supabase project setup, pooler test). Seloka view still waits for branding/photos.
 
 ## Session 6 - 16 November 2026
 
-CO-048 done: Vercel preview project created by the user (Hobby, root `customer-view`, deploys master). First deploy 404'd at `/` because the output is `dist/nifayyi`, not `dist`; user set Output Directory override. Redeploy not yet confirmed live (last check: `/` 404).
+CO-048 done: Vercel preview project created by the user (Hobby, root `customer-view`, deploys master). First deploy 404'd at `/` because the output is `dist/nifayyi`, not `dist`; user set Output Directory override. Live since CO-050.
 CO-049 done: user allowed backend skills (AGENTS.md). Installed supabase/agent-skills (MIT, commit c9be0e9, 2 Oct 2026): `supabase` 0.1.2 and `supabase-postgres-best-practices` 1.1.1, project-only at .claude/skills (gitignored), licence beside them. Files reviewed first: Markdown only, no scripts. Trail of Bits audit skills deferred until a backend exists; built-in /security-review covers changed-code review.
+CO-050 done: user approved after own preview check; FE-109 to FE-112 committed (db3bf01), merged to master (289bacd) and pushed. Live https://nifayyi-reservation-beta.vercel.app/ checked: / 200, all five security headers present, both SET JIMAT photos 200, 0 Seloka references in the live bundle. User decisions: Seloka and Nifayyi menus never combined; LOKAL group titles stay as on Odaring. 
+CO-051 done: BACKEND.md drafted by a Backend Architect subagent (BE-001 to BE-003, [backend.md](backend.md)) and reviewed in three rounds by an independent Security Architect subagent (QA-013): approve. BACKEND.md registered in the session guide and AGENTS.md.
+CO-052 done: user decisions recorded in PRODUCT.md (staff sign-in via existing attendance accounts, Event department and Admin only; staff screens prototyped first). Staff view prototype built by a Frontend subagent (FE-113), checked by the coordinator (tsc, both builds, 45 tests, no staff code in the customer bundle, screenshots reviewed). Committed and pushed on feat/staff-view-prototype, not merged (user: commit and save on GitHub, then close).
 
 ## CO-037 to CO-047 - 11 November 2026 evidence
 

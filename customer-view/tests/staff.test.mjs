@@ -1,0 +1,87 @@
+// FE-113: pure-logic tests for the staff view prototype (sample data, no backend).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildSamplePreorders } from '../src/staff/sample-data.ts';
+import { applyTransition, canTransition, filterPreorders, minSpendStatus, noFilters, sortByVisit } from '../src/staff/staff-logic.ts';
+import { basketLines, changeQuantity } from '../src/menu.ts';
+import { getMenu } from '../src/nifayyi-menu.ts';
+import { menuCharges } from '../src/visit.ts';
+
+const today = '2026-11-16';
+const samples = buildSamplePreorders(today);
+
+test('sample data covers the cases staff need to see, with fake contacts only', () => {
+  assert.ok(samples.length >= 10);
+  assert.deepEqual(new Set(samples.map(p => p.status)), new Set(['pending', 'confirmed', 'cancelled']));
+  assert.deepEqual(new Set(samples.map(p => p.outletId)), new Set(['nifayyi-warung', 'warung-theater']));
+  assert.deepEqual(new Set(samples.map(p => p.orderType)), new Set(['dine-in', 'takeaway']));
+  assert.ok(samples.some(p => p.roomId && p.extras.length), 'a Theater room request with extras');
+  assert.ok(samples.some(p => minSpendStatus(p)?.met === false), 'a request below minimum spend');
+  assert.ok(samples.some(p => p.items.some(item => item.note)), 'item notes');
+  for (const p of samples) {
+    assert.match(p.reference, /^NF-[0-9A-HJKMNP-TV-Z]{8}$/); // BACKEND.md reference format
+    assert.match(p.contactName, /^Sample Customer \d+$/);
+    assert.match(p.contactPhone, /^\+6012000\d{4}$/);
+    assert.equal(p.orderType === 'takeaway' && p.roomId !== null, false, 'takeaway never books a room');
+  }
+});
+
+test('sample totals match basketLines and the customer charge logic', () => {
+  for (const p of samples) {
+    const menu = getMenu(p.outletId);
+    let basket = {};
+    for (const line of p.items) basket = changeQuantity(basket, menu.find(item => item.id === line.itemId), line.quantity, line.choices, line.note ?? '');
+    const lines = basketLines(menu, basket);
+    assert.deepEqual(p.items.map(i => [i.itemId, i.quantity, i.unitPriceSen, i.lineTotalSen]), lines.map(l => [l.item.id, l.quantity, l.unitPriceSen, l.totalSen]));
+    const subtotal = lines.reduce((sum, l) => sum + l.totalSen, 0);
+    const { sstSen, serviceChargeSen } = menuCharges(p.orderType, subtotal);
+    assert.equal(p.subtotalSen, subtotal);
+    assert.equal(p.sstSen, sstSen);
+    assert.equal(p.serviceChargeSen, serviceChargeSen);
+    assert.equal(p.extrasSen, p.extras.reduce((sum, e) => sum + e.lineTotalSen, 0));
+    assert.equal(p.totalSen, p.subtotalSen + p.sstSen + p.serviceChargeSen + p.extrasSen);
+  }
+});
+
+test('filters by status, outlet, date range and search by reference or name', () => {
+  assert.equal(filterPreorders(samples, noFilters).length, samples.length);
+  assert.ok(filterPreorders(samples, { ...noFilters, status: 'pending' }).every(p => p.status === 'pending'));
+  assert.ok(filterPreorders(samples, { ...noFilters, outletId: 'nifayyi-warung' }).every(p => p.outletId === 'nifayyi-warung'));
+  const ranged = filterPreorders(samples, { ...noFilters, from: '2026-11-19', to: '2026-11-22' });
+  assert.ok(ranged.length > 0 && ranged.every(p => p.visitDate >= '2026-11-19' && p.visitDate <= '2026-11-22'));
+  assert.deepEqual(filterPreorders(samples, { ...noFilters, search: 'samp0003' }).map(p => p.reference), ['NF-SAMP0003']);
+  assert.deepEqual(filterPreorders(samples, { ...noFilters, search: 'sample customer 12' }).map(p => p.reference), ['NF-SAMP0012']);
+  assert.equal(filterPreorders(samples, { ...noFilters, search: 'nobody' }).length, 0);
+});
+
+test('sorts by visit date then arrival time, both directions', () => {
+  const asc = sortByVisit(samples).map(p => `${p.visitDate} ${p.arrivalTime}`);
+  assert.deepEqual(asc, [...asc].sort());
+  assert.deepEqual(sortByVisit(samples, 'desc').map(p => p.reference), sortByVisit(samples).map(p => p.reference).reverse());
+});
+
+test('status changes: pending -> confirmed/cancelled, confirmed -> cancelled, nothing from cancelled', () => {
+  assert.equal(canTransition('pending', 'confirmed'), true);
+  assert.equal(canTransition('pending', 'cancelled'), true);
+  assert.equal(canTransition('confirmed', 'cancelled'), true);
+  assert.equal(canTransition('confirmed', 'pending'), false);
+  assert.equal(canTransition('confirmed', 'confirmed'), false);
+  for (const to of ['pending', 'confirmed', 'cancelled']) assert.equal(canTransition('cancelled', to), false);
+
+  const pending = samples.find(p => p.status === 'pending');
+  const at = new Date('2026-11-16T03:00:00Z');
+  const confirmed = applyTransition(pending, 'confirmed', 'Tester', at);
+  assert.equal(confirmed.status, 'confirmed');
+  assert.equal(pending.status, 'pending', 'original is not mutated');
+  assert.deepEqual(confirmed.changes.at(-1), { at: at.toISOString(), actor: 'Tester', action: 'confirmed' });
+  assert.throws(() => applyTransition(confirmed, 'cancelled', 'Tester', at, '   '), /reason/);
+  const cancelled = applyTransition(confirmed, 'cancelled', 'Tester', at, ' Customer changed plans ');
+  assert.equal(cancelled.changes.at(-1).reason, 'Customer changed plans');
+  assert.throws(() => applyTransition(cancelled, 'confirmed', 'Tester', at), /cannot/);
+});
+
+test('customer site entry never imports staff code', () => {
+  const customerFiles = ['src/main.tsx', 'src/App.tsx', 'nifayyi/main.tsx'].map(file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+  for (const source of customerFiles) assert.doesNotMatch(source, /staff/i);
+});

@@ -10,6 +10,9 @@
     "build": "npm run typecheck && npm run build:nifayyi",
     "build:nifayyi": "vite build --mode nifayyi",
     "preview": "vite preview --mode nifayyi --host 127.0.0.1",
+    "dev:staff": "vite --config vite.staff.config.ts",
+    "build:staff": "npm run typecheck && vite build --config vite.staff.config.ts",
+    "preview:staff": "vite preview --config vite.staff.config.ts",
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {

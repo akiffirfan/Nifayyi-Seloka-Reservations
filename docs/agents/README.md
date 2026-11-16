@@ -37,6 +37,8 @@ Prompt to use:
 | [QA/reviewer](qa-review.md) | Actual verification, findings and outstanding checks | Checks/review produce evidence |
 | [PRODUCT.md](../../PRODUCT.md) | Current scope, business decisions and unknowns | Product decisions change |
 | [DESIGN.md](../../DESIGN.md) | Approved visuals, interactions and references | UI decisions change |
+| [BACKEND.md](../../BACKEND.md) | Backend architecture, binding naming conventions, security checklist (S-rules), open backend questions | Backend decisions or reviews change |
+| [Backend](backend.md) | Backend tasks (BE) and review status | Backend work changes |
 | [Application guide](../../customer-view/README.md) | Commands, architecture and API/runtime boundaries | Technical usage changes |
 | [Menu data guide](../../customer-view/src/data/README.md) | Import/mapping rules and data provenance | Menu data/process changes |
 | [Asset sources](../../customer-view/ASSET_SOURCES.md) | Asset provenance | Assets/sources change |
