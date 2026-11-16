@@ -35,3 +35,7 @@ Changes: `app_submitter` created without a password, password set out of band wi
 ## BE-003 review outcome (recorded by the coordinator)
 
 16 Nov 2026: final independent recheck (QA-013, [qa-review.md](qa-review.md)) approved BACKEND.md after BE-003; no Critical, High, Medium or Low finding open. Info SEC-PLAN-35 (check whether Supabase SSO needs a paid plan once Q10 names the attendance system) and SEC-PLAN-36 (the user maintains staff_members via reviewed SQL, never an agent). Build-time checks still pending: step-0 pooler connection as app_submitter, step-1d client-IP header test. Status: **approved plan, nothing built**.
+
+## BE-004 - staff view hosting (recorded by the coordinator)
+
+16 Nov 2026, user decision after session 6 close: staff view on its own address, not discoverable from the customer site. Recorded in BACKEND.md section 2 and new rule S25 (with its check in section 8), and PRODUCT.md. Same GitHub repo, second Vercel project; staff project needs its own root directory and vercel.json because customer-view/vercel.json forces the customer build. Not yet security-reviewed (small additive rule; review with the first staff deployment).
