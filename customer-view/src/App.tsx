@@ -101,7 +101,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   return <div className={`brand-site ${site.id}`} data-outlet-theme={identity.appearance}>
     <a className="skip-link" href="#reservation">Skip to reservation</a>
     <header className="brand-header">
-      <a className={`brand-home ${visit.outlet}`} href="/" aria-label={`${selected?.name ?? site.name}. Back to all ${site.name} restaurants`}><img src={selected?.logo ?? '/logo.png'} alt="" /></a>
+      <a className="brand-home" href="/" aria-label={`${selected?.name ?? site.name}. Back to all ${site.name} restaurants`}><img className={`outlet-logo ${visit.outlet}`} src={selected?.logo ?? '/logo.png'} alt="" /></a>
     </header>
     <main className={`restaurant-layout step-${step}`}>
       <section className="restaurant-scene" aria-label={identity.caption}>

@@ -7,26 +7,30 @@ function LocationPin() { return <svg width="15" height="15" viewBox="0 0 24 24" 
  * FE-146: the front page. Customers did not know Nifayyi has two restaurants, so each one gets
  * a large card with its own photo and logo. Each card is a normal link to that outlet's own page,
  * which is also the link staff send on WhatsApp.
+ * FE-147: the header shows the plain NIFAYYI wordmark (the full logo belongs to Warung Kafe), and each
+ * outlet logo sits on the white panel under the photo, sized so both logos look equally large.
  */
 export default function OutletChooser({ site }: { site: BrandSite }) {
   return <div className={`brand-site ${site.id}`}>
     <a className="skip-link" href="#outlets">Skip to restaurants</a>
     <header className="brand-header">
-      <a className="brand-home" href="/" aria-label={`${site.name} home`}><img src="/logo.png" alt={site.name} width={128} height="72" /></a>
+      <a className="brand-home" href="/" aria-label={`${site.name} home`}><img className="wordmark" src="/wordmark.png" alt={site.name} /></a>
     </header>
     <main className="outlet-home" id="outlets">
       <div className="outlet-home-intro">
-        <h1>Where would you like to dine?</h1>
-        <p>Nifayyi has two restaurants in Ipoh. Choose one to plan your visit and preorder.</p>
+        <h1>Make a reservation</h1>
+        <p>Choose a restaurant to book your visit and preorder your dishes.</p>
       </div>
       <ul className="outlet-home-list">{site.outlets.map(outlet => {
         const image = outlet.identity?.image ?? site.image;
         return <li key={outlet.id}>
-          <a className={`outlet-home-card ${outlet.id}`} href={outlet.path}>
-            <img className="outlet-home-photo" src={image} srcSet={image.endsWith('-1600.jpg') ? `${image.replace('-1600.jpg', '-800.jpg')} 800w, ${image} 1600w` : undefined} sizes="(max-width: 760px) 100vw, 50vw" alt="" fetchPriority="high" />
-            <span className="outlet-home-logo"><img src={outlet.logo} alt="" /></span>
-            <span className="outlet-home-text">
-              <span className="outlet-home-area"><LocationPin />{outlet.detail}, Ipoh</span>
+          <a className="outlet-home-card" href={outlet.path}>
+            <span className="outlet-home-media"><img src={image} srcSet={image.endsWith('-1600.jpg') ? `${image.replace('-1600.jpg', '-800.jpg')} 800w, ${image} 1600w` : undefined} sizes="(max-width: 760px) 100vw, 50vw" alt="" fetchPriority="high" /></span>
+            <span className="outlet-home-body">
+              <span className="outlet-home-top">
+                <img className={`outlet-logo ${outlet.id}`} src={outlet.logo} alt="" />
+                <span className="location-badge"><LocationPin />{outlet.detail}, Ipoh</span>
+              </span>
               <strong className="outlet-home-name">{outlet.name}</strong>
               <span className="outlet-home-summary">{outlet.summary}</span>
               <span className="outlet-home-cta">Reserve here <Arrow /></span>

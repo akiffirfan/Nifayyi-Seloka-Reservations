@@ -6,7 +6,7 @@ export const nifayyiSite: BrandSite = {
   imageAlt: 'Nifayyi Warung Kafe dining room with woven lights, greenery and guests sharing a meal.',
   caption: 'Nifayyi Warung Kafe', footer: 'A meal worth gathering for.', welcome: 'Good food.\nBetter together.',
   outlets: [
-    { id: 'nifayyi-warung', name: 'Nifayyi Warung Kafe', detail: 'Fair Park', path: '/warung-kafe', logo: '/logo.png',
+    { id: 'nifayyi-warung', name: 'Nifayyi Warung Kafe', detail: 'Fair Park', path: '/warung-kafe', logo: '/logo-kafe.png',
       summary: 'Plan your visit and preorder your dishes.', identity: {
       appearance: 'nifayyi', image: '/interior-1600.jpg', imageAlt: 'The greenery and woven lights of Nifayyi Warung Kafe in Fair Park.',
       caption: 'Nifayyi Warung Kafe · Fair Park', heading: 'There’s room for good company.',

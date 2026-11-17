@@ -927,39 +927,46 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .basket-clear:hover { background: var(--surface); color: var(--ink); }
 .basket-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* FE-146: front page with one large card per outlet (photo, own logo, name, area). Same white/grey/charcoal theme. */
+/* FE-146: front page with one card per outlet (photo, own logo, name, area). Same white/grey/charcoal theme.
+   FE-147: logo on the white panel under the photo, not on the photo. */
 .outlet-home { max-width: 1536px; margin: 0 auto; padding: 4px 5% 64px; }
 .outlet-home-intro { margin-bottom: 28px; }
 .outlet-home-intro h1 { margin: 0 0 10px; font-family: var(--display); font-weight: var(--heading-weight); font-size: clamp(32px, 4.4vw, 54px); line-height: 1.1; letter-spacing: -0.01em; }
-.outlet-home-intro p { margin: 0; max-width: 560px; color: var(--muted); font-size: 17px; }
+.outlet-home-intro p { margin: 0; color: var(--muted); font-size: 17px; }
 .outlet-home-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
-.outlet-home-card { position: relative; display: block; min-height: 440px; aspect-ratio: 5 / 4; overflow: hidden; border-radius: 24px; background: var(--scene); color: var(--scene-ink); text-decoration: none; box-shadow: 0 16px 40px rgb(0 0 0 / 12%); transition: box-shadow 180ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1); }
-.outlet-home-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--photo-shade) 0%, rgb(23 23 23 / 55%) 38%, rgb(23 23 23 / 0%) 70%); }
-.outlet-home-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 400ms cubic-bezier(.16, 1, .3, 1); }
-.outlet-home-card:hover { transform: translateY(-3px); box-shadow: 0 22px 48px rgb(0 0 0 / 18%); }
-.outlet-home-card:hover .outlet-home-photo { transform: scale(1.03); }
+.outlet-home-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: box-shadow 180ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1); }
+.outlet-home-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 .outlet-home-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
-.outlet-home-logo { position: absolute; top: 20px; left: 20px; z-index: 1; display: flex; align-items: center; height: 84px; padding: 8px 14px; border-radius: 14px; background: var(--surface); box-shadow: 0 6px 18px rgb(0 0 0 / 18%); }
-.outlet-home-logo img { display: block; height: 100%; width: auto; max-width: 180px; object-fit: contain; }
-.outlet-home-text { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 28px; }
-.outlet-home-area { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 6px; background: rgb(255 255 255 / 92%); color: var(--ink); font-size: 12px; font-weight: 600; }
-.outlet-home-name { font-family: var(--display); font-weight: var(--heading-weight); font-size: clamp(26px, 2.6vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
-.outlet-home-summary { max-width: 440px; font-size: 15px; opacity: 0.9; }
-.outlet-home-cta { display: inline-flex; align-items: center; gap: 14px; min-height: 48px; margin-top: 8px; padding: 12px 18px; border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 600; }
+.outlet-home-media { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--scene); }
+.outlet-home-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 400ms cubic-bezier(.16, 1, .3, 1); }
+.outlet-home-card:hover .outlet-home-media img { transform: scale(1.03); }
+.outlet-home-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px 28px 28px; }
+.outlet-home-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; margin-bottom: 6px; }
+.outlet-home-top .location-badge { align-self: center; }
+.outlet-home-name { font-family: var(--display); font-weight: var(--heading-weight); font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; overflow-wrap: anywhere; }
+.outlet-home-summary { color: var(--muted); font-size: 15px; }
+.outlet-home-cta { display: inline-flex; align-items: center; gap: 14px; min-height: 48px; margin-top: auto; padding: 12px 18px; border-radius: 12px; background: var(--forward-bg); color: #fff; font-size: 16px; font-weight: 600; box-shadow: var(--forward-shadow); }
 .outlet-home-cta svg { transition: transform 180ms ease; }
+.outlet-home-card:hover .outlet-home-cta { background: var(--forward-hover); }
 .outlet-home-card:hover .outlet-home-cta svg { transform: translateX(4px); }
-/* Outlet pages: the Theater logo is taller than wide-ish Kafe logo, so it gets a little more height. */
-.brand-home.warung-theater img { height: 76px; }
+
+/* FE-147: both outlet logos look equally large. The Kafe logo is wide (2.6:1) and the Theater logo
+   squarer (1.7:1), so they get the same area rather than the same height. Same rule in the header and on the cards. */
+.brand-home img.wordmark { height: 26px; width: auto; }
+.brand-home img.outlet-logo, .outlet-home-top .outlet-logo { display: block; width: auto; object-fit: contain; }
+.outlet-logo.nifayyi-warung { height: 52px; }
+.outlet-logo.warung-theater { height: 64px; }
 @media (max-width: 760px) {
   .outlet-home { padding: 0 20px 40px; }
   .outlet-home-intro { margin-bottom: 20px; }
   .outlet-home-intro p { font-size: 16px; }
   .outlet-home-list { grid-template-columns: 1fr; gap: 16px; }
-  .outlet-home-card { min-height: 400px; aspect-ratio: auto; border-radius: 20px; }
-  .outlet-home-logo { top: 16px; left: 16px; height: 68px; padding: 6px 12px; }
-  .outlet-home-logo img { max-width: 140px; }
-  .outlet-home-text { padding: 20px; }
-  .brand-home.warung-theater img { height: 64px; }
+  .outlet-home-card { border-radius: 20px; }
+  .outlet-home-body { padding: 18px 20px 22px; }
+  .outlet-home-top { min-height: 54px; }
+  .brand-home img.wordmark { height: 22px; }
+  .outlet-logo.nifayyi-warung { height: 44px; }
+  .outlet-logo.warung-theater { height: 54px; }
 }
 @media (max-width: 380px) { .outlet-home { padding-left: 16px; padding-right: 16px; } }
-@media (prefers-reduced-motion: reduce) { .outlet-home-card:hover, .outlet-home-card:hover .outlet-home-photo, .outlet-home-card:hover .outlet-home-cta svg { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .outlet-home-card:hover, .outlet-home-card:hover .outlet-home-media img, .outlet-home-card:hover .outlet-home-cta svg { transform: none; } }
