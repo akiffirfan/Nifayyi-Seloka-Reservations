@@ -1,14 +1,18 @@
 # Coordinator - current session handoff
 
-Updated: 16 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 17 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
 
-16 Nov 2026 (session 6) closed. Everything is on master (27702e3) and pushed; customer site live on Vercel. master holds [BACKEND.md](../../BACKEND.md) (backend plan, approved by QA-013; S25 staff view on its own address) and the staff view prototype FE-113/FE-114 (sample data, no backend; ready for a second Vercel project, root `customer-view/staff`, not yet created). GitHub exposure audit QA-014 clean. Commits now use the GitHub noreply email. Nothing exists in Supabase yet.
+17 Nov 2026 (session 7) closed. All work committed on master and pushed (last commit is the session-close docs commit after 995b21e); the live site https://nifayyi-reservation-beta.vercel.app/ has FE-118 to FE-144 (FE-145 favicon deploys with the close push). Session 7 was customer-site UI only (FE-118 to FE-145, [frontend.md](frontend.md)); no backend build. One availability decision changed (FE-133: any dish can be preordered; PRODUCT.md and BACKEND.md Q15 note). A live audit found no CSP-blocked or broken assets. Docker Desktop was not running at close.
 
 ## Next assignment
 
-**Session 6 closed 16 Nov 2026.** BACKEND.md step 0 is done (BE-007): hosted dev project in Singapore linked, local stack in Docker, `app_submitter` role migration pushed, pooler test passed (`5s`). Next session: step 1a (schemas, tables, RLS, grant matrix), built on the local stack by a Backend subagent and then reviewed by an independent Security reviewer before `db push` to the dev project (user approval needed). Before starting, run Docker Desktop and `npx supabase start` from the repo root. User answered most BACKEND.md section 9 questions (CO-054). Remaining user questions: BACKEND.md section 9 items still marked open (Q1 gap, Q2 weekend days, Q7 cancel reasons and instant vs request-to-cancel, Q24 cancel deadline, Q25 extras toward minimum spend, Q15 order day vs visit day, Q14 Station 18 prices, Q19 reference format, Q23 local Supabase vs freeing a Free-plan slot). Then BACKEND.md step 0 (Supabase setup, pooler test).
+**Next session: Cathay "Main dining area" (normal sections A, C, S at Warung Theater)** as a third choice beside the two rooms. Get the user's answers first: minimum spend or deposit, maximum group size, confirmed at once or pending until staff check, extras allowed, Seloka outlets too. Record in PRODUCT.md, then build step 1 and adjust BACKEND.md (room optional at Theater). After that: BACKEND.md step 1a (start Docker Desktop and `npx supabase start` first). Use `npm run preview` (live CSP) for visual checks.
+
+## Session 7 - 17 November 2026
+
+CO-056 done: customer-site UI pass at the user's requests (FE-118 to FE-145): round steppers; DD/MM/YYYY date on phones; basket as its own phone screen and a sticky desktop panel; Odaring-style confirmations copied from the live Odaring cart (inline Cancel/Remove, clear-all, restaurant change, Update); step 2 clean-up from a frontend-design check (two rules added to DESIGN.md); scroll to missing fields; every dish orderable (FE-133); Fiesta Feast removed; gelato watermark cropped; outlet photo viewer; favicon. Fixed two live-only problems: Vercel skip-check failing on a long push (FE-142) and a CSP-blocked data: icon (FE-143). Checks were the primary agent's own (build, 46 tests, headless-Chrome screenshots, live audit), not an independent review.
 
 ## Session 6 - 16 November 2026
 
