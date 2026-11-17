@@ -78,7 +78,8 @@ h1:focus:not(:focus-visible) { outline: none; }
 .skip-link { position: absolute; left: 16px; top: -100px; z-index: 10; padding: 12px 20px; border-radius: 10px; background: var(--surface); }
 .skip-link:focus { top: 12px; }
 
-.brand-header { display: flex; align-items: center; justify-content: space-between; min-height: 100px; max-width: 1536px; padding: 12px 5%; margin: auto; gap: 24px; }
+/* FE-148: same 4% side margin as the page content, so the logo lines up with the heading and photo. */
+.brand-header { display: flex; align-items: center; justify-content: space-between; min-height: 100px; max-width: 1536px; padding: 12px 4%; margin: auto; gap: 24px; }
 .brand-home { display: inline-flex; align-items: center; min-height: 48px; }
 .brand-home img { display: block; object-fit: contain; height: 70px; max-width: 100%; }
 .brand-header nav { display: flex; align-items: center; }
@@ -929,10 +930,8 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 
 /* FE-146: front page with one card per outlet (photo, own logo, name, area). Same white/grey/charcoal theme.
    FE-147: logo on the white panel under the photo, not on the photo. */
-.outlet-home { max-width: 1536px; margin: 0 auto; padding: 4px 5% 64px; }
-.outlet-home-intro { margin-bottom: 28px; }
-.outlet-home-intro h1 { margin: 0 0 10px; font-family: var(--display); font-weight: var(--heading-weight); font-size: clamp(32px, 4.4vw, 54px); line-height: 1.1; letter-spacing: -0.01em; }
-.outlet-home-intro p { margin: 0; color: var(--muted); font-size: 17px; }
+.outlet-home { max-width: 1536px; margin: 8px auto 48px; padding: 0 4%; }
+/* FE-148: the intro reuses the booking pages' h1 and .reservation-intro styles, so headings match across the site. */
 .outlet-home-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
 .outlet-home-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: box-shadow 180ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1); }
 .outlet-home-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
@@ -957,9 +956,7 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .outlet-logo.nifayyi-warung { height: 52px; }
 .outlet-logo.warung-theater { height: 64px; }
 @media (max-width: 760px) {
-  .outlet-home { padding: 0 20px 40px; }
-  .outlet-home-intro { margin-bottom: 20px; }
-  .outlet-home-intro p { font-size: 16px; }
+  .outlet-home { padding: 0 20px; margin-top: 4px; margin-bottom: 32px; }
   .outlet-home-list { grid-template-columns: 1fr; gap: 16px; }
   .outlet-home-card { border-radius: 20px; }
   .outlet-home-body { padding: 18px 20px 22px; }

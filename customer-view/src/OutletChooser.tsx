@@ -17,7 +17,7 @@ export default function OutletChooser({ site }: { site: BrandSite }) {
       <a className="brand-home" href="/" aria-label={`${site.name} home`}><img className="wordmark" src="/wordmark.png" alt={site.name} /></a>
     </header>
     <main className="outlet-home" id="outlets">
-      <div className="outlet-home-intro">
+      <div className="reservation-intro">
         <h1>Make a reservation</h1>
         <p>Choose a restaurant to book your visit and preorder your dishes.</p>
       </div>
