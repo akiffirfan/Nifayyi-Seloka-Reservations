@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, DoorClosed, Images, Maximize2, ShoppingBag, Store, Users } from 'lucide-react';
+import { ChevronLeft, DoorClosed, Images, Maximize2, ShoppingBag, Store, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead } from './visit';
@@ -18,6 +18,7 @@ import type { Extras, Room } from './rooms';
 import RoomGallery from './RoomGallery';
 import { revealField } from './reveal';
 import ConfirmDialog from './ConfirmDialog';
+import DatePicker from './DatePicker';
 
 /** Whole-ringgit amounts for room cards, e.g. RM1,200. */
 const ringgit = (sen: number) => `RM${(sen / 100).toLocaleString('en-MY', { maximumFractionDigits: 2 })}`;
@@ -53,10 +54,38 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   visitRef.current = visit;
   const stepRef = useRef(step);
   stepRef.current = step;
+  const draftRef = useRef(false);
+  draftRef.current = Object.keys(basket).length > 0;
+  // FE-154: iPhone Safari never shows the browser's "Leave site?" warning, so Back from step 1 (bottom button or
+  // edge swipe) dropped a preorder silently. On the customer's first tap we put a "guard" entry under the page
+  // (browsers skip history entries that were added without a tap, hence not on load). Back with dishes in the
+  // basket lands on the guard: we stay, step forward again and ask with our own sheet. With no dishes, Back
+  // simply continues past the guard and leaves as before.
+  const guardArmed = useRef(false);
+  useEffect(() => {
+    const arm = () => {
+      if (guardArmed.current) return;
+      guardArmed.current = true;
+      const current = history.state;
+      history.replaceState({ nifayyiGuard: true, nifayyiSession: historySession.current }, '');
+      history.pushState(current, '');
+    };
+    window.addEventListener('click', arm, true);
+    window.addEventListener('keydown', arm, true);
+    return () => { window.removeEventListener('click', arm, true); window.removeEventListener('keydown', arm, true); };
+  }, []);
   useEffect(() => {
     history.replaceState({ ...history.state, nifayyiStep: 1, nifayyiSession: historySession.current }, '');
     const onPop = (event: PopStateEvent) => {
-      const state = event.state as { nifayyiStep?: 1 | 2 | 3; nifayyiSession?: string } | null;
+      const state = event.state as { nifayyiStep?: 1 | 2 | 3; nifayyiSession?: string; nifayyiGuard?: boolean } | null;
+      if (state?.nifayyiGuard) {
+        if (!draftRef.current) { history.back(); return; }
+        history.pushState({ nifayyiStep: 1, nifayyiSession: historySession.current }, '');
+        guardArmed.current = false; // re-arm on the next tap, so the following Back is guarded too
+        if (stepRef.current !== 1) showStep(1);
+        setConfirmLeave(true);
+        return;
+      }
       let target: 1 | 2 | 3 = state?.nifayyiSession === historySession.current ? state.nifayyiStep ?? 1 : 1;
       if (target > 1) {
         const validation = validateVisit(visitRef.current, site.outlets.map(outlet => outlet.id));
@@ -144,7 +173,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
     <a className="skip-link" href="#reservation">Skip to reservation</a>
     <header className="brand-header outlet-header">
       {step === 1 && <button type="button" className="back-button" onClick={backToFrontPage} aria-label={`Back to all ${site.name} restaurants`}><ChevronLeft size={24} strokeWidth={2} aria-hidden="true" /></button>}
-      <a className="brand-home" href="/" aria-label={`${selected?.name ?? site.name}. Back to all ${site.name} restaurants`}><img className={`outlet-logo ${visit.outlet}`} src={selected?.logo ?? '/logo.png'} alt="" /></a>
+      <span className="brand-home"><img className={`outlet-logo ${visit.outlet}`} src={selected?.logo ?? '/logo.png'} alt={selected?.name ?? site.name} /></span>
     </header>
     <main className={`restaurant-layout step-${step}`}>
       <section className="restaurant-scene" aria-label={identity.caption}>
@@ -202,7 +231,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
             <legend>Make it a date.</legend>
             <p className="booking-notice" id="time-help">Bookings open {minDaysAhead} days in advance. Choose a date to see available times.</p>
             <div className="field-grid">
-              <div className="field"><label htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><div className={`date-input${visit.date ? '' : ' is-empty'}`}><input id="visit-date" name="date" type="date" required min={earliestBookingDate()} value={visit.date} onChange={(event) => update('date', event.target.value)} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'date-error' : undefined} /><CalendarDays className="date-icon" size={20} strokeWidth={1.8} aria-hidden="true" /><span className="date-placeholder" aria-hidden="true">{visit.date ? visit.date.split('-').reverse().join('/') : 'dd/mm/yyyy'}</span></div>{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
+              <div className="field"><label id="visit-date-label" htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><DatePicker id="visit-date" name="date" labelId="visit-date-label" value={visit.date} min={earliestBookingDate()} onChange={value => update('date', value)} invalid={Boolean(errors.date)} describedBy={errors.date ? 'date-error' : undefined} note={`Bookings open ${minDaysAhead} days in advance, so earlier days are greyed out.`} />{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
               <div className="field guest-field"><label htmlFor="visit-guests">Guests<span className="req" aria-hidden="true">*</span></label><div className="guest-stepper"><button type="button" aria-label="Fewer guests" disabled={Number(visit.guests) <= 1} onClick={() => update('guests', String(Math.max(1, (Number(visit.guests) || 1) - 1)))}>−</button><input id="visit-guests" name="guests" type="number" min="1" step="1" inputMode="numeric" required value={visit.guests} placeholder="0" onChange={(event) => update('guests', event.target.value)} aria-invalid={Boolean(errors.guests)} aria-describedby={errors.guests ? 'guests-error' : undefined} /><button type="button" aria-label="More guests" disabled={Boolean(chosenRoom) && Number(visit.guests) >= (chosenRoom?.capacity ?? 0)} onClick={() => update('guests', String((Number(visit.guests) || 0) + 1))}>+</button></div>{errors.guests && <p className="field-error" id="guests-error" role="alert">{errors.guests}</p>}</div>
               <div className="field time-field"><span className="field-label" id="visit-time-label">Arrival time<span className="req" aria-hidden="true">*</span></span><ArrivalTime labelId="visit-time-label" value={times.includes(visit.time) ? visit.time : ''} times={times} onChange={value => update('time', value)} invalid={Boolean(errors.time)} describedBy={errors.time ? 'time-error' : 'time-help'} />{errors.time && <p className="field-error" id="time-error" role="alert">{errors.time}</p>}</div>
             </div>
@@ -213,8 +242,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
         </div>
       </section>
       {confirmLeave && <ConfirmDialog icon={<Store size={22} strokeWidth={1.8} />}
-        question={`Do you want to go back to all restaurants? Your preorder at ${selected?.name ?? 'this restaurant'} will be removed.`}
-        confirmLabel="Go back" onCancel={() => setConfirmLeave(false)}
+        question={`Do you want to leave this page? Your preorder at ${selected?.name ?? 'this restaurant'} will be removed.`}
+        confirmLabel="Leave" onCancel={() => setConfirmLeave(false)}
         onConfirm={() => { leaving.current = true; window.location.assign('/'); }} />}
     </main>
   </div>;

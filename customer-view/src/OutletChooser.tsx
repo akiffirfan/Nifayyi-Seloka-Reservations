@@ -14,7 +14,7 @@ export default function OutletChooser({ site }: { site: BrandSite }) {
   return <div className={`brand-site ${site.id} front-page`}>
     <a className="skip-link" href="#outlets">Skip to restaurants</a>
     <header className="brand-header">
-      <a className="brand-home" href="/" aria-label={`${site.name} home`}><img className="wordmark" src="/wordmark.png" alt={site.name} /></a>
+      <span className="brand-home"><img className="wordmark" src="/wordmark.png" alt={site.name} /></span>
     </header>
     <main className="outlet-home" id="outlets">
       <div className="reservation-intro">
