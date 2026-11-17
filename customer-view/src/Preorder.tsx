@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Search, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { basketLines, money, fromPriceSen, MENU_AS_OF } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
@@ -23,6 +23,8 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   // FE-140 (Odaring cart): minus at 1 turns that line's stepper into Cancel / Remove; the bin asks before clearing all
   const [removing, setRemoving] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
+  // FE-141: pressing Update on a dish already in the basket asks first when something changed
+  const [confirmUpdate, setConfirmUpdate] = useState(false);
   // FE-106 (Odaring): search lives in the sticky menu header; the icon opens it, X clears and closes it
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -162,6 +164,10 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
         <button type="button" className="primary-button basket-continue" onClick={onContinue}><span>Continue to Review</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg></button>
       </div>
     </section>
+    {confirmUpdate && detail && splitFrom && <ConfirmDialog icon={<RefreshCw size={22} strokeWidth={1.8} />}
+      question={`Do you want to update ${detail.name} in your preorder? It will be ${draftQuantity} × ${money(plateTotalSen / draftQuantity)} = ${money(plateTotalSen)}.`}
+      confirmLabel="Update dish" onCancel={() => setConfirmUpdate(false)}
+      onConfirm={() => { setConfirmUpdate(false); onReplace(detail, splitFrom, { choices, quantity: draftQuantity, note }); closeDetail(); }} />}
     {clearing && <ConfirmDialog icon={<Trash2 size={22} strokeWidth={1.8} />} question="Do you want to remove all dishes from your preorder?"
       confirmLabel="Remove all" onCancel={() => setClearing(false)} onConfirm={() => { setClearing(false); onClear(); }} />}
     <dialog ref={dialog} className="dish-dialog" aria-labelledby="dish-detail-name" onCancel={() => setDetail(null)} onClose={() => setDetail(null)} onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDetail(); } }}>
@@ -179,7 +185,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
           <div className="dish-add-footer">
             <div className="dish-detail-order"><span>Quantity</span><div className="quantity-control"><button type="button" aria-label="Decrease dish quantity" disabled={draftQuantity <= 1} onClick={() => changeQuantityDraft(-1)}>−</button><span>{draftQuantity}</span><button type="button" aria-label="Increase dish quantity" onClick={() => changeQuantityDraft(1)}>+</button></div></div>
             
-            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className="primary-button" onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { const group = dialog.current?.querySelector<HTMLElement>('.dish-option-group.is-missing'); if (!group) return; group.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); group.querySelector<HTMLElement>('input:not(:disabled), [role="button"], button:not(:disabled)')?.focus({ preventScroll: true }); }); return; } if (splitFrom) onReplace(detail, splitFrom, { choices, quantity: draftQuantity, note }); else onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
+            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className="primary-button" onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { const group = dialog.current?.querySelector<HTMLElement>('.dish-option-group.is-missing'); if (!group) return; group.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); group.querySelector<HTMLElement>('input:not(:disabled), [role="button"], button:not(:disabled)')?.focus({ preventScroll: true }); }); return; } if (splitFrom) { const same = JSON.stringify(splitFrom.choices) === JSON.stringify(choices) && splitFrom.quantity === draftQuantity && splitFrom.note.trim() === note.trim(); if (same) { closeDetail(); return; } setConfirmUpdate(true); return; } onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
           </div>
         </div>
       </>}
