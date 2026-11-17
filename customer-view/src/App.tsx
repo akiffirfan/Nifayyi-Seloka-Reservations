@@ -42,6 +42,9 @@ export default function App({ site }: { site: BrandSite }) {
   const selected = site.outlets.find((outlet) => outlet.id === visit.outlet);
   const identity = getOutletIdentity(site, visit.outlet);
   const times = bookingTimes(visit.date);
+  // FE-144: the app decides where each step starts. Without this, closing the phone basket screen (which goes one
+  // history entry back) let the browser restore the old menu scroll position, so Review opened at its bottom.
+  useEffect(() => { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }, []);
   // FE-137/FE-140: changing restaurant with dishes in the basket asks first (Odaring-style sheet)
   const [pendingOutlet, setPendingOutlet] = useState<string | null>(null);
   // Leaving or reloading the page would lose an unsent preorder: let the browser ask first
