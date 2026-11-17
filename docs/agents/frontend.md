@@ -135,6 +135,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, ready for review. Reviewed the user's screen recording (`Videos/2026-11-17 12-17-45.mkv`, 129 s, frames every 2 s via headless Chrome): restaurant-change sheet, inline Remove and clear-all worked; Update on an edited basket line applied with no check (24 s, 50-56 s); the empty basket at 76 s came from the confirmed restaurant change at 68 s, not from the later room/time edits. Added: Update on a basket line whose options, quantity or note changed opens the FE-140 sheet ("Do you want to update <dish> in your preorder? It will be N × RM x = RM y." / "Update dish" / Cancel); unchanged Update just closes. User rule recorded: only a restaurant change clears the basket. Headless test at 1440x900 and 390x844: Update sheet shown, confirmed quantity 2; then date +9 days, guests +1 and a new time kept the line (1 line, quantity 2). Build passes, tests 46 pass.
 
+## FE-142 - Vercel skip-check no longer fails on a long push
+
+17 Nov 2026 (Malaysia), primary agent, done. Both Vercel projects failed on 17b4dd3 in 2 s, before installing: the `ignoreCommand` ran `git diff` against the last deployed commit bdb2306, which was not in Vercel's shallow clone after a 13-commit push ("fatal: bad object", exit 128 = build error). Both vercel.json files now first run `git cat-file -e <previous>^{commit} || exit 1`, so a missing commit means "build". Tested locally: unknown SHA → exit 1 (build), older SHA with changes → 1, HEAD → 0 (skip). Build passes.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.

@@ -3,7 +3,7 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/nifayyi",
-  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)staff' ':(exclude)src/staff' ':(exclude)vite.staff.config.ts' ':(exclude)tests/staff.test.mjs'",
+  "ignoreCommand": "git cat-file -e ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}^{commit} 2>/dev/null || exit 1; git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)staff' ':(exclude)src/staff' ':(exclude)vite.staff.config.ts' ':(exclude)tests/staff.test.mjs'",
   "headers": [
     {
       "source": "/(.*)",
