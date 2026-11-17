@@ -972,3 +972,13 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 }
 @media (max-width: 380px) { .outlet-home { padding-left: 16px; padding-right: 16px; } }
 @media (prefers-reduced-motion: reduce) { .outlet-home-card:hover, .outlet-home-card:hover .outlet-home-media img, .outlet-home-card:hover .outlet-home-cta svg { transform: none; } }
+
+/* FE-150: phone-only Back button on step 1 of an outlet page, back to the front page. 44px round target
+   (Apple's minimum touch size); no grey tap flash on iPhone; desktop keeps the logo link only. */
+.back-button { display: none; }
+@media (max-width: 760px) {
+  .outlet-header { justify-content: flex-start; }
+  .back-button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .back-button:active { background: var(--tint); }
+  .back-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+}

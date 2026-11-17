@@ -1,4 +1,4 @@
-import { CalendarDays, DoorClosed, Images, Maximize2, ShoppingBag, Users } from 'lucide-react';
+import { CalendarDays, ChevronLeft, DoorClosed, Images, Maximize2, ShoppingBag, Store, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead } from './visit';
@@ -17,6 +17,7 @@ import { noExtras, roomTerms, roomsFor } from './rooms';
 import type { Extras, Room } from './rooms';
 import RoomGallery from './RoomGallery';
 import { revealField } from './reveal';
+import ConfirmDialog from './ConfirmDialog';
 
 /** Whole-ringgit amounts for room cards, e.g. RM1,200. */
 const ringgit = (sen: number) => `RM${(sen / 100).toLocaleString('en-MY', { maximumFractionDigits: 2 })}`;
@@ -46,9 +47,18 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   useEffect(() => { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }, []);
   // Leaving or reloading the page would lose an unsent preorder: let the browser ask first
   const hasDraft = Object.keys(basket).length > 0;
+  // FE-150: phone Back button on step 1 returns to the front page. It always goes to "/" rather than
+  // history.back(), because customers often open the outlet link straight from WhatsApp, with no previous page.
+  // iPhone Safari does not reliably show the browser's leave warning, so with dishes in the basket we ask first.
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const leaving = useRef(false); // set once the customer confirmed, so the browser does not ask a second time
+  function backToFrontPage() {
+    if (hasDraft) { setConfirmLeave(true); return; }
+    window.location.assign('/');
+  }
   useEffect(() => {
     if (!hasDraft) return;
-    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    const warn = (event: BeforeUnloadEvent) => { if (leaving.current) return; event.preventDefault(); event.returnValue = ''; };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [hasDraft]);
@@ -100,7 +110,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   </div>;
   return <div className={`brand-site ${site.id}`} data-outlet-theme={identity.appearance}>
     <a className="skip-link" href="#reservation">Skip to reservation</a>
-    <header className="brand-header">
+    <header className="brand-header outlet-header">
+      {step === 1 && <button type="button" className="back-button" onClick={backToFrontPage} aria-label={`Back to all ${site.name} restaurants`}><ChevronLeft size={24} strokeWidth={2} aria-hidden="true" /></button>}
       <a className="brand-home" href="/" aria-label={`${selected?.name ?? site.name}. Back to all ${site.name} restaurants`}><img className={`outlet-logo ${visit.outlet}`} src={selected?.logo ?? '/logo.png'} alt="" /></a>
     </header>
     <main className={`restaurant-layout step-${step}`}>
@@ -169,6 +180,10 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
         
         </div>
       </section>
+      {confirmLeave && <ConfirmDialog icon={<Store size={22} strokeWidth={1.8} />}
+        question={`Do you want to go back to all restaurants? Your preorder at ${selected?.name ?? 'this restaurant'} will be removed.`}
+        confirmLabel="Go back" onCancel={() => setConfirmLeave(false)}
+        onConfirm={() => { leaving.current = true; window.location.assign('/'); }} />}
     </main>
   </div>;
 }
