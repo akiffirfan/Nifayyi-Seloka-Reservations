@@ -899,3 +899,11 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
   .dish-option-group.is-missing { animation: option-nudge .35s ease-out 1; }
   @keyframes option-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 }
+/* FE-136: more room inside the marked group (user, phone): content keeps its line, the outline moves out */
+.dish-option-group.is-missing { margin-inline: -14px; padding: 14px 14px 6px; border-radius: 16px; }
+.dish-option-group.is-missing .option-missing { margin: 4px 0 14px; }
+.dish-option-group.is-missing { margin-inline: -6px; padding: 16px 14px 8px; }
+/* a fieldset's legend ignores padding; floating it lets the group's padding apply above the title */
+.dish-option-group.is-missing > legend { float: left; width: 100%; margin-bottom: 0; }
+.dish-option-group.is-missing > legend + * { clear: both; }
+.dish-option-group.is-missing .option-missing { padding-top: 6px; }
