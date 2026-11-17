@@ -147,6 +147,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, done. User video (Downloads/WhatsApp Video 2026-11-17 at 12.56.11.mp4, live site): Continue to Review from the phone basket screen opened step 3 at its bottom (Submit). Cause: closing the basket screen calls `history.back()` to drop its Back-button entry, and the browser's automatic scroll restoration then put back the old menu position after `moveToStep()` had scrolled to the panel. App.tsx sets `history.scrollRestoration = 'manual'` once on mount. Headless test at 390x844: menu scrolled to 18332, basket → Continue → Review heading 146px from the top (scrollY 188). Build passes.
 
+## FE-145 - customer site favicon from the Nifayyi logo
+
+17 Nov 2026 (Malaysia), primary agent, done. Live audit (headless Chrome, live URL, 390 and 1440 wide, all three steps, CSP active): 0 CSP blocks, 0 broken images (144 menu photos, room gallery, viewer, dish photo); only `/favicon.ico` 404. User chose the Nifayyi logo. The full logo is unreadable at 16-32px, so the tab icons (`favicon.ico` 16/32/48, `favicon-32.png`) use the logo's central NIFAYYI wordmark on #F1F1F1 and `apple-touch-icon.png` (180) uses the whole logo; linked in `nifayyi/index.html`; provenance in ASSET_SOURCES.md. Build passes; files present in dist.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.
