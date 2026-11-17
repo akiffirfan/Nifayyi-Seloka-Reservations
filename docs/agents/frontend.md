@@ -99,6 +99,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, ready for review. User asked for the step 2-3 banner photo to be clickable and shown bigger. The whole outlet photo (big on step 1, banner on steps 2-3) is now a button with a small expand icon (bottom right) that opens the existing photo viewer (RoomGallery, generalised to `title` + `photos`; room galleries unchanged) with the full 1600px image; Esc, X or a tap outside closes it. Viewer image capped at 80dvh. Checked with the headless script at 1440x900 and 390x844 (viewer opens with the 1600px image). Build passes, tests 46 pass.
 
+## FE-133 - every dish can be preordered (no "Unavailable" mark)
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User: remove the "Unavailable" mark from all dishes, as a preorder can include any menu item. `buildMenu()` (menu.ts) now sets `available: true` for every dish, so cards, the dish dialog, `changeQuantity()` and `basketLines()` treat them as orderable (Nifayyi and Seloka). Unverified or unpriced items keep "Details need confirmation" / "Not selectable yet"; option-level availability inside dishes is unchanged. PRODUCT.md "Menu availability" rewritten (replaces the 16 Nov follow-Odaring-daily rule; its "To confirm" item removed); BACKEND.md Q15 note added for step 1b. Checks: tests 46 pass, build passes.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.

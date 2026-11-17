@@ -17,7 +17,8 @@ export type MenuOptions = Record<string, { verified: boolean; priceSen?: number;
 export function buildMenu(items: MenuRecord[], options: MenuOptions): MenuItem[] {
   return items.map(item => {
     const config = options[item.id];
-    return { ...item, groups: config?.groups ?? [], verified: config?.verified ?? false, priceSen: config?.verified ? config.priceSen! : item.priceSen };
+    // FE-133 (user, 17 Nov 2026): preorders may include any dish on the menu, so the snapshot's daily "available" flag is ignored for dishes
+    return { ...item, available: true, groups: config?.groups ?? [], verified: config?.verified ?? false, priceSen: config?.verified ? config.priceSen! : item.priceSen };
   });
 }
 export const money = (sen: number) => `RM ${(sen / 100).toFixed(2)}`;
