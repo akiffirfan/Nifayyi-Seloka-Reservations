@@ -91,6 +91,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, ready for review. User: space between "À la carte menu", the menu note and the menu bar too wide; categories stay in title case (user chose Anthropic's guidance over the all-caps "fine" verdict). Menu note margin 6px 0 0; menu bar 12px below it (desktop top padding 6px); the screen-reader-only count row takes no height, leaving a 20px gap above the first category. Checked with the headless script at 1440x900 and 390x844. Build passes.
 
+## FE-131 - Nifayyi Fiesta Feast removed
+
+17 Nov 2026 (Malaysia), primary agent, done. User: NIFAYYI FIESTA FEAST (8-10 pax) (KJDS03, Nifayyi Warung Kafe) is not on Odaring. Removed from `menu.json` and `menu-options.json`; menu test count 143 → 142; note in the menu data guide. Checks: tests 46 pass, build passes.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.

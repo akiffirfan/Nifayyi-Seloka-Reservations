@@ -7,7 +7,7 @@ import { getSelokaMenu } from '../src/seloka-menu.ts';
 
 test('imported outlet menus are distinct and every photo exists', () => {
   // FE-109: SET JIMAT WESTERN (2 pax) replaced by the two current free-drink sets
-  assert.equal(getMenu('nifayyi-warung').length, 143);
+  assert.equal(getMenu('nifayyi-warung').length, 142);
   assert.equal(getMenu('warung-theater').length, 183);
   assert.equal(getSelokaMenu('seloka-meru').length, 104);
   // Station 18 uses the same preorder items as Meru (user decision, 16 Nov 2026)
