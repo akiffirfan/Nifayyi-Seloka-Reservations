@@ -928,3 +928,6 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 @media (prefers-reduced-motion: no-preference) { .undo-toast { animation: toast-in .2s ease-out; } @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } } }
 /* inside the phone basket screen, keep the Undo bar above its subtotal and Continue button */
 body:has(.preorder-basket.is-open) .undo-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+/* FE-138: the visit strip uses the same 22px side padding as the review cards, so both Edit buttons line up */
+.visit-strip { padding: 16px 22px; }
+@media (max-width: 480px) { .visit-strip { padding: 16px; } }
