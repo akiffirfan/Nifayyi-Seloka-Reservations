@@ -87,6 +87,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, ready for review. User asked for an anti-slop pass on step 2. Applied the frontend-design guidance already fetched this session (all-caps labels, labels above content, dot-joined meta strings, duplicate controls) instead of loading taste-skill again. Removed the "A meal worth sharing" eyebrow and the "Your preorder" pill (the bottom bar opens the basket on phones; the desktop panel is always visible); the "N items" count is screen-reader only; menu categories shown in title case (tabs, headings, dish dialog) via `titleCase()` in Preorder.tsx, data unchanged; visit-strip middle dots replaced by 14px gaps (all steps). Errors: time "Choose an arrival time.", date "Choose a visit date." (visit.ts). Checked with the headless script at 390x844 and 1440x900. Build passes, tests 46 pass.
 
+## FE-130 - tighter menu intro spacing
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User: space between "À la carte menu", the menu note and the menu bar too wide; categories stay in title case (user chose Anthropic's guidance over the all-caps "fine" verdict). Menu note margin 6px 0 0; menu bar 12px below it (desktop top padding 6px); the screen-reader-only count row takes no height, leaving a 20px gap above the first category. Checked with the headless script at 1440x900 and 390x844. Build passes.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.
