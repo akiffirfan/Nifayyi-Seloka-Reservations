@@ -767,9 +767,8 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .field .date-input input[type='date'] { position: relative; display: block; -webkit-appearance: none; appearance: none; padding-right: 44px; text-align: left; }
 .date-input input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .date-input input[type='date']::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
-.date-input::after { content: ''; position: absolute; top: 50%; right: 14px; width: 20px; height: 20px; transform: translateY(-50%); background: var(--muted); pointer-events: none;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* FE-143: the calendar icon is an inline SVG (lucide), not a data: image; the live CSP (img-src 'self') blocks data: URLs */
+.date-icon { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .date-placeholder { display: none; position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; pointer-events: none; }
 /* FE-121: our own text always shows the date as DD/MM/YYYY (phones otherwise show e.g. "20 Nov 2026"); the native text is hidden */
 .date-input .date-placeholder { display: block; color: var(--ink); }

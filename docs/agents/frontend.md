@@ -139,6 +139,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, done. Both Vercel projects failed on 17b4dd3 in 2 s, before installing: the `ignoreCommand` ran `git diff` against the last deployed commit bdb2306, which was not in Vercel's shallow clone after a 13-commit push ("fatal: bad object", exit 128 = build error). Both vercel.json files now first run `git cat-file -e <previous>^{commit} || exit 1`, so a missing commit means "build". Tested locally: unknown SHA → exit 1 (build), older SHA with changes → 1, HEAD → 0 (skip). Build passes.
 
+## FE-143 - calendar icon blocked on the live site
+
+17 Nov 2026 (Malaysia), primary agent, done. User: the visit-date calendar icon (FE-120) was missing on the live site. Cause: it was a CSS mask with a `data:` SVG, and the production CSP (`img-src 'self' https://cdn.evoloper.com`) blocks `data:` URLs; the dev server sends no CSP, so it only showed locally. Replaced by an inline lucide `CalendarDays` (`.date-icon`); no `data:` URLs remain in styles.css. Checked under the real headers with `npm run preview` (same CSP as vercel.json) and headless Chrome at 390x844: icon 20x20 visible. **Lesson:** visual checks for anything loaded from CSS (images, masks, fonts) must use `npm run preview`, not `npm run dev`.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.
