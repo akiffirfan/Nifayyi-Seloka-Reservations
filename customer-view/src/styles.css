@@ -931,7 +931,12 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 /* FE-146: front page with one card per outlet (photo, own logo, name, area). Same white/grey/charcoal theme.
    FE-147: logo on the white panel under the photo, not on the photo. */
 .outlet-home { max-width: 1536px; margin: 8px auto 48px; padding: 0 4%; }
-/* FE-148: the intro reuses the booking pages' h1 and .reservation-intro styles, so headings match across the site. */
+/* FE-148: the intro reuses the booking pages' h1 and .reservation-intro styles, so headings match across the site.
+   FE-149: tighter spacing on the front page only; the small wordmark needs less header height than the outlet logos. */
+.front-page .brand-header { min-height: 76px; }
+.front-page .outlet-home { margin-top: 0; }
+.front-page .reservation-intro { margin-bottom: 28px; }
+.front-page .reservation-intro h1 { margin-bottom: 8px; }
 .outlet-home-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
 .outlet-home-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: box-shadow 180ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1); }
 .outlet-home-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }

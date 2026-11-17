@@ -11,7 +11,7 @@ function LocationPin() { return <svg width="15" height="15" viewBox="0 0 24 24" 
  * outlet logo sits on the white panel under the photo, sized so both logos look equally large.
  */
 export default function OutletChooser({ site }: { site: BrandSite }) {
-  return <div className={`brand-site ${site.id}`}>
+  return <div className={`brand-site ${site.id} front-page`}>
     <a className="skip-link" href="#outlets">Skip to restaurants</a>
     <header className="brand-header">
       <a className="brand-home" href="/" aria-label={`${site.name} home`}><img className="wordmark" src="/wordmark.png" alt={site.name} /></a>
