@@ -107,6 +107,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, ready for review. User (Xiaomi): the outlined minus stayed black after tapping it. Cause: touch browsers keep `:hover` after a tap, and the FE-118 hover rule fills the button. styles.css lines 888-893: under `@media (hover: none)` the minus (`:not(:last-child)`) of `.quantity-control` and `.round-stepper` keeps its white look on hover and only darkens while pressed (`:active`). Mouse devices unchanged. Build passes; to confirm on the phone.
 
+## FE-135 - missing dish choices marked in place
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User: the grey "Complete the required selections" box at the bottom of the dish dialog is a poor reminder. Now, when Add is pressed with a required choice missing, each incomplete option group (nested ones too) gets a red outline, a red "Required" chip and the line "Choose one to continue." (or "Choose N more to continue."), with one small nudge (skipped under reduced motion); the dialog scrolls the first one to the middle and focuses its first option. The marks clear as soon as the choice is made. The bottom box is gone; a screen-reader-only alert still announces the missing groups. Files: OptionGroups.tsx (`showErrors` prop), Preorder.tsx, styles.css (FE-135 block). Checked with the headless script at 390x844 on DARKEST CHOCOLATE (Dessert option marked, scrolled into view). Build passes, tests 46 pass.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.

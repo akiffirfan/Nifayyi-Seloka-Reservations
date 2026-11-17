@@ -8,15 +8,20 @@ function Tick({ size = 12 }: { size?: number }) {
 }
 
 // Option rows follow Odaring (FE-091/096): plain rows, tap to select; choices apply to the whole quantity.
-export default function OptionGroups({ groups, choices, onChange, prefix = '' }: {
+export default function OptionGroups({ groups, choices, onChange, prefix = '', showErrors = false }: {
   groups: OptionGroup[]; choices: Choices; onChange: (choices: Choices) => void; prefix?: string;
+  // FE-135: after a blocked Add, groups still missing a choice are marked in place (red outline, red Required, a line saying what to pick)
+  showErrors?: boolean;
 }) {
   return <div className="option-groups">{groups.map((group, gi) => {
     const gp = groupPath(prefix, gi);
     const count = group.options.reduce((sum, _, oi) => sum + (choices[optionPath(gp, oi)] || 0), 0);
     const optionsOn = group.options.filter((_, oi) => (choices[optionPath(gp, oi)] || 0) > 0).length;
-    return <fieldset className="dish-option-group" key={gp}>
+    const missing = showErrors && count < group.minimum;
+    const need = group.minimum - count;
+    return <fieldset className={`dish-option-group${missing ? ' is-missing' : ''}`} key={gp} aria-invalid={missing || undefined} aria-describedby={missing ? `${gp}-missing` : undefined}>
       <legend><span>{group.title}</span>{(() => { const done = count >= group.minimum && count > 0; return <span className={`option-requirement${done ? ' is-done' : ''}`}>{done && <Tick size={10} />}{group.minimum ? 'Required' : 'Optional'}{done && <span className="visually-hidden"> (done)</span>}</span>; })()}</legend>
+      {missing && <p className="option-missing" id={`${gp}-missing`}>{group.minimum === 1 && group.maximum === 1 ? 'Choose one to continue.' : `Choose ${need} more to continue.`}</p>}
       {group.options.map((option, oi) => {
         const path = optionPath(gp, oi), quantity = choices[path] || 0;
         const single = group.maximum === 1;
@@ -46,7 +51,7 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '' }:
                   : <input className="visually-hidden-input" type="checkbox" aria-label={option.name} checked={quantity > 0} disabled={!option.available || (!quantity && group.maximum > 0 && optionsOn >= group.maximum)} onChange={event => onChange(setOption(groups, choices, prefix, gi, oi, event.target.checked ? 1 : 0))} />}
                 {rowContent}
               </label>}
-          {quantity > 0 && option.groups.length > 0 && <div className="nested-options"><p>Customise {option.name}</p><OptionGroups groups={option.groups} choices={choices} onChange={onChange} prefix={`${path}/`} /></div>}
+          {quantity > 0 && option.groups.length > 0 && <div className="nested-options"><p>Customise {option.name}</p><OptionGroups groups={option.groups} choices={choices} onChange={onChange} prefix={`${path}/`} showErrors={showErrors} /></div>}
         </div>;
       })}
     </fieldset>;

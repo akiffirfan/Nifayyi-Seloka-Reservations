@@ -891,3 +891,11 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
   .quantity-control button:not(:last-child):hover, .round-stepper button:not(:last-child):hover { background: var(--surface); color: var(--ink); }
   .quantity-control button:not(:last-child):active:not(:disabled), .round-stepper button:not(:last-child):active:not(:disabled) { background: var(--ink); color: var(--surface); }
 }
+/* FE-135: a required choice that is still missing is marked where it is, not in a box at the bottom */
+.dish-option-group.is-missing { margin-inline: -10px; padding: 10px; border-radius: 14px; outline: 2px solid var(--error); outline-offset: 0; }
+.dish-option-group.is-missing .option-requirement { color: var(--surface); background: var(--error); border-color: var(--error); }
+.option-missing { margin: -4px 0 10px; color: var(--error); font-size: 13px; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .dish-option-group.is-missing { animation: option-nudge .35s ease-out 1; }
+  @keyframes option-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+}

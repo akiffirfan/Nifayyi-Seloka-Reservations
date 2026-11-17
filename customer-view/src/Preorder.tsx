@@ -56,7 +56,6 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   const [choices, setChoices] = useState<Choices>({});
   const [draftQuantity, setDraftQuantity] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
-  const errorRef = useRef<HTMLDivElement>(null);
   // FE-086: "Change some plates" opens the dish with an existing line's choices; saving moves those plates to a new line
   // FE-098 (Odaring): tapping a basket line reopens the item with its choices; Update replaces that line
   const [splitFrom, setSplitFrom] = useState<{ choices: Choices; quantity: number; note: string } | null>(null);
@@ -163,13 +162,13 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
           <div className="dish-detail-heading"><h2 id="dish-detail-name">{detail.name}</h2><strong>{detail.priceSen === null ? 'Price to be confirmed' : fromSen !== null ? `from ${money(fromSen)}` : money(detail.priceSen + evaluated.priceSen)}</strong></div>
           {detailDescription && <p className="dish-detail-description">{detailDescription}</p>}
           
-          {detail.verified && <OptionGroups groups={detail.groups} choices={choices} onChange={setChoices} />}
+          {detail.verified && <OptionGroups groups={detail.groups} choices={choices} onChange={setChoices} showErrors={showErrors} />}
           {detail.verified && detail.available && detail.priceSen !== null && <div className="field dish-note"><label htmlFor="dish-note">Note to restaurant</label><textarea id="dish-note" rows={2} maxLength={200} value={note} onChange={event => setNote(event.target.value)} placeholder="Add your request (subject to restaurant's discretion)" /></div>}
-          {showErrors && plateErrors.length > 0 && <div ref={errorRef} className="option-errors" role="alert" tabIndex={-1}><p>Complete the required selections:</p><ul>{plateErrors.map((error, index) => <li key={index}>{error}</li>)}</ul></div>}
+          {showErrors && plateErrors.length > 0 && <div className="visually-hidden" role="alert">Complete the required selections: {plateErrors.join(' ')}</div>}
           <div className="dish-add-footer">
             <div className="dish-detail-order"><span>Quantity</span><div className="quantity-control"><button type="button" aria-label="Decrease dish quantity" disabled={draftQuantity <= 1} onClick={() => changeQuantityDraft(-1)}>−</button><span>{draftQuantity}</span><button type="button" aria-label="Increase dish quantity" onClick={() => changeQuantityDraft(1)}>+</button></div></div>
             
-            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className="primary-button" onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { errorRef.current?.focus(); errorRef.current?.scrollIntoView({ block: 'center' }); }); return; } if (splitFrom) onReplace(detail, splitFrom, { choices, quantity: draftQuantity, note }); else onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
+            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className="primary-button" onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { const group = dialog.current?.querySelector<HTMLElement>('.dish-option-group.is-missing'); if (!group) return; group.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); group.querySelector<HTMLElement>('input:not(:disabled), [role="button"], button:not(:disabled)')?.focus({ preventScroll: true }); }); return; } if (splitFrom) onReplace(detail, splitFrom, { choices, quantity: draftQuantity, note }); else onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
           </div>
         </div>
       </>}
