@@ -6,7 +6,7 @@ Updated: 5 November 2026 (Asia/Kuala_Lumpur). Ordinary project documentation; cu
 
 Only Nifayyi Warung Kafe and Warung Theater @ Cathay. Same white/light-grey/charcoal palette; distinct own outlet photo/name/copy. Serai, OpenHouse and Bijan inform clear outlets and hospitality; De.Wan/Inline informs progression. Use authentic authorised assets, original composition, rounded cards/fields, soft elevation, readable text and visible focus.
 
-The active .nifayyi CSS variables override generic .brand-site defaults: paper #F1F1F1, surface #FFFFFF, ink #232323, muted #555555 (darkened from #606060 for contrast, user-approved 12 Nov 2026), accent/forward action #303030. Do not mistake the generic green variables for the active outlet palette. RestaurantDisplay is the self-hosted headline font; Segoe UI/Arial functional text. See source and ASSET_SOURCES.md for exact assets.
+The active .nifayyi CSS variables override generic .brand-site defaults: paper #F1F1F1, surface #FFFFFF, ink #232323, muted #555555 (darkened from #606060 for contrast, user-approved 12 Nov 2026), accent/forward action #303030. Do not mistake the generic green variables for the active outlet palette. Two typefaces only: RestaurantDisplay (Gelasio, self-hosted) for headings; Segoe UI for all other text, falling back to Roboto on Android and then Arial, so phones show Google's standard font instead of the phone maker's own (17 Nov 2026). See source and ASSET_SOURCES.md for exact assets.
 
 ## Flow and responsive controls
 
@@ -21,6 +21,13 @@ The active .nifayyi CSS variables override generic .brand-site defaults: paper #
 
 Target touch-friendly 44px controls, labelled errors, visible focus, long-name wrapping, readable 16px inputs and no small-screen overflow. Preserve keyboard access with hidden scrollbars. Earlier representative desktop/390 px browser checks exist, but recent final modifications require recheck. Do not call full accessibility, all-photo or independent visual acceptance complete. Review evidence/limitations in docs/agents/qa-review.md.
 
+Rules added 17 Nov 2026 (user-approved, from a check against Anthropic's frontend-design guidance):
+- When a required field is missing (step 1, step 3, or Continue on step 2 sending the customer back to step 1), the page scrolls that field to the middle of the screen and focuses it, on phones and desktop (FE-128).
+- Step intros run as one line where the panel is wide enough and also show on phones (17 Nov 2026; reverses FE-108's hiding of the step 2 intro).
+- No template tells on step 2 (FE-129): no small label above the menu heading, no visible item count, no dot-joined fact strings (spacing separates them), menu categories in title case (dish names stay as the restaurant writes them), one way to open the basket on phones (the bottom bar; the extra "Your preorder" pill is removed).
+- Error and empty-state messages say what went wrong and how to fix it, in plain words, without apologising (e.g. "Choose a date at least 3 days ahead", not "Invalid date").
+- Respect the reduced-motion setting: when the device asks for less motion, scrolling jumps instead of gliding and nothing animates for decoration. Motion is only used to show what changed after a tap.
+
 No marketing copy, price/availability guarantee, tax/deposit rule, or false confirmed-reservation claim should be inferred from restaurant references.
 
 ## Reference sources
@@ -29,6 +36,7 @@ Study [Serai Group](https://seraigroup.com.my/), [OpenHouse](https://www.openhou
 
 ## Session 3 UI decisions (12 Nov 2026, user-approved; detail in docs/agents/frontend.md FE-068 to FE-078)
 
+- Basket (user-approved 17 Nov 2026, FE-124, replaces "Basket retains Back to top" and the order bar's jump to the basket): below 1024px the basket is its own full screen (Odaring mobile), opened from the bottom order bar or the "Your preorder" pill, with a back arrow (the phone's Back button also closes it), the lines, the menu subtotal and Continue to Review. From 1024px step 2 shows a slim photo banner and the basket as a sticky right-hand panel beside the menu (Odaring desktop); the bottom order bar is phone/tablet only. The order bar shows the subtotal in bold and "View N items" under it. Whole menu cards open the dish and shade when pressed.
 - Steps 1-3 share one system: grey tint cards with serif titles; one white pill for secondary actions (Edit, Back to top, Add dishes); one selected look (accent border and ring on white); one stepper style; one primary button.
 - Step 1: arrival time as hour chips (Afternoon/Evening) then quarter-hour chips; guests stepper; red * on required fields; no visit summary card.
 - Step 2: compact visit strip (restaurant, then details) with Edit at the top; preorder pill with count and smooth scroll; one-line order bar ("Review" on phones).

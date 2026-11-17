@@ -35,6 +35,58 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User supplied room photos and asked for a click-to-view gallery. Card covers: private-room.jpg, dining-hall.jpg. New src/RoomGallery.tsx: modal dialog with arrows, keyboard left/right/Esc, swipe, thumbnail strip, captions, backdrop click closes, full-screen on phones. Room card restructured: photo is its own button (opens gallery, shows photo count), the rest is the radio label with a Selected/Select this room tag. Correction (user): the six 15.54.x photos were Section S, not the Dining Hall; removed, Dining Hall gallery is now the 5 upstairs photos with a new cover. Checks: typecheck, build, 36/36 tests. Not checked in a browser.
 
+## FE-118 - quantity controls match the add-on stepper
+
+16 Nov 2026 (Malaysia), primary agent, ready for review. User found the boxed quantity control (dish dialog, menu cards, extra hours on Review) inconsistent with the add-on option stepper. `.quantity-control` now uses the round-stepper look: no box, outlined round minus, filled round plus, 30px circles with a 44px tap area. CSS only (styles.css, appended FE-118 block); markup unchanged. The guest stepper on step 1 (typed number field) is unchanged. Checks: `npm run build` passes. Not checked in a browser.
+
+## FE-119 - stepper icons centred, one 30px size
+
+16 Nov 2026 (Malaysia), primary agent, ready for review. User saw the − and + glyphs sitting off-centre. All steppers (`.round-stepper` add-on rows and `.quantity-control`) now use 30px circles (add-on rows were 24px), and the − and + are drawn as 12×2px CSS bars centred on the circle (text glyphs hidden with `font-size: 0`; aria-labels unchanged). Number column centred. CSS only (styles.css FE-119 block). Checks: `npm run build` passes. Not checked in a browser.
+
+## FE-120 - visit date field matches desktop on phones
+
+16 Nov 2026 (Malaysia), primary agent, ready for review. On Android Chrome (Xiaomi 14T) the empty visit date showed a blank box with a dropdown arrow; desktop shows dd/mm/yyyy and a calendar icon. The input is wrapped in `.date-input`: one dd/mm/yyyy placeholder (shown while empty and not focused), one CSS calendar icon, native picker indicator stretched invisibly over the field so a tap anywhere opens the picker, value left-aligned. Files: App.tsx, styles.css (FE-120 block). Checks: build and tests pass. Not yet checked on the phone. Follow-up (user, same day): closing the phone picker without a date left the field blank until tapping elsewhere (it stays focused); the placeholder now hides on focus only on mouse/keyboard devices (`hover: hover and pointer: fine`).
+
+## FE-121 - visit date shown as DD/MM/YYYY on phones
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User: after picking a date, the phone showed the browser's own format instead of DD/MM/YYYY as on web. The `.date-input` overlay now shows the chosen date as DD/MM/YYYY (or the muted dd/mm/yyyy placeholder) and the native text is hidden; on mouse/keyboard devices the native segments still appear while the field is focused for typing. Stored value stays `YYYY-MM-DD`. Files: App.tsx, styles.css. Checks: build passes, tests 46 pass. Not yet checked on the phone.
+
+## FE-122 - bag icon on the bottom order bar
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User asked for the "Your preorder" bag icon on the sticky bottom bar. The order bar summary now starts with a round tinted ShoppingBag icon (lucide, same as the menu heading link) with the item count badge, then the existing text. Files: App.tsx, styles.css (FE-122 block). Checks: build passes, tests 46 pass. Not yet checked on the phone.
+
+## FE-123 - sparkle mark removed from three menu photos
+
+17 Nov 2026 (Malaysia), primary agent, done. User asked to remove the bottom-right mark on food photos. A corner scan of all 327 menu photos found the sparkle (Gemini image mark) on `theater-source/19.jpg`, `182.jpg`, `183.jpg` (Gelato Pineapple Sorbet, Gelato Apple Pear Sorbet); each cropped to drop the bottom 12%. Originals kept in the session scratchpad only. Provenance in ASSET_SOURCES.md. Marks on white backgrounds would not show in the scan.
+
+## FE-124 - basket screen on phones, basket panel on desktop
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User asked for an Odaring-style basket: own page on mobile, right-hand panel on desktop; tighter order-bar wording; menu cards that look tappable. Preceded by a one-off check of DESIGN.md against Anthropic's frontend-design skill guidance (fetched, not installed).
+- App.tsx: `basketOpen` state; `continueToReview()` shared by the order bar and the basket; order bar summary is a button that opens the basket, showing the subtotal and "View N items" (no middle-dot string).
+- Preorder.tsx: menu content wrapped in `.preorder-menu`; basket restructured as head (back arrow, heading, count) / body (lines) / foot (subtotal, Continue to Review); "Back to top" removed. Below 1024px the basket is a fixed full screen: history entry so the phone Back closes it, body scroll locked, Escape closes (not while a dish dialog is open), focus moves to the heading and back. The "Your preorder" pill is a button (opens the screen; hidden on desktop). Whole menu card opens the dish.
+- styles.css FE-124 block: full-screen basket below 1024px; from 1024px step 2 uses a 120px banner instead of the sticky photo column, the menu and a 360px sticky basket side by side, auto-fill card grid, order bar hidden; card hover/pressed states. FE-108 selectors moved from `.preorder-step >` to `.preorder-menu >`.
+- DESIGN.md basket decision added. Checks: build passes, tests 46 pass. Not checked in a browser or on the phone yet.
+
+## FE-125 - desktop preorder fixes
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. From the user's 1905px screenshot of FE-124: the sticky search/category bar kept its phone-width negative margins and bled under the basket panel; from 1024px it now stays inside the menu column. "Show all items" (white pill on white) gets the tint background; the "0 items" line is visually hidden when the search finds nothing ("No dishes found" says it; still announced to screen readers); the count now says "1 item" in the singular. DESIGN.md gained two rules (error/empty messages give direction; reduced motion respected). Checks: build passes. Not rechecked in a browser.
+
+## FE-126 - roomier dish names, Odaring-sized desktop basket
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User (desktop screenshot next to Odaring): dish names too tight, basket too small. From 1024px: card grid min 220px (about three columns instead of four), 20px gaps, names 600 weight with 1.55 line height and .02em letter spacing (all widths), more card padding; basket column clamp(360px, 30vw, 460px), full screen height while sticky, empty state centred with a bag icon. Files: Preorder.tsx, styles.css (FE-126 block). Checks: build passes. Not rechecked in a browser.
+
+## FE-127 - room inside the stuck menu bar on desktop
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User: outlet name and tabs felt cramped once the bar stuck while scrolling. From 1024px the sticky bar has 16px inner padding (top and sides, extending 16px into the gutter so text stays aligned with the cards), rounded bottom corners and a 56px title row. Checked myself with a headless-Chrome script (scratchpad `look.mjs`: fills step 1, opens step 2, scrolls, screenshots) at 1440x900 (scroll 0/700/1400) and 390x844 (scroll 900): stuck bar spaced and aligned, basket full height, three-column cards with readable names; phone view unchanged. Seen on the phone: the empty order bar's "Add dishes or continue" wraps to two lines at 390px (left as is). Checks: build passes.
+
+## FE-128 - fonts, step intro, scroll to missing fields
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. (1) Fonts: the site uses two typefaces (Gelasio headings, Segoe UI text); Android has no Segoe UI or Arial, so the Xiaomi showed its own system font. Stack is now 'Segoe UI', Roboto, Arial, sans-serif; the error page inherits it instead of system-ui. (2) `.reservation-intro p` has no width cap (one line on desktop), and the step 2 intro shows on phones again (removed from the FE-108 hide rule). (3) New `src/reveal.ts` `revealField()`: scrolls the field's `.field`/fieldset to the middle of the screen (instant under reduced motion) and focuses it; used by step 1 Continue, step 3 contact validation, and step 2 Continue when the visit is invalid (back to step 1, then reveal). Checked with the headless script: time left empty → 1440x900 scrolled to Arrival time (scrollY 425, focus visit-time), 390x844 scrolled the same (scrollY 915); step 2 top at 390 and 1440 shows the intro. Build passes, tests 46 pass. Step 3 reveal not exercised in the browser.
+
+## FE-129 - step 2 template tells removed, clearer time/date errors
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User asked for an anti-slop pass on step 2. Applied the frontend-design guidance already fetched this session (all-caps labels, labels above content, dot-joined meta strings, duplicate controls) instead of loading taste-skill again. Removed the "A meal worth sharing" eyebrow and the "Your preorder" pill (the bottom bar opens the basket on phones; the desktop panel is always visible); the "N items" count is screen-reader only; menu categories shown in title case (tabs, headings, dish dialog) via `titleCase()` in Preorder.tsx, data unchanged; visit-strip middle dots replaced by 14px gaps (all steps). Errors: time "Choose an arrival time.", date "Choose a visit date." (visit.ts). Checked with the headless script at 390x844 and 1440x900. Build passes, tests 46 pass.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.

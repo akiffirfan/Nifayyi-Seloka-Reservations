@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { basketLines, money } from './menu';
 import type { Basket, MenuItem } from './menu';
 import { prepareRequest, sendRequest, validateContact } from './request';
+import { revealField } from './reveal';
 import { avOptions, extraHourSen, extraLines, findRoom, maxExtraHours, roomTerms } from './rooms';
 import type { AvOption, Extras } from './rooms';
 import type { Contact, ContactErrors } from './request';
@@ -47,7 +48,7 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
     if (pending || reference) return;
     const validation = validateContact(contact); setErrors(validation); setFailure('');
     const firstError = (['name', 'phone', 'notes'] as const).find(field => validation[field]);
-    if (firstError) { form.current?.querySelector<HTMLElement>(`[name="${firstError}"]`)?.focus(); return; }
+    if (firstError) { revealField(form.current?.querySelector<HTMLElement>(`[name="${firstError}"]`)); return; }
     try {
       const payload = prepareRequest(visit, outletIds, menu, basket, contact, new Date(), extras);
       const serialised = JSON.stringify(payload);

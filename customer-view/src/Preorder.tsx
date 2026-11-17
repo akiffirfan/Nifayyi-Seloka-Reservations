@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, ShoppingBag, X } from 'lucide-react';
+import { ArrowLeft, Search, ShoppingBag, X } from 'lucide-react';
 import { basketLines, money, fromPriceSen, MENU_AS_OF } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
@@ -9,8 +9,12 @@ import { evaluateChoices, initialChoices } from './options';
 import type { Choices } from './options';
 import { getPhotoStyle } from './photo-framing';
 
-export default function Preorder({ outlet, outletName, basket, onQuantity, onReplace }: {
+// FE-129: categories arrive in capitals from the POS; shown in title case (all-caps labels read as template design)
+const titleCase = (text: string) => text.toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (_, gap: string, letter: string) => gap + letter.toUpperCase());
+
+export default function Preorder({ outlet, outletName, basket, onQuantity, onReplace, basketOpen, onBasketClose, onContinue }: {
   outlet: string; outletName: string; basket: Basket; onQuantity: (item: MenuItem, delta: number, choices?: Choices, note?: string) => void;
+  basketOpen: boolean; onBasketClose: () => void; onContinue: () => void;
   // FE-104: Update swaps a basket line in one step, so a rejected new line never deletes the old one
   onReplace: (item: MenuItem, from: { choices: Choices; quantity: number; note: string }, to: { choices: Choices; quantity: number; note: string }) => void;
 }) {
@@ -19,6 +23,35 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
   useEffect(() => { if (searchOpen) searchInput.current?.focus(); }, [searchOpen]);
+  // FE-124: the basket screen (below 1024px). It joins the browser history so the phone's Back button closes it
+  // instead of leaving the site; the page behind does not scroll; Escape closes it; focus moves in and back out.
+  const basketHeading = useRef<HTMLHeadingElement>(null);
+  const basketReturn = useRef<HTMLElement | null>(null);
+  const isBasketScreen = () => window.matchMedia('(max-width: 1023px)').matches;
+  function closeBasket() {
+    if (history.state?.nifayyiBasket) history.back(); else onBasketClose();
+  }
+  useEffect(() => {
+    if (!basketOpen || !isBasketScreen()) return;
+    basketReturn.current = document.activeElement as HTMLElement | null;
+    history.pushState({ ...history.state, nifayyiBasket: true }, '');
+    const onPop = () => onBasketClose();
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !dialog.current?.open) closeBasket(); };
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => basketHeading.current?.focus({ preventScroll: true }));
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+      // closed by Continue or a step change rather than Back: remove our history entry so Back is not needed twice
+      if (history.state?.nifayyiBasket) history.back();
+      basketReturn.current?.focus({ preventScroll: true });
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [basketOpen]);
   const [detail, setDetail] = useState<MenuItem | null>(null);
   const [choices, setChoices] = useState<Choices>({});
   const [draftQuantity, setDraftQuantity] = useState(1);
@@ -77,7 +110,8 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
     </div>;
   }
   return <div className="preorder-step">
-    <div className="menu-heading" id="menu-start"><div><p className="menu-eyebrow">A meal worth sharing</p><h2>À la carte menu</h2></div><a className="menu-basket-link" href="#preorder-basket"><ShoppingBag size={16} strokeWidth={1.8} aria-hidden="true" />Your preorder<span className="basket-count" aria-label={`${count} ${count === 1 ? 'item' : 'items'}`}>{count}</span></a></div>
+    <div className="preorder-menu">
+    <div className="menu-heading" id="menu-start"><h2>À la carte menu</h2></div>
     <p className="menu-source-note">Menu for {outletName}. Choices and prices follow the outlet’s menu as of {MENU_AS_OF} and are subject to restaurant confirmation.</p>
     {/* FE-106 (Odaring): one sticky panel = outlet name + search icon, then the category tabs */}
     <div className="menu-sticky" id="menu-top">
@@ -87,12 +121,12 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
           : <p className="menu-sticky-title">{outletName}</p>}
         <button type="button" className="menu-sticky-icon" aria-label={searchOpen ? 'Close search' : 'Search the menu'} aria-expanded={searchOpen} aria-controls={searchOpen ? 'menu-search' : undefined} onClick={() => { if (searchOpen) setSearch(''); setSearchOpen(open => !open); }}>{searchOpen ? <X size={20} strokeWidth={1.8} aria-hidden="true" /> : <Search size={20} strokeWidth={1.8} aria-hidden="true" />}</button>
       </div>
-      <CategoryBar categories={groups.map((group, index) => ({ name: group.name, id: `menu-group-${index}` }))} />
+      <CategoryBar categories={groups.map((group, index) => ({ name: titleCase(group.name), id: `menu-group-${index}` }))} />
     </div>
-    <div className="menu-results-heading"><span role="status">{visible.length} items</span></div>
+    <div className="menu-results-heading"><span role="status" className="visually-hidden">{visible.length} {visible.length === 1 ? 'item' : 'items'}</span></div>
     {groups.map((group, index) => <section className="menu-category-section" key={group.name} aria-labelledby={group.name === 'CHEF RECOMMENDATION' ? undefined : `menu-group-${index}`}>
-    {group.name !== 'CHEF RECOMMENDATION' && <h3 className="menu-category-title" id={`menu-group-${index}`}>{group.name}</h3>}
-    <div className="menu-grid">{group.items.map(item => <article className="menu-card" key={item.id}>
+    {group.name !== 'CHEF RECOMMENDATION' && <h3 className="menu-category-title" id={`menu-group-${index}`}>{titleCase(group.name)}</h3>}
+    <div className="menu-grid">{group.items.map(item => <article className="menu-card" key={item.id} onClick={event => { if (!(event.target as HTMLElement).closest('button')) openDetail(item); }}>
       <button type="button" className="dish-photo-button" onClick={() => openDetail(item)} aria-label={`View photo and details for ${item.name}`}>
         {item.image && <img src={item.image} style={getPhotoStyle(item.image)} alt={item.name} width="360" height="360" loading="lazy" decoding="async" />}
         {lines.some(line => line.item.id === item.id) && <span className="photo-quantity">×{lines.filter(line => line.item.id === item.id).reduce((sum, line) => sum + line.quantity, 0)}</span>}
@@ -105,17 +139,27 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
     </article>)}</div>
     </section>)}
     {!visible.length && <div className="menu-no-results"><h3>No dishes found</h3><p>Try another search.</p><button className="strip-edit" type="button" onClick={() => { setSearch(''); setSearchOpen(false); }}>Show all items</button></div>}
-    <section id="preorder-basket" className="preorder-basket" aria-labelledby="basket-heading"><div className="menu-heading"><h2 id="basket-heading">Your preorder</h2><div className="basket-heading-actions"><span role="status">{count} {count === 1 ? 'item' : 'items'}</span><button type="button" className="back-to-menu-top" onClick={() => { // FE-107: scroll to the (non-sticky) menu heading; the sticky panel itself always counts as "in view"
- document.getElementById('menu-top')?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }); document.getElementById('menu-start')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>Back to top <span aria-hidden="true">↑</span></button></div></div>
-      {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, note: lineNote, quantity, unitPriceSen, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{summary.map((text, index) => <li key={index}>{text}</li>)}</ul>}{lineNote && <p className="line-note">Note: {lineNote}</p>}<small>{money(unitPriceSen)} each</small></div>{controls(item, selectedChoices, quantity, lineNote)}<strong>{money(totalSen)}</strong></li>)}</ul> : <p>Choose something delicious. Your selected dishes will appear here.</p>}
-      <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div>
+    </div>
+    <section id="preorder-basket" className={`preorder-basket${basketOpen ? ' is-open' : ''}`} aria-labelledby="basket-heading">
+      <div className="basket-head">
+        <button type="button" className="basket-back" onClick={closeBasket} aria-label="Back to menu"><ArrowLeft size={22} strokeWidth={1.8} aria-hidden="true" /></button>
+        <h2 id="basket-heading" ref={basketHeading} tabIndex={-1}>Your preorder</h2>
+        <span className="basket-head-count" role="status">{count} {count === 1 ? 'item' : 'items'}</span>
+      </div>
+      <div className="basket-body">
+        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, note: lineNote, quantity, unitPriceSen, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{summary.map((text, index) => <li key={index}>{text}</li>)}</ul>}{lineNote && <p className="line-note">Note: {lineNote}</p>}<small>{money(unitPriceSen)} each</small></div>{controls(item, selectedChoices, quantity, lineNote)}<strong>{money(totalSen)}</strong></li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
+      </div>
+      <div className="basket-foot">
+        <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div>
+        <button type="button" className="primary-button basket-continue" onClick={onContinue}><span>Continue to Review</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg></button>
+      </div>
     </section>
     <dialog ref={dialog} className="dish-dialog" aria-labelledby="dish-detail-name" onCancel={() => setDetail(null)} onClose={() => setDetail(null)} onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDetail(); } }}>
       {detail && <>
         <button type="button" className="dish-detail-close" onClick={closeDetail} aria-label="Close dish details" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
         {detail.image && <img className="dish-detail-photo" src={detail.image} alt={detail.name} />}
         <div className="dish-detail-content">
-          {detail.category !== 'CHEF RECOMMENDATION' && <p className="menu-eyebrow">{detail.category}</p>}
+          {detail.category !== 'CHEF RECOMMENDATION' && <p className="menu-eyebrow">{titleCase(detail.category)}</p>}
           <div className="dish-detail-heading"><h2 id="dish-detail-name">{detail.name}</h2><strong>{detail.priceSen === null ? 'Price to be confirmed' : fromSen !== null ? `from ${money(fromSen)}` : money(detail.priceSen + evaluated.priceSen)}</strong></div>
           {detailDescription && <p className="dish-detail-description">{detailDescription}</p>}
           

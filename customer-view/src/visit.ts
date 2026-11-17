@@ -50,9 +50,9 @@ function isValidDate(value: string) {
 export function validateVisit(visit: Visit, outletIds: readonly string[], now = new Date()): VisitErrors {
   const errors: VisitErrors = {};
   if (!outletIds.includes(visit.outlet)) errors.outlet = 'Choose an outlet to continue.';
-  if (!isValidDate(visit.date)) errors.date = 'Enter a valid visit date.';
+  if (!isValidDate(visit.date)) errors.date = 'Choose a visit date.';
   else if (visit.date < earliestBookingDate(now)) errors.date = `Book at least ${minDaysAhead} days ahead. The earliest date is ${formatVisitDate(earliestBookingDate(now))}.`;
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(visit.time)) errors.time = 'Enter a valid time.';
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(visit.time)) errors.time = 'Choose an arrival time.';
   else if (visit.time < arrivalHours.opens || visit.time > arrivalHours.closes) errors.time = 'Choose a time between 12:00 PM and 11:00 PM.';
   else if (Number(visit.time.slice(3)) % 15 !== 0) errors.time = 'Choose a time in 15-minute intervals.';
   const needsRoom = roomsFor(visit.outlet).length > 0;

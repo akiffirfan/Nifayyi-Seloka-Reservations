@@ -1,4 +1,4 @@
-import { DoorClosed, Images, Users } from 'lucide-react';
+import { DoorClosed, Images, ShoppingBag, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead } from './visit';
@@ -15,6 +15,7 @@ import type { Contact } from './request';
 import { noExtras, roomTerms, roomsFor } from './rooms';
 import type { Extras, Room } from './rooms';
 import RoomGallery from './RoomGallery';
+import { revealField } from './reveal';
 
 /** Whole-ringgit amounts for room cards, e.g. RM1,200. */
 const ringgit = (sen: number) => `RM${(sen / 100).toLocaleString('en-MY', { maximumFractionDigits: 2 })}`;
@@ -29,6 +30,8 @@ export default function App({ site }: { site: BrandSite }) {
   const [extras, setExtras] = useState<Extras>(noExtras);
   const [galleryRoom, setGalleryRoom] = useState<Room | null>(null);
   const [basket, setBasket] = useState<Basket>({});
+  // FE-124: on phones and tablets the basket opens as its own screen (Odaring style); on desktop it sits on the right
+  const [basketOpen, setBasketOpen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -44,9 +47,18 @@ export default function App({ site }: { site: BrandSite }) {
     if (field === 'outlet') setExtras(noExtras);
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
+  function continueToReview() {
+    const validation = validateVisit(visit, site.outlets.map(outlet => outlet.id));
+    setErrors(validation);
+    const firstError = (['outlet', 'room', 'date', 'time', 'guests'] as const).find((field) => validation[field]);
+    moveToStep(firstError ? 1 : 3);
+    // FE-128: back on step 1, bring the first missing field into view once the form has rendered
+    if (firstError) requestAnimationFrame(() => requestAnimationFrame(() => revealField(formRef.current?.querySelector<HTMLElement>(`[name="${firstError}"]`) ?? formRef.current?.querySelector<HTMLElement>('#visit-date'))));
+  }
   function moveToStep(target: 1 | 2 | 3) {
     // The visit stays in this parent state while either step is displayed.
     setStep(target);
+    setBasketOpen(false);
     requestAnimationFrame(() => {
       headingRef.current?.focus({ preventScroll: true });
       panelRef.current?.scrollIntoView({
@@ -60,7 +72,7 @@ export default function App({ site }: { site: BrandSite }) {
     const validation = validateVisit(visit, site.outlets.map((outlet) => outlet.id));
     setErrors(validation);
     const firstError = (['outlet', 'room', 'date', 'time', 'guests'] as const).find((field) => validation[field]);
-    if (firstError) { const target = formRef.current?.querySelector<HTMLElement>(`[name="${firstError}"]`) ?? (firstError === 'time' ? formRef.current?.querySelector<HTMLElement>('#visit-date') : null); target?.focus(); return; }
+    if (firstError) { revealField(formRef.current?.querySelector<HTMLElement>(`[name="${firstError}"]`) ?? (firstError === 'time' ? formRef.current?.querySelector<HTMLElement>('#visit-date') : null)); return; }
     moveToStep(2);
   }
   const outletRooms = roomsFor(visit.outlet);
@@ -97,7 +109,7 @@ export default function App({ site }: { site: BrandSite }) {
           <p>{step === 3 ? 'Bring it all together. Check your dishes and tell us how to reach you.' : step === 2 ? 'Your visit details stay with your preorder. You can edit them before submitting your request.' : identity.description}</p>
         </div>
         {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details">Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={(item, delta, choices, note) => setBasket(current => changeQuantity(current, item, delta, choices, note))} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} /><div className="order-bar" role="region" aria-label="Order summary"><a className="order-bar-summary" href="#preorder-basket"><strong>{orderCount ? `${orderCount} ${orderCount === 1 ? 'item' : 'items'} · ${money(orderSubtotal)}` : 'No dishes yet'}</strong><span>{orderCount ? 'View order' : 'Add dishes or continue'}</span></a><button type="button" className="primary-button order-bar-continue" onClick={() => { const validation = validateVisit(visit, site.outlets.map(outlet => outlet.id)); setErrors(validation); if (Object.keys(validation).length) { moveToStep(1); return; } moveToStep(3); }}><span><span className="wide-only">Continue to </span>Review</span><Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
+        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={(item, delta, choices, note) => setBasket(current => changeQuantity(current, item, delta, choices, note))} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} /><div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="order-bar-summary" onClick={() => setBasketOpen(true)} aria-label={orderCount ? `View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}` : 'View your preorder: no dishes yet'}><span className="order-bar-icon" aria-hidden="true"><ShoppingBag size={22} strokeWidth={1.8} /><span className="basket-count">{orderCount}</span></span><span className="order-bar-text" aria-hidden="true"><strong>{orderCount ? money(orderSubtotal) : 'No dishes yet'}</strong><span>{orderCount ? `View ${orderCount} ${orderCount === 1 ? 'item' : 'items'}` : 'Add dishes or continue'}</span></span></button><button type="button" className="primary-button order-bar-continue" onClick={continueToReview}><span><span className="wide-only">Continue to </span>Review</span><Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
           <fieldset className="outlet-section" aria-describedby={errors.outlet ? 'outlet-error' : undefined}>
             <legend>Where would you like to dine?<span className="req" aria-hidden="true">*</span></legend>
             <div className="outlet-options">{site.outlets.map((outlet) => <label key={outlet.id} className={`outlet-option${outlet.identity ? ' has-photo' : ''}${visit.outlet === outlet.id ? ' is-selected' : ''}`}>
@@ -145,7 +157,7 @@ export default function App({ site }: { site: BrandSite }) {
             {!selected && <p className="selected-context">Select a restaurant, then tell us your plans.</p>}
             <p className="booking-notice" id="time-help">Bookings open {minDaysAhead} days in advance. Choose a date to see available times.</p>
             <div className="field-grid">
-              <div className="field"><label htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><input id="visit-date" name="date" type="date" required min={earliestBookingDate()} value={visit.date} onChange={(event) => update('date', event.target.value)} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'date-error' : undefined} />{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
+              <div className="field"><label htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><div className={`date-input${visit.date ? '' : ' is-empty'}`}><input id="visit-date" name="date" type="date" required min={earliestBookingDate()} value={visit.date} onChange={(event) => update('date', event.target.value)} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'date-error' : undefined} /><span className="date-placeholder" aria-hidden="true">{visit.date ? visit.date.split('-').reverse().join('/') : 'dd/mm/yyyy'}</span></div>{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
               <div className="field guest-field"><label htmlFor="visit-guests">Guests<span className="req" aria-hidden="true">*</span></label><div className="guest-stepper"><button type="button" aria-label="Fewer guests" disabled={Number(visit.guests) <= 1} onClick={() => update('guests', String(Math.max(1, (Number(visit.guests) || 1) - 1)))}>−</button><input id="visit-guests" name="guests" type="number" min="1" step="1" inputMode="numeric" required value={visit.guests} placeholder="0" onChange={(event) => update('guests', event.target.value)} aria-invalid={Boolean(errors.guests)} aria-describedby={errors.guests ? 'guests-error' : undefined} /><button type="button" aria-label="More guests" disabled={Boolean(chosenRoom) && Number(visit.guests) >= (chosenRoom?.capacity ?? 0)} onClick={() => update('guests', String((Number(visit.guests) || 0) + 1))}>+</button></div>{errors.guests && <p className="field-error" id="guests-error" role="alert">{errors.guests}</p>}</div>
               <div className="field time-field"><span className="field-label" id="visit-time-label">Arrival time<span className="req" aria-hidden="true">*</span></span><ArrivalTime labelId="visit-time-label" value={times.includes(visit.time) ? visit.time : ''} times={times} onChange={value => update('time', value)} invalid={Boolean(errors.time)} describedBy={errors.time ? 'time-error' : 'time-help'} />{errors.time && <p className="field-error" id="time-error" role="alert">{errors.time}</p>}</div>
             </div>

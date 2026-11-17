@@ -6,7 +6,7 @@
   font-display: swap;
 }
 
-:root { font-family: 'Segoe UI', Arial, sans-serif; font-synthesis: none; text-rendering: optimizeLegibility; color-scheme: light; }
+:root { font-family: 'Segoe UI', Roboto, Arial, sans-serif; font-synthesis: none; text-rendering: optimizeLegibility; color-scheme: light; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, input { font: inherit; }
@@ -479,7 +479,7 @@ button.room-photo:hover img { transform: scale(1.03); }
 /* Shown only if the page crashes (ErrorBoundary) */
 .page-error { max-width: 480px; margin: 15vh auto; padding: 32px 24px; text-align: center; }
 .page-error h1 { margin: 0 0 8px; font-size: 24px; }
-.page-error { font-family: system-ui, sans-serif; color: #232323; }
+.page-error { font-family: inherit; color: #232323; }
 .page-error p { margin: 0 0 24px; color: #555555; }
 .page-error button { min-height: 50px; padding: 12px 24px; border: 0; border-radius: 12px; background: #303030; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .page-error button:hover { background: #151515; }
@@ -740,8 +740,133 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 /* FE-108 (user, 13 Nov 2026: follow recommendation A+B): below 1024px bring the first dishes onto step 2's first screen
    by hiding the step-2 intro line, the "A meal worth sharing" eyebrow and the menu-source note */
 @media (max-width: 1023px) {
-  .restaurant-layout.step-2 .reservation-intro p,
-  .preorder-step > .menu-heading .menu-eyebrow,
-  .preorder-step > .menu-source-note { display: none; }
+  .preorder-menu > .menu-heading .menu-eyebrow,
+  .preorder-menu > .menu-source-note { display: none; }
 }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* FE-118: quantity controls match the add-on round stepper (outlined minus, filled plus, no box) */
+.quantity-control { gap: 10px; border: 0; border-radius: 0; background: transparent; }
+.quantity-control button, .plate-count .quantity-control button { position: relative; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
+.quantity-control button::after { content: ''; position: absolute; inset: -7px; }
+.quantity-control button:last-child { background: var(--ink); color: var(--surface); }
+.quantity-control button:hover:not(:disabled) { background: var(--ink); color: var(--surface); }
+.quantity-control button:disabled { opacity: .3; cursor: default; }
+.quantity-control span { min-width: 30px; font-size: 14px; font-weight: 600; }
+/* FE-119: every stepper button is a 30px circle; the − and + are drawn as bars so they sit exactly in the centre
+   (text glyphs sit off-centre because of font metrics). Buttons keep their aria-labels for screen readers. */
+.round-stepper, .quantity-control { gap: 10px; align-items: center; }
+.round-stepper button, .quantity-control button, .plate-count .quantity-control button { width: 30px; height: 30px; border-width: 1.5px; font-size: 0; }
+.round-stepper button::after, .quantity-control button::after { inset: -8px; }
+.round-stepper button::before, .quantity-control button::before { content: ''; position: absolute; inset: -1.5px; background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat; pointer-events: none; }
+.round-stepper button:last-child::before, .quantity-control button:last-child::before { background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat; }
+.round-stepper > span, .quantity-control span { min-width: 30px; text-align: center; font-size: 14px; font-weight: 600; line-height: 30px; }
+/* FE-120: visit date looks the same on phones and desktop. Android Chrome shows an empty date box with a dropdown arrow,
+   desktop shows dd/mm/yyyy and a calendar icon. We draw one placeholder and one calendar icon for both;
+   the native picker indicator is stretched invisibly over the field so a tap anywhere opens the picker. */
+.date-input { position: relative; }
+.field .date-input input[type='date'] { position: relative; display: block; -webkit-appearance: none; appearance: none; padding-right: 44px; text-align: left; }
+.date-input input[type='date']::-webkit-date-and-time-value { text-align: left; }
+.date-input input[type='date']::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.date-input::after { content: ''; position: absolute; top: 50%; right: 14px; width: 20px; height: 20px; transform: translateY(-50%); background: var(--muted); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.date-placeholder { display: none; position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; pointer-events: none; }
+/* FE-121: our own text always shows the date as DD/MM/YYYY (phones otherwise show e.g. "20 Nov 2026"); the native text is hidden */
+.date-input .date-placeholder { display: block; color: var(--ink); }
+.date-input.is-empty .date-placeholder { color: var(--muted); }
+.date-input input[type='date']::-webkit-datetime-edit, .date-input input[type='date']::-webkit-date-and-time-value { color: transparent; }
+/* Only mouse/keyboard browsers type into the date segments, so only they swap the placeholder for the segments on focus.
+   On phones the field stays focused after the picker is closed without a date, which used to leave a blank box. */
+@media (hover: hover) and (pointer: fine) {
+  .date-input:focus-within .date-placeholder { display: none; }
+  .date-input:focus-within input[type='date']::-webkit-datetime-edit { color: var(--ink); }
+}
+/* FE-122: the bottom order bar carries the same bag icon and count badge as the "Your preorder" button */
+.order-bar-summary { display: flex; align-items: center; gap: 12px; }
+.order-bar-summary .order-bar-icon { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: var(--tint); color: var(--ink); }
+.order-bar-summary .order-bar-icon .basket-count { position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; font-size: 11px; font-weight: 600; color: var(--surface); text-decoration: none; }
+.order-bar-text { display: grid; gap: 2px; min-width: 0; }
+.order-bar-summary .order-bar-text strong { color: var(--ink); }
+/* FE-124: basket as its own screen on phones/tablets (Odaring mobile) and a sticky right-hand panel on desktop (Odaring desktop) */
+.menu-basket-link { border: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.order-bar-summary { border: 0; padding: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.order-bar-summary .order-bar-text strong { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.order-bar-summary:hover .order-bar-text > span { color: var(--ink); text-decoration: underline; }
+.basket-head { display: flex; align-items: center; gap: 12px; }
+.basket-head h2 { flex: 1; min-width: 0; }
+.basket-head h2:focus { outline: none; }
+.basket-head-count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.basket-back { display: none; place-items: center; width: 44px; height: 44px; flex: none; margin-left: -10px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.basket-back:hover { background: var(--tint); }
+.basket-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.basket-empty { margin: 16px 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.basket-foot { display: grid; gap: 14px; }
+.basket-continue.primary-button { width: 100%; justify-content: space-between; }
+/* menu cards answer the touch: the whole card opens the dish */
+.menu-card { cursor: pointer; transition: border-color .15s, background-color .15s; }
+.menu-card:active { background: var(--tint); }
+@media (hover: hover) { .menu-card:hover { border-color: var(--input-line); } }
+
+/* Phones and tablets: the basket is a full screen opened from the order bar or the "Your preorder" pill */
+@media (max-width: 1023px) {
+  .preorder-basket { display: none; }
+  .preorder-basket.is-open { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 60; margin: 0; padding: 0; border-radius: 0; background: var(--paper); }
+  .preorder-basket.is-open .basket-head { padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .preorder-basket.is-open .basket-head h2 { font-size: 20px; }
+  .preorder-basket.is-open .basket-back { display: grid; }
+  .preorder-basket.is-open .basket-body { flex: 1; overflow-y: auto; padding: 4px 20px 16px; -webkit-overflow-scrolling: touch; }
+  .preorder-basket.is-open .basket-lines { margin: 0; }
+  .preorder-basket.is-open .basket-lines li { gap: 14px; padding: 18px 0; }
+  .preorder-basket.is-open .basket-foot { padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgb(0 0 0 / 6%); }
+  .preorder-basket.is-open .basket-subtotal { padding-top: 0; font-size: 16px; }
+}
+
+/* Desktop: step 2 trades the big photo column for a slim banner so the menu and a sticky basket sit side by side */
+@media (min-width: 1024px) {
+  .restaurant-layout.step-2 { grid-template-columns: minmax(0, 1fr); }
+  .restaurant-layout.step-2 .restaurant-scene { position: relative; top: auto; height: 120px; }
+  .restaurant-layout.step-2 .scene-title { display: none; }
+  .preorder-step { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start; }
+  .preorder-menu { min-width: 0; }
+  .preorder-menu .menu-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .preorder-basket { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 4px; max-height: calc(100svh - 48px); margin-top: 0; }
+  .preorder-basket .basket-body { flex: 1; min-height: 0; overflow-y: auto; }
+  .preorder-menu .menu-basket-link, .order-bar { display: none; }
+}
+/* FE-125: desktop fixes for the two-column preorder (user screenshot, 17 Nov 2026) */
+.menu-no-results .strip-edit { background: var(--tint); }
+.menu-no-results .strip-edit:hover { background: var(--ink); color: var(--surface); }
+@media (min-width: 1024px) {
+  /* the sticky search/category bar spans the panel edge on phones; beside the basket it stays inside the menu column */
+  .preorder-menu .menu-sticky { margin: 16px 0 0; padding: 0; box-shadow: 0 6px 12px -10px rgb(0 0 0 / 18%); }
+  .preorder-basket { top: 16px; }
+}
+/* FE-126: roomier dish names and an Odaring-sized basket on desktop (user screenshots, 17 Nov 2026) */
+.basket-empty { display: grid; justify-items: center; gap: 12px; padding: 32px 8px; text-align: center; }
+.basket-empty svg { color: var(--muted); opacity: .7; }
+.basket-empty p { max-width: 30ch; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.menu-card h4 { letter-spacing: .02em; }
+@media (min-width: 1024px) {
+  .preorder-step { grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 460px); gap: clamp(28px, 2.5vw, 40px); }
+  /* three roomier columns: names wrap less and get air around them */
+  .preorder-menu .menu-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .preorder-menu .menu-card-body { padding: 14px 16px 16px; }
+  .preorder-menu .menu-card h4 { font-size: 14px; font-weight: 600; line-height: 1.55; }
+  .preorder-menu .menu-card-actions { padding-top: 12px; }
+  /* the basket fills the screen height like Odaring's cart; the empty message sits in the middle */
+  .preorder-basket { height: calc(100svh - 32px); max-height: none; padding: 26px 26px 22px; }
+  .preorder-basket .basket-body { display: flex; flex-direction: column; }
+  .preorder-basket .basket-empty { margin: auto 0; }
+}
+/* FE-127: the sticky menu bar on desktop gets inner room (it was flush to its own edges once stuck) */
+@media (min-width: 1024px) {
+  .preorder-menu .menu-sticky { margin: 16px -16px 0; padding: 16px 16px 0; border-radius: 0 0 12px 12px; }
+  .preorder-menu .menu-sticky-head { min-height: 56px; }
+}
+/* FE-128: the step intro runs as one straight line where the panel is wide enough (user, 17 Nov 2026),
+   and shows again on phones (FE-108 had hidden it on step 2) */
+.reservation-intro p { max-width: none; }
+/* FE-129: step 2 without template tells: no dot-joined fact strings in the visit strip (spacing separates them) */
+.strip-text p:not(.strip-title) span:not(:last-child)::after, .strip-facts .strip-what::after { content: none; }
+.strip-text p:not(.strip-title) { display: flex; flex-wrap: wrap; column-gap: 14px; }
+@media (min-width: 561px) { .strip-facts { column-gap: 14px; } }
