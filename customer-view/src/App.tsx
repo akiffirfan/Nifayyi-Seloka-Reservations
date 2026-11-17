@@ -45,6 +45,30 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   // FE-144: the app decides where each step starts. Without this, closing the phone basket screen (which goes one
   // history entry back) let the browser restore the old menu scroll position, so Review opened at its bottom.
   useEffect(() => { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }, []);
+  // FE-151: entries carry this page load's id. After a reload the React state is empty, so an older entry that says
+  // "step 3" must not open step 3; it falls back to step 1. A step whose visit details are no longer valid
+  // (changed after going back) also falls back to step 1 with the errors shown.
+  const historySession = useRef(`${Date.now()}-${Math.random()}`);
+  const visitRef = useRef(visit);
+  visitRef.current = visit;
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  useEffect(() => {
+    history.replaceState({ ...history.state, nifayyiStep: 1, nifayyiSession: historySession.current }, '');
+    const onPop = (event: PopStateEvent) => {
+      const state = event.state as { nifayyiStep?: 1 | 2 | 3; nifayyiSession?: string } | null;
+      let target: 1 | 2 | 3 = state?.nifayyiSession === historySession.current ? state.nifayyiStep ?? 1 : 1;
+      if (target > 1) {
+        const validation = validateVisit(visitRef.current, site.outlets.map(outlet => outlet.id));
+        if (Object.values(validation).some(Boolean)) { setErrors(validation); target = 1; }
+      }
+      if (target !== state?.nifayyiStep || state?.nifayyiSession !== historySession.current) history.replaceState({ ...state, nifayyiStep: target, nifayyiSession: historySession.current }, '');
+      if (stepRef.current !== target) showStep(target);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Leaving or reloading the page would lose an unsent preorder: let the browser ask first
   const hasDraft = Object.keys(basket).length > 0;
   // FE-150: phone Back button on step 1 returns to the front page. It always goes to "/" rather than
@@ -77,7 +101,15 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
     // FE-128: back on step 1, bring the first missing field into view once the form has rendered
     if (firstError) requestAnimationFrame(() => requestAnimationFrame(() => revealField(formRef.current?.querySelector<HTMLElement>(`[name="${firstError}"]`) ?? formRef.current?.querySelector<HTMLElement>('#visit-date'))));
   }
+  // FE-151: every step change is a browser history entry, so the phone's Back (iPhone edge swipe, Android back)
+  // returns to the previous step instead of leaving the outlet page and losing the preorder.
   function moveToStep(target: 1 | 2 | 3) {
+    const entry = { ...history.state, nifayyiStep: target, nifayyiSession: historySession.current, nifayyiBasket: undefined };
+    // From the phone basket screen, replace its entry so one Back still returns to the menu, not the closed basket.
+    if (history.state?.nifayyiBasket) history.replaceState(entry, ''); else history.pushState(entry, '');
+    showStep(target);
+  }
+  function showStep(target: 1 | 2 | 3) {
     // The visit stays in this parent state while either step is displayed.
     setStep(target);
     setBasketOpen(false);
