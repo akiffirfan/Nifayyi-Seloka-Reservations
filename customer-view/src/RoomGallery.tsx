@@ -1,14 +1,12 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { Room } from './rooms';
 
-/** Full-screen photo viewer for one room: arrows, thumbnails, keyboard (← → Esc) and swipe. */
-export default function RoomGallery({ room, onClose }: { room: Room; onClose: () => void }) {
+/** Full-screen photo viewer (a room's gallery, or one outlet photo, FE-132): arrows, thumbnails, keyboard (← → Esc) and swipe. */
+export default function RoomGallery({ title, photos, onClose }: { title: string; photos: { src: string; caption: string }[]; onClose: () => void }) {
   const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const thumbs = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
-  const photos = room.gallery;
   const count = photos.length;
   const go = (step: number) => setIndex(current => (current + step + count) % count);
 
@@ -26,17 +24,17 @@ export default function RoomGallery({ room, onClose }: { room: Room; onClose: ()
   }, [index]);
 
   const photo = photos[index];
-  return <dialog ref={dialog} className="room-gallery" aria-label={`${room.name} photos`} onClose={onClose}
+  return <dialog ref={dialog} className="room-gallery" aria-label={`${title} photos`} onClose={onClose}
     onClick={event => { if (event.target === dialog.current) dialog.current?.close(); }}
     onKeyDown={event => { if (event.key === 'ArrowRight') go(1); if (event.key === 'ArrowLeft') go(-1); }}>
     <div className="room-gallery-header">
-      <div><strong>{room.name}</strong><span>{photo.caption} · {index + 1} / {count}</span></div>
+      <div><strong>{title}</strong><span>{count > 1 ? `${photo.caption} · ${index + 1} / ${count}` : photo.caption}</span></div>
       <button type="button" className="room-gallery-close" onClick={() => dialog.current?.close()} aria-label="Close photos"><X size={22} /></button>
     </div>
     <div className="room-gallery-stage"
       onTouchStart={event => { touchX.current = event.touches[0].clientX; }}
       onTouchEnd={event => { if (touchX.current === null) return; const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 40) go(moved < 0 ? 1 : -1); touchX.current = null; }}>
-      <img key={photo.src} src={photo.src} alt={`${room.name}: ${photo.caption}`} />
+      <img key={photo.src} src={photo.src} alt={`${title}: ${photo.caption}`} />
       {count > 1 && <>
         <button type="button" className="room-gallery-nav prev" onClick={() => go(-1)} aria-label="Previous photo"><ChevronLeft size={26} /></button>
         <button type="button" className="room-gallery-nav next" onClick={() => go(1)} aria-label="Next photo"><ChevronRight size={26} /></button>

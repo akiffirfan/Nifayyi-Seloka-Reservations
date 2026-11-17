@@ -878,3 +878,10 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 }
 /* the item count is screen-reader only now, so its row takes no space */
 .preorder-menu .menu-results-heading { margin: 0 0 20px; height: 0; }
+/* FE-132: the outlet photo (big on step 1, banner on steps 2-3) opens full size in the photo viewer */
+.scene-open { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; }
+.scene-open:focus-visible { outline: 3px solid var(--surface); outline-offset: -6px; }
+.scene-open-icon { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgb(255 255 255 / 88%); color: var(--ink); box-shadow: 0 2px 8px rgb(0 0 0 / 20%); transition: background .15s, transform .15s; }
+.scene-open:hover .scene-open-icon { background: var(--surface); transform: scale(1.06); }
+.scene-open:active .scene-open-icon { transform: scale(.96); }
+.room-gallery-stage img { max-height: 80dvh; }

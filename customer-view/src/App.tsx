@@ -1,4 +1,4 @@
-import { DoorClosed, Images, ShoppingBag, Users } from 'lucide-react';
+import { DoorClosed, Images, Maximize2, ShoppingBag, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead } from './visit';
@@ -29,6 +29,8 @@ export default function App({ site }: { site: BrandSite }) {
   const [contact, setContact] = useState<Contact>({ name: '', phone: '', notes: '' });
   const [extras, setExtras] = useState<Extras>(noExtras);
   const [galleryRoom, setGalleryRoom] = useState<Room | null>(null);
+  // FE-132: the outlet photo opens full size
+  const [sceneOpen, setSceneOpen] = useState(false);
   const [basket, setBasket] = useState<Basket>({});
   // FE-124: on phones and tablets the basket opens as its own screen (Odaring style); on desktop it sits on the right
   const [basketOpen, setBasketOpen] = useState(false);
@@ -96,7 +98,9 @@ export default function App({ site }: { site: BrandSite }) {
         <img key={identity.image} className="scene-photo" src={identity.image} srcSet={identity.image.endsWith('-1600.jpg') ? `${identity.image.replace('-1600.jpg', '-800.jpg')} 800w, ${identity.image} 1600w` : undefined} sizes="(max-width: 760px) 100vw, 1300px" alt={identity.imageAlt} fetchPriority="high" />
         <div className="scene-caption"><span>{identity.caption}</span><span>Ipoh, Perak</span></div>
         <div className="scene-title"><p>{identity.welcome}</p></div>
+        <button type="button" className="scene-open" onClick={() => setSceneOpen(true)} aria-label={`View photo of ${identity.caption} full size`}><span className="scene-open-icon" aria-hidden="true"><Maximize2 size={18} strokeWidth={1.8} /></span></button>
       </section>
+      {sceneOpen && <RoomGallery title={identity.caption} photos={[{ src: identity.image, caption: 'Ipoh, Perak' }]} onClose={() => setSceneOpen(false)} />}
       <section className="reservation-panel" id="reservation" ref={panelRef} aria-labelledby="reservation-heading">
         <ol className="booking-progress" aria-label="Reservation progress">
           <li className={step === 1 ? 'current' : 'complete'} aria-current={step === 1 ? 'step' : undefined}><span aria-hidden="true">1</span>Visit details</li>
@@ -149,7 +153,7 @@ export default function App({ site }: { site: BrandSite }) {
                 <span className="room-select-hint">{visit.room === room.id ? 'Selected' : 'Select this room'}</span>
               </label>
             </div>; })}</div>
-            {galleryRoom && <RoomGallery room={galleryRoom} onClose={() => setGalleryRoom(null)} />}
+            {galleryRoom && <RoomGallery title={galleryRoom.name} photos={galleryRoom.gallery} onClose={() => setGalleryRoom(null)} />}
             {errors.room && <p className="field-error" id="room-error" role="alert">{errors.room}</p>}
           </fieldset>}
           <fieldset className="visit-section">

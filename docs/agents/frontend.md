@@ -95,6 +95,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, done. User: NIFAYYI FIESTA FEAST (8-10 pax) (KJDS03, Nifayyi Warung Kafe) is not on Odaring. Removed from `menu.json` and `menu-options.json`; menu test count 143 → 142; note in the menu data guide. Checks: tests 46 pass, build passes.
 
+## FE-132 - outlet photo opens full size
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User asked for the step 2-3 banner photo to be clickable and shown bigger. The whole outlet photo (big on step 1, banner on steps 2-3) is now a button with a small expand icon (bottom right) that opens the existing photo viewer (RoomGallery, generalised to `title` + `photos`; room galleries unchanged) with the full 1600px image; Esc, X or a tap outside closes it. Viewer image capped at 80dvh. Checked with the headless script at 1440x900 and 390x844 (viewer opens with the 1600px image). Build passes, tests 46 pass.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.
