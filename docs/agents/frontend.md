@@ -103,6 +103,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, ready for review. User: remove the "Unavailable" mark from all dishes, as a preorder can include any menu item. `buildMenu()` (menu.ts) now sets `available: true` for every dish, so cards, the dish dialog, `changeQuantity()` and `basketLines()` treat them as orderable (Nifayyi and Seloka). Unverified or unpriced items keep "Details need confirmation" / "Not selectable yet"; option-level availability inside dishes is unchanged. PRODUCT.md "Menu availability" rewritten (replaces the 16 Nov follow-Odaring-daily rule; its "To confirm" item removed); BACKEND.md Q15 note added for step 1b. Checks: tests 46 pass, build passes.
 
+## FE-134 - minus button no longer stays black after a tap
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User (Xiaomi): the outlined minus stayed black after tapping it. Cause: touch browsers keep `:hover` after a tap, and the FE-118 hover rule fills the button. styles.css lines 888-893: under `@media (hover: none)` the minus (`:not(:last-child)`) of `.quantity-control` and `.round-stepper` keeps its white look on hover and only darkens while pressed (`:active`). Mouse devices unchanged. Build passes; to confirm on the phone.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.

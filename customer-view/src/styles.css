@@ -885,3 +885,9 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .scene-open:hover .scene-open-icon { background: var(--surface); transform: scale(1.06); }
 .scene-open:active .scene-open-icon { transform: scale(.96); }
 .room-gallery-stage img { max-height: 80dvh; }
+/* FE-134: on touch screens the browser keeps :hover after a tap, so the outlined minus stayed black.
+   Without a mouse, the minus keeps its white look and only darkens while the finger is down. */
+@media (hover: none) {
+  .quantity-control button:not(:last-child):hover, .round-stepper button:not(:last-child):hover { background: var(--surface); color: var(--ink); }
+  .quantity-control button:not(:last-child):active:not(:disabled), .round-stepper button:not(:last-child):active:not(:disabled) { background: var(--ink); color: var(--surface); }
+}
