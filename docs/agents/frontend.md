@@ -123,6 +123,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, ready for review. User: the visit strip's Edit and the "Your preorder" Edit on step 3 did not line up (strip right padding 16px, review cards 22px). Visit strip now 16px 22px (16px all round at 480px and below, as the cards). Measured with the headless script: both Edit buttons end at x=1326 at 1440px and x=334 at 390px. User also expected a confirmation when pressing Edit; none by design (FE-137: editing keeps drafts), question put to the user.
 
+## FE-139 - visit strip dots restored
+
+17 Nov 2026 (Malaysia), primary agent, done. User: the · separators in the visit strip read more clearly than FE-129's spacing. FE-129's override block removed from styles.css, so the original separators return on every step; DESIGN.md updated (user decision overrides the frontend-design "dot strings" advice here). Screenshots at 1440x900 and 390x844 show the dots.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.

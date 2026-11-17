@@ -866,10 +866,7 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 /* FE-128: the step intro runs as one straight line where the panel is wide enough (user, 17 Nov 2026),
    and shows again on phones (FE-108 had hidden it on step 2) */
 .reservation-intro p { max-width: none; }
-/* FE-129: step 2 without template tells: no dot-joined fact strings in the visit strip (spacing separates them) */
-.strip-text p:not(.strip-title) span:not(:last-child)::after, .strip-facts .strip-what::after { content: none; }
-.strip-text p:not(.strip-title) { display: flex; flex-wrap: wrap; column-gap: 14px; }
-@media (min-width: 561px) { .strip-facts { column-gap: 14px; } }
+/* FE-139 (user, 17 Nov 2026): the visit strip keeps its · separators (FE-129's spacing-only version removed) */
 /* FE-130: tighter menu intro (user, 17 Nov 2026): heading, note and the menu bar sit closer together */
 .menu-source-note { margin: 6px 0 0; }
 .preorder-menu .menu-sticky { margin-top: 12px; }
