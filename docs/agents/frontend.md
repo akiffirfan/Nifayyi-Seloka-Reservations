@@ -115,6 +115,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, ready for review. User (phone): the red-outlined missing group from FE-135 felt cramped. Group padding 16px 14px 8px with the outline 6px outside the content line; the legend is floated so the top padding applies above the title (a fieldset legend otherwise ignores it); message spacing increased. Checked with the headless script at 390x844 and 1440x900. Build passes.
 
+## FE-137 - second checks and Undo
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User asked for a second confirmation on changes a mis-tap could cause, placed where logical. Followed the frontend-design guidance (confirm only real loss, buttons named by result, Undo for small reversible steps); no agent needed. New `ConfirmDialog.tsx` (native dialog, safe button focused, Esc/outside = keep) replaces the `window.confirm` on changing restaurant with dishes in the basket (the restaurant stays selected until confirmed). New `UndoToast.tsx`: a dish line removed from the basket (minus at 1) shows "Removed <dish>. Undo" for 6 s; any other basket change ends the offer; above the basket screen's footer on phones. `beforeunload` warning while the basket has dishes. App.tsx `update()` split into `update()`/`applyUpdate()`, `changeBasket()`. Not confirmed on purpose: quantities, options, editing visit details. Checked with the headless script at 390x844 and 1440x900: removal shows the bar, Undo restores the line, choosing the other restaurant opens the dialog with the first still selected. Build passes, tests 46 pass. Later: the booking-link cancel (backend step 2) needs the same dialog.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.
