@@ -1,5 +1,5 @@
-import { DoorClosed, Images, Maximize2, ShoppingBag, Users } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { DoorClosed, Images, Maximize2, ShoppingBag, Store, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead } from './visit';
 import type { Visit, VisitErrors } from './visit';
@@ -17,7 +17,6 @@ import { noExtras, roomTerms, roomsFor } from './rooms';
 import type { Extras, Room } from './rooms';
 import RoomGallery from './RoomGallery';
 import ConfirmDialog from './ConfirmDialog';
-import UndoToast from './UndoToast';
 import { revealField } from './reveal';
 
 /** Whole-ringgit amounts for room cards, e.g. RM1,200. */
@@ -43,10 +42,8 @@ export default function App({ site }: { site: BrandSite }) {
   const selected = site.outlets.find((outlet) => outlet.id === visit.outlet);
   const identity = getOutletIdentity(site, visit.outlet);
   const times = bookingTimes(visit.date);
-  // FE-137: changes that lose something ask first (in-app dialog); a dish removed from the basket offers Undo
+  // FE-137/FE-140: changing restaurant with dishes in the basket asks first (Odaring-style sheet)
   const [pendingOutlet, setPendingOutlet] = useState<string | null>(null);
-  const [undo, setUndo] = useState<{ message: string; basket: Basket } | null>(null);
-  const clearUndo = useCallback(() => setUndo(null), []);
   // Leaving or reloading the page would lose an unsent preorder: let the browser ask first
   const hasDraft = Object.keys(basket).length > 0;
   useEffect(() => {
@@ -56,10 +53,7 @@ export default function App({ site }: { site: BrandSite }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [hasDraft]);
   function changeBasket(item: MenuItem, delta: number, choices?: Choices, note?: string) {
-    const next = changeQuantity(basket, item, delta, choices, note);
-    // a line disappeared: offer Undo; any other change ends the Undo offer so it never restores a stale basket
-    setUndo(Object.keys(next).length < Object.keys(basket).length ? { message: `Removed ${item.name}.`, basket } : null);
-    setBasket(next);
+    setBasket(current => changeQuantity(current, item, delta, choices, note));
   }
   function update(field: keyof Visit, value: string) {
     if (field === 'outlet' && value !== visit.outlet && Object.keys(basket).length) { setPendingOutlet(value); return; }
@@ -135,7 +129,7 @@ export default function App({ site }: { site: BrandSite }) {
           <p>{step === 3 ? 'Bring it all together. Check your dishes and tell us how to reach you.' : step === 2 ? 'Your visit details stay with your preorder. You can edit them before submitting your request.' : identity.description}</p>
         </div>
         {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details">Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} /><div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="order-bar-summary" onClick={() => setBasketOpen(true)} aria-label={orderCount ? `View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}` : 'View your preorder: no dishes yet'}><span className="order-bar-icon" aria-hidden="true"><ShoppingBag size={22} strokeWidth={1.8} /><span className="basket-count">{orderCount}</span></span><span className="order-bar-text" aria-hidden="true"><strong>{orderCount ? money(orderSubtotal) : 'No dishes yet'}</strong><span>{orderCount ? `View ${orderCount} ${orderCount === 1 ? 'item' : 'items'}` : 'Add dishes or continue'}</span></span></button><button type="button" className="primary-button order-bar-continue" onClick={continueToReview}><span><span className="wide-only">Continue to </span>Review</span><Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
+        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} /><div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="order-bar-summary" onClick={() => setBasketOpen(true)} aria-label={orderCount ? `View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}` : 'View your preorder: no dishes yet'}><span className="order-bar-icon" aria-hidden="true"><ShoppingBag size={22} strokeWidth={1.8} /><span className="basket-count">{orderCount}</span></span><span className="order-bar-text" aria-hidden="true"><strong>{orderCount ? money(orderSubtotal) : 'No dishes yet'}</strong><span>{orderCount ? `View ${orderCount} ${orderCount === 1 ? 'item' : 'items'}` : 'Add dishes or continue'}</span></span></button><button type="button" className="primary-button order-bar-continue" onClick={continueToReview}><span><span className="wide-only">Continue to </span>Review</span><Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
           <fieldset className="outlet-section" aria-describedby={errors.outlet ? 'outlet-error' : undefined}>
             <legend>Where would you like to dine?<span className="req" aria-hidden="true">*</span></legend>
             <div className="outlet-options">{site.outlets.map((outlet) => <label key={outlet.id} className={`outlet-option${outlet.identity ? ' has-photo' : ''}${visit.outlet === outlet.id ? ' is-selected' : ''}`}>
@@ -193,12 +187,10 @@ export default function App({ site }: { site: BrandSite }) {
         
         </div>
       </section>
-      {pendingOutlet && <ConfirmDialog title="Change restaurant?"
-        message={`Each restaurant has its own menu, so your preorder at ${selected?.name ?? 'this restaurant'} will be cleared.`}
-        cancelLabel={`Keep ${selected?.name ?? 'current restaurant'}`} confirmLabel="Change and clear preorder"
-        onCancel={() => setPendingOutlet(null)}
+      {pendingOutlet && <ConfirmDialog icon={<Store size={22} strokeWidth={1.8} />}
+        question={`Do you want to change restaurant? Your preorder at ${selected?.name ?? 'this restaurant'} will be removed.`}
+        confirmLabel="Change restaurant" onCancel={() => setPendingOutlet(null)}
         onConfirm={() => { applyUpdate('outlet', pendingOutlet); setPendingOutlet(null); }} />}
-      {undo && <UndoToast message={undo.message} onUndo={() => setBasket(undo.basket)} onDone={clearUndo} />}
     </main>
   </div>;
 }

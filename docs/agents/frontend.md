@@ -127,6 +127,10 @@ Validation results and outstanding rendered checks are owned by [QA/review](qa-r
 
 17 Nov 2026 (Malaysia), primary agent, done. User: the · separators in the visit strip read more clearly than FE-129's spacing. FE-129's override block removed from styles.css, so the original separators return on every step; DESIGN.md updated (user decision overrides the frontend-design "dot strings" advice here). Screenshots at 1440x900 and 390x844 show the dots.
 
+## FE-140 - confirmations copied from Odaring's cart
+
+17 Nov 2026 (Malaysia), primary agent, ready for review. User rejected FE-137's dialog and Undo bar ("slop") and asked to copy Odaring's basket behaviour. Inspected Odaring store 1060 (Nifayyi Warung & Kafe) in headless Chrome at 390px: minus at 1 replaces the line's stepper with Cancel / Remove pills; the cart bin opens a bottom sheet (bin icon in a grey circle, question, full-width "Remove Merchant", outlined Cancel). Copied both in the site's monochrome: `controls()` in Preorder.tsx shows Cancel / Remove at quantity 1 (`removing` state, Cancel focused); new bin button in the basket heading with a "Do you want to remove all dishes from your preorder?" sheet ("Remove all" / Cancel), `onClear` prop from App; ConfirmDialog.tsx rewritten as the sheet (icon, question, action, Cancel; bottom sheet on phones, centred card from 640px) and reused for changing restaurant ("Do you want to change restaurant? Your preorder at <restaurant> will be removed." / "Change restaurant"). UndoToast.tsx deleted with its CSS; leave warning kept. Checked with the headless script at 390x844 and 1440x900 (inline pills, clear-all sheet, restaurant sheet). Build passes, tests 46 pass.
+
 ## FE-065 - sticky order bar on preorder step
 
 11 Nov 2026 (Malaysia), primary agent, ready for review. User found scrolling to the bottom to continue tiring. The bottom Continue button became a sticky bar (bottom of the panel, same charcoal primary button): item count and subtotal (links to the basket section) plus Continue to Review, visible while browsing the menu. Files: App.tsx, styles.css. Checks: typecheck, build, tests pass. Not checked in a browser.

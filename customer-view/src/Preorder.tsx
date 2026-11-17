@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Search, ShoppingBag, X } from 'lucide-react';
+import { ArrowLeft, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { basketLines, money, fromPriceSen, MENU_AS_OF } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
@@ -8,17 +8,21 @@ import OptionGroups from './OptionGroups';
 import { evaluateChoices, initialChoices } from './options';
 import type { Choices } from './options';
 import { getPhotoStyle } from './photo-framing';
+import ConfirmDialog from './ConfirmDialog';
 
 // FE-129: categories arrive in capitals from the POS; shown in title case (all-caps labels read as template design)
 const titleCase = (text: string) => text.toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (_, gap: string, letter: string) => gap + letter.toUpperCase());
 
-export default function Preorder({ outlet, outletName, basket, onQuantity, onReplace, basketOpen, onBasketClose, onContinue }: {
+export default function Preorder({ outlet, outletName, basket, onQuantity, onReplace, onClear, basketOpen, onBasketClose, onContinue }: {
   outlet: string; outletName: string; basket: Basket; onQuantity: (item: MenuItem, delta: number, choices?: Choices, note?: string) => void;
-  basketOpen: boolean; onBasketClose: () => void; onContinue: () => void;
+  onClear: () => void; basketOpen: boolean; onBasketClose: () => void; onContinue: () => void;
   // FE-104: Update swaps a basket line in one step, so a rejected new line never deletes the old one
   onReplace: (item: MenuItem, from: { choices: Choices; quantity: number; note: string }, to: { choices: Choices; quantity: number; note: string }) => void;
 }) {
   const [search, setSearch] = useState('');
+  // FE-140 (Odaring cart): minus at 1 turns that line's stepper into Cancel / Remove; the bin asks before clearing all
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
   // FE-106 (Odaring): search lives in the sticky menu header; the icon opens it, X clears and closes it
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -101,11 +105,15 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   const groups = [...new Set(visible.map(item => item.category))].map(name => ({ name, items: visible.filter(item => item.category === name) }));
   const lines = basketLines(menu, basket);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
-  function controls(item: MenuItem, selectedChoices: Choices = {}, quantity = basket[item.id] ?? 0, lineNote = '') {
+  function controls(item: MenuItem, selectedChoices: Choices, quantity: number, lineNote: string, key: string) {
+    if (removing === key) return <div className="line-remove" role="group" aria-label={`Remove ${item.name}?`}>
+      <button type="button" className="line-remove-cancel" onClick={() => setRemoving(null)} autoFocus>Cancel</button>
+      <button type="button" className="line-remove-go" onClick={() => { setRemoving(null); onQuantity(item, -1, selectedChoices, lineNote); }}>Remove</button>
+    </div>;
     return <div className="quantity-control" aria-label={`Quantity for ${item.name}`}>
-      <button type="button" disabled={!quantity} onClick={() => onQuantity(item, -1, selectedChoices, lineNote)} aria-label={`Remove one ${item.name}`}>−</button>
+      <button type="button" onClick={() => { if (quantity === 1) setRemoving(key); else onQuantity(item, -1, selectedChoices, lineNote); }} aria-label={quantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name}`}>−</button>
       <span aria-label={`${quantity} selected`}>{quantity}</span>
-      <button type="button" onClick={() => onQuantity(item, 1, selectedChoices, lineNote)} aria-label={`Add one ${item.name}`}>+</button>
+      <button type="button" onClick={() => { setRemoving(null); onQuantity(item, 1, selectedChoices, lineNote); }} aria-label={`Add one ${item.name}`}>+</button>
     </div>;
   }
   return <div className="preorder-step">
@@ -144,15 +152,18 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
         <button type="button" className="basket-back" onClick={closeBasket} aria-label="Back to menu"><ArrowLeft size={22} strokeWidth={1.8} aria-hidden="true" /></button>
         <h2 id="basket-heading" ref={basketHeading} tabIndex={-1}>Your preorder</h2>
         <span className="basket-head-count" role="status">{count} {count === 1 ? 'item' : 'items'}</span>
+        {lines.length > 0 && <button type="button" className="basket-clear" onClick={() => setClearing(true)} aria-label="Remove all dishes"><Trash2 size={18} strokeWidth={1.8} aria-hidden="true" /></button>}
       </div>
       <div className="basket-body">
-        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, note: lineNote, quantity, unitPriceSen, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{summary.map((text, index) => <li key={index}>{text}</li>)}</ul>}{lineNote && <p className="line-note">Note: {lineNote}</p>}<small>{money(unitPriceSen)} each</small></div>{controls(item, selectedChoices, quantity, lineNote)}<strong>{money(totalSen)}</strong></li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
+        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, note: lineNote, quantity, unitPriceSen, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{summary.map((text, index) => <li key={index}>{text}</li>)}</ul>}{lineNote && <p className="line-note">Note: {lineNote}</p>}<small>{money(unitPriceSen)} each</small></div>{controls(item, selectedChoices, quantity, lineNote, key)}<strong>{money(totalSen)}</strong></li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
       </div>
       <div className="basket-foot">
         <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div>
         <button type="button" className="primary-button basket-continue" onClick={onContinue}><span>Continue to Review</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg></button>
       </div>
     </section>
+    {clearing && <ConfirmDialog icon={<Trash2 size={22} strokeWidth={1.8} />} question="Do you want to remove all dishes from your preorder?"
+      confirmLabel="Remove all" onCancel={() => setClearing(false)} onConfirm={() => { setClearing(false); onClear(); }} />}
     <dialog ref={dialog} className="dish-dialog" aria-labelledby="dish-detail-name" onCancel={() => setDetail(null)} onClose={() => setDetail(null)} onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDetail(); } }}>
       {detail && <>
         <button type="button" className="dish-detail-close" onClick={closeDetail} aria-label="Close dish details" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
