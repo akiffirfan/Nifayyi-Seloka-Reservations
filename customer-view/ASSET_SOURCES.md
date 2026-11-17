@@ -5,6 +5,7 @@ User authorised existing official brand website/social imagery. No generated or 
 | Shipping asset | Source |
 | --- | --- |
 | `assets/nifayyi/logo.png` | Nifayyi official website https://www.nifayyi.com/ — Wix media `884c16_9f816ba11b0e43edb3c0da4502bfef9e~mv2.png` |
+| `assets/nifayyi/logo-theater.png` | Warung Theater logo ("The Warung Theater", green TWT, "Food . Drink . Gathering") from the Reservation page https://www.nifayyi.com/reservation — Wix media `884c16_172afc3efa3449a790830210c6b9890a~mv2.png` (1080x1080, transparent); cropped to the artwork and resized to 640x370 on 17 Nov 2026 (FE-146). The Warung Kafe logo on the same page (`884c16_76ff441f451a40c0873ac269e59d09cd~mv2.png`) is byte-identical to `logo.png`, so no new file. |
 | `assets/nifayyi/interior.jpg` | Same official website — Wix media `884c16_3f75706e18f84512a624bd596a23d9f5~mv2.jpg`; Fair Park dining room |
 | `assets/nifayyi/detail.jpg` | Same official website — Wix media `884c16_951960f1fc844e389ab5598a21a11116~mv2.jpg`; interior lighting, not a food photograph; retained source asset |
 | `assets/nifayyi/warung-theater.jpg` | Warung Theater venue gallery on https://www.nifayyi.com/services-4 — Wix media `884c16_3386f75617ca4ac286da13f49bbe46b7~mv2.jpg`; downloaded and visually inspected on 4 November 2026; used for the Warung Theater card and selected outlet scene |

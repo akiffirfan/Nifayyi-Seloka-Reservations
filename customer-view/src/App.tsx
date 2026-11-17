@@ -1,4 +1,4 @@
-import { CalendarDays, DoorClosed, Images, Maximize2, ShoppingBag, Store, Users } from 'lucide-react';
+import { CalendarDays, DoorClosed, Images, Maximize2, ShoppingBag, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead } from './visit';
@@ -16,16 +16,15 @@ import type { Contact } from './request';
 import { noExtras, roomTerms, roomsFor } from './rooms';
 import type { Extras, Room } from './rooms';
 import RoomGallery from './RoomGallery';
-import ConfirmDialog from './ConfirmDialog';
 import { revealField } from './reveal';
 
 /** Whole-ringgit amounts for room cards, e.g. RM1,200. */
 const ringgit = (sen: number) => `RM${(sen / 100).toLocaleString('en-MY', { maximumFractionDigits: 2 })}`;
 function Arrow() { return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg>; }
-function LocationPin() { return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>; }
 
-export default function App({ site }: { site: BrandSite }) {
-  const [visit, setVisit] = useState<Visit>({ outlet: '', room: '', date: '', time: '', guests: '' });
+// FE-146: each outlet has its own page, so the outlet is fixed by the address and there is no outlet chooser.
+export default function App({ site, outletId }: { site: BrandSite; outletId: string }) {
+  const [visit, setVisit] = useState<Visit>({ outlet: outletId, room: '', date: '', time: '', guests: '' });
   const [errors, setErrors] = useState<VisitErrors>({});
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [contact, setContact] = useState<Contact>({ name: '', phone: '', notes: '' });
@@ -45,8 +44,6 @@ export default function App({ site }: { site: BrandSite }) {
   // FE-144: the app decides where each step starts. Without this, closing the phone basket screen (which goes one
   // history entry back) let the browser restore the old menu scroll position, so Review opened at its bottom.
   useEffect(() => { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }, []);
-  // FE-137/FE-140: changing restaurant with dishes in the basket asks first (Odaring-style sheet)
-  const [pendingOutlet, setPendingOutlet] = useState<string | null>(null);
   // Leaving or reloading the page would lose an unsent preorder: let the browser ask first
   const hasDraft = Object.keys(basket).length > 0;
   useEffect(() => {
@@ -58,14 +55,8 @@ export default function App({ site }: { site: BrandSite }) {
   function changeBasket(item: MenuItem, delta: number, choices?: Choices, note?: string) {
     setBasket(current => changeQuantity(current, item, delta, choices, note));
   }
-  function update(field: keyof Visit, value: string) {
-    if (field === 'outlet' && value !== visit.outlet && Object.keys(basket).length) { setPendingOutlet(value); return; }
-    applyUpdate(field, value);
-  }
-  function applyUpdate(field: keyof Visit, value: string) {
-    if (field === 'outlet' && value !== visit.outlet) setBasket({});
-    setVisit((current) => ({ ...current, [field]: value, ...(field === 'date' && !bookingTimes(value).includes(current.time) ? { time: '' } : {}), ...(field === 'outlet' ? { room: '' } : {}) }));
-    if (field === 'outlet') setExtras(noExtras);
+  function update(field: Exclude<keyof Visit, 'outlet'>, value: string) {
+    setVisit((current) => ({ ...current, [field]: value, ...(field === 'date' && !bookingTimes(value).includes(current.time) ? { time: '' } : {}) }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
   function continueToReview() {
@@ -110,7 +101,7 @@ export default function App({ site }: { site: BrandSite }) {
   return <div className={`brand-site ${site.id}`} data-outlet-theme={identity.appearance}>
     <a className="skip-link" href="#reservation">Skip to reservation</a>
     <header className="brand-header">
-      <a className="brand-home" href="/" aria-label={`${site.name} home`}><img src="/logo.png" alt={site.name} width={128} height="72" /></a>
+      <a className={`brand-home ${visit.outlet}`} href="/" aria-label={`${selected?.name ?? site.name}. Back to all ${site.name} restaurants`}><img src={selected?.logo ?? '/logo.png'} alt="" /></a>
     </header>
     <main className={`restaurant-layout step-${step}`}>
       <section className="restaurant-scene" aria-label={identity.caption}>
@@ -133,17 +124,6 @@ export default function App({ site }: { site: BrandSite }) {
         </div>
         {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details">Edit</button></section>}
         {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} /><div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="order-bar-summary" onClick={() => setBasketOpen(true)} aria-label={orderCount ? `View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}` : 'View your preorder: no dishes yet'}><span className="order-bar-icon" aria-hidden="true"><ShoppingBag size={22} strokeWidth={1.8} /><span className="basket-count">{orderCount}</span></span><span className="order-bar-text" aria-hidden="true"><strong>{orderCount ? money(orderSubtotal) : 'No dishes yet'}</strong><span>{orderCount ? `View ${orderCount} ${orderCount === 1 ? 'item' : 'items'}` : 'Add dishes or continue'}</span></span></button><button type="button" className="primary-button order-bar-continue" onClick={continueToReview}><span><span className="wide-only">Continue to </span>Review</span><Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
-          <fieldset className="outlet-section" aria-describedby={errors.outlet ? 'outlet-error' : undefined}>
-            <legend>Where would you like to dine?<span className="req" aria-hidden="true">*</span></legend>
-            <div className="outlet-options">{site.outlets.map((outlet) => <label key={outlet.id} className={`outlet-option${outlet.identity ? ' has-photo' : ''}${visit.outlet === outlet.id ? ' is-selected' : ''}`}>
-              <input className="outlet-radio" type="radio" name="outlet" value={outlet.id} checked={visit.outlet === outlet.id} required onChange={() => update('outlet', outlet.id)} aria-invalid={Boolean(errors.outlet)} aria-describedby={errors.outlet ? 'outlet-error' : undefined} />
-              {outlet.identity && <span className="outlet-photo"><img src={outlet.identity.image} alt="" loading="lazy" /></span>}
-              <span className="outlet-card-top"><span className="location-badge"><LocationPin />{outlet.detail}</span><span className="selection-marker" aria-hidden="true">{visit.outlet === outlet.id && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}</span></span>
-              <strong className="outlet-name">{outlet.name}</strong>
-              <span className="outlet-card-bottom"><span className="selection-label">{visit.outlet === outlet.id ? 'Selected' : 'Choose this outlet'}</span>{visit.outlet !== outlet.id && <Arrow />}</span>
-            </label>)}</div>
-            {errors.outlet && <p className="field-error" id="outlet-error" role="alert">{errors.outlet}</p>}
-          </fieldset>
           {outletRooms.length > 0 && <fieldset className="room-section" aria-describedby={errors.room ? 'room-error' : 'room-help'}>
             <legend>Choose your room<span className="req" aria-hidden="true">*</span></legend>
             <p className="booking-notice" id="room-help">Each booking is for {outletRooms[0].hours} hours. {visit.date ? 'Prices shown for your chosen date.' : 'Weekend rates apply on Saturday and Sunday.'}</p>
@@ -177,7 +157,6 @@ export default function App({ site }: { site: BrandSite }) {
           </fieldset>}
           <fieldset className="visit-section">
             <legend>Make it a date.</legend>
-            {!selected && <p className="selected-context">Select a restaurant, then tell us your plans.</p>}
             <p className="booking-notice" id="time-help">Bookings open {minDaysAhead} days in advance. Choose a date to see available times.</p>
             <div className="field-grid">
               <div className="field"><label htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><div className={`date-input${visit.date ? '' : ' is-empty'}`}><input id="visit-date" name="date" type="date" required min={earliestBookingDate()} value={visit.date} onChange={(event) => update('date', event.target.value)} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? 'date-error' : undefined} /><CalendarDays className="date-icon" size={20} strokeWidth={1.8} aria-hidden="true" /><span className="date-placeholder" aria-hidden="true">{visit.date ? visit.date.split('-').reverse().join('/') : 'dd/mm/yyyy'}</span></div>{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
@@ -190,10 +169,6 @@ export default function App({ site }: { site: BrandSite }) {
         
         </div>
       </section>
-      {pendingOutlet && <ConfirmDialog icon={<Store size={22} strokeWidth={1.8} />}
-        question={`Do you want to change restaurant? Your preorder at ${selected?.name ?? 'this restaurant'} will be removed.`}
-        confirmLabel="Change restaurant" onCancel={() => setPendingOutlet(null)}
-        onConfirm={() => { applyUpdate('outlet', pendingOutlet); setPendingOutlet(null); }} />}
     </main>
   </div>;
 }

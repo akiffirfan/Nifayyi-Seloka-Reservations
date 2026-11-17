@@ -7,6 +7,7 @@ Updated: 16 November 2026 (Asia/Kuala_Lumpur). Current decisions supersede histo
 One event reservation and preorder system for four outlets on the same system, with a separate website view per brand:
 
 - Nifayyi brand: Nifayyi Warung Kafe (Fair Park) and Warung Theater @ Cathay. Same white/light-grey/charcoal palette.
+  - One page and link per outlet (user, from their supervisor, 17 Nov 2026): many customers did not know Nifayyi has two outlets, and the two outlets have different logos. The site's front page `/` shows both outlets as large cards with their own photo and logo; `/warung-kafe` and `/warung-theater` open the same three-step booking for that outlet only, with no outlet choice inside the form. Staff send the outlet's own link on WhatsApp. One website for both, not two separate sites; Seloka stays a separate site.
 - Seloka brand (restored by user decision, 10 Nov 2026): Seloka Station 18 and Seloka Meru, with Seloka's own branding. Meru menu is available from the user; Station 18 menu is pending.
 
 Keep each outlet's imagery, dishes, prices and options separate. Customers organise their own events and preorder from the chosen outlet's existing a la carte menu in one request. Buffet menus and custom food packages are excluded (customised ordering too complex). This does not replace Odaring walk-in ordering. The existing website's Reservation page only presents outlet information and WhatsApp contacts; it is not an online reservation/preorder form.

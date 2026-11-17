@@ -8,6 +8,8 @@ Only Nifayyi Warung Kafe and Warung Theater @ Cathay. Same white/light-grey/char
 
 The active .nifayyi CSS variables override generic .brand-site defaults: paper #F1F1F1, surface #FFFFFF, ink #232323, muted #555555 (darkened from #606060 for contrast, user-approved 12 Nov 2026), accent/forward action #303030. Do not mistake the generic green variables for the active outlet palette. Two typefaces only: RestaurantDisplay (Gelasio, self-hosted) for headings; Segoe UI for all other text, falling back to Roboto on Android and then Arial, so phones show Google's standard font instead of the phone maker's own (17 Nov 2026). See source and ASSET_SOURCES.md for exact assets.
 
+Front page and outlet pages (user, 17 Nov 2026, FE-146): the front page has the Nifayyi logo, the heading "Where would you like to dine?" and two large photo cards (outlet logo on a white plate at top left; area badge, name, one factual line and a white "Reserve here" button at the bottom over a dark fade); two columns on desktop, stacked on phones. Each outlet page shows that outlet's own logo in the header (Kafe: the black NIFAYYI "Kafe & Warung" mark; Theater: the green TWT mark), linking back to the front page. Same palette and type as the rest of the site.
+
 ## Flow and responsive controls
 
 - Visit details ? Preorder directly ? Review & Submit Request. Charcoal forward CTAs with white text. All steps retain expanded Your visit details at bottom, no disclosure toggle; editing preserves drafts.

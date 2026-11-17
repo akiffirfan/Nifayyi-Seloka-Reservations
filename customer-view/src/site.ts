@@ -6,7 +6,8 @@ export type OutletIdentity = {
 export type BrandSite = {
   id: 'nifayyi'; name: string; heading: string; description: string;
   image: string; imageLabel: string; imageAlt: string; caption: string; footer: string; welcome: string;
-  outlets: readonly { id: string; name: string; detail: string; identity?: OutletIdentity }[];
+  /** FE-146: each outlet has its own page (path) and logo; the front page lists them. */
+  outlets: readonly { id: string; name: string; detail: string; path: string; logo: string; summary: string; identity?: OutletIdentity }[];
 };
 
 // Look up appearance only inside this website's outlet list.
