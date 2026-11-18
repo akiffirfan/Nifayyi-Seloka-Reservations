@@ -16,11 +16,14 @@ test('Warung Theater rooms use the package weekday and weekend rates', () => {
   assert.deepEqual(roomsFor('nifayyi-warung'), []);
 });
 
-test('Warung Theater needs a room and respects its capacity', () => {
+test('Warung Theater needs a room; capacity is a soft limit (FE-163)', async () => {
+  const { overCapacity } = await import('../src/visit.ts');
   assert.deepEqual(validateVisit(base, ids, now), {});
   assert.ok(validateVisit({ ...base, room: '' }, ids, now).room);
   assert.ok(validateVisit({ ...base, room: 'unknown' }, ids, now).room);
-  assert.match(validateVisit({ ...base, guests: '26' }, ids, now).guests, /up to 25 guests/);
+  assert.deepEqual(validateVisit({ ...base, guests: '26' }, ids, now), {}); // staff can sometimes fit more
+  assert.equal(overCapacity({ ...base, guests: '26' })?.name, 'Private Room');
+  assert.equal(overCapacity({ ...base, guests: '25' }), undefined);
   assert.deepEqual(validateVisit({ ...base, room: 'theater-dining-hall', guests: '60' }, ids, now), {});
   assert.deepEqual(validateVisit({ ...base, outlet: 'nifayyi-warung', room: '' }, ids, now), {}); // no rooms confirmed yet
 });
@@ -30,4 +33,62 @@ test('extras price microphones, projector and extra hours', () => {
   assert.deepEqual(extraLines({ av: 'microphones', extraHours: 0 }).map(line => line.totalSen), [5000]);
   assert.deepEqual(extraLines({ av: 'projector', extraHours: 1 }).map(line => line.totalSen), [10000, 10000]);
   assert.equal(extraLines({ av: 'none', extraHours: 99 })[0].quantity, 6);
+});
+
+// FE-159: Warung Theater main dining area sections (user, 17 Nov 2026, PRODUCT.md)
+test('sections A, C and S: no minimum spend, RM300 deposit every day, no time limit', async () => {
+  const { allowedExtras } = await import('../src/rooms.ts');
+  const sections = roomsFor('warung-theater').filter(room => room.kind === 'section');
+  assert.deepEqual(sections.map(room => room.name), ['Section A', 'Section C', 'Section S']);
+  for (const section of sections) {
+    assert.deepEqual(roomTerms(section, '2026-11-09'), { weekend: false, minSpendSen: 0, depositSen: 30000 }); // Monday
+    assert.deepEqual(roomTerms(section, '2026-11-14'), { weekend: true, minSpendSen: 0, depositSen: 30000 }); // Saturday
+    assert.equal(section.hours, null);
+    assert.equal(section.capacity, null);
+    assert.equal(section.minGuests, 15);
+  }
+  const [a, , s] = sections;
+  const wanted = { av: 'projector', extraHours: 2 };
+  assert.deepEqual(allowedExtras(a, wanted), { av: 'none', extraHours: 0 }); // A and C: no extras
+  assert.deepEqual(allowedExtras(s, wanted), { av: 'projector', extraHours: 0 }); // S: equipment, no extra hours
+  assert.deepEqual(allowedExtras(roomsFor('warung-theater')[0], wanted), wanted); // rooms keep both
+});
+
+test('sections need at least 15 guests and have no maximum', async () => {
+  const { validateVisit } = await import('../src/visit.ts');
+  const ids = ['nifayyi-warung', 'warung-theater'];
+  const now = new Date('2026-11-01T04:00:00Z');
+  const visit = guests => ({ outlet: 'warung-theater', room: 'theater-section-s', date: '2026-11-09', time: '12:00', guests });
+  assert.equal(validateVisit(visit('14'), ids, now).guests, 'Minimum 15 guests. Smaller groups can walk in.');
+  assert.equal(validateVisit(visit('15'), ids, now).guests, undefined);
+  assert.equal(validateVisit(visit('200'), ids, now).guests, undefined);
+});
+
+test('FE-166: Dining Hall needs 40 guests; Private Room is best at 25 and up to 30 on request', async () => {
+  const { validateVisit, overCapacity, overCapacityNote } = await import('../src/visit.ts');
+  const ids = ['nifayyi-warung', 'warung-theater'];
+  const now = new Date('2026-11-01T04:00:00Z');
+  const visit = (room, guests) => ({ outlet: 'warung-theater', room, date: '2026-11-09', time: '12:00', guests });
+  assert.equal(validateVisit(visit('theater-dining-hall', '39'), ids, now).guests, 'Dining Hall bookings are for at least 40 guests.');
+  assert.equal(validateVisit(visit('theater-dining-hall', '40'), ids, now).guests, undefined);
+  assert.equal(validateVisit(visit('theater-private-room', '15'), ids, now).guests, undefined);
+  assert.equal(overCapacity(visit('theater-private-room', '25')), undefined);
+  const room = overCapacity(visit('theater-private-room', '30'));
+  assert.match(overCapacityNote(room, 30), /Up to 30 can fit but it will be crowded/);
+  assert.match(overCapacityNote(room, 31), /Usually fits 25/);
+});
+
+test('FE-169: room cards, review and staff view share one guest range wording', async () => {
+  const { guestRange } = await import('../src/visit.ts');
+  const byName = Object.fromEntries(roomsFor('warung-theater').map(room => [room.name, room]));
+  assert.equal(guestRange(byName['Private Room']), '15–25 guests');
+  assert.equal(guestRange(byName['Dining Hall']), '40–60 guests');
+  assert.equal(guestRange(byName['Section S']), 'From 15 guests');
+});
+
+test('FE-174: room amounts drop .00 when whole ringgit', async () => {
+  const { wholeMoney } = await import('../src/menu.ts');
+  assert.equal(wholeMoney(100000), 'RM 1,000');
+  assert.equal(wholeMoney(30000), 'RM 300');
+  assert.equal(wholeMoney(98010), 'RM 980.10');
 });

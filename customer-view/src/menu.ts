@@ -21,7 +21,10 @@ export function buildMenu(items: MenuRecord[], options: MenuOptions): MenuItem[]
     return { ...item, available: true, groups: config?.groups ?? [], verified: config?.verified ?? false, priceSen: config?.verified ? config.priceSen! : item.priceSen };
   });
 }
-export const money = (sen: number) => `RM ${(sen / 100).toFixed(2)}`;
+// FE-169: one price format across the site, with thousands separators (RM 1,000.00)
+export const money = (sen: number) => `RM ${(sen / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+/** FE-174: room minimum spend and deposit are whole ringgit, so they drop the ".00" (user: less crowded). */
+export const wholeMoney = (sen: number) => sen % 100 ? money(sen) : `RM ${String(sen / 100).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 // FE-100: an optional per-item note ("Note to restaurant") is part of the line key, so different notes are separate lines
 export function changeQuantity(basket: Basket, item: MenuItem, delta: number, choices: Choices = {}, note = ''): Basket {
   if (!item.available || !item.verified || item.priceSen === null || !Number.isSafeInteger(delta)) return basket;

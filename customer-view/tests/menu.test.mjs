@@ -48,6 +48,8 @@ test('basket uses integer sen, removes zero quantities and excludes other outlet
   assert.deepEqual(basket, {});
   assert.deepEqual(changeQuantity(basket, item, -1), {});
   assert.equal(money(10670), 'RM 106.70');
+  assert.equal(money(100000), 'RM 1,000.00'); // FE-169: thousands separator, same format on room cards and review
+  assert.equal(money(300000), 'RM 3,000.00');
 });
 test('unavailable or unpriced items cannot be added', () => {
   for (const item of [...getMenu('nifayyi-warung'), ...getMenu('warung-theater')].filter(item => !item.available || item.priceSen === null)) {

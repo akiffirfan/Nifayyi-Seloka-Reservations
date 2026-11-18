@@ -4,7 +4,7 @@ import { earliestBookingDate, formatVisitTime, kualaLumpurNow, validateVisit } f
 
 const ids = ['outlet'];
 const now = new Date('2026-11-04T16:30:00Z'); // 5 November, 00:30 Malaysia
-const valid = { outlet: 'outlet', date: '2026-11-08', time: '12:00', guests: '4' };
+const valid = { outlet: 'outlet', date: '2026-11-08', time: '12:00', guests: '20' };
 test('Malaysia date crosses UTC midnight independently of host timezone', () => {
   assert.deepEqual(kualaLumpurNow(now), { date: '2026-11-05', time: '00:30' });
   assert.deepEqual(validateVisit(valid, ids, now), {});
@@ -27,6 +27,9 @@ test('required valid outlet and positive safe whole guests without business maxi
   for (const guests of ['', '0', '-1', '2.5', '1e2', 'Infinity', '9007199254740992'])
     assert.ok(validateVisit({ ...valid, guests }, ids, now).guests, guests);
   assert.deepEqual(validateVisit({ ...valid, guests: '1000' }, ids, now), {});
+  // FE-163: bookings start at 15 guests; smaller groups are told to walk in
+  assert.equal(validateVisit({ ...valid, guests: '14' }, ids, now).guests, 'Minimum 15 guests. Smaller groups can walk in.');
+  assert.deepEqual(validateVisit({ ...valid, guests: '15' }, ids, now), {});
 });
 test('validation rechecks a visit when the clock crosses midnight', () => {
   const visit = { ...valid, date: '2026-11-08', time: '23:00' };
@@ -50,11 +53,11 @@ test('every minute displays with an unambiguous 12-hour period', () => {
   }
 });
 
-test('arrival validation accepts quarter-hours and rejects arbitrary minutes', () => {
+test('arrival validation accepts any minute within opening hours (FE-177)', () => {
   for (let index = 0; index < 1440; index++) {
     const time = `${String(Math.floor(index / 60)).padStart(2, '0')}:${String(index % 60).padStart(2, '0')}`;
     const errors = validateVisit({ ...valid, date: '2026-11-09', time }, ids, now);
-    assert.equal(Boolean(errors.time), index % 15 !== 0 || index < 720 || index > 1380, time);
+    assert.equal(Boolean(errors.time), index < 720 || index > 1380, time);
   }
 });
 

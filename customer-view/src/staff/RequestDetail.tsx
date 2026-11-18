@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import type { FormEvent, RefObject } from 'react';
 import { money } from '../menu.ts';
 import { findRoom } from '../rooms.ts';
-import { formatVisitTime } from '../visit.ts';
+import { formatVisitTime, guestRange } from '../visit.ts';
 import { canTransition, itemCount, maxReasonLength, minSpendStatus, visitLabel, waLink } from './staff-logic.ts';
 import type { StaffAction, StaffPreorder } from './staff-logic.ts';
 import { endTime, outletName, phoneDisplay, receivedTime, shortDate } from './format.ts';
@@ -58,7 +58,7 @@ function KitchenSheet({ preorder }: { preorder: StaffPreorder }) {
       <div><dt>Arrival</dt><dd>{formatVisitTime(preorder.arrivalTime)}</dd></div>
       <div><dt>Guests</dt><dd>{preorder.guestCount}</dd></div>
       <div><dt>Customer</dt><dd>{preorder.contactName}</dd></div>
-      {room && <div><dt>Room</dt><dd>{room.name}, until {endTime(preorder.arrivalTime, room.hours + extraHours)}</dd></div>}
+      {room && <div><dt>Room</dt><dd>{room.name}{room.hours === null ? ', no time limit' : `, until ${endTime(preorder.arrivalTime, room.hours + extraHours)}`}</dd></div>}
       {preorder.extras.length > 0 && <div><dt>Setup</dt><dd>{preorder.extras.map(extra => extra.extraId === 'extra-hour' ? `${extra.quantity} extra hour${extra.quantity === 1 ? '' : 's'}` : extra.extraName).join(', ')}</dd></div>}
     </dl>
     <table className="sheet-lines">
@@ -169,8 +169,9 @@ export default function RequestDetail({ headingRef, preorder, today, onChange }:
         {room && <section className="panel" aria-labelledby="room-title">
           <h2 id="room-title">Room: {room.name}</h2>
           <dl className="facts">
-            <div><dt>Time</dt><dd>{formatVisitTime(preorder.arrivalTime)} to {endTime(preorder.arrivalTime, room.hours + extraHours)} <span className="muted">({room.hours} h{extraHours ? ` + ${extraHours} extra` : ''})</span></dd></div>
-            <div><dt>Capacity</dt><dd>Up to {room.capacity} guests</dd></div>
+            {/* FE-159: main dining area sections have no fixed time and no maximum group */}
+            <div><dt>Time</dt><dd>{room.hours === null ? <>From {formatVisitTime(preorder.arrivalTime)} <span className="muted">(no time limit)</span></> : <>{formatVisitTime(preorder.arrivalTime)} to {endTime(preorder.arrivalTime, room.hours + extraHours)} <span className="muted">({room.hours} h{extraHours ? ` + ${extraHours} extra` : ''})</span></>}</dd></div>
+            <div><dt>Capacity</dt><dd>{guestRange(room)}</dd></div>
             <div><dt>Rate</dt><dd>{preorder.isWeekendRate ? 'Weekend' : 'Weekday'}</dd></div>
             <div><dt>Minimum spend</dt><dd>{money(preorder.minSpendSen ?? 0)}</dd></div>
             <div><dt>Deposit</dt><dd>{money(preorder.depositSen ?? 0)} <span className="muted">(paid separately, not tracked)</span></dd></div>

@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { lockPageScroll } from './scroll-lock';
 
 /**
  * FE-153: our own calendar for the visit date. iPhone Safari ignores the `min` of a native date input, so its
@@ -34,7 +35,11 @@ export default function DatePicker({ id, name, labelId, value, min, onChange, in
   const dialog = useRef<HTMLDialogElement>(null);
   const grid = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    dialog.current?.showModal();
+    return lockPageScroll(); // FE-156: the page behind does not scroll while the calendar is open
+  }, [open]);
   useEffect(() => { if (open) grid.current?.querySelector<HTMLButtonElement>(`[data-day="${focused}"]`)?.focus(); }, [open, focused]);
 
   function openPicker() { setFocused(value && value >= min ? value : min); setOpen(true); }

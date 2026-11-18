@@ -23,7 +23,7 @@ Confirmed by the user: customers arrange events through WhatsApp; staff manually
 - Charges: 6% SST + 6% service charge. Extras are charged SST and service charge the same way as the package (user, 16 Nov 2026).
 - Warung Theater packages (source: user's Desktop "Nifayyi Common Package" images): Private Room max 25 pax, Dining Hall max 60 pax, 3 hours each, PA system included, a la carte (Dining Hall buffet excluded from this project). Minimum spend weekday/weekend: Private Room RM500/RM1,000, Dining Hall RM1,200/RM3,000. Deposit weekday/weekend: Private Room RM300/RM500, Dining Hall RM600/RM1,500. Extras: extra hour RM100/hour, 2x microphone RM50, projector and white screen RM100, projector, white screen and microphone RM150.
 - Minimum spend is shown as guidance, not a hard block; staff may tolerate shortfalls (especially weekdays) and adjust minimum spend and deposit amounts in the admin view. It is checked against the amount **before** SST and service charge (user, 16 Nov 2026).
-- Availability: a booking blocks the room for the event time plus a preparation/cleanup gap (cooking, cleanup, plates); gap length unconfirmed. Dish availability is not tracked (kitchen is informed in advance).
+- Availability: a booking blocks the room for the event time plus a preparation/cleanup gap (cooking, cleanup, plates); the gap is 3 hours for both the Private Room and the Dining Hall when they are used twice on the same day (user, 17 Nov 2026). Dish availability is not tracked (kitchen is informed in advance).
 - A room booking is saved as **pending** and does not block the room until staff confirm it in the staff view; staff then confirm back to the customer on WhatsApp (user, 16 Nov 2026; supersedes "a submitted request is a confirmed booking"). Preorders without a room are confirmed on submission. The deposit is paid separately through the organisation's payment method.
 - Payment is deferred: no payment handling, deposit collection or deposit-paid tracking in the current scope.
 - Staff admin view: authorised staff view and edit requests (dishes, quantities, guests, notes) with totals recalculated.
@@ -44,9 +44,9 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Retention: no automatic deletion for now. A retention period must be agreed with the company before go-live (Malaysia's PDPA expects personal data not to be kept longer than needed). The company's personal-data contact is not yet known.
 - Extra hours: maximum 6. Rates follow the package's weekday/weekend split; the extra-hour price is RM100/hour on both weekdays and weekends, as the Warung Theater weekday and weekend package sheets show (confirmed by user, 16 Nov 2026; settles the QA-015/QA-016 qualifier). Which days count as weekend is not yet confirmed.
 - Equipment: one booking may have more than one equipment option.
-- Guests: no business limit without a room, but absurd or negative numbers are rejected; with a room, its capacity applies (Private Room 25, Dining Hall 60).
+- Guests: no business limit without a room, but absurd or negative numbers are rejected; with a room, its capacity applies (Private Room 25, Dining Hall 60). *Superseded 17 Nov 2026:* see the 17 Nov rules (minimum 15 guests at both outlets; room capacity is a soft limit).
 - One booking per room per time slot, including the Dining Hall (no shared use).
-- Gap between events: same-day reuse of a room is rare (realistic case: a noon event then a night event); the gap length is not yet confirmed and will be a setting.
+- Gap between events: same-day reuse of a room is rare (realistic case: a noon event then a night event); the gap is 3 hours for each event, for both the Private Room and the Dining Hall (user, 17 Nov 2026: "3 jam gap for each event to clean up"). Stored as a per-room setting.
 - Staff edits keep the original prices; they are not repriced from the current menu.
 - Staff outputs: the kitchen sheet must not show the customer's phone number; an Excel export is wanted, format to be provided by the user.
 - Menu imports are approved by Ms Azreen and Mr Jon (company staff).
@@ -56,9 +56,26 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Accounts: development on the user's own Supabase and Vercel accounts; production moves to company accounts later. The Free plan has no backups, so backups are a go-live item. The user's Free project quota is used up, so a staging project needs either the free local Supabase stack or freeing a Free-plan slot (user to choose).
 - Internship end date: 22 March 2027.
 
+## Decided rules (user, 17 Nov 2026)
+
+- Outlet pages: one website for both Nifayyi outlets with a front page and one page and link per outlet (`/warung-kafe`, `/warung-theater`), because customers did not know Nifayyi has two outlets (user, from their supervisor). Seloka stays a separate website.
+- Minimum group (user, 17 Nov 2026): bookings at both Nifayyi outlets (Warung Kafe and Warung Theater, rooms and sections) are for 15 or more guests; groups under 15 are told to just walk in, no booking needed.
+- Room capacity is a soft limit (user, 17 Nov 2026): staff can occasionally fit more than the Private Room's 25 or the Dining Hall's 60 upstairs (rare). The customer may still send a larger request; the page says the room usually holds 25 / 60 and staff will confirm whether the group fits. (User was fine with either a hard or soft limit; the primary agent chose soft so rare exceptions are not turned away.)
+- Room guest numbers (user, 18 Nov 2026): Dining Hall minimum 40 guests (how it is usually booked), still up to 60. Private Room minimum 15; best kept at 25; up to 30 only when the customer asks for it (crowded); minimum spend still applies. Main dining area sections unchanged: minimum 15, no minimum spend (as far as the user knows).
+- Warung Theater layout (user, 17 Nov 2026): the Private Room and Dining Hall are upstairs; the main dining area sections are downstairs.
+- Warung Theater main dining area (the normal sections A, C and S), a third choice beside the Private Room and Dining Hall:
+  - No minimum spend. Deposit RM300.
+  - Minimum group: 15 guests.
+  - Customers pick a section: Section A, Section C or Section S (user, 17 Nov 2026).
+  - Only section S may add equipment: 2x microphone RM50, projector and white screen RM100, projector, white screen and microphone RM150 (same prices as the rooms, with SST and service charge). Sections A and C have no extras (customers there normally do not use them).
+  - No fixed time for any section, including S, so sections have no extra hours (user chose this on 17 Nov 2026, replacing the earlier "section S can use extra hour"). Guests leave when they like.
+  - No maximum group: staff choose the tables when they check the booking; section S can hold large groups (size not known). The 15-guest minimum applies.
+  - Deposit RM300 for every section, weekdays and weekends alike.
+  - Not yet decided: whether a section booking blocks that section for other bookings on the same day, and whether sections need the 3-hour gap (backend availability, later step).
+
 ## Implemented frontend (unchanged)
 
-1. Visit details: Nifayyi outlets only; outlet/date/arrival/guests. Malaysia timezone, noon–11 PM inclusive, 15-minute choices, AM/PM, positive whole guests. Dine-in or takeaway choice added (FE-061), takeaway since removed (FE-116, 16 Nov 2026); Theater room choice with capacity limit (FE-063); no availability yet.
+1. Visit details: Nifayyi outlets only; outlet/date/arrival/guests. Malaysia timezone, noon–11 PM inclusive, any minute (user, 18 Nov 2026, FE-177; was 15-minute choices), AM/PM, positive whole guests. Dine-in or takeaway choice added (FE-061), takeaway since removed (FE-116, 16 Nov 2026); Theater room choice with capacity limit (FE-063); no availability yet.
 2. Preorder: outlet-specific snapshot menus, search/category groups, image detail popups, required and nested customisations, quantities and calculated basket. No card add controls. Chef Recommendation browse section removed. Warn before outlet change clears basket.
 3. Review: name, validated phone, optional auto-growing special requests; no email. Configured dishes and subtotal; optional RM150 equipment bundle only; SST and dine-in service charge shown on the menu subtotal (FE-061); Theater minimum spend (guidance) and deposit shown, extras selectable (FE-063). Copy currently says submission is a request, not a confirmation — must change once the backend enforces availability.
 

@@ -1,13 +1,14 @@
+import { Pencil } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { basketLines, money } from './menu';
+import { basketLines, money, wholeMoney } from './menu';
 import type { Basket, MenuItem } from './menu';
 import { prepareRequest, sendRequest, validateContact } from './request';
 import { revealField } from './reveal';
-import { avOptions, extraHourSen, extraLines, findRoom, maxExtraHours, roomTerms } from './rooms';
+import { allowedExtras, avOptions, extraHourSen, extraLines, findRoom, maxExtraHours, roomTerms } from './rooms';
 import type { AvOption, Extras } from './rooms';
 import type { Contact, ContactErrors } from './request';
-import { chargesOn } from './visit';
+import { chargesOn, guestRange, overCapacityNote } from './visit';
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
 
@@ -66,25 +67,28 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
   const subtotalSen = lines.reduce((sum, line) => sum + line.totalSen, 0);
   const room = findRoom(visit.outlet, visit.room);
   const terms = room ? roomTerms(room, visit.date) : undefined;
-  const extrasPriced = room ? extraLines(extras) : [];
+  const extrasPriced = room ? extraLines(allowedExtras(room, extras)) : []; // FE-159: only extras this room/section allows
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
   const charges = chargesOn(subtotalSen + extrasSen);
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
-    <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder">Edit</button></div>
+    <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></div>
       {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong>{line.summary.length > 0 && <ul className="review-selections">{line.summary.map((selection, index) => <li key={index}>{selection}</li>)}</ul>}{line.note && <p className="line-note">Note: {line.note}</p>}<small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div><p className="review-help">Menu items only, before charges.</p>
     </section>
     {room && terms && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
-      <p className="review-help">Up to {room.capacity} guests · {room.hours + extras.extraHours} hours · {terms.weekend ? 'Weekend' : 'Weekday'} rate</p>
-      <dl className="request-totals"><div><dt>Minimum spend</dt><dd>{money(terms.minSpendSen)}</dd></div><div><dt>Deposit</dt><dd>{money(terms.depositSen)}</dd></div></dl>
-      {subtotalSen >= terms.minSpendSen
+      {room.hours === null
+        ? <p className="review-help">Main dining area downstairs. {guestRange(room)}, no time limit.</p>
+        : <p className="review-help">{guestRange(room)} for {room.hours + extras.extraHours} hours, {terms.weekend ? 'weekend' : 'weekday'} rate.</p>}
+      {room.capacity !== null && Number(visit.guests) > room.capacity && <p className="review-help">{overCapacityNote(room, Number(visit.guests))}</p>}
+      <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}<div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div></dl>
+      {terms.minSpendSen === 0 ? null : subtotalSen >= terms.minSpendSen
         ? <p className="min-spend-status met">Minimum spend reached.</p>
         : <div className="min-spend-status"><p>Add <strong>{money(terms.minSpendSen - subtotalSen)}</strong> more to reach the minimum spend.</p><button type="button" className="strip-edit" disabled={pending} onClick={onEditPreorder}>Add dishes</button></div>}
       <p className="review-help">The deposit is paid separately through the restaurant's payment method.</p>
     </section>}
-    {room && <section className="review-equipment" aria-labelledby="equipment-heading"><h2 id="equipment-heading">Complete your gathering</h2>
-      <fieldset className="extras-options" disabled={pending}><legend className="group-label">Equipment <span className="optional">(optional)</span></legend>{avOptions.map(option => <label key={option.id} className={`equipment-option${extras.av === option.id ? ' selected' : ''}`}><input type="radio" name="av" checked={extras.av === option.id} onChange={() => onExtras({ ...extras, av: option.id as AvOption })} /><span><strong>{option.name}</strong></span><strong>{option.priceSen ? money(option.priceSen) : ''}</strong></label>)}</fieldset>
-      <p className="group-label" id="extra-hours-label">Need more time? <span className="optional">(optional)</span></p><div className="extra-hours" role="group" aria-labelledby="extra-hours-label"><span><strong>{extras.extraHours ? `${extras.extraHours} extra ${extras.extraHours === 1 ? 'hour' : 'hours'}` : `No extra hours`}</strong><small>Includes {room.hours} hours. Add more at {money(extraHourSen)} per hour.</small></span><div className="quantity-control" aria-label="Extra hours"><button type="button" disabled={pending || !extras.extraHours} onClick={() => onExtras({ ...extras, extraHours: extras.extraHours - 1 })} aria-label="Remove one extra hour">−</button><span aria-live="polite">{extras.extraHours}</span><button type="button" disabled={pending || extras.extraHours >= maxExtraHours} onClick={() => onExtras({ ...extras, extraHours: extras.extraHours + 1 })} aria-label="Add one extra hour">+</button></div></div>
+    {room && (room.equipment || room.hours !== null) && <section className="review-equipment" aria-labelledby="equipment-heading"><h2 id="equipment-heading">Extras</h2>
+      {room.equipment && <fieldset className="extras-options" disabled={pending}><legend className="group-label">Equipment <span className="optional">(optional)</span></legend>{avOptions.map(option => <label key={option.id} className={`equipment-option${extras.av === option.id ? ' selected' : ''}`}><input type="radio" name="av" checked={extras.av === option.id} onChange={() => onExtras({ ...extras, av: option.id as AvOption })} /><span><strong>{option.name}</strong></span><strong>{option.priceSen ? money(option.priceSen) : ''}</strong></label>)}</fieldset>}
+      {room.hours !== null && <><p className="group-label" id="extra-hours-label">Need more time? <span className="optional">(optional)</span></p><div className="extra-hours" role="group" aria-labelledby="extra-hours-label"><span><strong>{extras.extraHours ? `${extras.extraHours} extra ${extras.extraHours === 1 ? 'hour' : 'hours'}` : `No extra hours`}</strong><small>Includes {room.hours} hours. Add more at {money(extraHourSen)} per hour.</small></span><div className="quantity-control" aria-label="Extra hours"><button type="button" disabled={pending || !extras.extraHours} onClick={() => onExtras({ ...extras, extraHours: extras.extraHours - 1 })} aria-label="Remove one extra hour">−</button><span aria-live="polite">{extras.extraHours}</span><button type="button" disabled={pending || extras.extraHours >= maxExtraHours} onClick={() => onExtras({ ...extras, extraHours: extras.extraHours + 1 })} aria-label="Add one extra hour">+</button></div></div></>}
     </section>}
     <section className="review-totals" aria-labelledby="totals-heading"><h2 id="totals-heading" className="card-title">Estimated cost</h2>
       <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen)}</dd></div></dl><p className="review-help">{extrasPriced.length ? '6% SST and 6% service charge on menu items and extras.' : '6% SST and 6% service charge on menu items.'}</p>

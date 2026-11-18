@@ -1,18 +1,28 @@
 # Coordinator - current session handoff
 
-Updated: 17 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 18 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
 
-17 Nov 2026 (session 7) closed. All work committed on master and pushed (last commit is the session-close docs commit after 995b21e); the live site https://nifayyi-reservation-beta.vercel.app/ has FE-118 to FE-144 (FE-145 favicon deploys with the close push). Session 7 was customer-site UI only (FE-118 to FE-145, [frontend.md](frontend.md)); no backend build. One availability decision changed (FE-133: any dish can be preordered; PRODUCT.md and BACKEND.md Q15 note). A live audit found no CSP-blocked or broken assets. Docker Desktop was not running at close.
+18 Nov 2026 (session 9) closed. Live is still commit 992a906 (FE-146 to FE-154). **Uncommitted on master (user: commit only when told): FE-155 to FE-191.** Session 9 added: plain guest error, Dining Hall 40-guest minimum and Private Room 25 (30 on request), front page cards with the original wording, AI-tell clean-up of the booking pages (agent FE-169), hour/minute/AM-PM arrival picker with every minute, Grab-style review cards, white visit strip and basket, outlined Edit buttons, room radio circles, whole-ringgit room prices, guests start at 15, no menu heading or price note on step 2, Continue without a room lands on the room heading, dish options as white sections with Grab badges and tick boxes, grey Add until complete. Build, staff build and 51 tests pass; details in [frontend.md](frontend.md) FE-165 to FE-191. Not yet checked on the user's phone: FE-180, FE-182 and the new pickers. No backend built.
 
 ## Next assignment
 
-**Next session: Cathay "Main dining area" (normal sections A, C, S at Warung Theater)** as a third choice beside the two rooms. Get the user's answers first: minimum spend or deposit, maximum group size, confirmed at once or pending until staff check, extras allowed, Seloka outlets too. Record in PRODUCT.md, then build step 1 and adjust BACKEND.md (room optional at Theater). After that: BACKEND.md step 1a (start Docker Desktop and `npx supabase start` first). Use `npm run preview` (live CSP) for visual checks.
+When the user says so: commit (and push only if told) FE-155 to FE-191, then the user tests on iPhone and Android. Then BACKEND.md step 1a (Docker Desktop, `npx supabase start`), carrying the new rules into BACKEND.md: any-minute arrival times, Dining Hall 40 minimum, Private Room 25 usual / 30 on request, 15-guest minimum, sections.
+
+## Session 10 - 18 November 2026
+
+CO-059 opened, primary agent as coordinator. Started from the session 9 stop point; FE-155 to FE-191 still uncommitted on master. Task: awaiting the user's request.
+
+## Session 9 - 18 November 2026
+
+CO-058, primary agent as coordinator; delegated agents for FE-167 (front page) and FE-169 (booking-page copy), both checked by the primary agent (build, tests, screenshots), not an independent QA review. User decisions recorded in PRODUCT.md (room guest numbers; any-minute arrival) and DESIGN.md (FE-167 to FE-189 lines). Anthropic's frontend-design skill was cloned from github.com/anthropics/skills and installed project-only at .claude/skills/frontend-design (advisory, per AGENTS.md). The user reversed several suggestions (front-page wording, photo tagline, review single surface, list time picker, grey option area, ring-and-dot radios); the trackers record each final state. Videos from the user were read by pulling frames with headless Chrome (no ffmpeg installed). Twice the dev server served a stale module ("Pencil is not defined", "ringgit is not defined"); touching the file fixed it and the code was correct.
 
 ## Session 8 - 17 November 2026
 
 CO-057 done (FE-146 to FE-151). First committed without pushing (user: "never push this change, just commit"); later the user asked to commit and push so they can check it on an iPhone, so master was pushed on 17 Nov 2026. Evidence in [frontend.md](frontend.md) FE-146. Original request (user, from their supervisor): customers did not know Nifayyi has two outlets, so the step 1 outlet chooser confused them. Decision (user, 17 Nov 2026): one website, Nifayyi only (Seloka stays a separate site); a front page with two large outlet cards (photo, own logo) and a separate link and page per outlet; the booking flow is the same three steps; same white/grey/charcoal theme; deploy. Owner: primary agent (FE-146). Acceptance: `/` shows both outlets with their own logo; `/warung-kafe` and `/warung-theater` open the booking for that outlet only, with no outlet chooser; live links work after a refresh; build and tests pass. The Cathay main dining area questions are deferred until after this.
+
+Rest of session 8 (user requests, primary agent unless noted; details in [frontend.md](frontend.md)): FE-147 to FE-149 front-page look; FE-150 phone Back button, removed again by FE-155 (user: the browser's Back is enough); FE-151 one history entry per step; FE-152 logo not a link; FE-153 own calendar (iPhone ignored the earliest date); FE-154 leave sheet on phone Back with dishes; FE-156 scroll lock (diagnosed from the user's videos; a dev-server stale module was a separate cause of the "lockPageScroll is not defined" crash); FE-157/FE-158 basket photos and compact lines (FE-158 by a delegated frontend agent, checked by the primary agent); FE-159 to FE-164 main dining area and guest rules. New user decisions in PRODUCT.md ("Decided rules (user, 17 Nov 2026)"): 3-hour cleanup gap for both rooms (BACKEND.md Q1 answered), sections A/C/S (no minimum spend, RM300 deposit, no time limit, equipment only in S, staff check), rooms upstairs / sections downstairs, 15-guest minimum at both outlets (smaller groups walk in), room capacity soft. Still open: section blocking and gap, weekend days, cancellation cut-off and reasons, trailing-slash 404 on outlet links, unused outlet-chooser CSS. Standing preference saved to memory: commit only on the user's instruction, never push unless told. Checks were the primary agent's own (and the delegated agent's for FE-158), not an independent QA review.
 
 ## Session 7 - 17 November 2026
 

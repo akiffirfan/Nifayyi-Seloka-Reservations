@@ -1,14 +1,14 @@
-import { ChevronLeft, DoorClosed, Images, Maximize2, ShoppingBag, Store, Users } from 'lucide-react';
+import { DoorClosed, Images, Maximize2, Pencil, ShoppingBag, Store, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead } from './visit';
+import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead, minGroupSize, overCapacity, overCapacityNote, guestRange } from './visit';
 import type { Visit, VisitErrors } from './visit';
 import type { BrandSite } from './site';
 import { getOutletIdentity } from './site';
 import Preorder from './Preorder';
 import ArrivalTime from './ArrivalTime';
 import Review from './Review';
-import { basketLines, changeQuantity, money } from './menu';
+import { basketLines, changeQuantity, money, wholeMoney } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
 import type { Choices } from './options';
@@ -20,13 +20,11 @@ import { revealField } from './reveal';
 import ConfirmDialog from './ConfirmDialog';
 import DatePicker from './DatePicker';
 
-/** Whole-ringgit amounts for room cards, e.g. RM1,200. */
-const ringgit = (sen: number) => `RM${(sen / 100).toLocaleString('en-MY', { maximumFractionDigits: 2 })}`;
-function Arrow() { return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg>; }
+// FE-169: room prices use money() like the rest of the site (RM 1,000.00); forward buttons have no arrow.
 
 // FE-146: each outlet has its own page, so the outlet is fixed by the address and there is no outlet chooser.
 export default function App({ site, outletId }: { site: BrandSite; outletId: string }) {
-  const [visit, setVisit] = useState<Visit>({ outlet: outletId, room: '', date: '', time: '', guests: '' });
+  const [visit, setVisit] = useState<Visit>({ outlet: outletId, room: '', date: '', time: '', guests: String(minGroupSize) }); // FE-174: starts at the 15-guest minimum (user)
   const [errors, setErrors] = useState<VisitErrors>({});
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [contact, setContact] = useState<Contact>({ name: '', phone: '', notes: '' });
@@ -100,15 +98,10 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   }, []);
   // Leaving or reloading the page would lose an unsent preorder: let the browser ask first
   const hasDraft = Object.keys(basket).length > 0;
-  // FE-150: phone Back button on step 1 returns to the front page. It always goes to "/" rather than
-  // history.back(), because customers often open the outlet link straight from WhatsApp, with no previous page.
-  // iPhone Safari does not reliably show the browser's leave warning, so with dishes in the basket we ask first.
+  // FE-154: the leave sheet opened by the phone's own Back (see the guard entry above). FE-155 removed the separate
+  // on-page Back button (FE-150): the browser's Back already does this, and two back controls were repetitive.
   const [confirmLeave, setConfirmLeave] = useState(false);
   const leaving = useRef(false); // set once the customer confirmed, so the browser does not ask a second time
-  function backToFrontPage() {
-    if (hasDraft) { setConfirmLeave(true); return; }
-    window.location.assign('/');
-  }
   useEffect(() => {
     if (!hasDraft) return;
     const warn = (event: BeforeUnloadEvent) => { if (leaving.current) return; event.preventDefault(); event.returnValue = ''; };
@@ -171,14 +164,14 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   </div>;
   return <div className={`brand-site ${site.id}`} data-outlet-theme={identity.appearance}>
     <a className="skip-link" href="#reservation">Skip to reservation</a>
-    <header className="brand-header outlet-header">
-      {step === 1 && <button type="button" className="back-button" onClick={backToFrontPage} aria-label={`Back to all ${site.name} restaurants`}><ChevronLeft size={24} strokeWidth={2} aria-hidden="true" /></button>}
+    <header className="brand-header">
       <span className="brand-home"><img className={`outlet-logo ${visit.outlet}`} src={selected?.logo ?? '/logo.png'} alt={selected?.name ?? site.name} /></span>
     </header>
     <main className={`restaurant-layout step-${step}`}>
       <section className="restaurant-scene" aria-label={identity.caption}>
         <img key={identity.image} className="scene-photo" src={identity.image} srcSet={identity.image.endsWith('-1600.jpg') ? `${identity.image.replace('-1600.jpg', '-800.jpg')} 800w, ${identity.image} 1600w` : undefined} sizes="(max-width: 760px) 100vw, 1300px" alt={identity.imageAlt} fetchPriority="high" />
-        <div className="scene-caption"><span>{identity.caption}</span><span>Ipoh, Perak</span></div>
+        {/* FE-169: the photo caption shows only where the outlet is. FE-172: the tagline on the photo is back (user: plain without it). */}
+        <div className="scene-caption"><span>{selected?.detail ? `${selected.detail}, Ipoh, Perak` : 'Ipoh, Perak'}</span></div>
         <div className="scene-title"><p>{identity.welcome}</p></div>
         <button type="button" className="scene-open" onClick={() => setSceneOpen(true)} aria-label={`View photo of ${identity.caption} full size`}><span className="scene-open-icon" aria-hidden="true"><Maximize2 size={18} strokeWidth={1.8} /></span></button>
       </section>
@@ -187,56 +180,80 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
         <ol className="booking-progress" aria-label="Reservation progress">
           <li className={step === 1 ? 'current' : 'complete'} aria-current={step === 1 ? 'step' : undefined}><span aria-hidden="true">1</span>Visit details</li>
           <li className={step === 2 ? 'current' : step === 3 ? 'complete' : ''} aria-current={step === 2 ? 'step' : undefined}><span aria-hidden="true">2</span>Preorder</li>
-          <li className={step === 3 ? 'current' : ''} aria-current={step === 3 ? 'step' : undefined}><span aria-hidden="true">3</span>Review &amp; Submit Request</li>
+          <li className={step === 3 ? 'current' : ''} aria-current={step === 3 ? 'step' : undefined}><span aria-hidden="true">3</span>Review and submit</li>
         </ol>
         <div className="step-content" key={step}>
         <div className="reservation-intro">
           <h1 id="reservation-heading" ref={headingRef} tabIndex={-1}>{step === 3 ? 'Review your request' : step === 2 ? 'Preorder' : identity.heading}</h1>
-          <p>{step === 3 ? 'Bring it all together. Check your dishes and tell us how to reach you.' : step === 2 ? 'Your visit details stay with your preorder. You can edit them before submitting your request.' : identity.description}</p>
+          {step !== 2 && <p>{step === 3 ? 'Check your dishes and add your contact details.' : identity.description}</p>}
         </div>
-        {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details">Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} /><div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="order-bar-summary" onClick={() => setBasketOpen(true)} aria-label={orderCount ? `View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}` : 'View your preorder: no dishes yet'}><span className="order-bar-icon" aria-hidden="true"><ShoppingBag size={22} strokeWidth={1.8} /><span className="basket-count">{orderCount}</span></span><span className="order-bar-text" aria-hidden="true"><strong>{orderCount ? money(orderSubtotal) : 'No dishes yet'}</strong><span>{orderCount ? `View ${orderCount} ${orderCount === 1 ? 'item' : 'items'}` : 'Add dishes or continue'}</span></span></button><button type="button" className="primary-button order-bar-continue" onClick={continueToReview}><span><span className="wide-only">Continue to </span>Review</span><Arrow /></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
+        {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></section>}
+        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} /><div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="order-bar-summary" onClick={() => setBasketOpen(true)} aria-label={orderCount ? `View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}` : 'View your preorder: no dishes yet'}><span className="order-bar-icon" aria-hidden="true"><ShoppingBag size={22} strokeWidth={1.8} /><span className="basket-count">{orderCount}</span></span><span className="order-bar-text" aria-hidden="true"><strong>{orderCount ? money(orderSubtotal) : 'No dishes yet'}</strong><span>{orderCount ? `View ${orderCount} ${orderCount === 1 ? 'item' : 'items'}` : 'Add dishes or continue'}</span></span></button><button type="button" className="primary-button order-bar-continue" onClick={continueToReview}><span><span className="wide-only">Continue to </span>Review</span></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
           {outletRooms.length > 0 && <fieldset className="room-section" aria-describedby={errors.room ? 'room-error' : 'room-help'}>
-            <legend>Choose your room<span className="req" aria-hidden="true">*</span></legend>
-            <p className="booking-notice" id="room-help">Each booking is for {outletRooms[0].hours} hours. {visit.date ? 'Prices shown for your chosen date.' : 'Weekend rates apply on Saturday and Sunday.'}</p>
-            <div className="room-options">{outletRooms.map(room => { const terms = roomTerms(room, visit.date); return <div key={room.id} className={`room-option${visit.room === room.id ? ' is-selected' : ''}`}>
+            <legend>Choose your room or section<span className="req" aria-hidden="true">*</span></legend>
+            {/* FE-182: the error sits under the heading (not below the last card) so it shows when the page scrolls here */}
+            {errors.room && <p className="field-error" id="room-error" role="alert">{errors.room}</p>}
+            {/* FE-159: two groups. Event rooms have a 3-hour slot, minimum spend and weekday/weekend rates; the main
+                dining area sections (A, C, S) have no time limit, no minimum spend and one RM300 deposit. */}
+            {([
+              // FE-162: the floor is part of the heading (user, 17 Nov 2026: rooms are upstairs, sections downstairs)
+              ['rooms', 'Event rooms upstairs', outletRooms.filter(room => room.kind !== 'section'),
+                `Each booking is for ${outletRooms.find(room => room.hours !== null)?.hours ?? 3} hours. ${visit.date ? 'Prices shown for your chosen date.' : 'Weekend rates apply on Saturday and Sunday.'}`],
+              // FE-161: no note under "Main dining area" (user: the "staff choose your tables" wording no longer fits now that
+              // customers pick the section); the cards already say "From 15 guests".
+              ['sections', 'Main dining area downstairs', outletRooms.filter(room => room.kind === 'section'), ''],
+            ] as const).filter(([, , group]) => group.length > 0).map(([key, title, group, notice]) => <div key={key} className="room-group">
+              <p className="room-group-title" id={`room-group-${key}`}>{title}</p>
+              {notice && <p className="booking-notice" id={key === 'rooms' ? 'room-help' : 'section-help'}>{notice}</p>}
+              <div className="room-options" role="group" aria-labelledby={`room-group-${key}`}>{group.map(room => { const terms = roomTerms(room, visit.date);
+                // One price for every day (sections): no weekday/weekend columns.
+                const sameEveryDay = room.minSpendSen.weekday === room.minSpendSen.weekend && room.depositSen.weekday === room.depositSen.weekend;
+                return <div key={room.id} className={`room-option${visit.room === room.id ? ' is-selected' : ''}`}>
               {room.gallery.length
                 ? <button type="button" className="room-photo" onClick={() => setGalleryRoom(room)} aria-label={`View ${room.gallery.length} photos of the ${room.name}`}>
                     <img src={room.image ?? room.gallery[0].src} alt="" width="960" height="540" loading="lazy" decoding="async" />
                     <span className="room-photo-count"><Images size={15} aria-hidden="true" />{room.gallery.length} photos</span>
                   </button>
+                : room.kind === 'section' ? null // FE-159: no section photos yet, so section cards are text only (no empty grey block)
                 : <span className="room-photo" aria-hidden="true">{room.kind === 'private' ? <DoorClosed size={30} strokeWidth={1.5} /> : <Users size={30} strokeWidth={1.5} />}</span>}
               <label className="room-body">
               <input className="outlet-radio" type="radio" name="room" value={room.id} checked={visit.room === room.id} onChange={() => update('room', room.id)} aria-invalid={Boolean(errors.room)} />
-                <span className="room-title"><strong>{room.name}</strong><span className="room-capacity">Up to {room.capacity} guests</span></span>
-                <span className="room-features">{room.features.join(' · ')}</span>
-                {visit.date
+                <span className="room-title"><span className="room-radio" aria-hidden="true" /><strong>{room.name}</strong><span className="room-capacity">{guestRange(room)}</span></span>
+                <span className="room-features">{(text => text.charAt(0).toUpperCase() + text.slice(1))(room.features.join(', '))}</span>
+                {/* FE-161: section cards show no price box (user, 17 Nov 2026); their RM300 deposit shows on the review step */}
+                {room.kind === 'section' ? null
+                  : sameEveryDay
+                  ? <span className="room-prices">
+                      <span>Min. spend</span><strong>{room.minSpendSen.weekday ? wholeMoney(room.minSpendSen.weekday) : 'None'}</strong>
+                      <span>Deposit</span><strong>{wholeMoney(room.depositSen.weekday)}</strong>
+                    </span>
+                  : visit.date
                   ? <span className="room-prices">
                       <span className="room-price-head">{terms.weekend ? 'Weekend rate' : 'Weekday rate'}</span><span />
-                      <span>Min. spend</span><strong>{ringgit(terms.minSpendSen)}</strong>
-                      <span>Deposit</span><strong>{ringgit(terms.depositSen)}</strong>
+                      <span>Min. spend</span><strong>{wholeMoney(terms.minSpendSen)}</strong>
+                      <span>Deposit</span><strong>{wholeMoney(terms.depositSen)}</strong>
                     </span>
                   : <span className="room-prices three">
                       <span /><span className="room-price-head">Weekday</span><span className="room-price-head">Weekend</span>
-                      <span>Min. spend</span><strong>{ringgit(room.minSpendSen.weekday)}</strong><strong>{ringgit(room.minSpendSen.weekend)}</strong>
-                      <span>Deposit</span><strong>{ringgit(room.depositSen.weekday)}</strong><strong>{ringgit(room.depositSen.weekend)}</strong>
+                      <span>Min. spend</span><strong>{wholeMoney(room.minSpendSen.weekday)}</strong><strong>{wholeMoney(room.minSpendSen.weekend)}</strong>
+                      <span>Deposit</span><strong>{wholeMoney(room.depositSen.weekday)}</strong><strong>{wholeMoney(room.depositSen.weekend)}</strong>
                     </span>}
-                <span className="room-select-hint">{visit.room === room.id ? 'Selected' : 'Select this room'}</span>
+                {/* FE-176: a radio circle by the name shows the choice (like the equipment options); the Select/Selected pill is gone */}
               </label>
             </div>; })}</div>
+            </div>)}
             {galleryRoom && <RoomGallery title={galleryRoom.name} photos={galleryRoom.gallery} onClose={() => setGalleryRoom(null)} />}
-            {errors.room && <p className="field-error" id="room-error" role="alert">{errors.room}</p>}
           </fieldset>}
           <fieldset className="visit-section">
-            <legend>Make it a date.</legend>
-            <p className="booking-notice" id="time-help">Bookings open {minDaysAhead} days in advance. Choose a date to see available times.</p>
+            <legend>Date and guests</legend>
+            <p className="booking-notice" id="time-help">For {minGroupSize} or more guests. Book at least {minDaysAhead} days ahead.</p>
             <div className="field-grid">
-              <div className="field"><label id="visit-date-label" htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><DatePicker id="visit-date" name="date" labelId="visit-date-label" value={visit.date} min={earliestBookingDate()} onChange={value => update('date', value)} invalid={Boolean(errors.date)} describedBy={errors.date ? 'date-error' : undefined} note={`Bookings open ${minDaysAhead} days in advance, so earlier days are greyed out.`} />{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
-              <div className="field guest-field"><label htmlFor="visit-guests">Guests<span className="req" aria-hidden="true">*</span></label><div className="guest-stepper"><button type="button" aria-label="Fewer guests" disabled={Number(visit.guests) <= 1} onClick={() => update('guests', String(Math.max(1, (Number(visit.guests) || 1) - 1)))}>−</button><input id="visit-guests" name="guests" type="number" min="1" step="1" inputMode="numeric" required value={visit.guests} placeholder="0" onChange={(event) => update('guests', event.target.value)} aria-invalid={Boolean(errors.guests)} aria-describedby={errors.guests ? 'guests-error' : undefined} /><button type="button" aria-label="More guests" disabled={Boolean(chosenRoom) && Number(visit.guests) >= (chosenRoom?.capacity ?? 0)} onClick={() => update('guests', String((Number(visit.guests) || 0) + 1))}>+</button></div>{errors.guests && <p className="field-error" id="guests-error" role="alert">{errors.guests}</p>}</div>
+              <div className="field"><label id="visit-date-label" htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><DatePicker id="visit-date" name="date" labelId="visit-date-label" value={visit.date} min={earliestBookingDate()} onChange={value => update('date', value)} invalid={Boolean(errors.date)} describedBy={errors.date ? 'date-error' : undefined} note={`Book at least ${minDaysAhead} days ahead.`} />{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
+              <div className="field guest-field"><label htmlFor="visit-guests">Guests<span className="req" aria-hidden="true">*</span></label><div className="guest-stepper"><button type="button" aria-label="Fewer guests" disabled={Number(visit.guests) <= minGroupSize} onClick={() => update('guests', String(Math.max(minGroupSize, (Number(visit.guests) || minGroupSize) - 1)))}>−</button><input id="visit-guests" name="guests" type="number" min={minGroupSize} step="1" inputMode="numeric" required value={visit.guests} placeholder="0" onChange={(event) => update('guests', event.target.value)} aria-invalid={Boolean(errors.guests)} aria-describedby={errors.guests ? 'guests-error' : undefined} /><button type="button" aria-label="More guests" onClick={() => update('guests', String(Number(visit.guests) >= minGroupSize ? Number(visit.guests) + 1 : minGroupSize))}>+</button></div>{errors.guests && <p className="field-error" id="guests-error" role="alert">{errors.guests}</p>}{!errors.guests && overCapacity(visit) && <p className="field-note">{overCapacityNote(overCapacity(visit)!, Number(visit.guests))}</p>}</div>
               <div className="field time-field"><span className="field-label" id="visit-time-label">Arrival time<span className="req" aria-hidden="true">*</span></span><ArrivalTime labelId="visit-time-label" value={times.includes(visit.time) ? visit.time : ''} times={times} onChange={value => update('time', value)} invalid={Boolean(errors.time)} describedBy={errors.time ? 'time-error' : 'time-help'} />{errors.time && <p className="field-error" id="time-error" role="alert">{errors.time}</p>}</div>
             </div>
           </fieldset>
-          <button type="submit" className="primary-button">Continue to Preorder <Arrow /></button>
+          <button type="submit" className="primary-button">Continue to Preorder</button>
         </form>}
         
         </div>

@@ -1,3 +1,4 @@
+import { CircleAlert } from 'lucide-react';
 import { groupPath, optionPath, setOption } from './options';
 import type { Choices, OptionGroup } from './options';
 import { money } from './menu';
@@ -20,13 +21,24 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
     const missing = showErrors && count < group.minimum;
     const need = group.minimum - count;
     return <fieldset className={`dish-option-group${missing ? ' is-missing' : ''}`} key={gp} aria-invalid={missing || undefined} aria-describedby={missing ? `${gp}-missing` : undefined}>
-      <legend><span>{group.title}</span>{(() => { const done = count >= group.minimum && count > 0; return <span className={`option-requirement${done ? ' is-done' : ''}`}>{done && <Tick size={10} />}{group.minimum ? 'Required' : 'Optional'}{done && <span className="visually-hidden"> (done)</span>}</span>; })()}</legend>
-      {missing && <p className="option-missing" id={`${gp}-missing`}>{group.minimum === 1 && group.maximum === 1 ? 'Choose one to continue.' : `Choose ${need} more to continue.`}</p>}
+      {/* FE-184 (user, 18 Nov 2026; Grab / foodpanda pattern): the badge says what to do ("Pick 1", "Optional, max 4")
+          and turns into "Completed" once a required group has enough choices */}
+      {/* FE-184 badge kept (user, 18 Nov 2026: like Grab): "Pick 1" / "Optional, max 4" on the right, "Completed" once done */}
+      <legend>{(() => {
+        const done = group.minimum > 0 && count >= group.minimum;
+        const rule = group.minimum > 0
+          ? (group.maximum > group.minimum ? `Pick ${group.minimum}–${group.maximum}` : `Pick ${group.minimum}`)
+          : group.maximum > 0 ? `Optional, max ${group.maximum}` : 'Optional';
+        return <><span className="option-title">{group.title}</span>
+          <span className={`option-requirement${done ? ' is-done' : group.minimum > 0 ? ' is-required' : ''}`}>{done ? 'Completed' : rule}</span></>;
+      })()}</legend>
+      {missing && <p className="option-missing" id={`${gp}-missing`}><CircleAlert size={15} strokeWidth={2.2} aria-hidden="true" />{group.minimum === 1 && group.maximum === 1 ? 'Choose 1 to continue.' : `Choose ${need} more to continue.`}</p>}
       {group.options.map((option, oi) => {
         const path = optionPath(gp, oi), quantity = choices[path] || 0;
         const single = group.maximum === 1;
         // FE-084: an option that can only be picked once (e.g. REMOVE BENDI) is a tick box, not a 0/1 counter
-        const tick = !single && option.maximum === 1;
+        // FE-191 (user, 18 Nov 2026): every add-on is a tick box (one each); no − 1 + counter in the pop-up
+        const tick = !single;
         const price = option.priceSen !== 0 ? `${option.priceSen > 0 ? '+' : '−'}${money(Math.abs(option.priceSen) * (option.units ?? 1))}` : '';
         // Add-ons that can be picked more than once are counted: tapping the row adds one, only − removes.
         const counted = !single && !tick;
@@ -37,9 +49,11 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
           ? <div className="round-stepper"><button type="button" aria-label={`One fewer ${option.name}`} onClick={event => { event.stopPropagation(); set(value - 1); }}>−</button><span aria-live="polite">{value}</span><button type="button" aria-label={`One more ${option.name}`} disabled={!canAdd}>+</button></div>
           : null;
         const rowContent = <>
+          {/* FE-184: a visible round (pick one) or square (tick) box on the left, filled when chosen */}
+          {!counted && <span className={`opt-control ${single ? 'is-radio' : 'is-box'}${quantity > 0 ? ' is-on' : ''}`} aria-hidden="true">{!single && quantity > 0 && <Tick size={13} />}</span>}
           {option.image && <img src={option.image} alt="" width="56" height="56" loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; }} />}
           <div className="dish-option-copy"><strong>{option.name}</strong>{(option.units ?? 1) > 1 && <small>× {option.units} included</small>}{!option.available && <small>Unavailable</small>}</div>
-          {(price || stepper || (!counted && quantity > 0)) && <div className="opt-side">{price && <span className="opt-price">{price}</span>}{stepper}{!counted && quantity > 0 && <span className="opt-check" aria-hidden="true"><Tick /></span>}</div>}
+          {(price || stepper) && <div className="opt-side">{price && <span className="opt-price">{price}</span>}{stepper}</div>}
         </>;
         return <div className={`dish-option${quantity ? ' selected' : ''}${option.available ? '' : ' unavailable'}`} key={path}>
           {counted

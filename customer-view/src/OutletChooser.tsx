@@ -1,14 +1,13 @@
 import type { BrandSite } from './site';
 
-function Arrow() { return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg>; }
-function LocationPin() { return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>; }
-
 /**
  * FE-146: the front page. Customers did not know Nifayyi has two restaurants, so each one gets
- * a large card with its own photo and logo. Each card is a normal link to that outlet's own page,
+ * its own photo and logo. Each block is a normal link to that outlet's own page,
  * which is also the link staff send on WhatsApp.
  * FE-147: the header shows the plain NIFAYYI wordmark (the full logo belongs to Warung Kafe), and each
- * outlet logo sits on the white panel under the photo, sized so both logos look equally large.
+ * outlet logo sits under the photo, sized so both logos look equally large.
+ * FE-167: no card frame. A large photo is the one strong element; the logo, name, area, one factual
+ * line and the "Book ..." button sit under it as plain type on the page background.
  */
 export default function OutletChooser({ site }: { site: BrandSite }) {
   return <div className={`brand-site ${site.id} front-page`}>
@@ -27,13 +26,11 @@ export default function OutletChooser({ site }: { site: BrandSite }) {
           <a className="outlet-home-card" href={outlet.path}>
             <span className="outlet-home-media"><img src={image} srcSet={image.endsWith('-1600.jpg') ? `${image.replace('-1600.jpg', '-800.jpg')} 800w, ${image} 1600w` : undefined} sizes="(max-width: 760px) 100vw, 50vw" alt="" fetchPriority="high" /></span>
             <span className="outlet-home-body">
-              <span className="outlet-home-top">
-                <img className={`outlet-logo ${outlet.id}`} src={outlet.logo} alt="" />
-                <span className="location-badge"><LocationPin />{outlet.detail}, Ipoh</span>
-              </span>
+              <span className="outlet-home-logo"><img className={`outlet-logo ${outlet.id}`} src={outlet.logo} alt="" /></span>
               <strong className="outlet-home-name">{outlet.name}</strong>
+              <span className="outlet-home-area">{outlet.detail}, Ipoh</span>
               <span className="outlet-home-summary">{outlet.summary}</span>
-              <span className="outlet-home-cta">Reserve here <Arrow /></span>
+              <span className="outlet-home-cta">Reserve here</span>
             </span>
           </a>
         </li>;

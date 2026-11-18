@@ -10,8 +10,8 @@ test('Nifayyi accepts both supported outlets and rejects unknown submissions', (
   for (const site of [nifayyiSite]) {
     const ids = site.outlets.map((outlet) => outlet.id);
     assert.equal(ids.length, 2);
-    for (const outlet of site.outlets) assert.deepEqual(validateVisit({ outlet: outlet.id, room: outlet.id === 'warung-theater' ? 'theater-private-room' : '', date: '2026-11-07', time: '12:00', guests: '4' }, ids, now), {});
-    for (const outletId of ['unknown', 'unsupported-outlet']) assert.ok(validateVisit({ outlet: outletId, date: '2026-11-05', time: '12:00', guests: '4' }, ids, now).outlet);
+    for (const outlet of site.outlets) assert.deepEqual(validateVisit({ outlet: outlet.id, room: outlet.id === 'warung-theater' ? 'theater-private-room' : '', date: '2026-11-07', time: '12:00', guests: '20' }, ids, now), {});
+    for (const outletId of ['unknown', 'unsupported-outlet']) assert.ok(validateVisit({ outlet: outletId, date: '2026-11-05', time: '12:00', guests: '20' }, ids, now).outlet);
   }
 });
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { lockPageScroll } from './scroll-lock';
 
 /**
  * FE-140 (Odaring cart pattern): a sheet that slides up on phones (a centred card on desktop) with an icon in a
@@ -9,7 +10,7 @@ export default function ConfirmDialog({ icon, question, confirmLabel, onConfirm,
   icon: ReactNode; question: string; confirmLabel: string; onConfirm: () => void; onCancel: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => { dialog.current?.showModal(); }, []);
+  useEffect(() => { dialog.current?.showModal(); return lockPageScroll(); }, []); // FE-156: page behind stays still
   return <dialog ref={dialog} className="confirm-sheet" aria-labelledby="confirm-question"
     onCancel={event => { event.preventDefault(); onCancel(); }}
     onClick={event => { if (event.target === dialog.current) onCancel(); }}>

@@ -154,7 +154,7 @@ legend { font-size: 16px; font-weight: 600; padding: 0; margin-bottom: 16px; }
 .visit-summary > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; }
 dt { color: var(--muted); }
 dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric: tabular-nums; }
-.primary-button { display: flex; justify-content: space-between; align-items: center; gap: 24px; width: 100%; min-height: 58px; padding: 16px 22px; border: 0; border-radius: 12px; background: var(--forward-bg); color: #fff; font-size: 16px; font-weight: 600; box-shadow: var(--forward-shadow); transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1); }
+.primary-button { display: flex; justify-content: center; align-items: center; gap: 24px; width: 100%; min-height: 58px; padding: 16px 22px; border: 0; border-radius: 12px; background: var(--forward-bg); color: #fff; font-size: 16px; font-weight: 600; box-shadow: var(--forward-shadow); transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1); }
 .primary-button:hover { background: var(--forward-hover); box-shadow: 0 10px 24px rgb(0 0 0 / 18%); transform: translateY(-2px); }
 .primary-button:hover svg { transform: translateX(3px); }
 .primary-button svg { transition: transform 180ms ease; }
@@ -249,10 +249,16 @@ html { scroll-behavior: smooth; }
 .preorder-basket { margin-top: 30px; border-radius: 16px; padding: 22px; background: var(--tint); }
 .preorder-basket > p { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .basket-lines { padding: 0; margin: 16px 0; list-style: none; }
-.basket-lines li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.basket-lines > li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .basket-lines li > div:first-child { flex: 1 1 150px; overflow-wrap: anywhere; }
 .basket-lines small { display: block; color: var(--muted); margin-top: 6px; font-size: 13px; }
-.basket-lines li > div:first-child > strong { font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+.basket-lines li > div:first-child > strong, .basket-line-text > strong { font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+/* FE-157: the dish photo sits beside its name in the basket (user, 17 Nov 2026), framed like the menu cards. */
+.basket-line-edit { display: flex; align-items: flex-start; gap: 12px; }
+.basket-line-photo { position: relative; flex: none; width: 64px; height: 64px; overflow: hidden; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.basket-line-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.basket-line-text { display: block; flex: 1; min-width: 0; }
+.basket-line-text > strong { display: block; }
 .basket-subtotal { display: flex; justify-content: space-between; gap: 16px; font-size: 18px; padding-top: 16px; }
 .basket-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .basket-heading-actions > span { color: var(--muted); font-size: 13px; }
@@ -423,7 +429,10 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 .room-prices { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 16px; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--tint); font-size: 13px; }
 .room-prices.three { grid-template-columns: auto auto auto; }
 .room-prices strong { font-variant-numeric: tabular-nums; }
-.room-price-head { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.room-price-head { color: var(--muted); font-size: 13px; font-weight: 600; } /* FE-169: sentence case, no tracking */
+/* FE-169: amounts use money() (RM 1,000.00); keep each amount and label on one line */
+.room-prices > * { white-space: nowrap; }
+.room-prices.three { gap: 4px 12px; padding: 10px; font-size: 12.5px; }
 @media (max-width: 480px) { .room-options { grid-template-columns: 1fr; } }
 /* Review: room terms and extras */
 .review-room, .review-totals { margin-top: 24px; }
@@ -489,16 +498,23 @@ button.room-photo:hover img { transform: scale(1.03); }
 
 /* FE-069: tap-to-choose time, guest stepper, visit strip on step 2 */
 .field-label { font-size: 14px; font-weight: 600; }
-.time-field { grid-column: 1 / -1; }
-.time-picker { display: grid; gap: 10px; }
-.time-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.time-chips.minutes { padding-top: 10px; border-top: 1px solid var(--line); }
-.time-chip { min-width: 72px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--input-line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
-.time-chip:hover { border-color: var(--accent); }
-.time-chip:active { transform: translateY(1px); }
-.time-chip[aria-pressed='true'] { background: var(--forward-bg); border-color: var(--forward-bg); color: #fff; }
-.time-picker.is-invalid .time-chip:not([aria-pressed='true']) { border-color: var(--error); }
-.time-hint { margin: 0; color: var(--muted); font-size: 13px; }
+/* FE-171: arrival time picker like a normal time input: hour / minute / AM-PM columns. */
+.time-sheet-value { margin: 0 6px 12px; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.time-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.time-column { display: flex; flex-direction: column; gap: 4px; max-height: 236px; overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 12px; overscroll-behavior: contain; scrollbar-width: none; }
+.time-column::-webkit-scrollbar { display: none; }
+.time-cell { flex: none; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; cursor: pointer; }
+/* FE-180: hover only with a mouse, never on the chosen value (on phones a tap left the hour "hovered", grey with white text) */
+@media (hover: hover) { .time-cell:hover:not(:disabled):not([aria-pressed='true']) { background: var(--paper); } }
+.time-cell[aria-pressed='true'] { background: var(--forward-bg); color: #fff; font-weight: 600; }
+.time-cell:disabled { color: var(--input-line); cursor: not-allowed; }
+.time-cell:focus-visible, .time-sheet-done:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.time-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.time-sheet-actions .date-sheet-close { margin-top: 0; }
+.time-sheet-done { min-height: 48px; border: 0; border-radius: 999px; background: var(--forward-bg); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.time-sheet-done:disabled { background: var(--input-line); cursor: not-allowed; }
+.time-field { grid-column: 1; } /* under the date field, same width */
+.time-field:has(.time-empty) { grid-column: 1 / -1; } /* the "choose a date first" note keeps one line */
 .time-empty { margin: 0; min-height: 44px; display: flex; align-items: center; padding: 0 14px; border: 1px dashed var(--input-line); border-radius: 10px; color: var(--muted); font-size: 14px; }
 .guest-stepper { display: flex; align-items: stretch; gap: 6px; }
 .guest-stepper button { flex: 0 0 54px; min-height: 54px; border: 1px solid var(--input-line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 20px; cursor: pointer; }
@@ -521,10 +537,18 @@ button.room-photo:hover img { transform: scale(1.03); }
 .visit-strip dd { margin: 0; display: inline; }
 
 /* FE-073: one system across steps 1-3 */
-/* Cards: every grouped block on steps 2-3 uses the same tint card */
-.review-order, .review-room, .review-equipment, .review-totals, .review-form .contact-details { margin: 0 0 16px; padding: 22px; border: 0; border-radius: 16px; background: var(--tint); }
-.review-form { display: grid; }
-@media (max-width: 480px) { .review-order, .review-room, .review-equipment, .review-totals, .review-form .contact-details, .preorder-basket, .visit-strip { padding: 16px; } }
+/* FE-173 (user, 18 Nov 2026, replaces FE-169's single surface, which made the parts hard to tell apart): GrabFood-style
+   cards. Each review part is a white bordered card; its title sits in a header row with a full-width line under it. */
+.review-form { display: grid; gap: 14px; }
+.review-order, .review-room, .review-equipment, .review-totals, .review-form .contact-details { margin: 0; padding: 0 22px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 4%); }
+.review-form .review-order > .card-header, .review-form .review-room > h2, .review-form .review-equipment > h2, .review-form .review-totals > h2 { margin: 0 -22px 18px; padding: 18px 22px 16px; border-bottom: 1px solid var(--line); }
+.review-form .contact-details > legend { width: calc(100% + 44px) !important; margin: 0 -22px 18px !important; padding: 18px 22px 16px !important; border-bottom: 1px solid var(--line); }
+@media (max-width: 480px) {
+  .review-order, .review-room, .review-equipment, .review-totals, .review-form .contact-details { padding: 0 16px 18px; }
+  .review-form .review-order > .card-header, .review-form .review-room > h2, .review-form .review-equipment > h2, .review-form .review-totals > h2 { margin: 0 -16px 16px; padding: 16px 16px 14px; }
+  .review-form .contact-details > legend { width: calc(100% + 32px) !important; margin: 0 -16px 16px !important; padding: 16px 16px 14px !important; }
+  .preorder-basket, .visit-strip { padding: 16px; }
+}
 /* Titles: every card title is the serif display style */
 .review-order h2, .review-room h2, .review-equipment h2, .card-title, .preorder-basket h2 { margin: 0; font-family: var(--display); font-size: 23px; font-weight: var(--heading-weight); line-height: 1.25; }
 .review-form .contact-details legend { float: left; width: 100%; margin-bottom: 6px; padding: 0; }
@@ -546,7 +570,7 @@ button.room-photo:hover img { transform: scale(1.03); }
 h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 /* Submit area */
 .request-note { margin: 8px 0 0; }
-.submission-unavailable { margin: 12px 0 0; }
+.submission-unavailable { margin: 12px 0 0; padding: 0; background: none; } /* FE-169: plain note, not a box */
 .review-submit:disabled { cursor: not-allowed; }
 /* Phones: on steps 2-3 the hero shrinks to a slim banner */
 @media (max-width: 760px) {
@@ -582,16 +606,13 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
   .basket-lines li > div:first-child { flex: 1 1 100%; }
   .basket-lines li > strong { margin-left: auto; font-size: 14px; }
 }
-.time-group { display: grid; gap: 8px; }
-.time-group-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.time-picker > .time-group + .time-group { margin-top: 4px; }
 .min-spend-status { margin: 12px 0 0; font-size: 14px; color: var(--ink); }
-div.min-spend-status { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 12px 12px 12px 16px; border-left: 3px solid var(--ink); border-radius: 10px; background: var(--surface); }
+div.min-spend-status { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 12px 12px 12px 16px; border-radius: 10px; background: var(--tint); } /* FE-169: the one tinted box on review */
 div.min-spend-status p { margin: 0; }
 @media (max-width: 480px) { .order-bar .wide-only { display: none; } .order-bar-summary strong { font-size: 14px; } }
 .order-bar-summary { min-width: 0; }
 .order-bar-summary strong { overflow: hidden; text-overflow: ellipsis; }
-.min-spend-status .strip-edit { background: var(--tint); }
+.min-spend-status .strip-edit { background: var(--surface); }
 .min-spend-status .strip-edit:hover { background: var(--ink); color: var(--surface); }
 /* FE-079: notes start at input height (54px) and grow with the text */
 .field textarea { min-height: 54px; line-height: 1.5; overflow: hidden; }
@@ -770,6 +791,7 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .date-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: 0 0 0 5px var(--focus-glow); }
 .date-trigger[aria-invalid='true'] { border: 2px solid var(--error); }
 .date-sheet { width: 100%; max-width: 100%; margin: auto 0 0; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 22px 22px 0 0; background: var(--surface); color: var(--ink); }
+.date-sheet { overscroll-behavior: contain; }
 .date-sheet::backdrop { background: rgb(0 0 0 / 45%); }
 .date-sheet-head { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
 .date-sheet-head h2 { flex: 1; margin: 0 0 0 6px; font-family: var(--display); font-size: 21px; font-weight: var(--heading-weight); }
@@ -809,7 +831,7 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .basket-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .basket-empty { margin: 16px 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .basket-foot { display: grid; gap: 14px; }
-.basket-continue.primary-button { width: 100%; justify-content: space-between; }
+.basket-continue.primary-button { width: 100%; justify-content: center; } /* FE-169: no arrow, so the label is centred */
 /* menu cards answer the touch: the whole card opens the dish */
 .menu-card { cursor: pointer; transition: border-color .15s, background-color .15s; }
 .menu-card:active { background: var(--tint); }
@@ -824,7 +846,7 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
   .preorder-basket.is-open .basket-back { display: grid; }
   .preorder-basket.is-open .basket-body { flex: 1; overflow-y: auto; padding: 4px 20px 16px; -webkit-overflow-scrolling: touch; }
   .preorder-basket.is-open .basket-lines { margin: 0; }
-  .preorder-basket.is-open .basket-lines li { gap: 14px; padding: 18px 0; }
+  .preorder-basket.is-open .basket-lines > li { gap: 14px; padding: 18px 0; }
   .preorder-basket.is-open .basket-foot { padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgb(0 0 0 / 6%); }
   .preorder-basket.is-open .basket-subtotal { padding-top: 0; font-size: 16px; }
 }
@@ -881,6 +903,11 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 @media (min-width: 1024px) {
   .preorder-menu .menu-sticky { margin-top: 12px; padding-top: 6px; }
 }
+/* FE-181 (user, 18 Nov 2026): without the price note, the step heading, visit strip, menu heading and menu bar sit a little closer */
+.restaurant-layout.step-2 .reservation-intro { margin-bottom: 18px; }
+.restaurant-layout.step-2 .visit-strip { margin-bottom: 20px; }
+.preorder-menu .menu-sticky { margin-top: 10px; }
+@media (min-width: 1024px) { .preorder-menu .menu-sticky { margin-top: 10px; } }
 /* the item count is screen-reader only now, so its row takes no space */
 .preorder-menu .menu-results-heading { margin: 0 0 20px; height: 0; }
 /* FE-132: the outlet photo (big on step 1, banner on steps 2-3) opens full size in the photo viewer */
@@ -936,57 +963,204 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .basket-clear:hover { background: var(--surface); color: var(--ink); }
 .basket-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* FE-146: front page with one card per outlet (photo, own logo, name, area). Same white/grey/charcoal theme.
-   FE-147: logo on the white panel under the photo, not on the photo. */
+/* FE-146: front page, one block per outlet (photo, own logo, name, area). Same white/grey/charcoal theme.
+   FE-147: logo under the photo, not on the photo.
+   FE-167: no card frame (no white panel, border or shadow). The large photo is the one strong element;
+   everything under it is plain type on the page background. Radius by hierarchy: photo 14px, button 8px. */
 .outlet-home { max-width: 1536px; margin: 8px auto 48px; padding: 0 4%; }
 /* FE-148: the intro reuses the booking pages' h1 and .reservation-intro styles, so headings match across the site.
    FE-149: tighter spacing on the front page only; the small wordmark needs less header height than the outlet logos. */
 .front-page .brand-header { min-height: 76px; }
 .front-page .outlet-home { margin-top: 0; }
-.front-page .reservation-intro { margin-bottom: 28px; }
-.front-page .reservation-intro h1 { margin-bottom: 8px; }
+.front-page .reservation-intro { margin-bottom: 32px; }
+.front-page .reservation-intro h1 { margin-bottom: 10px; max-width: none; }
+.front-page .reservation-intro p { max-width: none; } /* FE-172: one line (user) */
 .outlet-home-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
-.outlet-home-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: box-shadow 180ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1); }
-.outlet-home-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
-.outlet-home-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+/* FE-168: card frame back (user, 18 Nov 2026: separate cards make the choice clearer); no hover lift or photo zoom. */
+.outlet-home-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
+.outlet-home-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
 .outlet-home-media { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--scene); }
-.outlet-home-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 400ms cubic-bezier(.16, 1, .3, 1); }
-.outlet-home-card:hover .outlet-home-media img { transform: scale(1.03); }
-.outlet-home-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px 28px 28px; }
-.outlet-home-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; margin-bottom: 6px; }
-.outlet-home-top .location-badge { align-self: center; }
-.outlet-home-name { font-family: var(--display); font-weight: var(--heading-weight); font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; overflow-wrap: anywhere; }
-.outlet-home-summary { color: var(--muted); font-size: 15px; }
-.outlet-home-cta { display: inline-flex; align-items: center; gap: 14px; min-height: 48px; margin-top: auto; padding: 12px 18px; border-radius: 12px; background: var(--forward-bg); color: #fff; font-size: 16px; font-weight: 600; box-shadow: var(--forward-shadow); }
-.outlet-home-cta svg { transition: transform 180ms ease; }
+.outlet-home-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.outlet-home-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 24px 28px 28px; }
+/* Same box for both logos so the names below line up across the two columns. */
+.outlet-home-logo { display: flex; align-items: center; min-height: 64px; margin-bottom: 16px; }
+.outlet-home-name { font-family: var(--display); font-weight: var(--heading-weight); font-size: clamp(24px, 2.2vw, 30px); line-height: 1.2; overflow-wrap: anywhere; }
+.outlet-home-area { margin-top: 4px; color: var(--muted); font-size: 14px; }
+.outlet-home-summary { max-width: none; margin: 12px 0 24px; color: var(--ink); font-size: 16px; line-height: 1.6; }
+.outlet-home-cta { display: inline-flex; align-items: center; min-height: 48px; margin-top: auto; padding: 12px 20px; border-radius: 8px; background: var(--forward-bg); color: #fff; font-size: 16px; font-weight: 600; transition: background-color 160ms ease; }
 .outlet-home-card:hover .outlet-home-cta { background: var(--forward-hover); }
-.outlet-home-card:hover .outlet-home-cta svg { transform: translateX(4px); }
 
 /* FE-147: both outlet logos look equally large. The Kafe logo is wide (2.6:1) and the Theater logo
    squarer (1.7:1), so they get the same area rather than the same height. Same rule in the header and on the cards. */
 .brand-home img.wordmark { height: 26px; width: auto; }
-.brand-home img.outlet-logo, .outlet-home-top .outlet-logo { display: block; width: auto; object-fit: contain; }
+.brand-home img.outlet-logo, .outlet-home-logo .outlet-logo { display: block; width: auto; object-fit: contain; }
 .outlet-logo.nifayyi-warung { height: 52px; }
 .outlet-logo.warung-theater { height: 64px; }
 @media (max-width: 760px) {
   .outlet-home { padding: 0 20px; margin-top: 4px; margin-bottom: 32px; }
   .outlet-home-list { grid-template-columns: 1fr; gap: 16px; }
-  .outlet-home-card { border-radius: 20px; }
+  .outlet-home-card { border-radius: 18px; }
+  .outlet-home-media { aspect-ratio: 4 / 3; }
   .outlet-home-body { padding: 18px 20px 22px; }
-  .outlet-home-top { min-height: 54px; }
+  .outlet-home-logo { min-height: 54px; margin-bottom: 12px; }
+  .outlet-home-summary { margin-bottom: 20px; }
   .brand-home img.wordmark { height: 22px; }
   .outlet-logo.nifayyi-warung { height: 44px; }
   .outlet-logo.warung-theater { height: 54px; }
 }
 @media (max-width: 380px) { .outlet-home { padding-left: 16px; padding-right: 16px; } }
-@media (prefers-reduced-motion: reduce) { .outlet-home-card:hover, .outlet-home-card:hover .outlet-home-media img, .outlet-home-card:hover .outlet-home-cta svg { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .outlet-home-cta { transition: none; } }
 
-/* FE-150: phone-only Back button on step 1 of an outlet page, back to the front page. 44px round target
-   (Apple's minimum touch size); no grey tap flash on iPhone; desktop keeps the logo link only. */
-.back-button { display: none; }
-@media (max-width: 760px) {
-  .outlet-header { justify-content: flex-start; }
-  .back-button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .back-button:active { background: var(--tint); }
-  .back-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* FE-158: compact Odaring-style basket lines (user screenshots, 17 Nov 2026). Each line is one row: the photo,
+   then a column with the name, the chosen items ("x1 ..."), an optional note and the line total; the small stepper
+   sits at the right edge, level with the bottom of the line. Same in the desktop panel and the phone basket screen.
+   Only the menu subtotal stays at the bottom (charges are shown on Review). */
+.basket-lines > li, .preorder-basket.is-open .basket-lines > li { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; padding: 18px 0; }
+.basket-lines > li > div.basket-line-edit { flex: 1 1 200px; min-width: 0; align-items: flex-start; gap: 12px; }
+/* the stepper, or the Cancel / Remove pills (FE-140), keep to the right; the wider pills drop under the text when space runs out */
+.basket-lines > li > .quantity-control, .basket-lines > li > .line-remove { margin-left: auto; }
+.basket-line-photo { border-radius: 12px; }
+.basket-lines .basket-line-text > strong { font-size: 15px; font-weight: 700; line-height: 1.35; }
+.basket-lines .basket-options { margin: 4px 0 0; }
+.basket-lines .basket-options li { padding: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.basket-lines .line-note { margin-top: 4px; line-height: 1.45; }
+.basket-line-price { display: block; margin-top: 6px; color: var(--ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* a smaller stepper; the invisible ::after keeps each button's touch target at 46px (26 + 2 x 10) */
+.basket-lines .quantity-control { gap: 6px; }
+.basket-lines .quantity-control button { width: 26px; height: 26px; }
+.basket-lines .quantity-control button::after { inset: -10px; }
+.basket-lines .quantity-control button::before { background-size: 10px 2px; }
+.basket-lines .quantity-control button:last-child::before { background-size: 10px 2px, 2px 10px; }
+.basket-lines .quantity-control span { min-width: 26px; font-size: 13px; line-height: 26px; }
+/* the plus button's touch area reaches 10px past the line's right edge: the desktop panel's scrolling body gets
+   12px of inner side room (the phone screen already has 20px) so that area is not clipped and adds no sideways scroll */
+.preorder-basket .basket-body { overflow-x: hidden; }
+@media (min-width: 1024px) { .preorder-basket .basket-body { margin-inline: -12px; padding-inline: 12px; } }
+
+/* FE-159: step 1 groups the Theater choices into "Event rooms" and "Main dining area" (sections A, C, S). */
+.room-group + .room-group { margin-top: 22px; }
+.room-group-title { margin: 6px 0 2px; font-size: 15px; font-weight: 600; }
+
+/* FE-163: a gentle note (not an error) when a group is larger than a room usually holds */
+.field-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+/* FE-175 (user, 18 Nov 2026): Grab-style white cards instead of grey boxes for the visit strip (all steps)
+   and the desktop basket; the basket title sits in a header row with a full-width line under it, like the review cards. */
+.restaurant-layout .visit-strip { border: 1px solid var(--line); background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 4%); }
+.restaurant-layout .visit-strip .strip-edit { background: var(--tint); }
+@media (min-width: 1024px) {
+  .restaurant-layout .preorder-basket { padding: 0 26px 22px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 4%); }
+  .restaurant-layout .preorder-basket .basket-head { margin: 0 -26px 4px; padding: 20px 26px 16px; border-bottom: 1px solid var(--line); }
+  /* FE-179 (user, 18 Nov 2026): a full-width line sets the subtotal and Continue apart from the dishes, like the header */
+  .restaurant-layout .preorder-basket .basket-foot { margin: 0 -26px; padding: 18px 26px 0; border-top: 1px solid var(--line); }
 }
+
+/* FE-176 (user, 18 Nov 2026; frontend-design skill): Edit is an outlined secondary button with a pencil, so it reads
+   as a button on the white cards instead of a grey blob. Room and section cards show the choice with a radio circle
+   by the name (same idea as the equipment options) and a charcoal ring round the card; no Select / Selected pill. */
+.restaurant-layout .visit-strip .strip-edit, .review-order .card-header .strip-edit { gap: 6px; min-height: 40px; padding: 8px 16px 8px 14px; border: 1px solid var(--input-line); background: var(--surface); color: var(--ink); font-weight: 600; transition: border-color .15s, background .15s; }
+.restaurant-layout .visit-strip .strip-edit:hover, .review-order .card-header .strip-edit:hover { border-color: var(--ink); background: var(--paper); color: var(--ink); }
+.room-title { justify-content: flex-start; align-items: center; column-gap: 10px; }
+.room-title .room-capacity { margin-left: auto; }
+.room-radio { flex: none; width: 20px; height: 20px; border: 1.5px solid var(--input-line); border-radius: 50%; background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+.room-option:hover .room-radio { border-color: var(--ink); }
+.room-option.is-selected .room-radio { border: 6px solid var(--forward-bg); }
+.room-option.is-selected { border-color: var(--forward-bg); box-shadow: 0 0 0 1px var(--forward-bg); }
+.room-option:has(.outlet-radio:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .room-radio, .restaurant-layout .visit-strip .strip-edit { transition: none; } }
+/* FE-182: when Continue scrolls to the room list, keep a little room above its heading */
+.room-section { scroll-margin-top: 16px; }
+/* FE-183 (user, 18 Nov 2026): card titles ("Your preorder" on every step, and the other review cards) use the page's
+   normal font, the same as the menu category headings, instead of the serif. Page headings (h1) stay serif.
+   Without the "À la carte menu" heading, the menu bar sits a comfortable gap below the visit strip. */
+.restaurant-layout .preorder-basket h2, .restaurant-layout .review-form h2, .restaurant-layout .review-form .card-title {
+  font-family: inherit; font-size: clamp(18px, 2vw, 21px); font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+.preorder-basket.is-open .basket-head h2 { font-size: 18px; }
+.restaurant-layout.step-2 .preorder-menu .menu-sticky { margin-top: 0; }
+@media (min-width: 1024px) { .restaurant-layout.step-2 .preorder-menu .menu-sticky { margin-top: 0; } }
+/* FE-184 (user, 18 Nov 2026; layout after Grab and foodpanda, colours ours): option groups in the dish pop-up are
+   plain rows divided by a line between groups, each with a visible round (pick one) or square (tick) box on the left
+   and the price on the right. The badge reads "Pick 1" (charcoal) / "Optional, max 4" (grey) and "Completed" (grey). */
+.dish-option-group { margin: 0; padding: 18px 0 10px; border-top: 1px solid var(--line); }
+.dish-option-group:first-child { border-top: 0; padding-top: 4px; }
+.dish-option-group > legend { float: left; width: 100%; margin-bottom: 6px; padding: 0; align-items: center; }
+.dish-option-group > legend + * { clear: both; }
+.dish-option-group > legend > span:first-child { font-size: 15px; font-weight: 700; color: var(--ink); }
+.option-requirement { padding: 4px 10px; border: 0; border-radius: 999px; background: var(--tint); color: var(--muted); font-size: 12px; font-weight: 600; }
+.option-requirement.is-required { background: var(--forward-bg); color: #fff; }
+.option-requirement.is-done { background: var(--tint); color: var(--muted); }
+.dish-option, .dish-option.selected { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.dish-option:hover:not(.selected):not(.unavailable) { border-color: transparent; }
+.dish-option-row { min-height: 48px; gap: 14px; padding: 4px 0; }
+.dish-option-row:has(> img) { min-height: 64px; }
+.dish-option-copy strong { font-size: 14px; font-weight: 500; }
+.dish-option.selected .dish-option-copy strong { font-weight: 600; }
+.opt-control { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1.5px solid var(--input-line); background: var(--surface); color: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
+.opt-control.is-radio { border-radius: 50%; }
+.opt-control.is-box { border-radius: 6px; }
+.opt-control.is-radio.is-on { border: 2px solid var(--forward-bg); box-shadow: inset 0 0 0 4px var(--surface); background: var(--forward-bg); }
+.opt-control.is-box.is-on { border-color: var(--forward-bg); background: var(--forward-bg); }
+@media (hover: hover) { .dish-option:not(.unavailable):hover .opt-control:not(.is-on) { border-color: var(--ink); } }
+.dish-option:has(.visually-hidden-input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.nested-options { margin: 4px 0 8px 36px; }
+@media (prefers-reduced-motion: reduce) { .opt-control { transition: none; } }
+/* FE-185 (user, 18 Nov 2026): each top-level option group sits between grey bands (foodpanda) so two groups with the
+   same title no longer read as one; nested groups keep the thin line. A missing group gets a red box inside its band. */
+.dish-detail-content > .option-groups > .dish-option-group { margin: 0 -24px; padding: 18px 24px 12px; border-top: 8px solid var(--paper); }
+.dish-detail-content > .option-groups { margin-bottom: 0; border-bottom: 8px solid var(--paper); margin-inline: -24px; padding-inline: 24px; }
+/* FE-186 (user: the red box looked worse): no box; the red badge and the red line under the title mark what is missing */
+.dish-detail-content > .option-groups > .dish-option-group.is-missing { margin: 0 -24px; padding: 18px 24px 12px; border-radius: 0; outline: 0; box-shadow: none; animation: none; }
+.dish-detail-content > .option-groups > .dish-option-group.is-missing + .dish-option-group { border-top: 8px solid var(--paper); }
+.dish-detail-content > .option-groups + .dish-note { margin-top: 18px; }
+@media (max-width: 480px) {
+  .dish-detail-content > .option-groups, .dish-detail-content > .option-groups > .dish-option-group,
+  .dish-detail-content > .option-groups > .dish-option-group.is-missing { margin-inline: -16px; padding-inline: 16px; }
+  .dish-detail-content > .option-groups { padding-inline: 16px; }
+}
+/* FE-185: Add is grey until every required choice is made; tapping it still shows what is missing */
+.dish-add-footer .primary-button.is-incomplete, .dish-add-footer .primary-button.is-incomplete:hover { background: var(--tint); color: var(--muted); box-shadow: none; }
+.dish-option-group.is-missing .option-missing { margin: 0 0 6px; padding-top: 0; }
+.nested-options .dish-option-group.is-missing { margin-inline: 0; padding: 18px 0 10px; border-radius: 0; outline: 0; animation: none; } /* FE-186: same light style for nested groups */
+/* FE-187 (user, 18 Nov 2026; layout after Odaring, colours ours; replaces the FE-185 bands): the options sit on a light
+   grey area, each top-level option a white rounded card (charcoal ring when chosen). The rule follows the title,
+   "Required" / "Optional" / "Completed" on the right. A missing group gets the rounded red outline back with a red
+   warning line under the title. Nested choices inside a chosen card stay plain rows. */
+.dish-detail-content > .option-groups { margin: 0 -24px; padding: 6px 24px 14px; border-bottom: 0; background: var(--paper); }
+.dish-detail-content > .option-groups > .dish-option-group { margin: 0; padding: 16px 0 4px; border-top: 0; }
+.dish-option-group > legend > .option-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+.option-rule { color: var(--muted); font-size: 13px; font-weight: 500; }
+.dish-detail-content > .option-groups > .dish-option-group > .dish-option { margin: 0 0 10px; padding: 8px 14px; border: 1px solid transparent; border-radius: 14px; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 4%); }
+.dish-detail-content > .option-groups > .dish-option-group > .dish-option.selected { border-color: var(--forward-bg); box-shadow: 0 0 0 1px var(--forward-bg); }
+.dish-detail-content > .option-groups > .dish-option-group.is-missing { margin: 10px -10px 6px; padding: 12px 10px 2px; border-radius: 18px; outline: 2px solid var(--error); outline-offset: 0; box-shadow: none; }
+.dish-detail-content > .option-groups > .dish-option-group.is-missing + .dish-option-group { border-top: 0; }
+.option-missing { display: flex; align-items: center; gap: 6px; }
+.dish-option-group.is-missing .option-missing { margin: 2px 0 10px; color: var(--error); font-size: 13px; font-weight: 600; }
+.dish-detail-content > .option-groups + .dish-note { margin-top: 18px; }
+@media (max-width: 480px) {
+  .dish-detail-content > .option-groups { margin-inline: -16px; padding-inline: 16px; }
+  .dish-detail-content > .option-groups > .dish-option-group { margin-inline: 0; padding-inline: 0; }
+  .dish-detail-content > .option-groups > .dish-option-group.is-missing { margin-inline: -8px; padding-inline: 8px; }
+}
+.dish-detail-content > .option-groups > .dish-option-group > legend .option-requirement:not(.is-required) { background: var(--surface); } /* FE-187: readable on the grey area */
+/* FE-189 (user, 18 Nov 2026: the big grey area looked bad; Grab desktop as reference; replaces FE-187's card area):
+   each top-level group is a white section between thin grey bands; options are plain rows with a thin line between
+   them; the chosen one shows by its filled round/square box. A missing group gets a rounded red outline drawn inside. */
+.dish-detail-content > .option-groups { margin: 0 -24px; padding: 8px 0; background: var(--paper); border-bottom: 0; }
+.dish-detail-content > .option-groups > .dish-option-group,
+.dish-detail-content > .option-groups > .dish-option-group.is-missing { position: relative; margin: 0; padding: 18px 24px 8px; border: 0; border-radius: 0; outline: 0; background: var(--surface); box-shadow: none; animation: none; }
+.dish-detail-content > .option-groups > .dish-option-group + .dish-option-group { margin-top: 8px; }
+.dish-detail-content > .option-groups > .dish-option-group > .dish-option,
+.dish-detail-content > .option-groups > .dish-option-group > .dish-option.selected { margin: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.dish-detail-content > .option-groups > .dish-option-group > .dish-option + .dish-option { border-top: 1px solid var(--line); }
+.dish-detail-content > .option-groups > .dish-option-group.is-missing::after { content: ''; position: absolute; inset: 6px 10px; border: 2px solid var(--error); border-radius: 14px; pointer-events: none; }
+.dish-detail-content > .option-groups > .dish-option-group > legend .option-requirement:not(.is-required) { background: var(--tint); }
+@media (max-width: 480px) {
+  .dish-detail-content > .option-groups { margin-inline: -16px; padding-inline: 0; }
+  .dish-detail-content > .option-groups > .dish-option-group,
+  .dish-detail-content > .option-groups > .dish-option-group.is-missing { margin-inline: 0; padding-inline: 16px; }
+  .dish-detail-content > .option-groups > .dish-option-group.is-missing::after { inset: 6px 6px; }
+}
+button.opt-control { padding: 0; font: inherit; cursor: pointer; } /* FE-190: the tick on a counted add-on is a real button */
+button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt-control > svg { display: block; flex: none; } /* FE-191: the tick sits in the centre of its box */
+.opt-control.is-box.is-on { padding: 0; line-height: 0; }

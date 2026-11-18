@@ -5,7 +5,7 @@ import { changeQuantity } from '../src/menu.ts';
 import { getMenu } from '../src/nifayyi-menu.ts';
 import { initialChoices } from '../src/options.ts';
 
-const visit = { outlet: 'warung-theater', room: 'theater-private-room', date: '2026-11-08', time: '12:00', guests: '4' }; // 8 Nov 2026 is a Sunday
+const visit = { outlet: 'warung-theater', room: 'theater-private-room', date: '2026-11-08', time: '12:00', guests: '20' }; // 8 Nov 2026 is a Sunday
 const contact = { name: ' Test Guest ', phone: '+60 12-345 6789', notes: 'Window table if possible' };
 const now = new Date('2026-11-05T00:00:00Z');
 const menu = getMenu('warung-theater');
@@ -26,7 +26,7 @@ test('review payload preserves configured dishes and computes subtotal from menu
   assert.equal(payload.subtotalSen, 20710);
   assert.equal(payload.contact.name, 'Test Guest');
   assert.equal('email' in payload.contact, false);
-  assert.equal(payload.visit.guests, 4);
+  assert.equal(payload.visit.guests, 20);
   assert.equal(payload.items[0].choices['g2/o0/g0/o0'], 2);
   assert.ok(payload.items[0].selectionSummary.some(line => line.includes('2 × GLASS')));
 });

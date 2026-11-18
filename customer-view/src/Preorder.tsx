@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, RefreshCw, Search, ShoppingBag, Trash2, X } from 'lucide-react';
-import { basketLines, money, fromPriceSen, MENU_AS_OF } from './menu';
+import { basketLines, money, fromPriceSen } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
 import CategoryBar from './CategoryBar';
@@ -120,8 +120,8 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   }
   return <div className="preorder-step">
     <div className="preorder-menu">
-    <div className="menu-heading" id="menu-start"><h2>À la carte menu</h2></div>
-    <p className="menu-source-note">Menu for {outletName}. Choices and prices follow the outlet’s menu as of {MENU_AS_OF} and are subject to restaurant confirmation.</p>
+    {/* FE-183: the "À la carte menu" heading is removed (user, 18 Nov 2026); the menu bar follows the visit strip */}
+    {/* FE-181: the "Prices as of ..." note is removed (user, 18 Nov 2026) */}
     {/* FE-106 (Odaring): one sticky panel = outlet name + search icon, then the category tabs */}
     <div className="menu-sticky" id="menu-top">
       <div className="menu-sticky-head">
@@ -157,11 +157,14 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
         {lines.length > 0 && <button type="button" className="basket-clear" onClick={() => setClearing(true)} aria-label="Remove all dishes"><Trash2 size={18} strokeWidth={1.8} aria-hidden="true" /></button>}
       </div>
       <div className="basket-body">
-        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, note: lineNote, quantity, unitPriceSen, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{summary.map((text, index) => <li key={index}>{text}</li>)}</ul>}{lineNote && <p className="line-note">Note: {lineNote}</p>}<small>{money(unitPriceSen)} each</small></div>{controls(item, selectedChoices, quantity, lineNote, key)}<strong>{money(totalSen)}</strong></li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
+        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, note: lineNote, quantity, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}>{item.image && <span className="basket-line-photo" aria-hidden="true"><img src={item.image} style={getPhotoStyle(item.image)} alt="" width="64" height="64" loading="lazy" decoding="async" /></span>}<span className="basket-line-text"><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{/* FE-158: Odaring shows every chosen item with its count ("x1 NASI", "x2 TEH O"); the summary writes "2 × " only above 1 */}
+            {summary.map((text, index) => <li key={index}>{text.replace(/^(\s*)(?:(\d+) × )?/, (_, indent: string, count?: string) => `${indent}x${count ?? 1} `)}</li>)}</ul>}{lineNote && <p className="line-note">Note: {lineNote}</p>}
+            {/* FE-158: the line total sits under the text; the small stepper is at the line's right edge */}
+            <span className="basket-line-price">{money(totalSen)}</span></span></div>{controls(item, selectedChoices, quantity, lineNote, key)}</li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
       </div>
       <div className="basket-foot">
         <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div>
-        <button type="button" className="primary-button basket-continue" onClick={onContinue}><span>Continue to Review</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" /></svg></button>
+        <button type="button" className="primary-button basket-continue" onClick={onContinue}><span>Continue to Review</span></button>
       </div>
     </section>
     {confirmUpdate && detail && splitFrom && <ConfirmDialog icon={<RefreshCw size={22} strokeWidth={1.8} />}
@@ -175,7 +178,6 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
         <button type="button" className="dish-detail-close" onClick={closeDetail} aria-label="Close dish details" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
         {detail.image && <img className="dish-detail-photo" src={detail.image} alt={detail.name} />}
         <div className="dish-detail-content">
-          {detail.category !== 'CHEF RECOMMENDATION' && <p className="menu-eyebrow">{titleCase(detail.category)}</p>}
           <div className="dish-detail-heading"><h2 id="dish-detail-name">{detail.name}</h2><strong>{detail.priceSen === null ? 'Price to be confirmed' : fromSen !== null ? `from ${money(fromSen)}` : money(detail.priceSen + evaluated.priceSen)}</strong></div>
           {detailDescription && <p className="dish-detail-description">{detailDescription}</p>}
           
@@ -185,7 +187,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
           <div className="dish-add-footer">
             <div className="dish-detail-order"><span>Quantity</span><div className="quantity-control"><button type="button" aria-label="Decrease dish quantity" disabled={draftQuantity <= 1} onClick={() => changeQuantityDraft(-1)}>−</button><span>{draftQuantity}</span><button type="button" aria-label="Increase dish quantity" onClick={() => changeQuantityDraft(1)}>+</button></div></div>
             
-            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className="primary-button" onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { const group = dialog.current?.querySelector<HTMLElement>('.dish-option-group.is-missing'); if (!group) return; group.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); group.querySelector<HTMLElement>('input:not(:disabled), [role="button"], button:not(:disabled)')?.focus({ preventScroll: true }); }); return; } if (splitFrom) { const same = JSON.stringify(splitFrom.choices) === JSON.stringify(choices) && splitFrom.quantity === draftQuantity && splitFrom.note.trim() === note.trim(); if (same) { closeDetail(); return; } setConfirmUpdate(true); return; } onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
+            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className={`primary-button${plateErrors.length ? ' is-incomplete' : ''}`} aria-disabled={plateErrors.length ? true : undefined} onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { const group = dialog.current?.querySelector<HTMLElement>('.dish-option-group.is-missing'); if (!group) return; group.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); group.querySelector<HTMLElement>('input:not(:disabled), [role="button"], button:not(:disabled)')?.focus({ preventScroll: true }); }); return; } if (splitFrom) { const same = JSON.stringify(splitFrom.choices) === JSON.stringify(choices) && splitFrom.quantity === draftQuantity && splitFrom.note.trim() === note.trim(); if (same) { closeDetail(); return; } setConfirmUpdate(true); return; } onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
           </div>
         </div>
       </>}

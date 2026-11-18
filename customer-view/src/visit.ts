@@ -1,8 +1,11 @@
 import { findRoom, roomsFor } from './rooms.ts';
+import type { Room } from './rooms.ts';
 
 export const arrivalHours = { opens: '12:00', closes: '23:00' } as const;
 /** Preorders must be made at least this many days before the visit (no same-day bookings). */
 export const minDaysAhead = 3;
+/** FE-163: bookings are for groups of 15 or more at both Nifayyi outlets; smaller groups just walk in (user, 17 Nov 2026). */
+export const minGroupSize = 15;
 
 /** Earliest bookable date (YYYY-MM-DD) in Malaysia time: today + minDaysAhead. */
 export function earliestBookingDate(now = new Date()) {
@@ -35,8 +38,9 @@ export function kualaLumpurNow(now = new Date()) {
 
 export function bookingTimes(date: string, now = new Date()) {
   if (!isValidDate(date) || date < earliestBookingDate(now)) return [];
-  return Array.from({ length: 45 }, (_, index) => {
-    const minutes = 12 * 60 + index * 15;
+  // FE-177 (user, 18 Nov 2026): every minute from 12:00 PM to 11:00 PM can be chosen (was quarter-hours only).
+  return Array.from({ length: 11 * 60 + 1 }, (_, index) => {
+    const minutes = 12 * 60 + index;
     return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
   });
 }
@@ -54,15 +58,36 @@ export function validateVisit(visit: Visit, outletIds: readonly string[], now = 
   else if (visit.date < earliestBookingDate(now)) errors.date = `Book at least ${minDaysAhead} days ahead. The earliest date is ${formatVisitDate(earliestBookingDate(now))}.`;
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(visit.time)) errors.time = 'Choose an arrival time.';
   else if (visit.time < arrivalHours.opens || visit.time > arrivalHours.closes) errors.time = 'Choose a time between 12:00 PM and 11:00 PM.';
-  else if (Number(visit.time.slice(3)) % 15 !== 0) errors.time = 'Choose a time in 15-minute intervals.';
   const needsRoom = roomsFor(visit.outlet).length > 0;
   const room = needsRoom ? findRoom(visit.outlet, visit.room) : undefined;
-  if (needsRoom && !room) errors.room = 'Choose a room for your event.';
+  if (needsRoom && !room) errors.room = 'Choose a room or section for your visit.';
   if (!/^\d+$/.test(visit.guests) || !Number.isSafeInteger(Number(visit.guests)) || Number(visit.guests) < 1)
-    errors.guests = 'Enter a positive whole number of guests.';
-  else if (room && Number(visit.guests) > room.capacity)
-    errors.guests = `The ${room.name} holds up to ${room.capacity} guests.`;
+    errors.guests = 'Enter how many guests are coming.'; // FE-165: plain wording (user, 18 Nov 2026)
+  else if (Number(visit.guests) < minGroupSize)
+    errors.guests = `Minimum ${minGroupSize} guests. Smaller groups can walk in.`; // FE-164: short wording (user)
+  else if (room?.minGuests && Number(visit.guests) < room.minGuests)
+    errors.guests = `${room.name} bookings are for at least ${room.minGuests} guests.`;
+  // FE-163: a room's capacity is not a hard limit (staff can sometimes fit more, user 17 Nov 2026); see overCapacity().
   return errors;
+}
+
+/** FE-163: the room the group is larger than, if any, so the page can say staff will confirm it fits. */
+export function overCapacity(visit: Visit) {
+  const room = findRoom(visit.outlet, visit.room);
+  return room && room.capacity !== null && Number(visit.guests) > room.capacity ? room : undefined;
+}
+
+/** FE-166: the note shown when a group is larger than a room usually holds. */
+export function overCapacityNote(room: Room, guests: number) {
+  if (room.maxOnRequest && room.capacity !== null && guests <= room.maxOnRequest)
+    return `Best for up to ${room.capacity}. Up to ${room.maxOnRequest} can fit but it will be crowded. Staff will confirm.`;
+  return `Usually fits ${room.capacity}. Staff will confirm.`;
+}
+
+/** FE-169: one guest-range wording for the room card, the review step and the staff view ("15–25 guests", "From 15 guests"). */
+export function guestRange(room: Room) {
+  const fewest = room.minGuests ?? minGroupSize;
+  return room.capacity === null ? `From ${fewest} guests` : `${fewest}–${room.capacity} guests`;
 }
 
 export function formatVisitDate(date: string) {

@@ -95,5 +95,10 @@ test('status changes: pending -> confirmed/cancelled, confirmed -> cancelled/com
 
 test('customer site entry never imports staff code', () => {
   const customerFiles = ['src/main.tsx', 'src/App.tsx', 'nifayyi/main.tsx'].map(file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
-  for (const source of customerFiles) assert.doesNotMatch(source, /staff/i);
+  // Check import statements only: customer text may mention restaurant staff ("Our staff choose your tables", FE-159).
+  for (const source of customerFiles) {
+    const imports = source.split(/\r?\n/).filter(line => /^\s*import\b|\bfrom\s+['"]|\bimport\(/.test(line));
+    assert.ok(imports.length > 0);
+    for (const line of imports) assert.doesNotMatch(line, /staff/i);
+  }
 });
