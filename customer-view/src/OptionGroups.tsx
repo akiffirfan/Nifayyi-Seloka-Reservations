@@ -1,11 +1,12 @@
 import { CircleAlert } from 'lucide-react';
-import { groupPath, optionPath, setOption } from './options';
+import { groupPath, isQuantityOnly, optionPath, setOption } from './options';
 import type { Choices, OptionGroup } from './options';
 import { money } from './menu';
 
-// Same line-drawn tick as the outlet cards on step 1 (selection-marker), so checks look the same everywhere.
-function Tick({ size = 12 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>;
+// FE-200 (user, 18 Nov 2026; Grab reference): a large, thin, sharp-cornered tick that fills its box, centred on
+// the box (the svg covers the whole box, border included; see .opt-control > svg).
+function Tick() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true"><path d="M5.5 12.25l4.25 4.5L18.5 7" /></svg>;
 }
 
 // Option rows follow Odaring (FE-091/096): plain rows, tap to select; choices apply to the whole quantity.
@@ -38,7 +39,9 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
         const single = group.maximum === 1;
         // FE-084: an option that can only be picked once (e.g. REMOVE BENDI) is a tick box, not a 0/1 counter
         // FE-191 (user, 18 Nov 2026): every add-on is a tick box (one each); no − 1 + counter in the pop-up
-        const tick = !single;
+        // FE-193 (user, 18 Nov 2026): the exception is a group that is just one thing counted, such as "Quantity of
+        // sharing glass" (jugs, Set Empat Sekawan) or the Evian glass groups: the number matters, so it keeps − 1 +.
+        const tick = !single && !isQuantityOnly(group);
         const price = option.priceSen !== 0 ? `${option.priceSen > 0 ? '+' : '−'}${money(Math.abs(option.priceSen) * (option.units ?? 1))}` : '';
         // Add-ons that can be picked more than once are counted: tapping the row adds one, only − removes.
         const counted = !single && !tick;
@@ -50,7 +53,7 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
           : null;
         const rowContent = <>
           {/* FE-184: a visible round (pick one) or square (tick) box on the left, filled when chosen */}
-          {!counted && <span className={`opt-control ${single ? 'is-radio' : 'is-box'}${quantity > 0 ? ' is-on' : ''}`} aria-hidden="true">{!single && quantity > 0 && <Tick size={13} />}</span>}
+          {!counted && <span className={`opt-control ${single ? 'is-radio' : 'is-box'}${quantity > 0 ? ' is-on' : ''}`} aria-hidden="true">{!single && quantity > 0 && <Tick />}</span>}
           {option.image && <img src={option.image} alt="" width="56" height="56" loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; }} />}
           <div className="dish-option-copy"><strong>{option.name}</strong>{(option.units ?? 1) > 1 && <small>× {option.units} included</small>}{!option.available && <small>Unavailable</small>}</div>
           {(price || stepper) && <div className="opt-side">{price && <span className="opt-price">{price}</span>}{stepper}</div>}

@@ -10,4 +10,4 @@ Next: review final desktop/mobile layout, long text/contact errors, keyboard/foc
 
 ## Historical task evidence
 
-[Preserved design record](../archive/2026-11-05-before-cleanup/docs/agents/design.md). Consult by task ID when needed. Archived TODOs are not current assignments.
+Preserved design record: the pre-5-Nov-2026 archive (moved out of the repo on 18 Nov 2026 to Desktop/Nifayyi old notes). Consult by task ID when needed. Archived TODOs are not current assignments.

@@ -52,7 +52,7 @@ export function basketLines(menu: MenuItem[], basket: Basket) {
       const unitPriceSen = item.priceSen + evaluated.priceSen;
       if (evaluated.errors.length || !Number.isSafeInteger(unitPriceSen * quantity)) return [];
       const note = encodedNote ? decodeURIComponent(encodedNote) : '';
-      return [{ key, item, choices: evaluated.canonical, summary: evaluated.summary, note, quantity, unitPriceSen, totalSen: unitPriceSen * quantity }];
+      return [{ key, item, choices: evaluated.canonical, summary: evaluated.summary, parts: evaluated.parts, note, quantity, unitPriceSen, totalSen: unitPriceSen * quantity }];
     } catch { return []; }
   });
 }

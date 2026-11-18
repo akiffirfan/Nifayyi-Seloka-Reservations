@@ -1018,12 +1018,35 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .basket-lines > li, .preorder-basket.is-open .basket-lines > li { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; padding: 18px 0; }
 .basket-lines > li > div.basket-line-edit { flex: 1 1 200px; min-width: 0; align-items: flex-start; gap: 12px; }
 /* the stepper, or the Cancel / Remove pills (FE-140), keep to the right; the wider pills drop under the text when space runs out */
-.basket-lines > li > .quantity-control, .basket-lines > li > .line-remove { margin-left: auto; }
+.basket-lines > li > .quantity-control, .basket-lines > li > .line-remove-slot { margin-left: auto; }
+/* FE-196: the stepper's place stays (invisible) so the dish name keeps its width; the question and pills get their
+   own row under the dish, on a light tint so it reads as one prompt */
+.line-remove-slot { visibility: hidden; }
+.basket-lines > li > .line-remove { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; margin-top: 2px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--tint); }
+.line-remove-question { margin-right: auto; color: var(--ink); font-size: 13px; font-weight: 600; }
 .basket-line-photo { border-radius: 12px; }
 .basket-lines .basket-line-text > strong { font-size: 15px; font-weight: 700; line-height: 1.35; }
 .basket-lines .basket-options { margin: 4px 0 0; }
 .basket-lines .basket-options li { padding: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
 .basket-lines .line-note { margin-top: 4px; line-height: 1.45; }
+/* FE-197 (Odaring cart): each choice on one line, cut with "…" when long; add-on price small and italic after it;
+   choices inside a set item indented; the note reads "Note : <bold text>" on one line */
+.choice-list li { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; color: var(--ink); }
+.choice-list li.is-nested { margin-left: 10px; }
+.basket-option-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.basket-option-price { flex: none; font-size: 10.5px; font-style: italic; font-weight: 600; color: var(--muted); }
+.choice-note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-style: normal; color: var(--muted); }
+.choice-note strong { color: var(--ink); font-weight: 700; }
+/* FE-198: same rows on the review step ("Your preorder"), sized like the basket */
+.review-lines .choice-list { margin: 4px 0 0; padding: 0; list-style: none; }
+.review-lines .choice-list li { padding: 0; font-size: 12px; line-height: 1.45; }
+.review-lines .choice-note { margin: 4px 0 0; font-size: 12px; line-height: 1.45; }
+/* FE-197: like Odaring, the stepper sits only on the price row (bottom right), so the name, choices and note use the
+   full width; the price row is the stepper's height so the two line up */
+.basket-lines > li { position: relative; }
+.basket-lines > li > .quantity-control, .basket-lines > li > .line-remove-slot { position: absolute; right: 0; bottom: 18px; margin: 0; }
+.basket-lines > li:has(> .line-remove) > .line-remove-slot { display: none; }
+.basket-lines .basket-line-price { min-height: 26px; line-height: 26px; padding-right: 110px; }
 .basket-line-price { display: block; margin-top: 6px; color: var(--ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* a smaller stepper; the invisible ::after keeps each button's touch target at 46px (26 + 2 x 10) */
 .basket-lines .quantity-control { gap: 6px; }
@@ -1058,8 +1081,8 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 /* FE-176 (user, 18 Nov 2026; frontend-design skill): Edit is an outlined secondary button with a pencil, so it reads
    as a button on the white cards instead of a grey blob. Room and section cards show the choice with a radio circle
    by the name (same idea as the equipment options) and a charcoal ring round the card; no Select / Selected pill. */
-.restaurant-layout .visit-strip .strip-edit, .review-order .card-header .strip-edit { gap: 6px; min-height: 40px; padding: 8px 16px 8px 14px; border: 1px solid var(--input-line); background: var(--surface); color: var(--ink); font-weight: 600; transition: border-color .15s, background .15s; }
-.restaurant-layout .visit-strip .strip-edit:hover, .review-order .card-header .strip-edit:hover { border-color: var(--ink); background: var(--paper); color: var(--ink); }
+.restaurant-layout .visit-strip .strip-edit, .review-order .card-header .strip-edit, .min-spend-status .strip-edit { gap: 6px; min-height: 40px; padding: 8px 16px 8px 14px; border: 1px solid var(--input-line); background: var(--surface); color: var(--ink); font-weight: 600; transition: border-color .15s, background .15s; }
+.restaurant-layout .visit-strip .strip-edit:hover, .review-order .card-header .strip-edit:hover, .min-spend-status .strip-edit:hover { border-color: var(--ink); background: var(--paper); color: var(--ink); }
 .room-title { justify-content: flex-start; align-items: center; column-gap: 10px; }
 .room-title .room-capacity { margin-left: auto; }
 .room-radio { flex: none; width: 20px; height: 20px; border: 1.5px solid var(--input-line); border-radius: 50%; background: var(--surface); transition: border-color .15s, box-shadow .15s; }
@@ -1153,6 +1176,8 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .dish-detail-content > .option-groups > .dish-option-group > .dish-option,
 .dish-detail-content > .option-groups > .dish-option-group > .dish-option.selected { margin: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .dish-detail-content > .option-groups > .dish-option-group > .dish-option + .dish-option { border-top: 1px solid var(--line); }
+/* FE-194 (user, 18 Nov 2026): the same thin line between rows inside a chosen set dish's "Customise" groups */
+.nested-options .dish-option-group > .dish-option + .dish-option { border-top: 1px solid var(--line); }
 .dish-detail-content > .option-groups > .dish-option-group.is-missing::after { content: ''; position: absolute; inset: 6px 10px; border: 2px solid var(--error); border-radius: 14px; pointer-events: none; }
 .dish-detail-content > .option-groups > .dish-option-group > legend .option-requirement:not(.is-required) { background: var(--tint); }
 @media (max-width: 480px) {
@@ -1165,3 +1190,26 @@ button.opt-control { padding: 0; font: inherit; cursor: pointer; } /* FE-190: th
 button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .opt-control > svg { display: block; flex: none; } /* FE-191: the tick sits in the centre of its box */
 .opt-control.is-box.is-on { padding: 0; line-height: 0; }
+/* FE-200: the tick svg covers the whole box (border included) so it is centred on what you see, like Grab */
+.opt-control.is-box { position: relative; }
+.opt-control.is-box > svg { position: absolute; inset: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); }
+
+/* FE-201 (user, 18 Nov 2026; foodpanda): round + at the photo's bottom right. Plain dishes add at once and the + grows
+   into a white pill (bin at 1, then −, count, +); dishes with options open their pop-up. */
+.dish-photo-wrap { position: relative; }
+.card-add, .card-stepper { position: absolute; right: 6px; bottom: 6px; z-index: 1; }
+.card-add { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgb(0 0 0 / 22%); cursor: pointer; transition: transform .15s, background .15s, color .15s; }
+.card-add::after { content: ''; position: absolute; inset: -6px; }
+.card-stepper { display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 2px; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgb(0 0 0 / 22%); animation: card-stepper-in .18s ease-out; }
+.card-stepper button { position: relative; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.card-stepper button::after { content: ''; position: absolute; inset: -4px -2px; }
+.card-stepper > span { min-width: 18px; text-align: center; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes card-stepper-in { from { transform: scaleX(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (hover: hover) { .card-add:hover, .card-stepper button:hover { background: var(--ink); color: var(--surface); } }
+.card-add:active { transform: scale(.94); }
+.card-add:focus-visible, .card-stepper button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu-card.is-in-basket { border-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .card-stepper { animation: none; } .card-add { transition: none; } }
+/* FE-201 follow-up (user, 18 Nov 2026): the + is black with a white icon; inside the pill the + stays a black circle */
+.card-add, .card-stepper button:last-child { background: var(--ink); color: var(--surface); }
+@media (hover: hover) { .card-add:hover, .card-stepper button:last-child:hover { background: var(--forward-hover, #000); color: var(--surface); } }

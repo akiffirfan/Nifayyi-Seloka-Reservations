@@ -1,6 +1,6 @@
 # Coding session guide
 
-Updated: 5 November 2026 (Asia/Kuala_Lumpur). This is the single entry point for starting/resuming and closing a session. It owns procedures and links, not a duplicate application-status summary.
+Updated: 18 November 2026 (Asia/Kuala_Lumpur). This is the single entry point for starting/resuming and closing a session. It owns procedures and links, not a duplicate application-status summary.
 
 ## Start or resume a session
 
@@ -18,7 +18,7 @@ Prompt to use:
 1. Update only affected role trackers with task IDs, changed files, actual checks/results, unfinished work, issues and handoffs. Unexecuted checks remain unverified.
 2. Replace the coordinator's **Where work stopped** and **Next assignment** sections with the stop point and one concrete next action; aim for 150 words combined. Link role evidence rather than copying it. Record partial/blocked work explicitly. Keep detailed completed-task evidence outside these two startup sections.
 3. Update PRODUCT.md only when scope/business decisions change, DESIGN.md only when UI decisions change, and technical/data/asset guides only when their subjects change. Do not refresh every file at session end.
-4. Check affected documentation links. Preserve dated task evidence in the existing role history archives when shortening a tracker; retain IDs, results and provenance. Do not add another session summary or append milestones to historical root handoffs.
+4. Check affected documentation links. Preserve dated task evidence in docs/agents/history/ when shortening a tracker (rule: over about 30 KB or committed entries older than 5 days); retain IDs, results and provenance. Do not add another session summary or append milestones to historical root handoffs.
 5. Report completed changes, actual verification, unfinished work and next action. Closing a session does not automatically commit/push code or imply production readiness.
 
 Prompt to use:
@@ -42,7 +42,7 @@ Prompt to use:
 | [Application guide](../../customer-view/README.md) | Commands, architecture and API/runtime boundaries | Technical usage changes |
 | [Menu data guide](../../customer-view/src/data/README.md) | Import/mapping rules and data provenance | Menu data/process changes |
 | [Asset sources](../../customer-view/ASSET_SOURCES.md) | Asset provenance | Assets/sources change |
-| [Archive](../archive/README.md) | Preserved dated context, briefs and evidence | Consult only when historical context is needed |
+| [History](history/) | Older task evidence moved out of the live trackers (frontend FE-001 to FE-191, coordinator sessions 1-8, QA-001 to QA-012) | Only to answer a specific historical question; append when shortening a tracker |
 
 ## Tracking protocol
 
@@ -52,3 +52,9 @@ Prompt to use:
 - Each role owns its record. On-behalf-of edits name their author; developer checks do not imply independent review.
 - Read relevant peers before dependencies/review. Agency Agents sources are role references, not evidence of persistent installation or automatic monitoring.
 - Latest user decisions govern. Domain guides own requirements; trackers own evidence/status. Record and reconcile discrepancies with actual code rather than silently treating code as a new business decision.
+
+## Where things live (CO-060, 18 Nov 2026)
+
+- Live trackers hold the current map and recent tasks. At session close, move committed entries to the matching file in docs/agents/history/ only when a tracker is over about 30 KB or holds committed entries older than 5 days (user, 18 Nov 2026); otherwise leave them. Each live tracker links to its history file.
+- git-ignored `tmp/` keeps working evidence that BACKEND.md and backend.md cite (security reviews, Zeoniq imports). Search tools may also hit it; skip it unless a task cites it.
+- The pre-5-Nov-2026 archive, CLAUDE_HANDOFF.md and the two root pointer files were moved to the user's Desktop folder "Nifayyi old notes"; they are superseded and not needed to start a session.

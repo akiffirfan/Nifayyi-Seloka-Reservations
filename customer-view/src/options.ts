@@ -6,8 +6,12 @@ export interface DishOption {
   maximum: number; units?: number; image: string | null; groups: OptionGroup[];
 }
 export type Choices = Record<string, number>;
+// One chosen option for display: depth 0 is a direct choice, 1+ is inside a chosen set item; priceSen is per piece
+export interface ChoicePart { depth: number; count: number; name: string; priceSen: number }
 export const groupPath = (prefix: string, index: number) => `${prefix}g${index}`;
 export const optionPath = (group: string, index: number) => `${group}/o${index}`;
+// FE-193: a group that is one thing counted (e.g. "Quantity of sharing glass") gets − 1 +; other add-ons are tick boxes (FE-191)
+export const isQuantityOnly = (group: OptionGroup) => group.maximum !== 1 && group.options.length === 1 && group.options[0].maximum !== 1;
 
 export function initialChoices(groups: OptionGroup[], prefix = ''): Choices {
   const result: Choices = {};
@@ -47,6 +51,8 @@ export function setOption(groups: OptionGroup[], choices: Choices, prefix: strin
 
 export function evaluateChoices(groups: OptionGroup[], choices: Choices, prefix = '') {
   const errors: string[] = [], summary: string[] = [], canonical: Choices = {};
+  // FE-197: the same choices as structured rows for the basket (Odaring style); `summary` stays the text sent to staff
+  const parts: ChoicePart[] = [];
   let priceSen = 0;
   groups.forEach((group, gi) => {
     const gp = groupPath(prefix, gi);
@@ -63,10 +69,11 @@ export function evaluateChoices(groups: OptionGroup[], choices: Choices, prefix 
       errors.push(...child.errors);
       Object.assign(canonical, child.canonical);
       priceSen += quantity * (option.units ?? 1) * option.priceSen + child.priceSen;
+      parts.push({ depth: prefix.split('/o').length - 1, count: quantity * (option.units ?? 1), name: option.name, priceSen: option.priceSen }, ...child.parts);
       summary.push(`${quantity * (option.units ?? 1) > 1 ? `${quantity * (option.units ?? 1)} × ` : ''}${option.name}`, ...child.summary.map(line => `  ${line}`));
     });
     if (count < group.minimum) errors.push(`${group.title}: choose at least ${group.minimum}.`);
     if (group.maximum > 0 && count > group.maximum) errors.push(`${group.title}: choose no more than ${group.maximum}.`);
   });
-  return { errors, summary, canonical, priceSen };
+  return { errors, summary, parts, canonical, priceSen };
 }

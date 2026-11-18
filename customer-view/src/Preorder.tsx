@@ -1,5 +1,6 @@
+import ChoiceLines from './ChoiceLines';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, RefreshCw, Search, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, RefreshCw, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { basketLines, money, fromPriceSen } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
@@ -108,15 +109,20 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   const lines = basketLines(menu, basket);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   function controls(item: MenuItem, selectedChoices: Choices, quantity: number, lineNote: string, key: string) {
-    if (removing === key) return <div className="line-remove" role="group" aria-label={`Remove ${item.name}?`}>
-      <button type="button" className="line-remove-cancel" onClick={() => setRemoving(null)} autoFocus>Cancel</button>
-      <button type="button" className="line-remove-go" onClick={() => { setRemoving(null); onQuantity(item, -1, selectedChoices, lineNote); }}>Remove</button>
-    </div>;
-    return <div className="quantity-control" aria-label={`Quantity for ${item.name}`}>
+    const stepper = <div className="quantity-control" aria-label={`Quantity for ${item.name}`}>
       <button type="button" onClick={() => { if (quantity === 1) setRemoving(key); else onQuantity(item, -1, selectedChoices, lineNote); }} aria-label={quantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name}`}>−</button>
       <span aria-label={`${quantity} selected`}>{quantity}</span>
       <button type="button" onClick={() => { setRemoving(null); onQuantity(item, 1, selectedChoices, lineNote); }} aria-label={`Add one ${item.name}`}>+</button>
     </div>;
+    // FE-196 (user, 18 Nov 2026): the pills are wider than the stepper and squeezed the dish name onto more lines, and
+    // laying them over the stepper looked cramped. The stepper's place is kept (invisible) so the name does not move,
+    // and the question with Cancel / Remove gets its own row under the dish.
+    if (removing === key) return <><div className="line-remove-slot" aria-hidden="true">{stepper}</div><div className="line-remove" role="group" aria-label={`Remove ${item.name}?`}>
+      <span className="line-remove-question">Remove this dish?</span>
+      <button type="button" className="line-remove-cancel" onClick={() => setRemoving(null)} autoFocus>Cancel</button>
+      <button type="button" className="line-remove-go" onClick={() => { setRemoving(null); onQuantity(item, -1, selectedChoices, lineNote); }}>Remove</button>
+    </div></>;
+    return stepper;
   }
   return <div className="preorder-step">
     <div className="preorder-menu">
@@ -135,17 +141,45 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
     <div className="menu-results-heading"><span role="status" className="visually-hidden">{visible.length} {visible.length === 1 ? 'item' : 'items'}</span></div>
     {groups.map((group, index) => <section className="menu-category-section" key={group.name} aria-labelledby={group.name === 'CHEF RECOMMENDATION' ? undefined : `menu-group-${index}`}>
     {group.name !== 'CHEF RECOMMENDATION' && <h3 className="menu-category-title" id={`menu-group-${index}`}>{titleCase(group.name)}</h3>}
-    <div className="menu-grid">{group.items.map(item => <article className="menu-card" key={item.id} onClick={event => { if (!(event.target as HTMLElement).closest('button')) openDetail(item); }}>
+    <div className="menu-grid">{group.items.map(item => {
+      // FE-201 (user, 18 Nov 2026; foodpanda): a round + on the photo. A dish with no choices to make is added straight
+      // away and the + becomes bin/− 1 + (the count of the plain line, no options or note); a dish with options opens
+      // its pop-up so the customer can choose.
+      const orderable = item.available && item.verified && item.priceSen !== null;
+      const needsInput = item.groups.length > 0;
+      const plainQuantity = needsInput ? 0 : basket[item.id] ?? 0;
+      // FE-202 (user: one kind of feedback): every dish in the basket shows its count in the bottom-right pill and a dark
+      // card border; dishes with options show count + (the + opens the pop-up), since their lines may differ.
+      const itemLines = lines.filter(line => line.item.id === item.id);
+      const totalQuantity = itemLines.reduce((sum, line) => sum + line.quantity, 0);
+      // FE-203 (user: where is the −?): − on a dish with options takes one off its most recently added line (the basket
+      // keeps lines in the order they were added); bin at 1 like plain dishes
+      const lastLine = itemLines[itemLines.length - 1];
+      return <article className={`menu-card${totalQuantity ? ' is-in-basket' : ''}`} key={item.id} onClick={event => { if (!(event.target as HTMLElement).closest('button')) openDetail(item); }}>
+      <div className="dish-photo-wrap">
       <button type="button" className="dish-photo-button" onClick={() => openDetail(item)} aria-label={`View photo and details for ${item.name}`}>
         {item.image && <img src={item.image} style={getPhotoStyle(item.image)} alt={item.name} width="360" height="360" loading="lazy" decoding="async" />}
-        {lines.some(line => line.item.id === item.id) && <span className="photo-quantity">×{lines.filter(line => line.item.id === item.id).reduce((sum, line) => sum + line.quantity, 0)}</span>}
       </button>
+      {orderable && (plainQuantity
+        ? <div className="card-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
+            <button type="button" onClick={() => onQuantity(item, -1)} aria-label={plainQuantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name}`}>{plainQuantity === 1 ? <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" /> : <Minus size={16} strokeWidth={2} aria-hidden="true" />}</button>
+            <span aria-live="polite">{plainQuantity}</span>
+            <button type="button" onClick={() => onQuantity(item, 1)} aria-label={`Add one ${item.name}`}><Plus size={16} strokeWidth={2} aria-hidden="true" /></button>
+          </div>
+        : needsInput && totalQuantity
+        ? <div className="card-stepper" role="group" aria-label={`${item.name}: ${totalQuantity} in your preorder`}>
+            <button type="button" onClick={() => onQuantity(item, -1, lastLine.choices, lastLine.note)} aria-label={totalQuantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name} (the last one added)`}>{totalQuantity === 1 ? <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" /> : <Minus size={16} strokeWidth={2} aria-hidden="true" />}</button>
+            <span aria-live="polite">{totalQuantity}</span>
+            <button type="button" onClick={() => openDetail(item)} aria-label={`Add another ${item.name}`}><Plus size={16} strokeWidth={2} aria-hidden="true" /></button>
+          </div>
+        : <button type="button" className="card-add" onClick={() => needsInput ? openDetail(item) : onQuantity(item, 1)} aria-label={needsInput ? `Choose options for ${item.name}` : `Add ${item.name}`}><Plus size={18} strokeWidth={2} aria-hidden="true" /></button>)}
+      </div>
       <div className="menu-card-body"><h4>{item.name}</h4>
         <div className="menu-card-actions"><strong>{item.priceSen === null ? 'Price to be confirmed' : item.groups.length && item.priceSen === 0 ? `from ${money(fromPriceSen(item) ?? 0)}` : money(item.priceSen)}</strong>
           {!item.available ? <span className="menu-unavailable">Unavailable</span> : !item.verified ? <span className="menu-unavailable">Details need confirmation</span> : item.priceSen === null ? <span className="menu-unavailable">Not selectable yet</span> : null}
         </div>
       </div>
-    </article>)}</div>
+    </article>; })}</div>
     </section>)}
     {!visible.length && <div className="menu-no-results"><h3>No dishes found</h3><p>Try another search.</p><button className="strip-edit" type="button" onClick={() => { setSearch(''); setSearchOpen(false); }}>Show all items</button></div>}
     </div>
@@ -157,8 +191,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
         {lines.length > 0 && <button type="button" className="basket-clear" onClick={() => setClearing(true)} aria-label="Remove all dishes"><Trash2 size={18} strokeWidth={1.8} aria-hidden="true" /></button>}
       </div>
       <div className="basket-body">
-        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, summary, note: lineNote, quantity, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}>{item.image && <span className="basket-line-photo" aria-hidden="true"><img src={item.image} style={getPhotoStyle(item.image)} alt="" width="64" height="64" loading="lazy" decoding="async" /></span>}<span className="basket-line-text"><strong>{item.name}</strong>{summary.length > 0 && <ul className="basket-options">{/* FE-158: Odaring shows every chosen item with its count ("x1 NASI", "x2 TEH O"); the summary writes "2 × " only above 1 */}
-            {summary.map((text, index) => <li key={index}>{text.replace(/^(\s*)(?:(\d+) × )?/, (_, indent: string, count?: string) => `${indent}x${count ?? 1} `)}</li>)}</ul>}{lineNote && <p className="line-note">Note: {lineNote}</p>}
+        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, parts, note: lineNote, quantity, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}>{item.image && <span className="basket-line-photo" aria-hidden="true"><img src={item.image} style={getPhotoStyle(item.image)} alt="" width="64" height="64" loading="lazy" decoding="async" /></span>}<span className="basket-line-text"><strong>{item.name}</strong><ChoiceLines parts={parts} note={lineNote} />
             {/* FE-158: the line total sits under the text; the small stepper is at the line's right edge */}
             <span className="basket-line-price">{money(totalSen)}</span></span></div>{controls(item, selectedChoices, quantity, lineNote, key)}</li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
       </div>

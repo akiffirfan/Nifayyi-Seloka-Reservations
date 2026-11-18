@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { changeQuantity, basketLines } from '../src/menu.ts';
 import { getMenu } from '../src/nifayyi-menu.ts';
 import { getSelokaMenu } from '../src/seloka-menu.ts';
-import { initialChoices, evaluateChoices, setOption } from '../src/options.ts';
+import { initialChoices, evaluateChoices, setOption, isQuantityOnly } from '../src/options.ts';
 
 test('Theater Dulang source includes fixed dishes and required glass quantity', () => {
   const item = getMenu('warung-theater').find(item => item.name === 'DULANG RIUH AYAM (3-4 pax)');
@@ -80,4 +80,28 @@ test('family feast preserves two included jugs as one required choice', () => {
   const evaluated = evaluateChoices(item.groups, choices);
   assert.ok(evaluated.errors.every(error => error.startsWith('BRIYANI OPTION:')));
   assert.ok(evaluated.summary.some(line => line.startsWith('2 × NIFAYYI MILK TEA')));
+});
+
+test('only glass-quantity groups get the − 1 + counter; add-on lists stay tick boxes (FE-193)', () => {
+  const counted = new Set();
+  const walk = groups => { for (const group of groups) { if (isQuantityOnly(group)) counted.add(`${group.title} / ${group.options[0].name}`); for (const option of group.options) walk(option.groups); } };
+  for (const item of [...getMenu('nifayyi-warung'), ...getMenu('warung-theater'), ...getSelokaMenu('seloka-meru')]) walk(item.groups);
+  assert.deepEqual([...counted].sort(), [
+    'EVIAN (330ML) Glass / SHARING GLASS', 'EVIAN (750ML) Glass / SHARING GLASS',
+    'Evian  Glass (330ML) / GLASS', 'QUANTITY OF SHARING GLASS / GLASS',
+    'SATAY OPTION / NASI HIMPIT', // Seloka satay: RM1 each, up to 10
+  ]);
+});
+
+test('basket rows: direct choices at depth 0, set-item choices nested, per-piece price kept (FE-197)', () => {
+  const opt = (name, priceSen, groups = []) => ({ code: name, name, description: '', priceSen, available: true, maximum: 0, image: null, groups });
+  const groups = [{ title: 'SET', minimum: 1, maximum: 1, options: [opt('NASI BRIYANI', 2690, [
+    { title: 'Add On', minimum: 0, maximum: 0, options: [opt('+ KUAH', 200)] },
+  ])] }];
+  const result = evaluateChoices(groups, { 'g0/o0': 1, 'g0/o0/g0/o0': 4 });
+  assert.deepEqual(result.parts, [
+    { depth: 0, count: 1, name: 'NASI BRIYANI', priceSen: 2690 },
+    { depth: 1, count: 4, name: '+ KUAH', priceSen: 200 },
+  ]);
+  assert.deepEqual(result.summary, ['NASI BRIYANI', '  4 × + KUAH']); // text sent to staff is unchanged
 });

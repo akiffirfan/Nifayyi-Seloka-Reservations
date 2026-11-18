@@ -1,4 +1,5 @@
-import { Pencil } from 'lucide-react';
+import ChoiceLines from './ChoiceLines';
+import { Pencil, Plus } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { basketLines, money, wholeMoney } from './menu';
@@ -72,7 +73,7 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
   const charges = chargesOn(subtotalSen + extrasSen);
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
     <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></div>
-      {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong>{line.summary.length > 0 && <ul className="review-selections">{line.summary.map((selection, index) => <li key={index}>{selection}</li>)}</ul>}{line.note && <p className="line-note">Note: {line.note}</p>}<small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
+      {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /><small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div><p className="review-help">Menu items only, before charges.</p>
     </section>
     {room && terms && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
@@ -83,7 +84,7 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
       <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}<div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div></dl>
       {terms.minSpendSen === 0 ? null : subtotalSen >= terms.minSpendSen
         ? <p className="min-spend-status met">Minimum spend reached.</p>
-        : <div className="min-spend-status"><p>Add <strong>{money(terms.minSpendSen - subtotalSen)}</strong> more to reach the minimum spend.</p><button type="button" className="strip-edit" disabled={pending} onClick={onEditPreorder}>Add dishes</button></div>}
+        : <div className="min-spend-status"><p>Add <strong>{money(terms.minSpendSen - subtotalSen)}</strong> more to reach the minimum spend.</p><button type="button" className="strip-edit" disabled={pending} onClick={onEditPreorder}><Plus size={15} strokeWidth={2} aria-hidden="true" />Add dishes</button>{/* FE-199: same outlined button as Edit */}</div>}
       <p className="review-help">The deposit is paid separately through the restaurant's payment method.</p>
     </section>}
     {room && (room.equipment || room.hours !== null) && <section className="review-equipment" aria-labelledby="equipment-heading"><h2 id="equipment-heading">Extras</h2>
