@@ -4,7 +4,7 @@ Updated: 18 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-18 Nov 2026 (session 10, still open). Pushed to GitHub: fff9ed8 (FE-155 to FE-191), 25a27c1 (FE-192) and 490ad7e (FE-193 to FE-203 with the CO-060 doc slimming) (glass − 1 + counter, nested row lines, remove-confirmation row, Odaring-style choice rows in basket and review, Add dishes button, Grab-style tick, foodpanda-style + on menu cards). Build and 53 tests pass; checked in headless Chrome, not yet on the user's phone. Details: [frontend.md](frontend.md). Docs were slimmed the same day (CO-060): older tracker evidence is in [history/](history/), the pre-5-Nov archive and old handoff were moved to Desktop/Nifayyi old notes. No backend built.
+18 Nov 2026 (session 10, still open). Pushed to GitHub: fff9ed8 (FE-155 to FE-191), 25a27c1 (FE-192) 490ad7e (FE-193 to FE-203 with the CO-060 doc slimming) and 3529ae9 (FE-204, card pill closes to a count circle after 3 s) (glass − 1 + counter, nested row lines, remove-confirmation row, Odaring-style choice rows in basket and review, Add dishes button, Grab-style tick, foodpanda-style + on menu cards). Build and 53 tests pass; checked in headless Chrome, not yet on the user's phone. Details: [frontend.md](frontend.md). Docs were slimmed the same day (CO-060): older tracker evidence is in [history/](history/), the pre-5-Nov archive and old handoff were moved to Desktop/Nifayyi old notes. No backend built.
 
 ## Next assignment
 

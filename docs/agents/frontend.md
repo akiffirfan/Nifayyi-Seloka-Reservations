@@ -1,6 +1,6 @@
 # Frontend agent progress
 
-Current handoff: 18 November 2026 (Asia/Kuala_Lumpur). This file holds the implementation map and the current session's tasks only (session 10: FE-192 to FE-203, uncommitted). Session 9 and earlier were committed (FE-155 to FE-191 as fff9ed8, FE-192 as 25a27c1) and their evidence moved to [history/frontend-history.md](history/frontend-history.md) on 18 Nov 2026. Prepared by the primary agent; developer checks only, not an independent review.
+Current handoff: 18 November 2026 (Asia/Kuala_Lumpur). This file holds the implementation map and the current session's tasks only (session 10: FE-192 to FE-204, all pushed). Session 9 and earlier were committed (FE-155 to FE-191 as fff9ed8, FE-192 as 25a27c1) and their evidence moved to [history/frontend-history.md](history/frontend-history.md) on 18 Nov 2026. Prepared by the primary agent; developer checks only, not an independent review.
 
 ## Current implementation map / resume here
 
@@ -17,6 +17,10 @@ Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [
 - data/: menu.json (142 Kafe, 183 Theater), menu-options.json (captured Odaring options), photo-framing.json. Data rules: [customer-view/src/data/README.md](../../customer-view/src/data/README.md).
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
+
+## FE-204 - card pill closes to a count circle (session 10)
+
+18 Nov 2026, user request with a foodpanda screen recording (frames read via headless Chrome). Preorder.tsx: `openPill` + 3 s timer (`showPill`), reset by every add / − / bin / + tap; when closed, a dish in the basket shows `.card-count` (black circle with the total, white ring) which reopens the pill. One open pill at a time; options dishes added through the pop-up show the circle. Checks: typecheck; headless Chrome on the real app: pill after add, still open at 2 s, circle "2" at 3.5 s, tap reopens; options dish shows circle after pop-up add; full `npm run build`, `npm run build:staff`, `npm test` 53/53. Committed and pushed as 3529ae9 at the user's request.
 
 ## FE-203 - − on dishes with options (session 10)
 
