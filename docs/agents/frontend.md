@@ -1,6 +1,10 @@
 # Frontend agent progress
 
-Current handoff: 18 November 2026 (Asia/Kuala_Lumpur); session 9 entries FE-165 to FE-191 are at the top (uncommitted, with FE-155 to FE-164 from session 8); session 8 entries FE-146 to FE-164 follow; session 7 entries FE-118 to FE-145 are below. Prepared by the primary agent (FE-167 and FE-169 by delegated agents, checked by the primary agent); developer checks only, not an independent review.
+Current handoff: 18 November 2026 (Asia/Kuala_Lumpur); session 10 entry FE-192 is first; FE-155 to FE-191 were committed and pushed as fff9ed8 on 18 Nov 2026 (session 10); session 9 entries FE-165 to FE-191 follow; session 8 entries FE-146 to FE-164 follow; session 7 entries FE-118 to FE-145 are below. Prepared by the primary agent (FE-167 and FE-169 by delegated agents, checked by the primary agent); developer checks only, not an independent review.
+
+## FE-192 - grey Continue to Preorder until step 1 is complete (session 10)
+
+18 Nov 2026, user request, primary agent. App.tsx: the step-1 submit button gets `is-incomplete` while `validateVisit` reports any error (room, date, time, guests); tapping it still runs the FE-128 reveal of the first missing field. styles.css: the FE-185 grey style now applies to any `.primary-button.is-incomplete`, with no hover lift. Checks: `npm run build` (typecheck + build) passes, `npm test` 51/51; headless Chrome screenshot of /warung-kafe at 420 px shows the grey button on an empty form. The dark state after completing the form was not screenshotted. Not yet checked on the user's phone.
 
 ## FE-169 - outlet booking pages without "AI" tells (session 9)
 

@@ -253,7 +253,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
               <div className="field time-field"><span className="field-label" id="visit-time-label">Arrival time<span className="req" aria-hidden="true">*</span></span><ArrivalTime labelId="visit-time-label" value={times.includes(visit.time) ? visit.time : ''} times={times} onChange={value => update('time', value)} invalid={Boolean(errors.time)} describedBy={errors.time ? 'time-error' : 'time-help'} />{errors.time && <p className="field-error" id="time-error" role="alert">{errors.time}</p>}</div>
             </div>
           </fieldset>
-          <button type="submit" className="primary-button">Continue to Preorder</button>
+          {/* FE-192: grey until room, date, time and guests are all valid; tapping it still shows what is missing */}
+          <button type="submit" className={`primary-button${Object.values(validateVisit(visit, site.outlets.map(outlet => outlet.id))).some(Boolean) ? ' is-incomplete' : ''}`}>Continue to Preorder</button>
         </form>}
         
         </div>

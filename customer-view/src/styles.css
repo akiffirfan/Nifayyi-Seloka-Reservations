@@ -1118,7 +1118,8 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
   .dish-detail-content > .option-groups { padding-inline: 16px; }
 }
 /* FE-185: Add is grey until every required choice is made; tapping it still shows what is missing */
-.dish-add-footer .primary-button.is-incomplete, .dish-add-footer .primary-button.is-incomplete:hover { background: var(--tint); color: var(--muted); box-shadow: none; }
+.dish-add-footer .primary-button.is-incomplete, .dish-add-footer .primary-button.is-incomplete:hover,
+.primary-button.is-incomplete, .primary-button.is-incomplete:hover { background: var(--tint); color: var(--muted); box-shadow: none; transform: none; } /* FE-192: also Continue to Preorder */
 .dish-option-group.is-missing .option-missing { margin: 0 0 6px; padding-top: 0; }
 .nested-options .dish-option-group.is-missing { margin-inline: 0; padding: 18px 0 10px; border-radius: 0; outline: 0; animation: none; } /* FE-186: same light style for nested groups */
 /* FE-187 (user, 18 Nov 2026; layout after Odaring, colours ours; replaces the FE-185 bands): the options sit on a light
