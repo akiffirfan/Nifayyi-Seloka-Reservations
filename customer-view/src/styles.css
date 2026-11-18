@@ -1218,3 +1218,32 @@ button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-off
 .card-count::after { content: ''; position: absolute; inset: -6px; }
 .card-count:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .card-count { animation: none; } }
+/* FE-205 (user, 18 Nov 2026): step 1 parts (event rooms, main dining area, date and guests) are split by a full-width
+   grey band, like the dish pop-up, and their titles read as section headings */
+.reservation-panel { --panel-pad: clamp(22px, 2.4vw, 38px); }
+@media (max-width: 760px) { .reservation-panel { --panel-pad: 20px; } }
+@media (max-width: 380px) { .reservation-panel { --panel-pad: 16px; } }
+.step-divider { height: 8px; margin: 28px calc(-1 * var(--panel-pad)) 24px; background: var(--paper); }
+.room-group + .room-group { margin-top: 0; }
+.room-group-title { margin: 0 0 4px; font-size: 17px; font-weight: 700; color: var(--ink); }
+.step-divider + .visit-section { margin-top: 0; }
+.visit-section > legend { font-size: 17px; font-weight: 700; }
+/* FE-205 follow-up (user, 18 Nov 2026): on phones the band between the two room groups made them look like two separate
+   choices; there they read as one list again (no band, smaller group titles). The band before Date and guests stays. */
+@media (max-width: 760px) {
+  .room-group .step-divider { display: none; }
+  .room-group + .room-group { margin-top: 22px; }
+  .room-group-title { font-size: 15px; font-weight: 600; }
+}
+/* FE-206 (user, 18 Nov 2026): menu card prices are not bold, on phones and desktop */
+.menu-card .menu-card-actions > strong, .preorder-menu .menu-card .menu-card-actions > strong { font-weight: 400; }
+/* FE-207 / FE-209 (sage heading bars and sage visit strip) were tried and reverted on 18 Nov 2026: no colour bars. */
+/* FE-208 (user, 18 Nov 2026): red only for confirms that remove or lose something (Remove all, Remove this dish, Leave) */
+.confirm-go.is-danger, .line-remove-go { border-color: var(--error); background: var(--error); color: #fff; }
+@media (hover: hover) { .confirm-go.is-danger:hover, .line-remove-go:hover { filter: brightness(.92); } }
+/* FE-210 (user, 18 Nov 2026; taste-skill "surface pairs"): step 3 read as one flat white page. Card headings sit on the
+   light grey band used elsewhere (dish pop-up, step 1 sections) with dark text; card bodies stay white. The desktop
+   basket heading matches. Neutral only: colour stays with the food photos and the red destructive confirms. */
+.review-form .review-order > .card-header, .review-form .review-room > h2, .review-form .review-equipment > h2, .review-form .review-totals > h2,
+.review-form .contact-details > legend { background: var(--paper); border-radius: 13px 13px 0 0; }
+@media (min-width: 1024px) { .restaurant-layout .preorder-basket .basket-head { background: var(--paper); border-radius: 15px 15px 0 0; } }

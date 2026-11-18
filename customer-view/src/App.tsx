@@ -202,7 +202,9 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
               // FE-161: no note under "Main dining area" (user: the "staff choose your tables" wording no longer fits now that
               // customers pick the section); the cards already say "From 15 guests".
               ['sections', 'Main dining area downstairs', outletRooms.filter(room => room.kind === 'section'), ''],
-            ] as const).filter(([, , group]) => group.length > 0).map(([key, title, group, notice]) => <div key={key} className="room-group">
+            ] as const).filter(([, , group]) => group.length > 0).map(([key, title, group, notice], groupIndex) => <div key={key} className="room-group">
+              {/* FE-205 (user, 18 Nov 2026: on phones the rooms, sections and date ran together): a grey band between parts */}
+              {groupIndex > 0 && <div className="step-divider" aria-hidden="true" />}
               <p className="room-group-title" id={`room-group-${key}`}>{title}</p>
               {notice && <p className="booking-notice" id={key === 'rooms' ? 'room-help' : 'section-help'}>{notice}</p>}
               <div className="room-options" role="group" aria-labelledby={`room-group-${key}`}>{group.map(room => { const terms = roomTerms(room, visit.date);
@@ -244,6 +246,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
             </div>)}
             {galleryRoom && <RoomGallery title={galleryRoom.name} photos={galleryRoom.gallery} onClose={() => setGalleryRoom(null)} />}
           </fieldset>}
+          {outletRooms.length > 0 && <div className="step-divider" aria-hidden="true" />}
           <fieldset className="visit-section">
             <legend>Date and guests</legend>
             <p className="booking-notice" id="time-help">For {minGroupSize} or more guests. Book at least {minDaysAhead} days ahead.</p>
@@ -261,7 +264,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
       </section>
       {confirmLeave && <ConfirmDialog icon={<Store size={22} strokeWidth={1.8} />}
         question={`Do you want to leave this page? Your preorder at ${selected?.name ?? 'this restaurant'} will be removed.`}
-        confirmLabel="Leave" onCancel={() => setConfirmLeave(false)}
+        danger confirmLabel="Leave" onCancel={() => setConfirmLeave(false)}
         onConfirm={() => { leaving.current = true; window.location.assign('/'); }} />}
     </main>
   </div>;

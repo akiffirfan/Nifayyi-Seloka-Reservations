@@ -1,6 +1,6 @@
 # Frontend agent progress
 
-Current handoff: 18 November 2026 (Asia/Kuala_Lumpur). This file holds the implementation map and the current session's tasks only (session 10: FE-192 to FE-204, all pushed). Session 9 and earlier were committed (FE-155 to FE-191 as fff9ed8, FE-192 as 25a27c1) and their evidence moved to [history/frontend-history.md](history/frontend-history.md) on 18 Nov 2026. Prepared by the primary agent; developer checks only, not an independent review.
+Current handoff: 18 November 2026 (Asia/Kuala_Lumpur). This file holds the implementation map and the current session's tasks only (session 10: FE-192 to FE-210, all committed and pushed at session close; final checks: build, staff build, 53 tests pass). Session 9 and earlier were committed (FE-155 to FE-191 as fff9ed8, FE-192 as 25a27c1) and their evidence moved to [history/frontend-history.md](history/frontend-history.md) on 18 Nov 2026. Prepared by the primary agent; developer checks only, not an independent review.
 
 ## Current implementation map / resume here
 
@@ -17,6 +17,26 @@ Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [
 - data/: menu.json (142 Kafe, 183 Theater), menu-options.json (captured Odaring options), photo-framing.json. Data rules: [customer-view/src/data/README.md](../../customer-view/src/data/README.md).
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
+
+## FE-210 - grey card heading bands (session 10)
+
+18 Nov 2026, user request after reverting the sage (step 3 looked like one plain page). Taste-skill "surface pairs": review card headings (Your preorder, room, equipment, Estimated cost, contact details) and the desktop basket heading get the light grey `--paper` band with dark text and rounded top corners; card bodies stay white. CSS only, no check run. Not committed.
+
+## FE-209 - sage visit strip, trial (session 10)
+
+18 Nov 2026, user request ("try it, I want to see it"). styles.css: `.restaurant-layout .visit-strip` sage background and border, white outlet name and facts (facts at 88% opacity), Edit button keeps its white pill. CSS only, no check run. Reverted the same day (see FE-207 / FE-208).
+
+## FE-207 / FE-208 - sage heading bars, red destructive confirms (session 10)
+
+18 Nov 2026, user requests. FE-207: first applied the swatch (#60695D) as heading text colour; the user meant the heading background, so it became a sage bar with white text on the desktop basket head, the phone basket screen head, and every review card heading (Your preorder, room, equipment, Estimated cost, contact details). FE-208 (agent recommendation the user accepted): red (`--error`) for the three confirms that remove or lose something: Remove all (ConfirmDialog `danger`), Remove in "Remove this dish?", Leave. Forward buttons stay black. Checks: typecheck; headless Chrome on the real app at 1280 px: basket head and review cards screenshotted. Phone basket screen not screenshotted. Then a taste-skill review (agent verdict: colour bars compete with the food photos, add heavy blocks, split the card style, are not either outlet's logo colour and weaken the red) and the user agreed: the sage bars (FE-207) and sage visit strip (FE-209) were reverted; FE-208 red confirms kept. Not committed.
+
+## FE-206 - menu card prices not bold (session 10)
+
+18 Nov 2026, user request. styles.css: `.menu-card .menu-card-actions > strong` weight 400 on all widths. CSS only, no check run. Not committed.
+
+## FE-205 - section bands on step 1 (session 10)
+
+18 Nov 2026, user request from a WhatsApp phone video (Downloads): rooms, sections and the date part ran together on phones. App.tsx: `.step-divider` before the second room group and between the room fieldset and "Date and guests" (Theater only; Kafe has no rooms). styles.css: `--panel-pad` per breakpoint so the band reaches the panel edges; group titles and the Date and guests legend 17 px bold. Checks: typecheck; headless Chrome screenshot of /warung-theater at 390 px (bands shown; the tool clips the right edge). Follow-up (user: on mobile the band made rooms and sections look like two separate choices; desktop fine): at 760 px and below the band between room groups is hidden and group titles go back to 15 px semibold; the band before Date and guests stays. CSS only, not rechecked in a browser. Not committed.
 
 ## FE-204 - card pill closes to a count circle (session 10)
 
