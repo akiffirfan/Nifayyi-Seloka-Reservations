@@ -1213,3 +1213,8 @@ button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-off
 /* FE-201 follow-up (user, 18 Nov 2026): the + is black with a white icon; inside the pill the + stays a black circle */
 .card-add, .card-stepper button:last-child { background: var(--ink); color: var(--surface); }
 @media (hover: hover) { .card-add:hover, .card-stepper button:last-child:hover { background: var(--forward-hover, #000); color: var(--surface); } }
+/* FE-204: the closed pill is a black circle with the count (foodpanda) */
+.card-count { position: absolute; right: 6px; bottom: 6px; z-index: 1; display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border: 2px solid var(--surface); border-radius: 999px; background: var(--ink); color: var(--surface); font: inherit; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgb(0 0 0 / 22%); cursor: pointer; animation: card-stepper-in .18s ease-out; }
+.card-count::after { content: ''; position: absolute; inset: -6px; }
+.card-count:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .card-count { animation: none; } }

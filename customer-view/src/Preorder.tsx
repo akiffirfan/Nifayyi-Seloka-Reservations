@@ -59,6 +59,16 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [basketOpen]);
+  // FE-204 (user, 18 Nov 2026; foodpanda): a card's quantity pill stays open about 3 seconds after the last tap, then
+  // shrinks to a black circle with the count; tapping the circle opens the pill again. One open pill at a time.
+  const [openPill, setOpenPill] = useState<string | null>(null);
+  const pillTimer = useRef<number | undefined>(undefined);
+  function showPill(id: string) {
+    setOpenPill(id);
+    window.clearTimeout(pillTimer.current);
+    pillTimer.current = window.setTimeout(() => setOpenPill(null), 3000);
+  }
+  useEffect(() => () => window.clearTimeout(pillTimer.current), []);
   const [detail, setDetail] = useState<MenuItem | null>(null);
   const [choices, setChoices] = useState<Choices>({});
   const [draftQuantity, setDraftQuantity] = useState(1);
@@ -160,19 +170,21 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
       <button type="button" className="dish-photo-button" onClick={() => openDetail(item)} aria-label={`View photo and details for ${item.name}`}>
         {item.image && <img src={item.image} style={getPhotoStyle(item.image)} alt={item.name} width="360" height="360" loading="lazy" decoding="async" />}
       </button>
-      {orderable && (plainQuantity
+      {orderable && (totalQuantity && openPill !== item.id
+        ? <button type="button" className="card-count" onClick={() => showPill(item.id)} aria-label={`${totalQuantity} ${item.name} in your preorder. Change quantity`}>{totalQuantity}</button>
+        : plainQuantity
         ? <div className="card-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
-            <button type="button" onClick={() => onQuantity(item, -1)} aria-label={plainQuantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name}`}>{plainQuantity === 1 ? <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" /> : <Minus size={16} strokeWidth={2} aria-hidden="true" />}</button>
+            <button type="button" onClick={() => { onQuantity(item, -1); showPill(item.id); }} aria-label={plainQuantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name}`}>{plainQuantity === 1 ? <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" /> : <Minus size={16} strokeWidth={2} aria-hidden="true" />}</button>
             <span aria-live="polite">{plainQuantity}</span>
-            <button type="button" onClick={() => onQuantity(item, 1)} aria-label={`Add one ${item.name}`}><Plus size={16} strokeWidth={2} aria-hidden="true" /></button>
+            <button type="button" onClick={() => { onQuantity(item, 1); showPill(item.id); }} aria-label={`Add one ${item.name}`}><Plus size={16} strokeWidth={2} aria-hidden="true" /></button>
           </div>
         : needsInput && totalQuantity
         ? <div className="card-stepper" role="group" aria-label={`${item.name}: ${totalQuantity} in your preorder`}>
-            <button type="button" onClick={() => onQuantity(item, -1, lastLine.choices, lastLine.note)} aria-label={totalQuantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name} (the last one added)`}>{totalQuantity === 1 ? <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" /> : <Minus size={16} strokeWidth={2} aria-hidden="true" />}</button>
+            <button type="button" onClick={() => { onQuantity(item, -1, lastLine.choices, lastLine.note); showPill(item.id); }} aria-label={totalQuantity === 1 ? `Remove ${item.name}` : `Remove one ${item.name} (the last one added)`}>{totalQuantity === 1 ? <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" /> : <Minus size={16} strokeWidth={2} aria-hidden="true" />}</button>
             <span aria-live="polite">{totalQuantity}</span>
             <button type="button" onClick={() => openDetail(item)} aria-label={`Add another ${item.name}`}><Plus size={16} strokeWidth={2} aria-hidden="true" /></button>
           </div>
-        : <button type="button" className="card-add" onClick={() => needsInput ? openDetail(item) : onQuantity(item, 1)} aria-label={needsInput ? `Choose options for ${item.name}` : `Add ${item.name}`}><Plus size={18} strokeWidth={2} aria-hidden="true" /></button>)}
+        : <button type="button" className="card-add" onClick={() => { if (needsInput) openDetail(item); else { onQuantity(item, 1); showPill(item.id); } }} aria-label={needsInput ? `Choose options for ${item.name}` : `Add ${item.name}`}><Plus size={18} strokeWidth={2} aria-hidden="true" /></button>)}
       </div>
       <div className="menu-card-body"><h4>{item.name}</h4>
         <div className="menu-card-actions"><strong>{item.priceSen === null ? 'Price to be confirmed' : item.groups.length && item.priceSen === 0 ? `from ${money(fromPriceSen(item) ?? 0)}` : money(item.priceSen)}</strong>
