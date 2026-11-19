@@ -4,7 +4,7 @@ Updated: 19 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-19 Nov 2026, session 11 closed. Master: FE-213 (no option thumbnails, CSP without the thumbnail host, pushed) and FE-215 (step 1 scrolls to Date and guests, committed 1db7d29, **not pushed**). Branch `inline-menu` (pushed, Vercel preview) holds the in-place menu for the supervisor. Backend steps 1a and 1b are built and independently approved (QA-017 to QA-020) on the local stack only: branch `feat/backend-step-1a` (36d9d25) and `feat/backend-step-1b` (built on 1a; 6071684, a9ef550 and the tracker trim), all **unpushed and unmerged**. 1,159 pgTAP tests pass. `/security-review` ran on 1a (no findings), not yet on 1b. Details: [backend.md](backend.md) and [qa-review.md](qa-review.md) on the backend branches.
+19 Nov 2026, session 11 closed. Master: FE-213 (no option thumbnails, CSP without the thumbnail host, pushed) and FE-215 (step 1 scrolls to Date and guests, 1db7d29; pushed and live 19 Nov 2026, live bundle checked: no in-place menu code). Branch `inline-menu` (pushed, Vercel preview) holds the in-place menu for the supervisor. Backend steps 1a and 1b are built and independently approved (QA-017 to QA-020) on the local stack only: branch `feat/backend-step-1a` (36d9d25) and `feat/backend-step-1b` (built on 1a; 6071684, a9ef550 and the tracker trim), all **unpushed and unmerged**. 1,159 pgTAP tests pass. `/security-review` ran on 1a (no findings), not yet on 1b. Details: [backend.md](backend.md) and [qa-review.md](qa-review.md) on the backend branches.
 
 ## Next assignment
 
