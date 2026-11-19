@@ -18,6 +18,22 @@ Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-214 - in-place menu moved to the `inline-menu` branch (session 11)
+
+19 Nov 2026, user request: master keeps one version only (the pop-up); the in-place version lives on the git branch `inline-menu`, where it replaces the pop-up (no `?menu=inline` switch), and Vercel builds that branch as a preview link for the supervisor. On master the switch in App.tsx and the preorder-inline folder were removed. Security check on the way: the CSP in vercel.json no longer allows `cdn.evoloper.com` (used only by the option thumbnails removed in FE-213). FE-211/FE-212 below describe the prototype's development; their switch and folder no longer exist on master.
+
+## FE-213 - no option thumbnails, both versions (session 11)
+
+19 Nov 2026, user decision after asking for a verdict (agreed: too small to tell options apart, crowded the list, extra image loads; Grab / foodpanda rows are box, name, price). OptionGroups.tsx no longer renders option images, so the pop-up and in-place versions both lose them; the now-unused `.dish-option-row > img` and `:has(> img)` rules were removed from styles.css. Option image data in the menu files is kept. Checks: typecheck, 53 tests pass; headless Chrome at 390 px opened Kandar Kaw Kaw in both versions with plain rows, no overflow. Not committed. Recorded in DESIGN.md.
+
+## FE-212 - in-place menu moved to its own folder (session 11)
+
+19 Nov 2026, user request: keep the two versions apart. Preorder.tsx and styles.css restored to the committed version (git diff empty). The in-place version now lives in customer-view/src/preorder-inline/ (PreorderInline.tsx, preorder-inline.css); App.tsx loads it lazily only when the address has `?menu=inline`, for both outlets. Added: on phones the price sits under the dish name in the panel heading. Checks: typecheck, build (PreorderInline is its own 16 kB JS + 2 kB CSS chunk), 53 tests pass; headless Chrome at 390 px: Warung Theater and Warung Kafe with the flag opened a dish in place, Warung Theater without it opened the pop-up; no horizontal overflow. Not committed.
+
+## FE-211 - dish opens in place, prototype (session 11)
+
+19 Nov 2026, user request: a prototype to show the supervisor, who dislikes the dish pop-up. Turned on only by `?menu=inline` in the address; without it the pop-up works as before, and editing a basket line always uses the pop-up. Tapping a card or its + opens a full-width panel under that card's row (`grid-auto-flow: dense` keeps the row whole), with the name, live price, close X, description, options, a folded "Add a note to the restaurant", quantity and Add. One open at a time; tapping again, X or Escape closes it and returns focus to the card. Not a DESIGN.md decision yet. Checks: typecheck, 53 tests pass; headless Chrome at 390 px and 1366 px opened Golden Dip Bun in place with no horizontal overflow. Not committed. Status: ready for the user and the supervisor to review.
+
 ## FE-210 - grey card heading bands (session 10)
 
 18 Nov 2026, user request after reverting the sage (step 3 looked like one plain page). Taste-skill "surface pairs": review card headings (Your preorder, room, equipment, Estimated cost, contact details) and the desktop basket heading get the light grey `--paper` band with dark text and rounded top corners; card bodies stay white. CSS only, no check run. Not committed.

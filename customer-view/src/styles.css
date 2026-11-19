@@ -323,7 +323,6 @@ html { scroll-behavior: smooth; }
 .dish-option.selected { border-color: var(--ink); background: var(--tint); }
 .dish-option-row { display: flex; gap: 12px; align-items: start; }
 label.dish-option-row { cursor: pointer; min-height: 44px; }
-.dish-option-row > img { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; flex-shrink: 0; }
 .dish-option-copy { flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .dish-option-copy p { font-size: 12px; line-height: 1.65; margin: 6px 0; color: var(--muted); }
 .dish-option-copy small { display: block; margin-top: 4px; }
@@ -344,7 +343,6 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
  .dish-option { padding: 10px; }
  .dish-option-row { flex-wrap: wrap; gap: 8px; }
  .dish-option-copy { flex-basis: 110px; }
- .dish-option-row > img { width: 48px; height: 48px; }
  .dish-option-row > input { margin: 4px; }
  .dish-add-footer { bottom: 0; margin: 20px -16px -20px; padding: 14px 16px max(14px, env(safe-area-inset-bottom)); }
  .dish-option-group legend { flex-wrap: wrap; gap: 4px 10px; }
@@ -669,7 +667,6 @@ div.min-spend-status p { margin: 0; }
 /* FE-090: compact option rows (Odaring-style layout, Nifayyi monochrome) */
 .dish-option { padding: 10px 14px; border-radius: 12px; }
 .dish-option-row { align-items: center; gap: 12px; min-height: 44px; }
-.dish-option-row > img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
 .dish-option-row > input[type='radio'], .dish-option-row > input[type='checkbox'] { order: 0; width: 20px; height: 20px; margin: 0; flex-shrink: 0; }
 .dish-option-copy { flex: 1 1 auto; font-size: 13px; }
 .dish-option-copy strong { font-size: 13px; font-weight: 600; }
@@ -702,14 +699,12 @@ div.min-spend-status p { margin: 0; }
 .round-stepper button { width: 24px; height: 24px; font-size: 15px; border-width: 1.5px; }
 .round-stepper button::after { inset: -10px; }
 .round-stepper > span { min-width: 16px; font-size: 13px; }
-.dish-option-row > img { width: 52px; height: 52px; }
 .dish-option-row > .visually-hidden-input { position: absolute; width: 1px; height: 1px; margin: -1px; opacity: 0; }
 .dish-option { padding: 6px 14px; margin-bottom: 8px; }
 .dish-option-row { min-height: 44px; }
 /* FE-092: symmetric rows: price and stepper on one centred line; every row in a group the same height */
 .opt-side { display: flex; align-items: center; gap: 12px; justify-items: initial; }
 .dish-option-row { min-height: 52px; }
-.dish-option-row:has(> img) { min-height: 64px; }
 .dish-option-copy { display: flex; flex-direction: column; justify-content: center; }
 .round-stepper > span { min-width: 30px; }
 .dish-option.selected .dish-option-row { cursor: pointer; }
@@ -1115,7 +1110,6 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .dish-option, .dish-option.selected { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .dish-option:hover:not(.selected):not(.unavailable) { border-color: transparent; }
 .dish-option-row { min-height: 48px; gap: 14px; padding: 4px 0; }
-.dish-option-row:has(> img) { min-height: 64px; }
 .dish-option-copy strong { font-size: 14px; font-weight: 500; }
 .dish-option.selected .dish-option-copy strong { font-weight: 600; }
 .opt-control { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1.5px solid var(--input-line); background: var(--surface); color: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }

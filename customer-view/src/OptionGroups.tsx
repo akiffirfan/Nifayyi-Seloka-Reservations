@@ -54,7 +54,8 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
         const rowContent = <>
           {/* FE-184: a visible round (pick one) or square (tick) box on the left, filled when chosen */}
           {!counted && <span className={`opt-control ${single ? 'is-radio' : 'is-box'}${quantity > 0 ? ' is-on' : ''}`} aria-hidden="true">{!single && quantity > 0 && <Tick />}</span>}
-          {option.image && <img src={option.image} alt="" width="56" height="56" loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; }} />}
+          {/* FE-213 (user, 19 Nov 2026): no option thumbnails in either version; too small to tell options apart,
+              they crowded the list and cost extra image loads. Rows are box, name, price (as Grab / foodpanda). */}
           <div className="dish-option-copy"><strong>{option.name}</strong>{(option.units ?? 1) > 1 && <small>× {option.units} included</small>}{!option.available && <small>Unavailable</small>}</div>
           {(price || stepper) && <div className="opt-side">{price && <span className="opt-price">{price}</span>}{stepper}</div>}
         </>;
