@@ -482,7 +482,7 @@ Still not verified (check before building): client-IP header in Edge Functions (
 
 ## 13. Security review log
 
-**QA-017 (19 Nov 2026, independent review of step 1a, BE-009):** verdict approve with fixes, 0 Critical, 0 High, 2 Medium, 5 Low, 6 Info; details in [docs/agents/qa-review.md](docs/agents/qa-review.md). Fixed in BE-010 (user approved 19 Nov 2026): M1 and M2 (a leaked `PREORDER_DB_URL` could repoint idempotency keys or add lines to an existing customer's preorder; now only the preorder created in the same transaction, S5/S6), L1 (column-privilege tests), L2 (size caps), L3 (brand-scoped idempotency FK), L4 (missing tests), I3 (`window_started_at`). L5 is the user's hosted Data API switch before `db push` (S7). I1, I2, I4, I5, I6 recorded, not changed.
+**QA-017 (19 Nov 2026, independent review of step 1a, BE-009):** verdict approve with fixes, 0 Critical, 0 High, 2 Medium, 5 Low, 6 Info; details in [docs/agents/history/qa-history.md](docs/agents/history/qa-history.md) (moved from qa-review.md on 19 Nov 2026). Fixed in BE-010 (user approved 19 Nov 2026): M1 and M2 (a leaked `PREORDER_DB_URL` could repoint idempotency keys or add lines to an existing customer's preorder; now only the preorder created in the same transaction, S5/S6), L1 (column-privilege tests), L2 (size caps), L3 (brand-scoped idempotency FK), L4 (missing tests), I3 (`window_started_at`). L5 is the user's hosted Data API switch before `db push` (S7). I1, I2, I4, I5, I6 recorded, not changed.
 
 Review: `tmp/session-6/backend-plan-security-review.md`, independent, 16 Nov 2026, verdict "approve with changes" (0 Critical, 3 High, 11 Medium, 10 Low, 1 Info). All changes below made 16 Nov 2026 in BE-002, ready for recheck. Nothing was deferred or rejected.
 
@@ -546,7 +546,7 @@ Review: `tmp/session-6/backend-plan-security-review.md`, independent, 16 Nov 202
 | Q8, Q9, Q10, Q13–Q17, Q20, Q23 | No automated notifications, `wa.me` message by hand; retention "keep for now" with PDPA go-live blocker (S14); Manager role and nfy-hub facts with open linking options and PIN-only concern (S15); menu import approvers; Station 18 on Meru items; live daily availability as a dependency, `item_unavailable`; reCAPTCHA deferred (4.3); development on the user's accounts, production plan and backups at go-live (S19); staging options (S23); timing to 22 March 2027 (section 7) |
 | New questions | Q24 cancel cut-off, Q25 whether extras count toward minimum spend, Q26 export format |
 
-**QA-015 fixes (BE-006, 16 Nov 2026).** Independent review QA-015 ([qa-review.md](docs/agents/qa-review.md)) approved BE-005 with fixes. Backend items fixed in this file; L5 and L6 belong to the frontend.
+**QA-015 fixes (BE-006, 16 Nov 2026).** Independent review QA-015 ([history/qa-history.md](docs/agents/history/qa-history.md)) approved BE-005 with fixes. Backend items fixed in this file; L5 and L6 belong to the frontend.
 
 | ID | Sev. | Change made |
 |---|---|---|

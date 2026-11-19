@@ -2,6 +2,8 @@
 
 Current handoff: 16 November 2026 (Asia/Kuala_Lumpur). Backend decisions live in [BACKEND.md](../../BACKEND.md); business rules in [PRODUCT.md](../../PRODUCT.md). This tracker owns backend task status only.
 
+Older entries (BE-001 to BE-007, 16–17 Nov 2026): [history/backend-history.md](history/backend-history.md).
+
 ## Current state / resume here
 
 - 19 Nov 2026 (session 11): **step 1a built and approved** on the local stack (BE-009 build, BE-010 QA-017 fixes, BE-011 QA-018-L1 fix; independent reviews QA-017 and QA-018, final verdict approve; 1,115 tests pass; advisors no issues). Not committed, not pushed. Committed 19 Nov 2026: FE-215 and session notes on master (1db7d29), step 1a on `feat/backend-step-1a` (36d9d25); not pushed. Built-in `/security-review` on the branch diff (49e3f27..36d9d25), 19 Nov 2026: no vulnerability at the >80% confidence bar; noted below the bar for step 1c: `app_submitter` still has direct INSERT with client-supplied price columns (same power as the planned Edge Function; S2 repricing lives in `private.submit_preorder`), so 1c should decide whether to narrow those grants to the function path. Before the user's `db push`: the user turns the hosted Data API off (S7, QA-017-L5), then catalog checks re-run read-only. Carry into 1c: QA-018-I2 (one transaction, never set `created_at`) and `find_idempotent_reference` requires `ik.created_at = p.created_at`. Next: commit (frontend FE-215 to master, backend to `feat/backend-step-1a`), then step 1b (seeds).
@@ -10,57 +12,11 @@ Current handoff: 16 November 2026 (Asia/Kuala_Lumpur). Backend decisions live in
 - BE-005 (16 Nov): user answers recorded; takeaway removed; statuses pending/confirmed/cancelled/completed; customer booking link (S26, role `app_booking_link`); rooms pending until staff confirm; Manager role; S-rules S1–S26. BE-005 reviewed by QA-015 (approve with fixes); fixes made in BE-006, awaiting QA recheck. BE-004 not yet reviewed.
 - Blocking before build: the user's choice for a staging project (Q23: local stack only, or free a Free-plan slot) and the user creating projects. Before step 2: Q10 linking option and PIN-only decision. Before rooms: Q1 gap length. Before go-live: Q9 retention period, Q17 company plan, Q18 domains. Next action: QA recheck of BE-006 against QA-015, then step 0.
 
-## BE-001 - BACKEND.md drafted
-
-16 Nov 2026 (Malaysia), Backend Architect subagent, **ready for security review**. Not an independent review; no code, project or migration created; no checks run beyond reading files and Supabase docs.
-
-Files written: `BACKEND.md`, `docs/agents/backend.md`.
-
-Inputs read: AGENTS.md; PRODUCT.md; `tmp/overnight-2026-11-13/06-backend-plan-supabase.md` (13 Nov draft); `tmp/overnight-2026-11-13/02-security.md`; `tmp/session-6/security-review.md`; `customer-view/vercel.json`; `src/request.ts`, `Review.tsx`, `menu.ts`, `nifayyi-menu.ts`, `seloka-menu.ts`, `options.ts`, `visit.ts`, `rooms.ts`, `phone.ts`; `customer-view/README.md` (submission boundary); `src/data/README.md`; menu JSON shapes; `tools/import-zeoniq.py` (header); `.claude/skills/supabase` and `supabase-postgres-best-practices` (+ security, schema, lock, conn, data references); role sources `engineering-backend-architect.md`, `engineering-database-optimizer.md`. Supabase docs fetched online are listed in BACKEND.md section 12.
-
-Changes from the 13 Nov draft (detail in BACKEND.md section 10): outlet slugs corrected to frontend ids; tables moved from `public` to unexposed `app` with `api` as the only exposed schema; `requests` renamed `preorders`, `room_blocks` renamed `room_bookings`; bigint identity keys; check constraints instead of enum; no SECURITY DEFINER (staff self-read policy); `verify_jwt = false` with origin, validation and rate limits; brand separation in four layers (one function per brand, origin allow-list, brand check, composite foreign keys) following the 16 Nov menu split; `price_changed` comparison; payload-hashed idempotency; exact CORS headers incl. `idempotency-key`; CSP `connect-src` tie-in; turnaround null until confirmed; new publishable/secret keys and Data API exposure change; backups, retention, numbered checklist mapped to both security reviews; open question on item availability windows (SET JIMAT LOKAL Odaring `availablePeriods`).
-
-## BE-002 - BACKEND.md revised for the independent security review
-
-16 Nov 2026 (Malaysia), Backend Architect subagent, **ready for recheck**. Input: `tmp/session-6/backend-plan-security-review.md` (approve with changes; 0 Critical, 3 High, 11 Medium, 10 Low, 1 Info). All 25 findings addressed in BACKEND.md; none deferred or rejected; per-finding log in BACKEND.md section 13. Only BACKEND.md and this tracker changed. No code, project or checks run; Supabase docs not re-fetched (the reviewer's online verification is cited in section 12).
-
-Main changes: submission path moved off the Data API (direct connection as `app_submitter` to `private` functions; nothing exposed in step 1; `pg_graphql` off); exact EXECUTE/default-privilege revokes, grant matrix and privilege tests (S6, S22); idempotency replay lookup first; implementable rate-limit function and client-IP spoofing test; hand-written exact-origin CORS; composite FKs for extras and room bookings; server-generated summaries; `price_version`; log hygiene; new rules S21 (AI agents/MCP), S22 (function privileges), S23 (staging for previews), S24 (room-booking gates); staff basics moved before rooms.
-
-Proposals awaiting user/company decision (not business rules): P1 extra hours capped at the existing UI limit of 6 until Q3; P2 room submissions pending with no room block until staff confirm (Q21; PRODUCT.md currently says confirmed on submit); rate-limit values and CAPTCHA (Q16); staging project (Q23); equipment combinations (Q22); staff sign-in method (Q10).
-
-## BE-003 - BACKEND.md revised for the security recheck
-
-16 Nov 2026 (Malaysia), Backend Architect subagent, **ready for recheck**. Input: "Recheck, 16 Nov 2026" in `tmp/session-6/backend-plan-security-review.md` (approve with changes, minor; new SEC-PLAN-26 to 34). Only BACKEND.md and this tracker changed; no code, project or checks run; docs not re-fetched (the reviewer's verified pooler facts are cited in BACKEND.md section 12). Per-item log in BACKEND.md section 13.
-
-Changes: `app_submitter` created without a password, password set out of band with psql `\password`, stored only as an Edge Function secret, with a rotation procedure (27); column grants for triggers and RETURNING and tests run as the real role (28); valid revoke SQL (26); GraphQL-off/app-unexposed standing test (29); role-level timeouts (30); throttled replay lookup (31); leaked-connection residual risks and tighter insert policies (32); rooms closed until Q21 is answered (33); statement-level price-version trigger (34); follow-ups on 05, 11 and 17; pooler facts in section 12. Q10 updated with the user's answer (attendance-system account, Event department and Admin only); S15 now gives conditional options (SSO if supported, otherwise admin-created mirrored accounts) with a `staff_members.department` allow-list and no assumed integration. Step 2 names the staff view prototype (branch `feat/staff-view-prototype`) as the screen design input. S-numbers and naming unchanged.
-
-## BE-003 review outcome (recorded by the coordinator)
-
-16 Nov 2026: final independent recheck (QA-013, [qa-review.md](qa-review.md)) approved BACKEND.md after BE-003; no Critical, High, Medium or Low finding open. Info SEC-PLAN-35 (check whether Supabase SSO needs a paid plan once Q10 names the attendance system) and SEC-PLAN-36 (the user maintains staff_members via reviewed SQL, never an agent). Build-time checks still pending: step-0 pooler connection as app_submitter, step-1d client-IP header test. Status: **approved plan, nothing built**.
-
-## BE-004 - staff view hosting (recorded by the coordinator)
-
-16 Nov 2026, user decision after session 6 close: staff view on its own address, not discoverable from the customer site. Recorded in BACKEND.md section 2 and new rule S25 (with its check in section 8), and PRODUCT.md. Same GitHub repo, second Vercel project; staff project needs its own root directory and vercel.json because customer-view/vercel.json forces the customer build. Not yet security-reviewed (small additive rule; review with the first staff deployment).
-
-## BE-005 - user answers to BACKEND.md section 9 recorded
-
-16 Nov 2026 (Malaysia), Backend Architect subagent, **ready for security review** (author self-check only, not an independent review). Scope: record the user's 16 Nov answers (relayed by the coordinator, plus coordinator research on nfy-hub and Grab-style cancellation) under each section 9 question, move business decisions into PRODUCT.md, update the plan. Files: BACKEND.md, PRODUCT.md, this tracker. No code, project, migration or checks run; Supabase docs not re-fetched; skills `supabase` and `supabase-postgres-best-practices` read.
-
-BACKEND.md changes: header; 2.2 residual risk (iii); 2.3 Manager and booking link; diagram; section 3 (status example, `app_booking_link`, token-hash and no-default-setting rules); 4.1 rooms gap setting, extras max 6 and equipment, Station 18 on Meru items; 4.2 `order_type` removed (takeaway out, FE-116), statuses with `completed` and transitions, status timestamps, `cancelled_by`, `cancel_reason`, `link_token_sha256`, charges on subtotal + extras, minimum spend before charges, `unique (preorder_id, extra_id)`, `is_active` for confirmed/completed; 4.3 staff roles, audit actor, kitchen sheet/Excel, live availability, reCAPTCHA later; 4.4 import approvers and live daily availability dependency; 5.1–5.4 charges, booking token, `item_unavailable`, `booking_not_found`, `cancel_not_allowed`; 5.5 pending-then-confirm adopted; new 5.6 booking link (status page, cancel, staff cancel reason, `wa.me` message by hand, Grab-style "request to cancel" as a recommendation for the user); S1, S5, S6 matrix row `app_booking_link`, S14 (retention go-live blocker, no phone on kitchen sheet, Excel injection guard), S15 (Manager, nfy-hub facts, open linking options, PIN-only concern), S19, S23, S24, **new S26**; section 7 timing to 22 March 2027 and steps 0–5; section 8 tests; section 9 answers plus new Q24–Q26; section 13 log.
-
-PRODUCT.md: takeaway removed, charges on extras, minimum spend before charges, room bookings pending until staff confirm, Manager and nfy-hub in staff sign-in, new "Decided rules (user, 16 Nov 2026)" block, FE-116 note, Station 18, plan pointer, "To confirm" line rewritten.
-
-Self-check against section 6: S5/S6 grants and policies written for the new role, no SECURITY DEFINER (S8), nothing newly exposed (S7), token never logged or stored raw (S13, S26). Open for the reviewer: that RLS policy expressions work without column `select` on `link_token_sha256` (test planned at step 2), PIN-only sign-in strength (S15).
-
-## BE-006 - QA-015 fixes to BACKEND.md
-
-16 Nov 2026 (Malaysia), Backend Architect subagent, **ready for recheck** by QA. Input: QA-015 in [qa-review.md](qa-review.md) (approve with fixes). Only BACKEND.md and this tracker changed; plan only, no checks run. Fixed: M1 (room-booking update policy `USING` scoped to the token's preorder; constraint trigger raises when the parent preorder is invisible), L1 (customer audit insert limited to own preorder), L2 (`link_token_key_version` so a replay knows whether it may re-derive the token, else `bookingToken: null`), L3 (per-reference-and-IP bucket, none by reference alone), L4 (the two `starts_at` limits marked as proposals pending Q24), L7 (Station 18 item slugs are Meru's frontend ids under outlet `seloka-station-18`). Per-item log in BACKEND.md section 13. L5 and L6 belong to the frontend agent.
-
 ## BE-014 - QA-020-L1 fix: Zeoniq code pattern in the generator (done)
 
 19 Nov 2026 (Malaysia), primary agent (session 11), resolving QA-020-L1 (owner's resolution; the reviewer recorded step 1b as approved in QA-020). `tools/build-nifayyi-seed.ts` now stops when a Zeoniq code is not 1–40 letters, digits, `_` or `-`, so a code with a line break can never end the approver-report comment in the seed file. Checks: generator re-run, both outputs byte-identical to the reviewed files (seed sha256 `1bba243dd89eaa04…`, test `908f62a9a772d1e5…`), so tests and data are unchanged; pattern accepts DS19, NK038, WT11 and rejects a newline, `;`, empty and 41 characters. **Step 1b status: approved (QA-020), all QA findings resolved.** Open, not code: Q27 (approvers check repeated codes, DS19 first); QA-017-L5 (hosted Data API off before `db push`); `/security-review` on the 1b diff not yet run. Not committed.
 
-## BE-013 - QA-019 fixes to the step 1b seeds (ready for recheck)
+## BE-013 - QA-019 fixes to the step 1b seeds (done; approved in QA-020)
 
 **Task start.** 19 Nov 2026 (Malaysia), forked worker of the primary agent (session 11), coordinator request: apply the QA-019 fixes (L1-L4) to the design given by the coordinator. Local stack only (S21), no commit, no invented values. Branch `feat/backend-step-1b`.
 
@@ -81,7 +37,7 @@ Checks actually run (local stack, CLI 2.122.1):
 
 Not run / open: independent recheck of these fixes; `/security-review`; hosted dry run (only `--local` exists); Q27 for the approvers. QA-019-I2 wording added to 4.4 (an import can bump an outlet more than once, per statement).
 
-## BE-012 - step 1b: seeds (reviewed in QA-019: approve with fixes; fixed in BE-013)
+## BE-012 - step 1b: seeds (done; QA-019 fixes in BE-013, approved in QA-020)
 
 **Task start.** 19 Nov 2026 (Malaysia), forked worker of the primary agent as backend developer (session 11), user request "lets start step 1b". Branch `feat/backend-step-1b` (from the approved 1a branch), local stack only (S21). Scope: BACKEND.md section 7 row 1b and 4.4 (outlets, rooms, extras from PRODUCT.md; Nifayyi menu via an import script with a dry-run report, in one transaction).
 
@@ -105,7 +61,7 @@ Not run / open: independent review (section 8; required before merge) and `/secu
 
 19 Nov 2026 (Malaysia), primary agent (session 11), fixing the one new Low from the independent recheck QA-018 within the user's approval of the QA-017 fixes. `preorder_items_selection_summary_check` (in `20261119042111_create_submission_tables.sql`, edited in place, never pushed) now also requires a non-empty array to be one-dimensional and to start at index 1, so arrays such as `[51:51]={...}` can no longer skip the per-line checks. Tests added in `03_structure_test.sql`: arrays starting at 51, 0 and -100, a two-dimensional array (all refused with 23514), and an empty array still accepted. Checks: `supabase db reset --local` applied all 5 migrations; `supabase test db --local` PASS, 3 files, 1,115 tests (one first-run failure was a test bug: two-argument `throws_ok` reads the second argument as the error message); advisors at warn level: no issues. BACKEND.md 4.2 updated. Nothing committed or pushed.
 
-## BE-010 - QA-017 fixes to step 1a (ready for recheck)
+## BE-010 - QA-017 fixes to step 1a (done; approved in QA-018)
 
 19 Nov 2026 (Malaysia), forked worker of the primary agent, on the coordinator's assignment. The user approved the 9 BE-009 decisions and these fixes on 19 Nov 2026. Nothing had been pushed, so the four 1a migrations were edited in place (no fix-up migrations). Only `supabase/` and this entry changed; BACKEND.md is being updated by the primary agent. Local stack only; nothing committed.
 
@@ -125,7 +81,7 @@ Checks actually run (local, CLI 2.122.1, Postgres 17.11):
 
 Not run / open: QA recheck of QA-017 (independent); `/security-review`; hosted Dashboard S7 check and hosted catalog rerun (user, QA-017-L5); QA-017-I1/I2/I4 left as Info (no change made). Still not done here: BACKEND.md text (primary agent).
 
-## BE-009 - step 1a: schemas, tables, RLS and grants (ready for security review)
+## BE-009 - step 1a: schemas, tables, RLS and grants (done; approved in QA-018)
 
 **Result (19 Nov 2026, forked worker of the primary agent; developer checks only, not an independent review).**
 
@@ -150,6 +106,3 @@ Not run / open: no independent security review yet (section 8; required before m
 
 19 Nov 2026 (Malaysia), primary agent as backend developer (session 11). User request: update BACKEND.md only (step 1a not started) and keep backend naming consistent. Changes: `rooms` designed with the main dining area sections from the start (`kind` adds `'section'`; `capacity`, `included_hours` and minimum spends nullable; new `min_guests`, `max_guests_on_request`, `accepts_equipment`; seed values for the Private Room 25 / 30 on request / min 15, Dining Hall 60 / min 40, Sections A, C, S min 15, RM300 deposit, equipment in S only), with named checks; `preorders` minimum-spend check loosened so a section (room without minimum spend) is valid; 5.2: arrival at any minute, room `min_guests` enforced, equipment only where `accepts_equipment`, extra hours only where `included_hours` is set. Naming: the planned `allows_equipment` broke the boolean rule and became `accepts_equipment`; section 3 now names the `min_`/`max_` limit pattern and lists the allowed boolean prefixes. Audit found no other naming breaks (no legacy `requests`/`room_blocks` table names left). Still open (not decided by the user): whether a section booking blocks the section and needs the 3-hour gap (Q1 note), so section submissions stay under the same `room_booking_not_open` gate for now. Plan change only, no code or database touched; the step 1a security review covers it. Not committed.
 
-## BE-007 - step 0 started
-
-16 Nov 2026 (Malaysia), coordinator acting as backend developer (provenance: primary agent). QA-016 approved BE-005/BE-006. Q23 settled: the user made a hosted dev project in Singapore (ap-southeast-1), still empty. Done: Supabase CLI pinned at 2.122.1 (exact, released 2 Nov 2026; 3.x skipped as a 1-week-old major) in a new root `package.json` for backend tooling only; `supabase init` made `supabase/config.toml` (defaults untouched; the Data API schema list is set in step 1a). Checked: `supabase/.env`, `supabase/functions/.env` and `supabase/.temp/` are git-ignored. Then (same day): user installed Docker Desktop and psql 17, ran `supabase login`; coordinator linked the dev project and started the local stack. Migration `20261116071911_create_app_submitter_role.sql` (role without password, attributes and role timeouts per 2.2/5.3, no grants yet) applied locally and pushed to the dev project by the user (`db push`); user set the password with psql `\password` (not stored in the repo). **Step 0 checks passed:** local Studio stack running; role attributes and `setconfig` verified locally and on the dev project; the user connected as `app_submitter.<project-ref>` through the transaction pooler (port 6543) and `show statement_timeout` returned `5s`, so role settings apply through the pooler and no fallback deviation is needed. Next: step 1a (schemas, tables, RLS, grant matrix) with security review.
