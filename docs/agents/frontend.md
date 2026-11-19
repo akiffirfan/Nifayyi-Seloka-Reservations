@@ -18,6 +18,10 @@ Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-215 - step 1 scrolls to "Date and guests" after a room is tapped (session 11)
+
+19 Nov 2026, user request (less confusing on phones). App.tsx: tapping or clicking a room or section card scrolls the "Date and guests" card to the top of the screen (smooth, instant with reduced motion). Not on arrow-key changes (keyboard users keep their place) and not when the card is already in the top quarter of the screen. Checks: typecheck; headless Chrome at 390 px on Warung Theater: a pointer tap on the Private Room moved the card from 1442 px to 362 px from the top (the card is last on the page, so the page cannot scroll further; the whole card and Continue are visible); ArrowDown to the Dining Hall did not jump. Not committed; it belongs on master, not the backend branch it was edited on.
+
 ## FE-214 - in-place menu moved to the `inline-menu` branch (session 11)
 
 19 Nov 2026, user request: master keeps one version only (the pop-up); the in-place version lives on the git branch `inline-menu`, where it replaces the pop-up (no `?menu=inline` switch), and Vercel builds that branch as a preview link for the supervisor. On master the switch in App.tsx and the preorder-inline folder were removed. Security check on the way: the CSP in vercel.json no longer allows `cdn.evoloper.com` (used only by the option thumbnails removed in FE-213). FE-211/FE-212 below describe the prototype's development; their switch and folder no longer exist on master.

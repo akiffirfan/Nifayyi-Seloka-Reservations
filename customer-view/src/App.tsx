@@ -115,6 +115,22 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
     setVisit((current) => ({ ...current, [field]: value, ...(field === 'date' && !bookingTimes(value).includes(current.time) ? { time: '' } : {}) }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
+  // FE-215 (user, 19 Nov 2026: less confusing on phones): after a room or section is tapped, bring the "Date and
+  // guests" card to the top of the screen. Only for a tap or click: arrow keys move between the choices, and
+  // jumping away on every key press would lose the keyboard user's place. No scroll when the card is already
+  // near the top of the screen.
+  const visitSectionRef = useRef<HTMLFieldSetElement>(null);
+  const roomTapped = useRef(false);
+  function chooseRoom(roomId: string) {
+    update('room', roomId);
+    if (!roomTapped.current) return;
+    roomTapped.current = false;
+    requestAnimationFrame(() => {
+      const card = visitSectionRef.current;
+      if (!card || card.getBoundingClientRect().top < window.innerHeight * 0.25) return;
+      card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
   function continueToReview() {
     const validation = validateVisit(visit, site.outlets.map(outlet => outlet.id));
     setErrors(validation);
@@ -218,8 +234,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
                   </button>
                 : room.kind === 'section' ? null // FE-159: no section photos yet, so section cards are text only (no empty grey block)
                 : <span className="room-photo" aria-hidden="true">{room.kind === 'private' ? <DoorClosed size={30} strokeWidth={1.5} /> : <Users size={30} strokeWidth={1.5} />}</span>}
-              <label className="room-body">
-              <input className="outlet-radio" type="radio" name="room" value={room.id} checked={visit.room === room.id} onChange={() => update('room', room.id)} aria-invalid={Boolean(errors.room)} />
+              <label className="room-body" onPointerDown={() => { roomTapped.current = true; }}>
+              <input className="outlet-radio" type="radio" name="room" value={room.id} checked={visit.room === room.id} onChange={() => chooseRoom(room.id)} onKeyDown={() => { roomTapped.current = false; }} aria-invalid={Boolean(errors.room)} />
                 <span className="room-title"><span className="room-radio" aria-hidden="true" /><strong>{room.name}</strong><span className="room-capacity">{guestRange(room)}</span></span>
                 <span className="room-features">{(text => text.charAt(0).toUpperCase() + text.slice(1))(room.features.join(', '))}</span>
                 {/* FE-161: section cards show no price box (user, 17 Nov 2026); their RM300 deposit shows on the review step */}
@@ -247,7 +263,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
             {galleryRoom && <RoomGallery title={galleryRoom.name} photos={galleryRoom.gallery} onClose={() => setGalleryRoom(null)} />}
           </fieldset>}
           {outletRooms.length > 0 && <div className="step-divider" aria-hidden="true" />}
-          <fieldset className="visit-section">
+          <fieldset className="visit-section" ref={visitSectionRef}>
             <legend>Date and guests</legend>
             <p className="booking-notice" id="time-help">For {minGroupSize} or more guests. Book at least {minDaysAhead} days ahead.</p>
             <div className="field-grid">

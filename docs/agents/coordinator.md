@@ -8,11 +8,17 @@ Updated: 18 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Next assignment
 
-The user tests the live site on iPhone and Android (menu card pill and count circle, step 1 bands, grey card headings, red confirms). Then BACKEND.md step 1a (Docker Desktop, `npx supabase start`), carrying the new rules into BACKEND.md: any-minute arrival times, Dining Hall 40 minimum, Private Room 25 usual / 30 on request, 15-guest minimum, sections.
+Phone test done by the user on their own phone (user, 19 Nov 2026); no issues reported to the agent. The supervisor reviews the `inline-menu` preview link (merge or delete the branch after her answer); backend work goes ahead without waiting (user). BACKEND.md is up to date (BE-008, [backend.md](backend.md)). Next: BACKEND.md step 1a (schemas, tables, RLS, grant matrix) on branch `feat/backend-step-1a`, local stack only, with a security review before merge; the user starts it.
 
 ## Session 11 - 19 November 2026
 
 CO-061, primary agent as coordinator. Session started at the user's request. First request: advice only (frontend-design skill) on the supervisor's wish to show every dish's options and note on the menu page instead of in a dish modal. Recommended expanding the dish in place in the list, with a quick test on users to settle it; no code changed. Then the user asked for the prototype: FE-211 (`?menu=inline`), then FE-212 moved it to its own folder (customer-view/src/preorder-inline) with the original Preorder.tsx untouched; FE-213 removed option thumbnails in both versions; FE-214 moved the in-place version to the git branch `inline-menu` (Vercel preview link for the supervisor) so master has one version, and dropped the unused image host from the CSP; see [frontend.md](frontend.md).
+
+CO-064 (19 Nov 2026): step 1a built by a forked developer agent and reviewed by a separate independent reviewer agent (QA-017 approve with fixes; fixes BE-010/BE-011 user-approved; QA-018 final approve), see [backend.md](backend.md) and [qa-review.md](qa-review.md). FE-215 (step 1 scroll to Date and guests) done by the primary agent in parallel. All uncommitted on branch `feat/backend-step-1a`; FE-215 and the session docs belong on master.
+
+CO-063 (user request, 19 Nov 2026): backend skills check. Official Supabase skills are still only `supabase` and `supabase-postgres-best-practices` (supabase.com agent-skills index). The v0.1.9 release archives were downloaded to the scratchpad, checksums matched the index, and their content equals the installed copies (only CRLF line endings differ; the installed CHANGELOG already has the 0.1.9 entry), so nothing was replaced. The built-in `/security-review` is already required by BACKEND.md section 8 item 2. Community Supabase skills not adopted.
+
+CO-062 (user request): deleted five branches, each checked as fully merged into master locally and on GitHub first (tips, to restore with `git branch <name> <sha>`): feat/odaring-style-dish-and-basket 43848c1, feat/staff-view-prototype 088c804, feat/step2-fixes-fe066-067 fde1e11, fix/qa-009-layout-and-pricing 7a0972c (local and GitHub), feat/zeoniq-codes-and-seloka-menu db3bf01 (local only). Kept: master, inline-menu, staff-production-off (staff Vercel production parking branch, never delete). The three missing from Vercel's Active Branches were last pushed before the customer Vercel project was created (16 Nov); zeoniq was never pushed.
 
 ## Session 10 - 18 November 2026
 
