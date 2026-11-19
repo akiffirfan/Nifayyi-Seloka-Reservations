@@ -1,0 +1,3 @@
+# Database SQL keeps LF line endings on every machine: a Windows CRLF conversion would change
+# multi-line text values inside seed literals (step 1b, BE-014).
+supabase/**/*.sql text eol=lf
