@@ -1,18 +1,20 @@
 # Coordinator - current session handoff
 
-Updated: 18 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 19 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
 
-18 Nov 2026, session 10 closed. Everything is committed and pushed to master (last session-10 commit: "feat: step 1 section bands, red destructive confirms, grey card headings (FE-205 to FE-210)"). Session 10 shipped FE-192 to FE-210: grey Continue until step 1 is valid, glass − 1 + counter, Odaring-style choice rows in basket and review, remove-confirmation row, Grab-style tick, foodpanda-style + / pill / count circle on menu cards, step 1 grey section bands (none between room groups on phones), unbolded menu prices, red Remove all / Remove / Leave, grey card heading bands (sage colour tried and reverted). Final checks: build, staff build, 53 tests pass. Not yet checked on the user's phone: FE-201 to FE-210. Details: [frontend.md](frontend.md). No backend built.
+19 Nov 2026, session 11 closed. Master: FE-213 (no option thumbnails, CSP without the thumbnail host, pushed) and FE-215 (step 1 scrolls to Date and guests, committed 1db7d29, **not pushed**). Branch `inline-menu` (pushed, Vercel preview) holds the in-place menu for the supervisor. Backend steps 1a and 1b are built and independently approved (QA-017 to QA-020) on the local stack only: branch `feat/backend-step-1a` (36d9d25) and `feat/backend-step-1b` (built on 1a; 6071684, a9ef550 and the tracker trim), all **unpushed and unmerged**. 1,159 pgTAP tests pass. `/security-review` ran on 1a (no findings), not yet on 1b. Details: [backend.md](backend.md) and [qa-review.md](qa-review.md) on the backend branches.
 
 ## Next assignment
 
-Phone test done by the user on their own phone (user, 19 Nov 2026); no issues reported to the agent. The supervisor reviews the `inline-menu` preview link (merge or delete the branch after her answer); backend work goes ahead without waiting (user). BACKEND.md is up to date (BE-008, [backend.md](backend.md)). Next: BACKEND.md step 1a (schemas, tables, RLS, grant matrix) on branch `feat/backend-step-1a`, local stack only, with a security review before merge; the user starts it.
+Backend step 1c (BACKEND.md section 7): `private.find_idempotent_reference`, `hit_rate_limits`, `pricing_snapshot`, `submit_preorder` (no rooms), built on `feat/backend-step-1b`; carry QA-018-I2 and the 1c notes in BE-009/BE-013. Waiting on others: supervisor's answer on `inline-menu`; Q27 (DS19 code, approvers); Q10 before step 2; hosted Data API off before any `db push`.
 
 ## Session 11 - 19 November 2026
 
 CO-061, primary agent as coordinator. Session started at the user's request. First request: advice only (frontend-design skill) on the supervisor's wish to show every dish's options and note on the menu page instead of in a dish modal. Recommended expanding the dish in place in the list, with a quick test on users to settle it; no code changed. Then the user asked for the prototype: FE-211 (`?menu=inline`), then FE-212 moved it to its own folder (customer-view/src/preorder-inline) with the original Preorder.tsx untouched; FE-213 removed option thumbnails in both versions; FE-214 moved the in-place version to the git branch `inline-menu` (Vercel preview link for the supervisor) so master has one version, and dropped the unused image host from the CSP; see [frontend.md](frontend.md).
+
+CO-065 (19 Nov 2026): step 1b (seeds) built by the developer agent and approved by the independent reviewer (QA-019 approve with fixes, QA-020 approve); QA-020-L1 fixed by the primary agent (BE-014); committed on `feat/backend-step-1b` with `.gitattributes` keeping SQL files LF. User asked to commit and end the session; nothing pushed.
 
 CO-064 (19 Nov 2026): step 1a built by a forked developer agent and reviewed by a separate independent reviewer agent (QA-017 approve with fixes; fixes BE-010/BE-011 user-approved; QA-018 final approve), see [backend.md](backend.md) and [qa-review.md](qa-review.md). FE-215 (step 1 scroll to Date and guests) done by the primary agent in parallel. All uncommitted on branch `feat/backend-step-1a`; FE-215 and the session docs belong on master.
 
