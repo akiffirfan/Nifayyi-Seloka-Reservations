@@ -33,7 +33,8 @@ select id, slug || '-mic', 'Test Mic', 'equipment', 5000, 1
   from app.outlets where slug in ('test-nifayyi', 'test-nifayyi-2');
 insert into app.menu_items (outlet_id, slug, name, category, price_sen, is_available, is_verified, menu_import_id)
 select o.id, o.slug || '-dish', 'Test Dish', 'Test', 1000, true, true, m.id
-  from app.outlets as o join app.menu_imports as m on m.brand = o.brand;
+  from app.outlets as o join app.menu_imports as m on m.brand = o.brand and m.source_label = 'pgTAP test'
+ where o.slug in ('test-nifayyi', 'test-nifayyi-2', 'test-seloka'); -- BE-012: only the test's own rows, seeded data is present
 
 -- Builds a preorder insert statement. p_room is a room slug or null; the extra arguments add columns.
 create function pg_temp.preorder_sql(p_brand text, p_outlet text, p_room text, p_status text,
