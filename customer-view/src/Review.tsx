@@ -9,12 +9,12 @@ import { revealField } from './reveal';
 import { allowedExtras, avOptions, extraHourSen, extraLines, findRoom, maxExtraHours, roomTerms } from './rooms';
 import type { AvOption, Extras } from './rooms';
 import type { Contact, ContactErrors } from './request';
-import { chargesOn, guestRange, overCapacityNote } from './visit';
+import { chargesOn, formatVisitDate, formatVisitTime, guestRange, overCapacityNote } from './visit';
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
 
-export default function Review({ visit, outletIds, menu, basket, contact, onContact, onEditPreorder, extras, onExtras }: {
-  visit: Visit; outletIds: string[]; menu: MenuItem[]; basket: Basket; contact: Contact;
+export default function Review({ visit, outletName, outletIds, menu, basket, contact, onContact, onEditPreorder, extras, onExtras }: {
+  visit: Visit; outletName: string; outletIds: string[]; menu: MenuItem[]; basket: Basket; contact: Contact;
   onContact: (contact: Contact) => void; onEditPreorder: () => void;
   extras: Extras; onExtras: (extras: Extras) => void;
 }) {
@@ -64,16 +64,32 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
       requestAnimationFrame(() => failureRef.current?.focus());
     } finally { setPending(false); }
   }
-  // FE-222/FE-225 (user, 20 Nov 2026): plain wording, no booking link. Main dining area bookings are confirmed at once;
-  // event rooms wait for staff to decide.
-  if (reference) { const isEventRoom = findRoom(visit.outlet, visit.room)?.kind !== 'main';
-    return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>{isEventRoom ? 'Request sent' : 'Booking confirmed'}</h2><p>Your reference is <strong>{reference}</strong>.</p><p>{isEventRoom ? 'Our staff will WhatsApp you to confirm the room. ' : ''}To change or cancel, WhatsApp us with this reference.</p></section>; }
   const subtotalSen = lines.reduce((sum, line) => sum + line.totalSen, 0);
   const room = findRoom(visit.outlet, visit.room);
   const terms = room ? roomTerms(room, visit.date) : undefined;
   const extrasPriced = room ? extraLines(allowedExtras(room, extras)) : []; // FE-159: only extras this room/section allows
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
   const charges = chargesOn(subtotalSen + extrasSen);
+  const totalSen = subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen;
+  // FE-222/FE-225 (user, 20 Nov 2026): plain wording, no booking link. Main dining area bookings are confirmed at once;
+  // event rooms wait for staff to decide. FE-226 (user, 20 Nov 2026): a summary of what was sent, so the customer can
+  // check their booking and order again (not a receipt: no payment is taken).
+  if (reference) { const isEventRoom = room?.kind !== 'main';
+    const facts: [string, string][] = [
+      ['Outlet', outletName], ['Date', formatVisitDate(visit.date)], ['Arrival time', formatVisitTime(visit.time)],
+      ['Guests', visit.guests], ['Seating', room?.name ?? ''],
+      ['Room time', room && room.hours !== null ? `${room.hours + extras.extraHours} hours, ${terms?.weekend ? 'weekend' : 'weekday'} rate` : ''], ['Name', contact.name.trim()], ['Phone', contact.phone.trim()],
+      ...(contact.notes.trim() ? [['Notes', contact.notes.trim()] as [string, string]] : []),
+    ];
+    return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>{isEventRoom ? 'Request sent' : 'Booking confirmed'}</h2><p>Your reference is <strong>{reference}</strong>.</p><p>{isEventRoom ? 'Our staff will WhatsApp you to confirm the room. ' : ''}To change or cancel, WhatsApp us with this reference.</p>
+      <div className="received-summary">
+        <h3>Your booking</h3>
+        <dl className="request-totals">{facts.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        <h3>Your preorder</h3>
+        {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
+        <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(totalSen)}</dd></div></dl>
+        {room && terms && room.kind !== 'main' && (terms.minSpendSen > 0 || terms.depositSen > 0) && <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}{terms.depositSen > 0 && <div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div>}</dl>}
+      </div></section>; }
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
     <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></div>
       {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /><small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}

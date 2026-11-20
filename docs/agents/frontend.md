@@ -18,6 +18,10 @@ Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-226 - booking summary on the success screen (session 13, done)
+
+20 Nov 2026 (Malaysia), primary agent. User: after submitting, show the whole reservation so the customer can recheck it (no receipt). `Review.tsx` success screen adds "Your booking" (outlet, date, arrival time, guests, seating, room time and rate for event rooms, name, phone, notes) and "Your preorder" (lines, subtotal, SST, service charge, extras, estimated total; minimum spend and deposit for event rooms). New `outletName` prop from `App.tsx`; `.received-summary` styles. Check: typecheck, 53 tests. Not browser-checked: the success screen needs a real submission endpoint. Not committed.
+
 ## FE-225 - success screen by booking type (session 13, done)
 
 20 Nov 2026 (Malaysia), primary agent. User's supervisor: main dining area bookings are confirmed at once, rooms stay pending; sections are not recorded. `Review.tsx` success screen: main dining area "Booking confirmed" + reference + "To change or cancel, WhatsApp us with this reference."; event rooms "Request sent" + reference + "Our staff will WhatsApp you to confirm the room. ...". Check: typecheck. Not browser-checked (needs a submission endpoint). Not committed.
