@@ -1,6 +1,6 @@
 # Nifayyi customer website
 
-Start or close sessions through [the session guide](../docs/agents/README.md). Current requirements: [PRODUCT.md](../PRODUCT.md). UI decisions: [DESIGN.md](../DESIGN.md). Verification results and pending checks: [QA/review](../docs/agents/qa-review.md).
+Requirements: [PRODUCT.md](../PRODUCT.md). UI decisions: [DESIGN.md](../DESIGN.md). Backend plan: [BACKEND.md](../BACKEND.md).
 
 Current scope, 5 November 2026: focus exclusively on Nifayyi Warung Kafe and Warung Theater @ Cathay.
 
