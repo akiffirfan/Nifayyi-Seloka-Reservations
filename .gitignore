@@ -26,9 +26,6 @@ tmp/
 # Private working notes and historical handoffs
 CLAUDE_HANDOFF.md
 docs/archive/
-# AI agent instructions and session trackers: local only, not part of the software (user, 20 Nov 2026)
-AGENTS.md
-docs/agents/
 
 # Third-party material that should not be republished
 tools/agency-agents/
