@@ -46,9 +46,10 @@ test('extras are optional, only priced for a room booking, and charged like the 
   assert.deepEqual(without.extras, []);
   assert.equal(without.totalSen, 0);
   const extras = { av: 'projector-microphone', extraHours: 2 };
-  // Warung Kafe has no rooms: extras ignored because there is no room booking
-  const kafe = prepareRequest({ ...visit, outlet: 'nifayyi-warung', room: '' }, ['nifayyi-warung'], menu, {}, contact, now, extras);
-  assert.equal(kafe.room, null);
+  // FE-218/221: Warung Kafe has only its main dining area, which allows no extras and states no deposit
+  const kafe = prepareRequest({ ...visit, outlet: 'nifayyi-warung', room: 'kafe-main-dining' }, ['nifayyi-warung'], menu, {}, contact, now, extras);
+  assert.equal(kafe.room?.id, 'kafe-main-dining');
+  assert.equal(kafe.room?.depositSen, 0);
   assert.deepEqual(kafe.extras, []);
   const item = menu.find(item => item.name === 'DULANG RIUH AYAM (3-4 pax)');
   const basket = changeQuantity({}, item, 2, initialChoices(item.groups));

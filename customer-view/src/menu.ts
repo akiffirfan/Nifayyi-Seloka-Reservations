@@ -30,7 +30,9 @@ export function changeQuantity(basket: Basket, item: MenuItem, delta: number, ch
   if (!item.available || !item.verified || item.priceSen === null || !Number.isSafeInteger(delta)) return basket;
   const selection = evaluateChoices(item.groups, choices);
   if (selection.errors.length) return basket;
-  const cleanNote = note.trim().slice(0, 200);
+  // QA-023-I7: slice() counts UTF-16 units, so the 200th unit can be the first half of an emoji;
+  // a lone half makes encodeURIComponent throw and Add silently fails. Drop such a half.
+  const cleanNote = note.trim().slice(0, 200).replace(/[\uD800-\uDBFF]$/, '');
   const encodedChoices = Object.keys(selection.canonical).length ? JSON.stringify(selection.canonical) : '';
   const key = cleanNote ? `${item.id}::${encodedChoices}::${encodeURIComponent(cleanNote)}` : encodedChoices ? `${item.id}::${encodedChoices}` : item.id;
   const quantity = Math.max(0, (basket[key] ?? 0) + delta);

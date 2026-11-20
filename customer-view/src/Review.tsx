@@ -64,7 +64,7 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
       requestAnimationFrame(() => failureRef.current?.focus());
     } finally { setPending(false); }
   }
-  if (reference) return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>Request received</h2><p>Your reference: <strong>{reference}</strong></p><p>This is a request, not a confirmed reservation.</p><p>{contact.name}, your request includes {lines.reduce((sum, line) => sum + line.quantity, 0)} preordered items.</p></section>;
+  if (reference) return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>Request sent</h2><p>Your reference is <strong>{reference}</strong>.</p><p>Our staff will WhatsApp you to confirm. To change or cancel, WhatsApp us with this reference.</p></section>; // FE-222: plain wording, no booking link (user, 20 Nov 2026)
   const subtotalSen = lines.reduce((sum, line) => sum + line.totalSen, 0);
   const room = findRoom(visit.outlet, visit.room);
   const terms = room ? roomTerms(room, visit.date) : undefined;
@@ -76,16 +76,17 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
       {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /><small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div><p className="review-help">Menu items only, before charges.</p>
     </section>
-    {room && terms && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
-      {room.hours === null
-        ? <p className="review-help">Main dining area downstairs. {guestRange(room)}, no time limit.</p>
-        : <p className="review-help">{guestRange(room)} for {room.hours + extras.extraHours} hours, {terms.weekend ? 'weekend' : 'weekday'} rate.</p>}
+    {/* FE-221: a card with nothing to say (Warung Kafe: no deposit or minimum spend) is not shown */}
+    {room && terms && (room.hours !== null || terms.depositSen > 0 || terms.minSpendSen > 0) && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
+      {/* FE-221: no extra line for the main dining area (user: the card heading is enough) */}
+      {room.hours !== null && <p className="review-help">{guestRange(room)} for {room.hours + extras.extraHours} hours, {terms.weekend ? 'weekend' : 'weekday'} rate.</p>}
       {room.capacity !== null && Number(visit.guests) > room.capacity && <p className="review-help">{overCapacityNote(room, Number(visit.guests))}</p>}
-      <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}<div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div></dl>
+      {/* FE-218: Warung Kafe has no stated minimum spend or deposit, so nothing is listed there */}
+      {(terms.minSpendSen > 0 || terms.depositSen > 0) && <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}{terms.depositSen > 0 && <div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div>}</dl>}
       {terms.minSpendSen === 0 ? null : subtotalSen >= terms.minSpendSen
         ? <p className="min-spend-status met">Minimum spend reached.</p>
         : <div className="min-spend-status"><p>Add <strong>{money(terms.minSpendSen - subtotalSen)}</strong> more to reach the minimum spend.</p><button type="button" className="strip-edit" disabled={pending} onClick={onEditPreorder}><Plus size={15} strokeWidth={2} aria-hidden="true" />Add dishes</button>{/* FE-199: same outlined button as Edit */}</div>}
-      <p className="review-help">The deposit is paid separately through the restaurant's payment method.</p>
+      {terms.depositSen > 0 && <p className="review-help">The deposit is paid separately through the restaurant's payment method.</p>}
     </section>}
     {room && (room.equipment || room.hours !== null) && <section className="review-equipment" aria-labelledby="equipment-heading"><h2 id="equipment-heading">Extras</h2>
       {room.equipment && <fieldset className="extras-options" disabled={pending}><legend className="group-label">Equipment <span className="optional">(optional)</span></legend>{avOptions.map(option => <label key={option.id} className={`equipment-option${extras.av === option.id ? ' selected' : ''}`}><input type="radio" name="av" checked={extras.av === option.id} onChange={() => onExtras({ ...extras, av: option.id as AvOption })} /><span><strong>{option.name}</strong></span><strong>{option.priceSen ? money(option.priceSen) : ''}</strong></label>)}</fieldset>}

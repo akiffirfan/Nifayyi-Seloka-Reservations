@@ -60,7 +60,7 @@ export function validateVisit(visit: Visit, outletIds: readonly string[], now = 
   else if (visit.time < arrivalHours.opens || visit.time > arrivalHours.closes) errors.time = 'Choose a time between 12:00 PM and 11:00 PM.';
   const needsRoom = roomsFor(visit.outlet).length > 0;
   const room = needsRoom ? findRoom(visit.outlet, visit.room) : undefined;
-  if (needsRoom && !room) errors.room = 'Choose a room or section for your visit.';
+  if (needsRoom && !room) errors.room = 'Choose where you would like to sit.';
   if (!/^\d+$/.test(visit.guests) || !Number.isSafeInteger(Number(visit.guests)) || Number(visit.guests) < 1)
     errors.guests = 'Enter how many guests are coming.'; // FE-165: plain wording (user, 18 Nov 2026)
   else if (Number(visit.guests) < minGroupSize)

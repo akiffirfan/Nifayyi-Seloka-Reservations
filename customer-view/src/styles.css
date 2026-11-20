@@ -424,6 +424,8 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 .room-body { display: grid; gap: 6px; padding: 14px 16px 16px; cursor: pointer; }
 .room-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .room-capacity, .room-features { color: var(--muted); font-size: 13px; }
+/* FE-218: "Staff will choose a section for you": same size as the features, full text colour so it reads as information */
+.room-note { font-size: 13px; }
 .room-prices { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 16px; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--tint); font-size: 13px; }
 .room-prices.three { grid-template-columns: auto auto auto; }
 .room-prices strong { font-variant-numeric: tabular-nums; }
