@@ -8,7 +8,7 @@ Updated: 20 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Next assignment
 
-**Backend paused by the user (20 Nov 2026)**: no backend work until they say; the worktree stays as it is (uncommitted). Frontend: FE-216 to FE-222 checked (typecheck, 53 tests, both builds, headless step 1 screenshots); ready to commit when the user says. Supervisor answers of 20 Nov recorded in PRODUCT.md. Next: staff prototype (busy-day view, staff-chosen section field, "Room:" label for the main dining area), then the backend when the user resumes it. Backend items below wait.
+**Backend paused by the user (20 Nov 2026)**: no backend work until they say; the worktree stays as it is (uncommitted). Frontend: FE-216 to FE-222 checked (typecheck, 53 tests, both builds, headless step 1 screenshots); ready to commit when the user says. Supervisor answers of 20 Nov recorded in PRODUCT.md. Next: staff prototype (busy-day view, equipment added by staff for main dining bookings, "Room:" label for the main dining area; no section field: user, 20 Nov 2026), then the backend when the user resumes it. Backend items below wait.
 
 Apply the 1d review fixes (BE-016 Open: security M1, M2, L1-L3, I5; QA-023-I2), re-run Deno tests and a local smoke test, then one independent review covering BE-016 fixes and BE-017. Backend follow-up from FE-218/219: replace the three section rows in the seed (and `tools/build-nifayyi-seed.ts`) with main dining rows. User decisions waiting: QA-023-M1 (empty basket?), S15 proposal questions, Q16 rate limits, leaked `app_submitter` residual (BACKEND.md 5.3). Commit when the user says.
 

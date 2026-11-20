@@ -50,7 +50,8 @@ export const rooms: Room[] = [
       { src: '/rooms/dining-hall-5.jpg', caption: 'Stairs to the Dining Hall' },
     ] },
   // FE-218 (user's supervisor, 20 Nov 2026): one main dining area card instead of Sections A, C and S. Staff choose
-  // the section. No minimum spend, RM300 deposit every day (FE-159), at least 15 guests, no maximum, no fixed time.
+  // the section. No minimum spend, RM300 deposit every day (FE-159; not shown to customers, staff tell them: FE-224),
+  // at least 15 guests, no maximum, no fixed time.
   // FE-221 (user, 20 Nov 2026): no equipment choice here. Only Section S has a microphone and projector, and the
   // section is staff's call, so staff add equipment in the staff view when they give Section S or the customer asks.
   { id: 'theater-main-dining', outletId: 'warung-theater', name: 'Main dining area', kind: 'main',

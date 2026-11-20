@@ -86,7 +86,7 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 
 ## Decided rules (user's supervisor, via the user, 20 Nov 2026: rooms, sections, minimum group)
 
-- Main dining area, every outlet: customers no longer choose a section. Step 1 shows one "Main dining area" card with a radio button and the note that staff choose a section for them. At Warung Kafe (and Seloka's outlets when built) it is the only card and is chosen automatically on load. At Warung Theater it sits beside the Private Room and Dining Hall, which customers can still request. Supersedes "customers pick a section" (17 Nov). The Warung Theater RM300 deposit stays; no deposit or minimum spend is stated for Warung Kafe, so none is shown.
+- Main dining area, every outlet: customers no longer choose a section. Step 1 shows one "Main dining area" card with a radio button and the note that staff choose a section for them. At Warung Kafe (and Seloka's outlets when built) it is the only card and is chosen automatically on load. At Warung Theater it sits beside the Private Room and Dining Hall, which customers can still request. Supersedes "customers pick a section" (17 Nov). The Warung Theater RM300 deposit stays but is not shown on the website (user, 20 Nov 2026): staff tell the customer when they ask about payment. Warung Kafe has no deposit.
 - Equipment in the main dining area (changed the same day, user): customers cannot add equipment there on the website. Only Section S (and the upstairs rooms) has a microphone and projector, and the section is staff's call, so staff add equipment in the staff view when they give the group Section S or the customer asks for it (for example in the notes or on WhatsApp). Needs staff editing of extras (step 4).
 - Private Room and Dining Hall keep a free arrival time (the customer chooses the minute). Same-day reuse is the supervisor's "one at noon and one at night": staff judge it when they confirm (room bookings stay pending until then), so the system does not force fixed sessions. The 3-hour gap per room (17 Nov) stays the backend's overlap rule.
 - No earlier cut-off for event rooms (user, 20 Nov 2026): the Private Room and Dining Hall can be booked for any arrival from 12:00 PM to 11:00 PM, like the main dining area. A short-lived 8:00 PM limit (FE-219) was removed the same day; staff judge late starts when they confirm.
@@ -101,7 +101,9 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Weekend rates apply on Saturday and Sunday only (confirms the earlier assumption; no public-holiday or Friday rate).
 - Warung Kafe: no deposit (not sure, so none for now; the site shows none).
 - Extras (equipment, extra hours) do not count toward the minimum spend; only the menu subtotal does (as the site already works).
-- Success screen wording (user approved the request, 20 Nov 2026): "Request sent", "Your reference is NF-XXXX.", "Our staff will WhatsApp you to confirm. To change or cancel, WhatsApp us with this reference."
+- Confirmation (user's supervisor, 20 Nov 2026): main dining area bookings are confirmed at once (all times are open); Private Room and Dining Hall bookings stay pending for staff to decide (unchanged).
+- Sections are not recorded (user's supervisor, 20 Nov 2026): staff choose where to seat main dining area groups themselves, at both outlets; the system has no section names or section field. Supersedes the proposed staff "section field".
+- Success screen wording (FE-222/FE-225): main dining area "Booking confirmed", "Your reference is NF-XXXX.", "To change or cancel, WhatsApp us with this reference."; event rooms "Request sent", the same reference line, "Our staff will WhatsApp you to confirm the room. To change or cancel, WhatsApp us with this reference."
 
 ## Implemented frontend (unchanged)
 

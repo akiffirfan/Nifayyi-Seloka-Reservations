@@ -64,7 +64,10 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
       requestAnimationFrame(() => failureRef.current?.focus());
     } finally { setPending(false); }
   }
-  if (reference) return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>Request sent</h2><p>Your reference is <strong>{reference}</strong>.</p><p>Our staff will WhatsApp you to confirm. To change or cancel, WhatsApp us with this reference.</p></section>; // FE-222: plain wording, no booking link (user, 20 Nov 2026)
+  // FE-222/FE-225 (user, 20 Nov 2026): plain wording, no booking link. Main dining area bookings are confirmed at once;
+  // event rooms wait for staff to decide.
+  if (reference) { const isEventRoom = findRoom(visit.outlet, visit.room)?.kind !== 'main';
+    return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>{isEventRoom ? 'Request sent' : 'Booking confirmed'}</h2><p>Your reference is <strong>{reference}</strong>.</p><p>{isEventRoom ? 'Our staff will WhatsApp you to confirm the room. ' : ''}To change or cancel, WhatsApp us with this reference.</p></section>; }
   const subtotalSen = lines.reduce((sum, line) => sum + line.totalSen, 0);
   const room = findRoom(visit.outlet, visit.room);
   const terms = room ? roomTerms(room, visit.date) : undefined;
@@ -76,8 +79,9 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
       {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /><small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div><p className="review-help">Menu items only, before charges.</p>
     </section>
-    {/* FE-221: a card with nothing to say (Warung Kafe: no deposit or minimum spend) is not shown */}
-    {room && terms && (room.hours !== null || terms.depositSen > 0 || terms.minSpendSen > 0) && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
+    {/* FE-224 (user, 20 Nov 2026): no card for the main dining area at all; staff tell the customer about the deposit
+        when they ask about payment. Event rooms keep their card. */}
+    {room && terms && room.kind !== 'main' && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
       {/* FE-221: no extra line for the main dining area (user: the card heading is enough) */}
       {room.hours !== null && <p className="review-help">{guestRange(room)} for {room.hours + extras.extraHours} hours, {terms.weekend ? 'weekend' : 'weekday'} rate.</p>}
       {room.capacity !== null && Number(visit.guests) > room.capacity && <p className="review-help">{overCapacityNote(room, Number(visit.guests))}</p>}

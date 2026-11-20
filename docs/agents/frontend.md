@@ -18,6 +18,14 @@ Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-225 - success screen by booking type (session 13, done)
+
+20 Nov 2026 (Malaysia), primary agent. User's supervisor: main dining area bookings are confirmed at once, rooms stay pending; sections are not recorded. `Review.tsx` success screen: main dining area "Booking confirmed" + reference + "To change or cancel, WhatsApp us with this reference."; event rooms "Request sent" + reference + "Our staff will WhatsApp you to confirm the room. ...". Check: typecheck. Not browser-checked (needs a submission endpoint). Not committed.
+
+## FE-224 - no main dining area card on the review step (session 13, done)
+
+20 Nov 2026 (Malaysia), primary agent. User: remove the review card (Deposit RM 300 and the payment line) for the main dining area; staff tell customers about the deposit when they ask about payment. `Review.tsx` shows the room card only for event rooms (`room.kind !== 'main'`). The RM300 stays in `rooms.ts` and in the request payload for staff. Check: typecheck, tests. Not committed.
+
 ## FE-223 - sheet headings in the normal font (session 13, done)
 
 20 Nov 2026 (Malaysia), primary agent. User disliked the serif on the date picker month and the "Arrival time" sheet heading. `styles.css` `.date-sheet-head h2`: `font-family: inherit`, 18px, weight 600 (was the serif display font, 21px). Check: `npm run build`. Not committed.
