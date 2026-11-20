@@ -18,6 +18,10 @@ Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-223 - sheet headings in the normal font (session 13, done)
+
+20 Nov 2026 (Malaysia), primary agent. User disliked the serif on the date picker month and the "Arrival time" sheet heading. `styles.css` `.date-sheet-head h2`: `font-family: inherit`, 18px, weight 600 (was the serif display font, 21px). Check: `npm run build`. Not committed.
+
 ## FE-222 - plain success screen; checks for FE-216 to FE-222 (session 13, done)
 
 20 Nov 2026 (Malaysia), primary agent. User: no AI-style wording, no booking link. `Review.tsx` success screen now reads "Request sent", "Your reference is NF-XXXX.", "Our staff will WhatsApp you to confirm. To change or cancel, WhatsApp us with this reference." (item-count line and "not a confirmed reservation" removed). Warung Theater intro now "Choose a room or area, ...". `rooms.ts` weekend comment updated (Sat/Sun confirmed). Unit tests updated for the main dining area cards (brands, request, rooms). Checks: `npm run typecheck` PASS; `npm test` **53 pass, 0 fail**; `npm run build` and `npm run build:staff` PASS; headless Chrome on the built preview at 500 px (Chrome's headless window does not go narrower; the 390 px shot only cropped): Warung Kafe shows the "Seating" legend with the main dining area card chosen, Warung Theater shows Private Room, Dining Hall and the photo-less main dining area card. Not checked in a browser: the review step and the success screen (needs a submission endpoint). Not committed.

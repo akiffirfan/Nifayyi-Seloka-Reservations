@@ -791,7 +791,8 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .date-sheet { overscroll-behavior: contain; }
 .date-sheet::backdrop { background: rgb(0 0 0 / 45%); }
 .date-sheet-head { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
-.date-sheet-head h2 { flex: 1; margin: 0 0 0 6px; font-family: var(--display); font-size: 21px; font-weight: var(--heading-weight); }
+/* FE-223 (user, 20 Nov 2026): the date and arrival-time sheet headings use the normal font, not the serif */
+.date-sheet-head h2 { flex: 1; margin: 0 0 0 6px; font-family: inherit; font-size: 18px; font-weight: 600; letter-spacing: 0; }
 .date-nav { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); -webkit-tap-highlight-color: transparent; }
 .date-nav:disabled { color: #C4C4C4; cursor: default; }
 .date-weekdays, .date-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
