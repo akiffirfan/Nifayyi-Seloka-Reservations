@@ -1,4 +1,4 @@
-import { DoorClosed, Images, Maximize2, Pencil, ShoppingBag, Store, Users } from 'lucide-react';
+import { DoorClosed, Images, Maximize2, Pencil, Store, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead, minGroupSize, overCapacity, overCapacityNote, guestRange } from './visit';
@@ -8,7 +8,7 @@ import { getOutletIdentity } from './site';
 import Preorder from './Preorder';
 import ArrivalTime from './ArrivalTime';
 import Review from './Review';
-import { basketLines, changeQuantity, money, wholeMoney } from './menu';
+import { basketLines, changeQuantity, money, replaceLine, wholeMoney } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
 import type { Choices } from './options';
@@ -24,9 +24,13 @@ import DatePicker from './DatePicker';
 
 // FE-146: each outlet has its own page, so the outlet is fixed by the address and there is no outlet chooser.
 export default function App({ site, outletId }: { site: BrandSite; outletId: string }) {
-  const [visit, setVisit] = useState<Visit>({ outlet: outletId, room: '', date: '', time: '', guests: String(minGroupSize) }); // FE-174: starts at the 15-guest minimum (user)
+  // FE-174: starts at the 15-guest minimum (user). FE-218: an outlet with only one card (Warung Kafe, later Seloka)
+  // has its main dining area chosen on load.
+  const [visit, setVisit] = useState<Visit>(() => { const only = roomsFor(outletId); return { outlet: outletId, room: only.length === 1 ? only[0].id : '', date: '', time: '', guests: String(minGroupSize) }; });
   const [errors, setErrors] = useState<VisitErrors>({});
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  // FE-246: a review-step line's Edit returns to the menu with that line open in place
+  const [editKey, setEditKey] = useState<string | null>(null);
   const [contact, setContact] = useState<Contact>({ name: '', phone: '', notes: '' });
   const [extras, setExtras] = useState<Extras>(noExtras);
   const [galleryRoom, setGalleryRoom] = useState<Room | null>(null);
@@ -54,6 +58,9 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   stepRef.current = step;
   const draftRef = useRef(false);
   draftRef.current = Object.keys(basket).length > 0;
+  // FE-258 (QA-025, 23 Nov 2026): Back/Forward must not reach the review step with an empty basket (after "Remove all")
+  const basketRef = useRef(basket);
+  basketRef.current = basket;
   // FE-154: iPhone Safari never shows the browser's "Leave site?" warning, so Back from step 1 (bottom button or
   // edge swipe) dropped a preorder silently. On the customer's first tap we put a "guard" entry under the page
   // (browsers skip history entries that were added without a tap, hence not on load). Back with dishes in the
@@ -88,6 +95,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
       if (target > 1) {
         const validation = validateVisit(visitRef.current, site.outlets.map(outlet => outlet.id));
         if (Object.values(validation).some(Boolean)) { setErrors(validation); target = 1; }
+        else if (target === 3 && !basketLines(getMenu(visitRef.current.outlet), basketRef.current).length) target = 2;
       }
       if (target !== state?.nifayyiStep || state?.nifayyiSession !== historySession.current) history.replaceState({ ...state, nifayyiStep: target, nifayyiSession: historySession.current }, '');
       if (stepRef.current !== target) showStep(target);
@@ -123,6 +131,9 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   const roomTapped = useRef(false);
   function chooseRoom(roomId: string) {
     update('room', roomId);
+    // FE-235 (user, 23 Nov 2026): choosing a room fills in its recommended group size (Dining Hall 40); customers may lower it.
+    const fewest = roomsFor(visit.outlet).find(room => room.id === roomId)?.minGuests ?? 0;
+    if (Number(visit.guests) < fewest) update('guests', String(fewest));
     if (!roomTapped.current) return;
     roomTapped.current = false;
     requestAnimationFrame(() => {
@@ -132,6 +143,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
     });
   }
   function continueToReview() {
+    // FE-255 (user, 23 Nov 2026): an empty basket cannot be submitted, so the review step needs at least one dish
+    if (!basketLines(getMenu(visit.outlet), basket).length) return;
     const validation = validateVisit(visit, site.outlets.map(outlet => outlet.id));
     setErrors(validation);
     const firstError = (['outlet', 'room', 'date', 'time', 'guests'] as const).find((field) => validation[field]);
@@ -141,19 +154,22 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   }
   // FE-151: every step change is a browser history entry, so the phone's Back (iPhone edge swipe, Android back)
   // returns to the previous step instead of leaving the outlet page and losing the preorder.
-  function moveToStep(target: 1 | 2 | 3) {
+  // FE-258: `scroll: false` when the next step brings its own part into view (Edit on a review line opens that dish)
+  function moveToStep(target: 1 | 2 | 3, scroll = true) {
     const entry = { ...history.state, nifayyiStep: target, nifayyiSession: historySession.current, nifayyiBasket: undefined };
     // From the phone basket screen, replace its entry so one Back still returns to the menu, not the closed basket.
     if (history.state?.nifayyiBasket) history.replaceState(entry, ''); else history.pushState(entry, '');
-    showStep(target);
+    showStep(target, scroll);
   }
-  function showStep(target: 1 | 2 | 3) {
+  function showStep(target: 1 | 2 | 3, scroll = true) {
     // The visit stays in this parent state while either step is displayed.
     setStep(target);
     setBasketOpen(false);
     requestAnimationFrame(() => {
       headingRef.current?.focus({ preventScroll: true });
-      panelRef.current?.scrollIntoView({
+      // FE-258 (QA-025, 23 Nov 2026): on phones this smooth scroll to the top of the step raced the opened dish's
+      // own scroll (Preorder), so Edit on a dish far down the menu left the page at the top
+      if (scroll) panelRef.current?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
         block: 'start',
       });
@@ -204,26 +220,30 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
           {step !== 2 && <p>{step === 3 ? 'Check your dishes and add your contact details.' : identity.description}</p>}
         </div>
         {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} /> : step === 2 ? <><Preorder key={visit.outlet} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} /><div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="order-bar-summary" onClick={() => setBasketOpen(true)} aria-label={orderCount ? `View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}` : 'View your preorder: no dishes yet'}><span className="order-bar-icon" aria-hidden="true"><ShoppingBag size={22} strokeWidth={1.8} /><span className="basket-count">{orderCount}</span></span><span className="order-bar-text" aria-hidden="true"><strong>{orderCount ? money(orderSubtotal) : 'No dishes yet'}</strong><span>{orderCount ? `View ${orderCount} ${orderCount === 1 ? 'item' : 'items'}` : 'Add dishes or continue'}</span></span></button><button type="button" className="primary-button order-bar-continue" onClick={continueToReview}><span><span className="wide-only">Continue to </span>Review</span></button></div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
+        {step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2, false); }} /> : step === 2 ? <><Preorder key={visit.outlet} editKey={editKey} onEditOpened={() => setEditKey(null)} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => replaceLine(current, item, from, to))} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
+            one button: count, "View your preorder", total. Continue to Review is on the basket screen. FE-255: no bar
+            until there is a dish (an empty basket cannot be submitted). Hidden on desktop, where the basket panel is always shown. */}
+        {orderCount > 0 && <div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="primary-button order-bar-button" onClick={() => setBasketOpen(true)} aria-label={`View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}`}><span className="order-bar-count" aria-hidden="true">{orderCount}</span><span className="order-bar-label" aria-hidden="true">View your preorder</span><span className="order-bar-total" aria-hidden="true">{money(orderSubtotal)}</span></button></div>}</> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
           {outletRooms.length > 0 && <fieldset className="room-section" aria-describedby={errors.room ? 'room-error' : 'room-help'}>
-            <legend>Choose your room or section<span className="req" aria-hidden="true">*</span></legend>
+            {/* FE-218: one card (Warung Kafe) is already chosen, so it is not a question there */}
+            <legend>{outletRooms.length > 1 ? <>Choose your room or area<span className="req" aria-hidden="true">*</span></> : 'Seating'}</legend>
             {/* FE-182: the error sits under the heading (not below the last card) so it shows when the page scrolls here */}
             {errors.room && <p className="field-error" id="room-error" role="alert">{errors.room}</p>}
             {/* FE-159: two groups. Event rooms have a 3-hour slot, minimum spend and weekday/weekend rates; the main
-                dining area sections (A, C, S) have no time limit, no minimum spend and one RM300 deposit. */}
+                dining area has no time limit and no minimum spend (FE-218: one card, staff choose the section). */}
             {([
               // FE-162: the floor is part of the heading (user, 17 Nov 2026: rooms are upstairs, sections downstairs)
-              ['rooms', 'Event rooms upstairs', outletRooms.filter(room => room.kind !== 'section'),
+              ['rooms', 'Event rooms upstairs', outletRooms.filter(room => room.kind !== 'main'),
                 `Each booking is for ${outletRooms.find(room => room.hours !== null)?.hours ?? 3} hours. ${visit.date ? 'Prices shown for your chosen date.' : 'Weekend rates apply on Saturday and Sunday.'}`],
-              // FE-161: no note under "Main dining area" (user: the "staff choose your tables" wording no longer fits now that
-              // customers pick the section); the cards already say "From 15 guests".
-              ['sections', 'Main dining area downstairs', outletRooms.filter(room => room.kind === 'section'), ''],
+              // FE-218: the card itself says staff choose the section (room.note). The group title is only needed beside
+              // event rooms; an outlet with just this card shows it under the "Seating" legend alone.
+              ['sections', outletRooms.some(room => room.kind !== 'main') ? 'Main dining area downstairs' : '', outletRooms.filter(room => room.kind === 'main'), ''],
             ] as const).filter(([, , group]) => group.length > 0).map(([key, title, group, notice], groupIndex) => <div key={key} className="room-group">
               {/* FE-205 (user, 18 Nov 2026: on phones the rooms, sections and date ran together): a grey band between parts */}
               {groupIndex > 0 && <div className="step-divider" aria-hidden="true" />}
-              <p className="room-group-title" id={`room-group-${key}`}>{title}</p>
+              {title && <p className="room-group-title" id={`room-group-${key}`}>{title}</p>}
               {notice && <p className="booking-notice" id={key === 'rooms' ? 'room-help' : 'section-help'}>{notice}</p>}
-              <div className="room-options" role="group" aria-labelledby={`room-group-${key}`}>{group.map(room => { const terms = roomTerms(room, visit.date);
+              <div className="room-options" role="group" aria-labelledby={title ? `room-group-${key}` : undefined}>{group.map(room => { const terms = roomTerms(room, visit.date);
                 // One price for every day (sections): no weekday/weekend columns.
                 const sameEveryDay = room.minSpendSen.weekday === room.minSpendSen.weekend && room.depositSen.weekday === room.depositSen.weekend;
                 return <div key={room.id} className={`room-option${visit.room === room.id ? ' is-selected' : ''}`}>
@@ -232,14 +252,15 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
                     <img src={room.image ?? room.gallery[0].src} alt="" width="960" height="540" loading="lazy" decoding="async" />
                     <span className="room-photo-count"><Images size={15} aria-hidden="true" />{room.gallery.length} photos</span>
                   </button>
-                : room.kind === 'section' ? null // FE-159: no section photos yet, so section cards are text only (no empty grey block)
+                : room.kind === 'main' ? null // FE-159/FE-220: main dining area cards have no photo, so they are text only (no empty grey block)
                 : <span className="room-photo" aria-hidden="true">{room.kind === 'private' ? <DoorClosed size={30} strokeWidth={1.5} /> : <Users size={30} strokeWidth={1.5} />}</span>}
               <label className="room-body" onPointerDown={() => { roomTapped.current = true; }}>
               <input className="outlet-radio" type="radio" name="room" value={room.id} checked={visit.room === room.id} onChange={() => chooseRoom(room.id)} onKeyDown={() => { roomTapped.current = false; }} aria-invalid={Boolean(errors.room)} />
                 <span className="room-title"><span className="room-radio" aria-hidden="true" /><strong>{room.name}</strong><span className="room-capacity">{guestRange(room)}</span></span>
                 <span className="room-features">{(text => text.charAt(0).toUpperCase() + text.slice(1))(room.features.join(', '))}</span>
-                {/* FE-161: section cards show no price box (user, 17 Nov 2026); their RM300 deposit shows on the review step */}
-                {room.kind === 'section' ? null
+                {room.note && <span className="room-note">{room.note}</span>}
+                {/* FE-161: main dining area cards show no price box (user, 17 Nov 2026); a deposit shows on the review step */}
+                {room.kind === 'main' ? null
                   : sameEveryDay
                   ? <span className="room-prices">
                       <span>Min. spend</span><strong>{room.minSpendSen.weekday ? wholeMoney(room.minSpendSen.weekday) : 'None'}</strong>

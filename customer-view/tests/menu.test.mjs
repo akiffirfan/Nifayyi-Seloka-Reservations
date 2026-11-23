@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { changeQuantity, basketLines, money } from '../src/menu.ts';
+import { changeQuantity, basketLines, money, replaceLine } from '../src/menu.ts';
 import { getMenu } from '../src/nifayyi-menu.ts';
 import { getSelokaMenu } from '../src/seloka-menu.ts';
 
@@ -76,4 +76,30 @@ test('a note to restaurant keeps its own basket line (FE-100)', async () => {
   assert.deepEqual(lines.map(line => [line.quantity, line.note]).sort(), [[1, 'less spicy, sauce on the side'], [2, '']]);
   basket = changeQuantity(basket, item, -1, {}, 'less spicy, sauce on the side');
   assert.equal(basketLines(menu, basket).length, 1);
+});
+
+test('FE-243: lines of the same dish sit together, in first-added order', () => {
+  const menu = getMenu('warung-theater').filter(item => item.available && item.verified && item.priceSen !== null && !item.groups.length);
+  const [a, b] = menu;
+  let basket = changeQuantity({}, a, 1, {}, '');
+  basket = changeQuantity(basket, b, 1, {}, '');
+  basket = changeQuantity(basket, a, 1, {}, 'less spicy');
+  const order = basketLines(menu, basket).map(line => `${line.item.id}/${line.note}`);
+  assert.deepEqual(order, [`${a.id}/`, `${a.id}/less spicy`, `${b.id}/`]);
+});
+
+test('FE-258: updating a basket line keeps its place in the basket', () => {
+  const menu = getMenu('warung-theater').filter(item => item.available && item.verified && item.priceSen !== null && !item.groups.length);
+  const [a, b, c] = menu;
+  let basket = changeQuantity({}, a, 1);
+  basket = changeQuantity(basket, b, 2);
+  basket = changeQuantity(basket, c, 1);
+  const names = next => basketLines(menu, next).map(line => `${line.item.id}/${line.quantity}/${line.note}`);
+  // a changed note makes a new line key; it still sits where the old line was
+  const noted = replaceLine(basket, b, { choices: {}, quantity: 2, note: '' }, { choices: {}, quantity: 3, note: 'no ice' });
+  assert.deepEqual(names(noted), [`${a.id}/1/`, `${b.id}/3/no ice`, `${c.id}/1/`]);
+  // only the quantity changed: same key, same place
+  assert.deepEqual(names(replaceLine(basket, a, { choices: {}, quantity: 1, note: '' }, { choices: {}, quantity: 4, note: '' })), [`${a.id}/4/`, `${b.id}/2/`, `${c.id}/1/`]);
+  // a rejected new line leaves the basket unchanged
+  assert.equal(replaceLine(basket, a, { choices: {}, quantity: 1, note: '' }, { choices: {}, quantity: 1.5, note: '' }), basket);
 });

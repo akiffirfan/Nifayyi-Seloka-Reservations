@@ -30,7 +30,9 @@ export function changeQuantity(basket: Basket, item: MenuItem, delta: number, ch
   if (!item.available || !item.verified || item.priceSen === null || !Number.isSafeInteger(delta)) return basket;
   const selection = evaluateChoices(item.groups, choices);
   if (selection.errors.length) return basket;
-  const cleanNote = note.trim().slice(0, 200);
+  // QA-023-I7: slice() counts UTF-16 units, so the 200th unit can be the first half of an emoji;
+  // a lone half makes encodeURIComponent throw and Add silently fails. Drop such a half.
+  const cleanNote = note.trim().slice(0, 200).replace(/[\uD800-\uDBFF]$/, '');
   const encodedChoices = Object.keys(selection.canonical).length ? JSON.stringify(selection.canonical) : '';
   const key = cleanNote ? `${item.id}::${encodedChoices}::${encodeURIComponent(cleanNote)}` : encodedChoices ? `${item.id}::${encodedChoices}` : item.id;
   const quantity = Math.max(0, (basket[key] ?? 0) + delta);
@@ -40,8 +42,32 @@ export function changeQuantity(basket: Basket, item: MenuItem, delta: number, ch
   else delete next[key];
   return next;
 }
+// FE-104: Update swaps a basket line in one step, so a rejected new line never deletes the old one.
+// FE-258 (QA-025, 23 Nov 2026): the updated line keeps the old line's place in the basket instead of moving to the end.
+// If the new choices match another existing line, the two merge at that line's place.
+export function replaceLine(basket: Basket, item: MenuItem, from: { choices: Choices; quantity: number; note: string }, to: { choices: Choices; quantity: number; note: string }): Basket {
+  const removed = changeQuantity(basket, item, -from.quantity, from.choices, from.note);
+  const next = changeQuantity(removed, item, to.quantity, to.choices, to.note);
+  if (next === removed) return basket;
+  const oldKey = Object.keys(basket).find(key => basket[key] !== removed[key]);
+  const newKey = Object.keys(next).find(key => next[key] !== removed[key]);
+  const ordered: Basket = {};
+  for (const key of Object.keys(basket)) {
+    if (key === oldKey && newKey && !(newKey in basket)) ordered[newKey] = next[newKey];
+    if (key in next) ordered[key] = next[key];
+  }
+  for (const key of Object.keys(next)) if (!(key in ordered)) ordered[key] = next[key];
+  return ordered;
+}
+// FE-243 (user, 23 Nov 2026): lines of the same dish sit together, in the order each dish was first added; within a
+// dish they keep the order they were added (the card's − takes off the last-added line, FE-203).
 export function basketLines(menu: MenuItem[], basket: Basket) {
-  return Object.entries(basket).flatMap(([key, quantity]) => {
+  const firstSeen = new Map<string, number>();
+  Object.keys(basket).forEach((key, index) => { const id = key.split('::')[0]; if (!firstSeen.has(id)) firstSeen.set(id, index); });
+  const entries = Object.entries(basket).map((entry, index) => ({ entry, index }))
+    .sort((a, b) => (firstSeen.get(a.entry[0].split('::')[0])! - firstSeen.get(b.entry[0].split('::')[0])!) || a.index - b.index)
+    .map(({ entry }) => entry);
+  return entries.flatMap(([key, quantity]) => {
     const [id, encoded, encodedNote] = key.split('::');
     const item = menu.find(item => item.id === id);
     if (!item?.available || !item.verified || item.priceSen === null || !Number.isSafeInteger(quantity) || quantity < 1) return [];

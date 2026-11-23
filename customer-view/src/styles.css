@@ -160,7 +160,6 @@ dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric:
 .primary-button svg { transition: transform 180ms ease; }
 .primary-button:active { transform: translateY(0); }
 .primary-button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
-.request-note { margin: 16px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); max-width: 55ch; }
 .brand-footer { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 5%; background: var(--tint); color: var(--muted); font-size: 13px; }
 .brand-footer > span:first-child { font-weight: 600; color: var(--accent); }
 .brand-footer a { display: inline-flex; align-items: center; gap: 16px; min-height: 44px; color: var(--accent); }
@@ -225,7 +224,8 @@ dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric:
 .menu-basket-link:active { transform: translateY(1px); }
 .basket-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12px; font-variant-numeric: tabular-nums; transition: background .2s, color .2s; }
 .menu-basket-link:hover .basket-count { background: var(--surface); color: var(--ink); }
-html { scroll-behavior: smooth; }
+/* FE-258 (QA-025, 23 Nov 2026): the scrollbar keeps its space while a sheet locks the page (overflow: hidden), so the page no longer shifts ~15px sideways on desktop */
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 #preorder-basket { scroll-margin-top: 80px; }
 .menu-filters { display: grid; grid-template-columns: 1fr; gap: 14px; }
 .menu-filters select { width: 100%; min-width: 0; min-height: 54px; border: 1px solid var(--input-line); border-radius: 10px; padding: 12px; color: var(--ink); background: var(--surface); font: inherit; font-size: 14px; }
@@ -292,17 +292,6 @@ html { scroll-behavior: smooth; }
 .dish-photo-button { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; background: #fff; color: var(--ink); border-radius: 12px; }
 .dish-photo-button img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .photo-quantity { position: absolute; right: 5px; top: 5px; padding: 4px 7px; border-radius: 20px; background: var(--ink); color: white; font-size: 12px; }
-.dish-dialog { position: fixed; width: min(560px, calc(100% - 32px)); max-height: 90dvh; padding: 0; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 24px 80px rgb(0 0 0 / 25%); }
-.dish-dialog::backdrop { background: rgb(0 0 0 / 55%); }
-.dish-dialog { scrollbar-width: none; -ms-overflow-style: none; }
-.dish-dialog::-webkit-scrollbar { display: none; width: 0; height: 0; }
-.dish-dialog::-webkit-scrollbar-track { background: transparent; }
-.dish-dialog::-webkit-scrollbar-thumb { background: rgb(48 48 48 / 22%); border-radius: 999px; }
-.dish-dialog::-webkit-scrollbar-thumb:hover { background: rgb(48 48 48 / 40%); }
-.dish-dialog::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-.dish-detail-close { position: absolute; top: 14px; left: 14px; z-index: 1; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 95%); color: #252525; font-size: 24px; box-shadow: 0 2px 12px rgb(0 0 0 / 15%); }
-.dish-detail-photo { display: block; width: 100%; max-width: none; height: auto; object-fit: contain; }
-.dish-detail-close { display: grid; place-items: center; left: auto; right: 14px; }
 .dish-detail-content { padding: 24px; }
 .dish-detail-heading { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
 .dish-detail-heading h2 { margin: 0; font-size: 19px; line-height: 1.4; }
@@ -311,7 +300,7 @@ html { scroll-behavior: smooth; }
 .dish-detail-order { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; font-size: 14px; }
 .dish-detail-status { color: var(--muted); font-size: 13px; margin: 12px 0 20px; }
 @media (max-width: 760px) { .dish-photo-button { border-radius: 10px; } }
-@media (max-width: 480px) { .dish-dialog { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } .dish-detail-content { padding: 20px 16px; } .dish-detail-heading { flex-wrap: wrap; gap: 8px; } }
+@media (max-width: 480px) { .dish-detail-content { padding: 20px 16px; } .dish-detail-heading { flex-wrap: wrap; gap: 8px; } }
 .configure-dish { min-height: 44px; border: 1px solid var(--input-line); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; background: var(--tint); color: var(--ink); }
 .option-groups { margin-top: 24px; }
 .dish-option-group { margin: 0 0 24px; }
@@ -376,6 +365,11 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 .review-submit { margin-top: 20px; }
 .submission-error { margin: 18px 0; }
 .request-received { background: var(--tint); padding: 24px; border-radius: 16px; }
+/* FE-226: summary of the sent booking on the success screen */
+.received-summary { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line); }
+.received-summary h3 { margin: 20px 0 0; font-size: 16px; font-weight: 600; }
+.received-summary .request-totals { margin-top: 8px; }
+.received-summary .request-totals dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .contact-grid { grid-template-columns: 1fr; } .review-order { padding: 16px; } }
 .review-equipment { margin-top: 28px; }
 .review-equipment h2 { margin: 0; font-family: var(--display); font-size: 23px; }
@@ -424,6 +418,8 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 .room-body { display: grid; gap: 6px; padding: 14px 16px 16px; cursor: pointer; }
 .room-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .room-capacity, .room-features { color: var(--muted); font-size: 13px; }
+/* FE-218: "Staff will choose a section for you": same size as the features, full text colour so it reads as information */
+.room-note { font-size: 13px; }
 .room-prices { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 16px; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--tint); font-size: 13px; }
 .room-prices.three { grid-template-columns: auto auto auto; }
 .room-prices strong { font-variant-numeric: tabular-nums; }
@@ -567,7 +563,7 @@ button.room-photo:hover img { transform: scale(1.03); }
 /* Headings moved to by script: no focus box */
 h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 /* Submit area */
-.request-note { margin: 8px 0 0; }
+
 .submission-unavailable { margin: 12px 0 0; padding: 0; background: none; } /* FE-169: plain note, not a box */
 .review-submit:disabled { cursor: not-allowed; }
 /* Phones: on steps 2-3 the hero shrinks to a slim banner */
@@ -789,7 +785,8 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .date-sheet { overscroll-behavior: contain; }
 .date-sheet::backdrop { background: rgb(0 0 0 / 45%); }
 .date-sheet-head { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
-.date-sheet-head h2 { flex: 1; margin: 0 0 0 6px; font-family: var(--display); font-size: 21px; font-weight: var(--heading-weight); }
+/* FE-223 (user, 20 Nov 2026): the date and arrival-time sheet headings use the normal font, not the serif */
+.date-sheet-head h2 { flex: 1; margin: 0 0 0 6px; font-family: inherit; font-size: 18px; font-weight: 600; letter-spacing: 0; }
 .date-nav { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); -webkit-tap-highlight-color: transparent; }
 .date-nav:disabled { color: #C4C4C4; cursor: default; }
 .date-weekdays, .date-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
@@ -1029,7 +1026,6 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .choice-list li { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; color: var(--ink); }
 .choice-list li.is-nested { margin-left: 10px; }
 .basket-option-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.basket-option-price { flex: none; font-size: 10.5px; font-style: italic; font-weight: 600; color: var(--muted); }
 .choice-note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-style: normal; color: var(--muted); }
 .choice-note strong { color: var(--ink); font-weight: 700; }
 /* FE-198: same rows on the review step ("Your preorder"), sized like the basket */
@@ -1241,3 +1237,247 @@ button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-off
 .review-form .review-order > .card-header, .review-form .review-room > h2, .review-form .review-equipment > h2, .review-form .review-totals > h2,
 .review-form .contact-details > legend { background: var(--paper); border-radius: 13px 13px 0 0; }
 @media (min-width: 1024px) { .restaurant-layout .preorder-basket .basket-head { background: var(--paper); border-radius: 15px 15px 0 0; } }
+
+/* FE-240 (user, 23 Nov 2026; first built as FE-211 on the inline-menu branch): a dish opens in place, no pop-up. The
+   panel spans the whole row under the card; "dense" lets the cards after it fill the rest of the tapped card's row, so
+   the row stays whole and the panel sits under it. The open card gets the charcoal ring; the panel has no sticky footer
+   (the order bar is sticky there). */
+.menu-grid.has-inline { grid-auto-flow: row dense; }
+.menu-card.is-expanded { border-color: var(--forward-bg); box-shadow: inset 0 0 0 1px var(--forward-bg); scroll-margin-top: 124px; }
+.dish-inline { grid-column: 1 / -1; overflow: hidden; border: 1px solid var(--forward-bg); border-radius: 16px; background: var(--surface); animation: dish-inline-open .2s ease-out; }
+@keyframes dish-inline-open { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .dish-inline { animation: none; } }
+.dish-inline .dish-detail-heading { align-items: center; }
+.dish-inline .dish-detail-heading h2 { flex: 1; font-size: 17px; }
+.dish-inline .dish-detail-heading h2:focus { outline: none; }
+.dish-inline .dish-detail-heading h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dish-inline-close { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; margin: -8px -8px -8px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+@media (hover: hover) { .dish-inline-close:hover { background: var(--tint); } }
+.dish-inline .dish-detail-description { margin: 12px 0 16px; }
+.dish-inline .dish-detail-heading + .option-groups { margin-top: 16px; }
+.dish-note-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dish-inline .dish-add-footer { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; box-shadow: none; scroll-margin-bottom: 96px; }
+.dish-inline .dish-add-footer .dish-detail-order { margin: 0; gap: 16px; }
+.dish-inline .dish-add-footer .primary-button { flex: 0 1 280px; }
+/* the page moves each finished "Pick 1" group's next section up to just under the sticky menu bar */
+.dish-inline .dish-option-group { scroll-margin-top: 124px; }
+@media (max-width: 480px) {
+  .dish-inline .dish-add-footer { margin: 20px -16px -20px; padding: 14px 16px; }
+  .dish-inline .dish-add-footer .primary-button { flex: 1 1 100%; }
+  .dish-inline .dish-add-footer .dish-detail-order { flex: 1 1 100%; justify-content: space-between; }
+  /* FE-212: a long name was squeezed by the price and X; the name and X share the first line, the price sits under it */
+  .dish-inline .dish-detail-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 8px; row-gap: 4px; }
+  .dish-inline .dish-detail-heading > strong { grid-row: 2; padding-top: 0; }
+  .dish-inline .dish-inline-close { grid-column: 2; grid-row: 1; margin: -8px -8px 0 0; }
+}
+/* FE-240: optional groups (remove a side, add-ons) fold behind their title; the whole title row is the button and the
+   chevron turns when open. A folded group with choices lists them in one muted line. */
+.dish-option-group > legend:has(> .option-fold) { margin-bottom: 0; }
+.option-fold { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: -6px 0; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.option-fold .option-title { flex: 1; font-size: 15px; font-weight: 700; color: var(--ink); }
+.option-chevron { flex-shrink: 0; color: var(--muted); transition: transform .2s ease; }
+.option-fold[aria-expanded="true"] .option-chevron { transform: rotate(180deg); }
+.option-fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .option-chevron { transition: none; } }
+.dish-option-group.is-foldable:not(.is-folded) .option-list { margin-top: 6px; }
+.dish-option-group.is-folded { padding-bottom: 14px; }
+.option-fold-summary { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge, not a
+   floating card, with one full-width button: count, "View your preorder", total. The page gets matching space at the
+   bottom so the strip never covers the last dishes or a dish panel's Add button. */
+@media (max-width: 1023px) {
+  .order-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: block; margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; background: var(--surface); box-shadow: 0 -6px 20px rgb(0 0 0 / 8%); }
+  html:has(.order-bar) .restaurant-layout.step-2 { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  html:has(.order-bar) { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .dish-inline .dish-add-footer { scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+.order-bar-button.primary-button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 560px; min-height: 52px; margin: 0 auto; padding: 8px 16px 8px 10px; font-size: 16px; }
+.order-bar-count { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 999px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.order-bar-label { flex: 1; text-align: center; }
+.order-bar-total { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+
+/* FE-243 (user, 23 Nov 2026): choice rows and notes wrap instead of being cut with "…", so customers can read and
+   check every choice in the basket and on the review step. The add-on price stays after the name. */
+.choice-list li { white-space: normal; }
+.basket-option-name { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.choice-note { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* FE-246 (user, 23 Nov 2026; Grab / foodpanda): a basket line reads name and total on one row, then its choices as
+   plain names (choices inside a set item indented), then an underlined "Edit" text link in ink on the
+   stepper's row. Step 3 drops the "each" price and gets the same Edit link. */
+.basket-line-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.basket-line-head > strong { min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.basket-lines .basket-line-head .basket-line-price { flex: none; min-height: 0; margin: 0; padding: 0; line-height: 1.35; font-size: 14px; }
+.basket-line-foot { display: flex; align-items: center; min-height: 26px; margin-top: 6px; padding-right: 110px; }
+.basket-line-edit-link, .review-line-edit { color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.basket-line-edit:hover .basket-line-head > strong { text-decoration: none; }
+.review-line-edit { display: inline-flex; align-items: center; min-height: 32px; margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.review-line-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.choice-list li.is-nested { margin-left: 14px; }
+
+/* FE-247 (user, 23 Nov 2026): no visible scrollbar in the desktop "Your preorder" panel (Windows drew a tall grey bar);
+   the list still scrolls with the wheel, trackpad, touch and keyboard */
+.preorder-basket .basket-body { scrollbar-width: none; -ms-overflow-style: none; }
+.preorder-basket .basket-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* FE-248 (user, 23 Nov 2026): after a blocked Add, the empty round and square boxes of a group still missing a choice
+   (top-level or inside a set item) get a red outline, next to the red badge and line; only that group's own rows */
+.dish-option-group.is-missing > .option-list > .dish-option > .dish-option-row > .opt-control:not(.is-on) { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+/* FE-248 (user, 23 Nov 2026): a missing group inside a set item gets the same rounded red box as a top-level one
+   (replaces FE-186's plain style for nested groups); the padding keeps the text where it was */
+.nested-options .dish-option-group.is-missing { position: relative; margin-inline: -12px; padding: 18px 12px 10px; }
+.nested-options .dish-option-group.is-missing::after { content: ''; position: absolute; inset: 6px 0; border: 2px solid var(--error); border-radius: 14px; pointer-events: none; }
+
+/* FE-249 (user, 23 Nov 2026; Grab / foodpanda phone menus): the phone menu step was boxes inside boxes (page edge,
+   panel, bordered cards, bordered dish panel, indented choices), leaving little width and breaking names onto several
+   lines. On phones: the panel runs edge to edge, the menu is a list (name, two lines of description and price on the
+   left, photo with its + on the right, a thin line between dishes), and an opened dish spans the full width with no
+   frame, smaller headings, tighter rows and a smaller indent for choices inside a set item. Desktop is unchanged. */
+.menu-card-description { display: none; }
+@media (max-width: 760px) {
+  .restaurant-layout.step-2 { padding-inline: 0; }
+  .restaurant-layout.step-2 .restaurant-scene { border-radius: 0; }
+  .restaurant-layout.step-2 .reservation-panel { border-radius: 0; box-shadow: none; }
+
+  .preorder-menu .menu-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .preorder-menu .menu-card { flex-direction: row; align-items: flex-start; gap: 14px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  .preorder-menu .menu-card.is-in-basket, .preorder-menu .menu-card.is-expanded { border-color: var(--line); box-shadow: none; }
+  .preorder-menu .menu-card:active { background: none; }
+  .preorder-menu .dish-photo-wrap { order: 2; flex: none; width: 104px; }
+  .preorder-menu .dish-photo-button { border-radius: 12px; }
+  .preorder-menu .menu-card-body { order: 1; flex: 1; min-width: 0; padding: 2px 0 0; }
+  .preorder-menu .menu-card h4 { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .preorder-menu .menu-card-description { display: -webkit-box; margin: 4px 0 0; overflow: hidden; color: var(--muted); font-size: 12.5px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .preorder-menu .menu-card-actions { padding-top: 8px; font-size: 13.5px; }
+  .preorder-menu .menu-card-actions > strong { font-weight: 600; }
+  .preorder-menu .card-add, .preorder-menu .card-stepper, .preorder-menu .card-count { right: 4px; bottom: 4px; }
+  .preorder-menu .menu-category-title { margin: 22px 0 2px; font-size: 18px; }
+
+  .preorder-menu .dish-inline { margin: 0 calc(-1 * var(--panel-pad)); border: 0; border-top: 8px solid var(--paper); border-bottom: 8px solid var(--paper); border-radius: 0; }
+  .preorder-menu .dish-inline .dish-detail-content { padding: 16px var(--panel-pad) 18px; }
+  .preorder-menu .dish-inline .dish-detail-heading h2 { font-size: 16px; line-height: 1.35; }
+  .preorder-menu .dish-inline .dish-detail-heading > strong { font-size: 14px; }
+  .preorder-menu .dish-inline .dish-detail-description { margin: 8px 0 12px; font-size: 13px; line-height: 1.6; }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups,
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups > .dish-option-group { margin-inline: calc(-1 * var(--panel-pad)); padding-inline: var(--panel-pad); }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups > .dish-option-group { padding-top: 14px; padding-bottom: 6px; }
+  .preorder-menu .dish-inline .dish-option-group > legend > .option-title, .preorder-menu .dish-inline .option-fold .option-title { font-size: 14px; }
+  .preorder-menu .dish-inline .dish-option-row { min-height: 42px; gap: 12px; }
+  .preorder-menu .dish-inline .dish-option-copy strong { font-size: 13px; }
+  .preorder-menu .dish-inline .opt-price { font-size: 12.5px; }
+  .preorder-menu .dish-inline .nested-options { margin: 2px 0 6px 34px; padding-top: 8px; }
+  .preorder-menu .dish-inline .nested-options > p { font-size: 11.5px; color: var(--muted); }
+  .preorder-menu .dish-inline .nested-options .option-groups { margin-top: 6px; }
+  .preorder-menu .dish-inline .add-footer, .preorder-menu .dish-inline .dish-add-footer { margin-inline: calc(-1 * var(--panel-pad)); margin-bottom: -18px; padding: 12px var(--panel-pad); }
+}
+@media (max-width: 760px) {
+  /* FE-249: the open row already shows the name and price, so it shows the full description and the panel below does
+     not repeat them; the panel keeps a slim row with the live price and X (the name stays for screen readers) */
+  .preorder-menu .menu-card.is-expanded .menu-card-description { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+  .preorder-menu .dish-inline .dish-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .preorder-menu .dish-inline .dish-detail-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .preorder-menu .dish-inline .dish-detail-heading > strong { grid-row: auto; padding: 0; font-size: 14px; }
+  .preorder-menu .dish-inline .dish-inline-close { margin: -10px -10px -10px 0; }
+  .preorder-menu .dish-inline .dish-detail-description { display: none; }
+  .preorder-menu .dish-inline .dish-detail-content { padding-top: 10px; }
+  .preorder-menu .dish-inline .dish-detail-heading + .option-groups { margin-top: 10px; }
+}
+@media (max-width: 760px) {
+  /* FE-250 (user video, 23 Nov 2026): the sticky menu bar kept an older 22px bleed while the panel's padding is now
+     16-20px, so it stuck out 2-6px and the page could be dragged sideways. It now bleeds exactly the panel's padding,
+     and the step clips any sideways overflow (clip, not hidden, so the sticky bar still sticks). */
+  .preorder-menu .menu-sticky { margin-inline: calc(-1 * var(--panel-pad)); padding-inline: var(--panel-pad); }
+  .restaurant-layout.step-2 { overflow-x: clip; }
+}
+@media (max-width: 760px) {
+  /* FE-251 (user, 23 Nov 2026): the panel's "from RM x" repeated the price on the row above; it is hidden on phones
+     (the Add button carries the live total) and only the close X remains, right-aligned in a slim row */
+  .preorder-menu .dish-inline .dish-detail-heading > strong { display: none; }
+  .preorder-menu .dish-inline .dish-detail-heading { justify-content: flex-end; min-height: 0; }
+  .preorder-menu .dish-inline .dish-detail-content { padding-top: 4px; }
+  .preorder-menu .dish-inline .dish-inline-close { width: 36px; height: 36px; margin: 0 -8px 0 0; }
+  .preorder-menu .dish-inline .dish-detail-heading + .option-groups { margin-top: 4px; }
+}
+@media (max-width: 760px) {
+  /* FE-251: no grey band above the X; it sits right under the open dish row's line */
+  .preorder-menu .dish-inline { border-top: 0; }
+  .preorder-menu .menu-card.is-expanded { border-bottom: 0; }
+}
+@media (max-width: 760px) {
+  /* FE-252 (user, 23 Nov 2026): the open dish reads as one card. The open row and its panel share one rounded border
+     (row = top of the card, panel = the rest) with a little space around it, and the groups inside are separated by
+     a thin line instead of grey bands, so the food and drink choices read as parts of the same dish. */
+  .preorder-menu .menu-card.is-expanded { margin-top: 10px; padding: 14px 12px 6px; border: 1px solid var(--input-line); border-bottom: 0; border-radius: 16px 16px 0 0; }
+  .preorder-menu .dish-inline { margin: 0 0 10px; border: 1px solid var(--input-line); border-top: 0; border-radius: 0 0 16px 16px; --panel-pad: 12px; }
+  .preorder-menu .dish-inline .dish-detail-content { padding: 0 12px 12px; }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups { margin-inline: -12px; padding: 0; background: none; }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups > .dish-option-group { padding-inline: 12px; }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups > .dish-option-group + .dish-option-group { margin-top: 0; border-top: 1px solid var(--line); }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups > .dish-option-group.is-missing::after { inset: 6px 4px; }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups + .dish-note-toggle,
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups + .dish-note { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .preorder-menu .dish-inline .dish-add-footer { margin: 14px -12px -12px; padding: 12px; border-top: 1px solid var(--line); border-radius: 0 0 15px 15px; }
+}
+@media (max-width: 760px) {
+  /* FE-252 fixes: groups had two negative bleeds (theirs and the list's), so they touched the card's edges; the line
+     above the note is drawn by the list (full width), not by the inline note button */
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups > .dish-option-group,
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups > .dish-option-group.is-missing { margin-inline: 0; padding-inline: 12px; }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups { border-bottom: 1px solid var(--line); }
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups + .dish-note-toggle,
+  .preorder-menu .dish-inline .dish-detail-content > .option-groups + .dish-note { margin-top: 6px; padding-top: 8px; border-top: 0; }
+  .preorder-menu .menu-card.is-expanded { padding-bottom: 0; }
+}
+@media (max-width: 760px) {
+  /* FE-254: a missing group inside a set item kept its 12px right bleed and touched the card's border on phones */
+  .preorder-menu .dish-inline .nested-options .dish-option-group.is-missing { margin-right: -2px; }
+}
+
+/* FE-255 (user, 23 Nov 2026): an empty basket cannot be submitted; the desktop basket's Continue is greyed out until a
+   dish is added (phones show no order bar until then) */
+.primary-button.basket-continue:disabled, .primary-button.basket-continue:disabled:hover { background: var(--tint); color: var(--muted); box-shadow: none; transform: none; cursor: not-allowed; }
+
+/* FE-256 (user, 23 Nov 2026): the desktop open dish is as tight as the phone card: thin lines between groups instead
+   of grey bands, less padding, smaller title and rows */
+@media (min-width: 761px) {
+  .dish-inline .dish-detail-content { padding: 18px 20px 16px; }
+  .dish-inline .dish-detail-heading h2 { font-size: 16px; }
+  .dish-inline .dish-detail-heading > strong { font-size: 14px; }
+  .dish-inline .dish-detail-description { margin: 6px 0 10px; font-size: 13px; line-height: 1.6; }
+  .dish-inline .dish-detail-content > .option-groups { margin-inline: -20px; padding: 0; background: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .dish-inline .dish-detail-content > .option-groups > .dish-option-group,
+  .dish-inline .dish-detail-content > .option-groups > .dish-option-group.is-missing { margin: 0; padding: 12px 20px 6px; }
+  .dish-inline .dish-detail-content > .option-groups > .dish-option-group + .dish-option-group { margin-top: 0; border-top: 1px solid var(--line); }
+  .dish-inline .dish-detail-content > .option-groups > .dish-option-group.is-missing::after { inset: 4px 8px; }
+  .dish-inline .dish-option-group > legend > .option-title, .dish-inline .option-fold .option-title { font-size: 14px; }
+  .dish-inline .dish-option-row { min-height: 40px; }
+  .dish-inline .dish-option-copy strong { font-size: 13px; }
+  .dish-inline .dish-detail-content > .option-groups + .dish-note-toggle { margin-top: 6px; }
+  .dish-inline .dish-add-footer { margin: 12px -20px -16px; padding: 12px 20px; border-top: 1px solid var(--line); }
+}
+
+/* FE-257 (user, 23 Nov 2026): a dish with no choices still rendered the empty choices area with a top and a bottom
+   line, which stacked into one darker double line under the description; with nothing inside, only one line stays */
+.dish-inline .dish-detail-content > .option-groups:empty { border-top: 0; }
+
+/* FE-260 (user, 23 Nov 2026; Grab): every basket and review line has Edit (plain dishes too: quantity and note), shown
+   as a blue text link like Grab's, without underline; 4.5:1 contrast on white */
+.basket-line-edit-link, .review-line-edit { color: #1a64c8; font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .basket-line-edit:hover .basket-line-edit-link, .review-line-edit:hover { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* FE-261 (user, 23 Nov 2026): on phones the step 2/3 photo is a slim banner, and the full-width location bar and 36px
+   expand button covered most of it; there the location is a small pill at the bottom left and the button 30px,
+   both on one line at the bottom */
+@media (max-width: 760px) {
+  .restaurant-layout.step-2 .scene-caption, .restaurant-layout.step-3 .scene-caption { top: auto; right: auto; left: 12px; bottom: 10px; padding: 4px 10px; border-radius: 999px; font-size: 12px; line-height: 1.4; }
+  .restaurant-layout.step-2 .scene-open-icon, .restaurant-layout.step-3 .scene-open-icon { right: 12px; bottom: 8px; width: 30px; height: 30px; }
+  .restaurant-layout.step-2 .scene-open-icon svg, .restaurant-layout.step-3 .scene-open-icon svg { width: 15px; height: 15px; }
+}
+
+/* FE-262 (user, 23 Nov 2026): on phones a long group title pushed its badge ("Completed", "Pick 1") onto the next line;
+   the badge now always stays on the right of the title, and the title wraps in its own space */
+.dish-option-group > legend { flex-wrap: nowrap; }
+.dish-option-group > legend > .option-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dish-option-group > legend > .option-requirement { flex-shrink: 0; align-self: flex-start; }

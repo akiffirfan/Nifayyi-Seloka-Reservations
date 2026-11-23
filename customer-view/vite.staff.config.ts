@@ -12,7 +12,7 @@ const project = fileURLToPath(new URL('.', import.meta.url));
 const staffRoot = resolve(project, 'staff');
 
 // Security headers live in staff/vercel.json (used by the staff Vercel project).
-// Dev and preview send the same headers so the policy can be tested locally.
+// Preview sends all of them, so the built site is tested with the real policy (`npm run preview:staff`).
 type VercelHeader = { key: string; value: string };
 type VercelRule = { source: string; headers: VercelHeader[] };
 function readSecurityHeaders(): Record<string, string> {
@@ -25,10 +25,13 @@ function readSecurityHeaders(): Record<string, string> {
     return Object.fromEntries(siteWide.headers.map((header) => [header.key, header.value]));
 }
 const staffHeaders = readSecurityHeaders();
+// FE-233: the dev server cannot run under that Content Security Policy: Vite's React refresh needs an inline script
+// and dev styles are inline, so the page stayed blank. Dev (127.0.0.1 only) gets every header except the CSP.
+const devHeaders = Object.fromEntries(Object.entries(staffHeaders).filter(([key]) => key.toLowerCase() !== 'content-security-policy'));
 
 export default defineConfig({
     root: staffRoot, publicDir: false, plugins: [react()],
-    server: { host: '127.0.0.1', port: 5174, strictPort: true, fs: { allow: [project] }, headers: staffHeaders },
+    server: { host: '127.0.0.1', port: 5174, strictPort: true, fs: { allow: [project] }, headers: devHeaders },
     preview: { host: '127.0.0.1', port: 4174, strictPort: true, headers: staffHeaders },
     build: { outDir: resolve(staffRoot, 'dist'), emptyOutDir: true },
 });

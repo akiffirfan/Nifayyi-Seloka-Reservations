@@ -13,16 +13,20 @@ export const optionPath = (group: string, index: number) => `${group}/o${index}`
 // FE-193: a group that is one thing counted (e.g. "Quantity of sharing glass") gets − 1 +; other add-ons are tick boxes (FE-191)
 export const isQuantityOnly = (group: OptionGroup) => group.maximum !== 1 && group.options.length === 1 && group.options[0].maximum !== 1;
 
-export function initialChoices(groups: OptionGroup[], prefix = ''): Choices {
+// `fillCounts` also fills counted-only groups to their minimum: a complete default order for sample data and tests,
+// never for the customer's dish panel (FE-254).
+export function initialChoices(groups: OptionGroup[], prefix = '', fillCounts = false): Choices {
   const result: Choices = {};
   groups.forEach((group, gi) => {
     const active = group.options.map((option, oi) => ({ option, oi })).filter(({ option }) => option.available);
-    if (active.length === 1 && group.minimum > 0) {
+    // FE-254 (user, 23 Nov 2026): a group that is one thing counted ("Quantity of sharing glass") is not filled in; it
+    // starts at 0 so the customer chooses how many, and a blocked Add points at it
+    if (active.length === 1 && group.minimum > 0 && (fillCounts || !isQuantityOnly(group))) {
       const { option, oi } = active[0];
       const path = optionPath(groupPath(prefix, gi), oi);
       if ((!option.maximum || option.maximum >= group.minimum) && (!group.maximum || group.maximum >= group.minimum)) {
         result[path] = group.minimum;
-        Object.assign(result, initialChoices(option.groups, `${path}/`));
+        Object.assign(result, initialChoices(option.groups, `${path}/`, fillCounts));
       }
     }
   });
@@ -47,6 +51,18 @@ export function setOption(groups: OptionGroup[], choices: Choices, prefix: strin
     if (!choices[path] || group.maximum === 1) Object.assign(next, initialChoices(option.groups, `${path}/`));
   }
   return next;
+}
+
+// FE-240: paths of the "Pick N" groups (exactly N to choose) that have their N choices, including groups inside a
+// chosen option. The dish panel compares this before and after a tap to move on to the next section once.
+export function finishedGroups(groups: OptionGroup[], choices: Choices, prefix = ''): string[] {
+  return groups.flatMap((group, gi) => {
+    const gp = groupPath(prefix, gi);
+    const count = group.options.reduce((sum, _, oi) => sum + (choices[optionPath(gp, oi)] || 0), 0);
+    const own = group.minimum > 0 && group.maximum === group.minimum && count >= group.minimum ? [gp] : [];
+    const inner = group.options.flatMap((option, oi) => choices[optionPath(gp, oi)] ? finishedGroups(option.groups, choices, `${optionPath(gp, oi)}/`) : []);
+    return [...own, ...inner];
+  });
 }
 
 export function evaluateChoices(groups: OptionGroup[], choices: Choices, prefix = '') {

@@ -1,6 +1,6 @@
 # Product — current scope
 
-Updated: 16 November 2026 (Asia/Kuala_Lumpur). Current decisions supersede historical notes in the root handoffs. Scope decisions below were made by the user on 10 November 2026 during proposal work (CO-031 to CO-036); the frontend has not yet been changed to match them. The user's answers of 16 November 2026 to the backend questions (BACKEND.md section 9) are recorded below and in "Decided rules (user, 16 Nov 2026)".
+Updated: 23 November 2026 (Asia/Kuala_Lumpur). Current decisions supersede historical notes in the root handoffs. Scope decisions below were made by the user on 10 November 2026 during proposal work (CO-031 to CO-036); the frontend has not yet been changed to match them. The user's answers of 16 November 2026 to the backend questions (BACKEND.md section 9) are recorded below and in "Decided rules (user, 16 Nov 2026)".
 
 ## Purpose and outlets
 
@@ -27,7 +27,7 @@ Confirmed by the user: customers arrange events through WhatsApp; staff manually
 - A room booking is saved as **pending** and does not block the room until staff confirm it in the staff view; staff then confirm back to the customer on WhatsApp (user, 16 Nov 2026; supersedes "a submitted request is a confirmed booking"). Preorders without a room are confirmed on submission. The deposit is paid separately through the organisation's payment method.
 - Payment is deferred: no payment handling, deposit collection or deposit-paid tracking in the current scope.
 - Staff admin view: authorised staff view and edit requests (dishes, quantities, guests, notes) with totals recalculated.
-- Staff sign-in (user, 16 Nov 2026): staff use the account they already have in the company's attendance system; only staff who handle event management, Admin and **Manager** may sign in to the staff view (Manager added 16 Nov 2026). The attendance system is nfy-hub (coordinator research, 16 Nov 2026): a separate Supabase project where staff sign in with a staff PIN. How the staff view links to it, and whether PIN-only sign-in is strong enough, are not yet decided; the backend must not assume an integration exists (BACKEND.md Q10).
+- *Superseded 19 Nov 2026 (own staff accounts; see "Decided rules (user, 19 Nov 2026)"):* Staff sign-in (user, 16 Nov 2026): staff use the account they already have in the company's attendance system; only staff who handle event management, Admin and **Manager** may sign in to the staff view (Manager added 16 Nov 2026). The attendance system is nfy-hub (coordinator research, 16 Nov 2026): a separate Supabase project where staff sign in with a staff PIN. How the staff view links to it, and whether PIN-only sign-in is strong enough, are not yet decided; the backend must not assume an integration exists (BACKEND.md Q10).
 - Staff view screens (user, 16 Nov 2026): prototype them now with fake sample data and no backend, so the user, supervisor and company can agree what staff need (replacing the Excel sheet) before step 2 connects them to Supabase.
 - Staff view address (user, 16 Nov 2026): the staff view must not be reachable or discoverable from the customer site. It will be a separate site on its own address: a separate Vercel project from the same GitHub repository during preview, and a company sub-domain (e.g. staff.<company-domain>) at go-live if the company agrees. See BACKEND.md S25.
 - Prices should sync from the restaurant's nfy-hub system (already connected to Zeoniq), subject to access arranged via the supervisor. No access exists yet.
@@ -39,7 +39,7 @@ Confirmed by the user: customers arrange events through WhatsApp; staff manually
 
 Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 
-- Statuses: pending, confirmed, cancelled, completed (no no-show). Staff mark an event completed. Both staff and customers can cancel (staff for example when the customer forgets). Customers have no accounts; they check status and cancel through the link shown once after they submit. Cancelling frees the room. Not yet decided: a cancellation cut-off before the event, the list of reasons staff choose when cancelling, and whether a customer's cancel should be a request that staff confirm (recommended for the user to consider).
+- Statuses: pending, confirmed, cancelled, completed (no no-show). Staff mark an event completed. Both staff and customers can cancel (staff for example when the customer forgets). Cancelling frees the room. *Changed 20 Nov 2026 (see "Decided rules (user, 20 Nov 2026)"):* customers no longer check status or cancel through a booking link; they message staff on WhatsApp with their reference and staff cancel for them. Not yet decided: a cancellation cut-off before the event and the list of reasons staff choose when cancelling.
 - Notifications: none automated. Customers WhatsApp the outlet first and staff send them the link, so staff already know; staff confirm back to the customer on WhatsApp.
 - Retention: no automatic deletion for now. A retention period must be agreed with the company before go-live (Malaysia's PDPA expects personal data not to be kept longer than needed). The company's personal-data contact is not yet known.
 - Extra hours: maximum 6. Rates follow the package's weekday/weekend split; the extra-hour price is RM100/hour on both weekdays and weekends, as the Warung Theater weekday and weekend package sheets show (confirmed by user, 16 Nov 2026; settles the QA-015/QA-016 qualifier). Which days count as weekend is not yet confirmed.
@@ -66,12 +66,52 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Warung Theater main dining area (the normal sections A, C and S), a third choice beside the Private Room and Dining Hall:
   - No minimum spend. Deposit RM300.
   - Minimum group: 15 guests.
-  - Customers pick a section: Section A, Section C or Section S (user, 17 Nov 2026).
+  - *Superseded 20 Nov 2026 (see "Decided rules (user, 20 Nov 2026)"):* customers pick a section: Section A, Section C or Section S (user, 17 Nov 2026).
   - Only section S may add equipment: 2x microphone RM50, projector and white screen RM100, projector, white screen and microphone RM150 (same prices as the rooms, with SST and service charge). Sections A and C have no extras (customers there normally do not use them).
   - No fixed time for any section, including S, so sections have no extra hours (user chose this on 17 Nov 2026, replacing the earlier "section S can use extra hour"). Guests leave when they like.
   - No maximum group: staff choose the tables when they check the booking; section S can hold large groups (size not known). The 15-guest minimum applies.
   - Deposit RM300 for every section, weekdays and weekends alike.
   - Not yet decided: whether a section booking blocks that section for other bookings on the same day, and whether sections need the 3-hour gap (backend availability, later step).
+
+## Decided rules (user, 19 Nov 2026, proposal session)
+
+- Staff editing is a committed feature, not "only if time remains": staff edit dishes, quantities, guests and notes, with totals recalculated from the stored original prices (Q6 rule unchanged).
+- One staff site for both brands: Seloka keeps its own customer website, but its requests are handled in the same staff site as Nifayyi's. Each staff account sees only the outlet(s) it is assigned to. Customer menus and sites stay separate (brand separation still applies to customers).
+- Staff sign-in: the system has its own staff accounts, created for each staff member (role-based: Event, Admin, Manager) during development. The nfy-hub attendance sign-in is dropped; linking to it is a later option only if the company asks. Supersedes the 16 Nov "use the attendance system account" rule.
+- Seloka build order: Seloka is not built yet. Nifayyi is finished first, then its features are copied to the Seloka site with Seloka's own menu and theme.
+
+## Decided rules (user, 20 Nov 2026)
+
+- No customer booking link (user, after asking their supervisor, 20 Nov 2026; supersedes the 16 Nov booking-link answer to Q7). After submitting, the customer sees a confirmation with their reference number only: no status page, no self-service cancel, no extra page and no automated message. To check or cancel, the customer messages the outlet on WhatsApp with the reference, and staff look it up and cancel it in the staff view. Only staff change a booking's status. The success-screen wording still needs the user's approval.
+
+## Decided rules (user's supervisor, via the user, 20 Nov 2026: rooms, sections, minimum group)
+
+- Main dining area, every outlet: customers no longer choose a section. Step 1 shows one "Main dining area" card with a radio button and the note that staff choose a section for them. At Warung Kafe (and Seloka's outlets when built) it is the only card and is chosen automatically on load. At Warung Theater it sits beside the Private Room and Dining Hall, which customers can still request. Supersedes "customers pick a section" (17 Nov). The Warung Theater RM300 deposit stays but is not shown on the website (user, 20 Nov 2026): staff tell the customer when they ask about payment. Warung Kafe has no deposit.
+- Equipment in the main dining area (changed the same day, user): customers cannot add equipment there on the website. Only Section S (and the upstairs rooms) has a microphone and projector, and the section is staff's call, so staff add equipment in the staff view when they give the group Section S or the customer asks for it (for example in the notes or on WhatsApp). Needs staff editing of extras (step 4).
+- Private Room and Dining Hall keep a free arrival time (the customer chooses the minute). Same-day reuse is the supervisor's "one at noon and one at night": staff judge it when they confirm (room bookings stay pending until then), so the system does not force fixed sessions. The 3-hour gap per room (17 Nov) stays the backend's overlap rule.
+- No earlier cut-off for event rooms (user, 20 Nov 2026): the Private Room and Dining Hall can be booked for any arrival from 12:00 PM to 11:00 PM, like the main dining area. A short-lived 8:00 PM limit (FE-219) was removed the same day; staff judge late starts when they confirm.
+- Main dining area clashes (for example two large preorders at the same time): no capacity rule, because it depends on the time and the number of plates and needs human judgement. All times stay open; staff contact the customer on WhatsApp in the rare case of a clash. Proposed for the staff view (step 2, not yet built): a busy-day view showing each day's preorders, arrival times, guests and plates so staff spot clashes.
+- Minimum group: 15 guests at every outlet, including Seloka's Station 18 and Meru.
+
+## Decided rules (user's supervisor, via the user, 20 Nov 2026: open questions)
+
+- Staff cancel reason: a free text box (no fixed list). Staff must type a reason when they cancel. The staff prototype already works this way.
+- Cancellation cut-off: a customer may ask to cancel any time before the event day (up to the day before). Staff apply this when the customer asks on WhatsApp; the system does not check it.
+- No prefilled WhatsApp message: the staff view only opens a WhatsApp chat with the customer; staff write the message themselves.
+- Weekend rates apply on Saturday and Sunday only (confirms the earlier assumption; no public-holiday or Friday rate).
+- Warung Kafe: no deposit (not sure, so none for now; the site shows none).
+- Extras (equipment, extra hours) do not count toward the minimum spend; only the menu subtotal does (as the site already works).
+- Confirmation (user's supervisor, 20 Nov 2026): main dining area bookings are confirmed at once (all times are open); Private Room and Dining Hall bookings stay pending for staff to decide (unchanged).
+- Sections are not recorded (user's supervisor, 20 Nov 2026): staff choose where to seat main dining area groups themselves, at both outlets; the system has no section names or section field. Supersedes the proposed staff "section field".
+- Success screen wording (FE-222/FE-225): main dining area "Booking confirmed", "Your reference is NF-XXXX.", "To change or cancel, WhatsApp us with this reference."; event rooms "Request sent", the same reference line, "Our staff will WhatsApp you to confirm the room. To change or cancel, WhatsApp us with this reference."
+
+## Decided rules (user, 23 Nov 2026)
+
+- Review step: the line "Submitting sends a request. The restaurant confirms your reservation afterwards." is removed completely (FE-234).
+- Dining Hall guests: 40 is the recommended group, not a block. Choosing the Dining Hall fills in 40; customers may lower it (down to the 15-guest group minimum, which stays) and still submit, with no note (user, same day). The minimum spend still applies as guidance. In the staff view any whole number of guests can be entered, because staff are admins (user, same day, FE-239). Supersedes "Dining Hall minimum 40 guests" (18 Nov).
+- Equipment follows the Warung Theater package poster: one option per booking (2 microphones RM50, projector and white screen RM100, or projector, white screen and microphone RM150), on the customer site and in the staff view (FE-236). Supersedes "one booking may have more than one equipment option" (16 Nov, Q22).
+- Busy-day counts follow Grab and Odaring: "x items" counts every item ordered, dishes and drinks (FE-237).
+- Staff view: no combined view across outlets. Each staff account belongs to one outlet and sees only that outlet's requests, search results, busy days and request pages; Warung Theater @ Cathay and Warung Kafe are separate views (FE-238). Narrows the 19 Nov "outlet(s)" rule to one outlet per account until the user says otherwise.
 
 ## Implemented frontend (unchanged)
 
@@ -91,6 +131,6 @@ PostgreSQL is selected. Backend: Supabase (Postgres, staff Auth, Row Level Secur
 
 Focus: customer submits an order, server validates/reprices and saves it atomically with room-availability check, staff view and edit in a protected admin view.
 
-To confirm: whether weekend rates are Sat/Sun only (assumed), public holidays or Friday evening; real room photos; gap length between events; whether Station 18 prices equal Meru's; nfy-hub access and how staff sign-in links to it; cancellation cut-off and staff cancel reasons; whether extras count toward minimum spend; retention period and personal-data contact; Excel export format; production domains; reference format. Preserve original branding and the incremental React/TypeScript/CSS learning workflow.
+To confirm: real room photos; gap length between events; whether Station 18 prices equal Meru's; nfy-hub/Zeoniq menu access (staff sign-in no longer depends on it, 19 Nov 2026); retention period and personal-data contact; Excel export format; production domains; reference format. Preserve original branding and the incremental React/TypeScript/CSS learning workflow.
 
 - Entry route (user, 12 Nov 2026): customers first message the outlet on WhatsApp, and staff reply with the link to this website. So the site does not show a "WhatsApp us" fallback. Likely implication (not measured): most visitors open it on a phone; WhatsApp hands links to the phone's own browser (Chrome or Safari), not an in-app browser.

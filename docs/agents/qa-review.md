@@ -2,6 +2,51 @@
 
 Updated 20 Nov 2026 (session 13). Live record: the step 1b reviews still in force (QA-019, QA-020) the step 1c review (QA-021) and its recheck (QA-022), and the step 1d review (QA-023). Older QA work (QA-001 to QA-018, 5–19 Nov 2026, including the backend plan reviews and the step 1a reviews QA-017/QA-018) is in [history/qa-history.md](history/qa-history.md).
 
+## QA-025 - hands-on page review of FE-240 to FE-256, 23 Nov 2026
+
+Hands-on QA subagent of the primary agent (CO-073), real running page input by input; recorded by the primary agent. Evidence: `tmp/session-15/qa-025/` (git-ignored). The phone dropped off adb after the first command (its tab was left on localhost:5199), so phone width ran in headless Chrome at 375x720 with touch input. **Verdict: mostly works; no fake success possible.** Defects: **H** (375 px) step 3 line Edit for a dish far down the menu (Warung Kafe TEH O/TEH C) opens step 2 at the top with the panel ~13,000 px below; likely App.tsx showStep scroll (~line 165) racing Preorder.tsx dish scroll (~line 143); desktop passed. **M** Back after Remove all reaches step 3 with an empty basket (App.tsx popstate 91-97 checks the visit only; submit still guarded). **M** after Add the panel folds while the scroll stays, leaving the view in a later section (inconsistent with other Adds). **M** set option prices shown as add-ons (Kandar Kaw Kaw "from RM 17.90", option "+RM 19.90", real total RM 20.70). **L** editing a basket line moves it to the bottom; desktop confirm sheet shifts the page ~15 px (scrollbar); after a search the view stays at the last result. Passed: step 1 inputs, opening/closing dishes, plain dish stepper, folds, pick/unpick, red box, sharing glasses 0-1-0 (cap 6), quantity, note, totals, basket + / - / remove / clear all / Edit, phone bar, search, tabs, step 3 edits and phone formatting, Submit disabled with no success, no sideways scroll at 375 and 1366. Not tested: real phone, Kafe desktop, Theater at phone width, phone auto-advance.
+
+## QA-017 - independent review of the staff prototype (FE-227 to FE-232), 23 Nov 2026
+
+Three fresh subagents (Code Reviewer, Reality Checker, Accessibility Auditor; role sources in tools/agency-agents), read-only, recorded by the primary agent on their behalf. Recheck by the same reviewers is marked when it returns.
+
+| ID | Severity | Finding | State |
+| --- | --- | --- | --- |
+| CR-01 | High | "Keep editing" saved the edit | resolved |
+| CR-02 | High | Typed dates wrong on Busy days, history entry per key | resolved |
+| CR-03 | Medium | Second Escape discarded changes | resolved |
+| CR-04 | Medium | Browser Back lost an edit | resolved |
+| CR-05 | Medium | Audit lines ambiguous for the same dish on two lines | resolved |
+| CR-06 | Medium | "Today" stale after Malaysia midnight | resolved |
+| CR-07 | Medium | Tests missed 12 of 13 mutations | resolved |
+| CR-08 to CR-11 | Low | Truncated numbers, focus jump on Ctrl+click, hidden field error, bad day address opened sign-in | resolved |
+| RC-01 | High | Phone typed into notes printed on the kitchen sheet | resolved |
+| RC-02 | Medium | Printed notes lost line breaks or were clipped | resolved |
+| RC-03 | Medium | "Next 7 days" count differed from its list, eight dates | resolved |
+| RC-04 | Medium | Reference search hidden by other filters | resolved |
+| RC-05 | Medium | Confirm did not say to tell the customer | resolved |
+| RC-06 | Medium | One click completed irreversibly | resolved |
+| RC-07 to RC-10 | Low | Equipment, sign-in and charges copy; sample times in the future | resolved |
+
+Reality Checker recheck, 23 Nov: RC-02 to RC-10 verified. RC-01 failed on other phone formats and, after three rounds of fixes, is verified. RC-11 (low, date filters at midnight), RC-12 (low, double-click on Confirm opened Cancel) and RC-13 (high, the first rewrite removed digits from neighbouring numbers) were found in recheck and are verified. Accepted low limits of phone hiding: numbers with words or letters in them, other people's numbers, and a foreign local-form number with an extra touching digit (listed in staff-logic.ts).
+
+Accessibility review (A11Y, no screen reader run). All verified on recheck, with five issues found in that recheck (N1-N5: click moved a field, forced-colour focus, print outlet, double scrollbar, repeated announcements) also verified:
+
+| ID | Severity | Finding | State |
+| --- | --- | --- | --- |
+| A11Y-01 | Medium | Booking row overlap at 901-950 px | verified |
+| A11Y-02 | Medium | Focused day clipped in the phone strip | verified |
+| A11Y-03 | Medium | Focused editor field under the footer | verified |
+| A11Y-04 | Medium | Busy-day changes not announced | verified |
+| A11Y-05 | Medium | Empty cancel reason silent (older code) | verified |
+| A11Y-06 to A11Y-12 | Low | Descriptions, focus after Keep editing, alert timing, short screens, forced colours, targets, print | verified |
+
+ Final state, 23 Nov: CR-01 to CR-11 and RV-01 to RV-04 verified by the Code Reviewer (RV-04, high: navigation froze after the first RV-01 fix; stress test 401 steps clean). RV-05 (low, blocked typed address unnumbered): resolved with the reviewer's tested fix and checked by the developer, not independently rechecked. RC-01 to RC-13 and A11Y-01 to A11Y-12 with N1 to N5 verified by their reviewers, RC-01 with the documented low limits. The tables above show the state before recheck where they say "resolved". Not checked by anyone: screen readers, real phones, Safari, Firefox, physical printing. Reviewers verified on the builds of their time; the developer's suites (284 browser checks) ran on the final tree.
+
+After QA-017 the user's 23 Nov decisions and fixes (FE-233 to FE-238) were checked by the developer only; no independent review.
+
+Business questions from the reviews: coordinator.md session 14.
+
 ## QA-027 - recheck of BE-024 (QA-026 fixes), 23 Nov 2026
 
 Same security reviewer subagent as QA-026 (independent of the developer); recorded by the primary agent. **Approve**: L1, I1, I2, I3, I5 resolved, no new issue (L1 URL check tried against postgres.js parsing: multi-host, `?host=`, look-alike and unparseable URLs are refused or connect to the checked host; `count` is a plain number). I4 stays with the user before the first `db push`. Checks: Deno 47 passed, check and lint clean; `db reset` + `test db` PASS 5 files 1,275 tests; concurrency PASS. Not run: local end-to-end, advisors, hosted. Notes appended to `tmp/session-15/qa-026-security-review.md`.

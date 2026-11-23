@@ -3,10 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSamplePreorders } from '../src/staff/sample-data.ts';
-import { applyTransition, canTransition, filterPreorders, minSpendStatus, noFilters, sortByVisit, statusLabels } from '../src/staff/staff-logic.ts';
+import { addDays, applyTransition, canTransition, filterPreorders, hidePhone, isDayDate, minSpendStatus, noFilters, rollFilters, sortByVisit, statusLabels } from '../src/staff/staff-logic.ts';
 import { basketLines, changeQuantity } from '../src/menu.ts';
 import { getMenu } from '../src/nifayyi-menu.ts';
 import { chargesOn } from '../src/visit.ts';
+import { findRoom } from '../src/rooms.ts';
+import { applyEdit, canAddEquipment, canAdjustTerms, canEdit, draftOf, editErrors, previewEdit } from '../src/staff/edit-request.ts';
+import { loadOf, nextBookedDay, outletDay, weekAround } from '../src/staff/busy-days.ts';
 
 const today = '2026-11-16';
 const samples = buildSamplePreorders(today);
@@ -23,7 +26,16 @@ test('sample data covers the cases staff need to see, with fake contacts only', 
     assert.match(p.reference, /^NF-[0-9A-HJKMNP-TV-Z]{8}$/); // BACKEND.md reference format
     assert.match(p.contactName, /^Sample Customer \d+$/);
     assert.match(p.contactPhone, /^\+6012000\d{4}$/);
-    assert.equal(p.outletId === 'warung-theater', p.roomId !== null, 'every Theater request books a room; Kafe has none');
+    const room = findRoom(p.outletId, p.roomId);
+    assert.ok(room, 'every request has seating at its own outlet (20 Nov 2026 rules)');
+    assert.ok(p.guestCount >= (room.minGuests ?? 15), `${p.reference} is below the minimum group`);
+    assert.ok(p.createdAt.slice(0, 10) <= addDays(p.visitDate, -3), `${p.reference} was received less than 3 days ahead`);
+    if (room.kind === 'main') {
+      assert.notEqual(p.status, 'pending', 'main dining area bookings are confirmed at once');
+      assert.equal(p.extras.length, 0, 'customers cannot add extras in the main dining area');
+      assert.equal(minSpendStatus(p), null, 'no minimum spend in the main dining area');
+      assert.equal(p.depositSen, p.outletId === 'warung-theater' ? 30000 : 0);
+    }
   }
 });
 
@@ -91,6 +103,222 @@ test('status changes: pending -> confirmed/cancelled, confirmed -> cancelled/com
   assert.equal(completed.status, 'completed');
   assert.deepEqual(completed.changes.at(-1), { at: at.toISOString(), actor: 'Tester', action: 'completed' });
   assert.throws(() => applyTransition(completed, 'cancelled', 'Tester', at, 'Too late'), /cannot/);
+});
+
+test('busy days: per outlet, by arrival hour, cancelled left out, pending counted on its own (FE-227)', () => {
+  const booking = (reference, arrivalTime, guestCount, quantities, status = 'confirmed', outletId = 'warung-theater', visitDate = '2026-11-21') =>
+    ({ reference, arrivalTime, guestCount, status, outletId, visitDate, items: quantities.map(quantity => ({ quantity })) });
+  const list = [
+    booking('C', '19:59', 20, [5, 2], 'pending'), booking('A', '13:00', 15, [4]), booking('B', '19:00', 40, [10]),
+    booking('D', '19:30', 99, [99], 'cancelled'), booking('E', '19:10', 30, [8], 'completed', 'nifayyi-warung'),
+    booking('F', '12:00', 16, [1], 'confirmed', 'warung-theater', '2026-11-22'),
+  ];
+  const day = outletDay(list, '2026-11-21', 'warung-theater');
+  assert.deepEqual(day.load, { bookings: 3, guests: 75, items: 21, pending: 1 });
+  assert.equal(day.cancelled, 1);
+  assert.deepEqual(day.hours.map(h => [h.hour, h.bookings.map(b => b.reference)]), [['13', ['A']], ['19', ['B', 'C']]]);
+  assert.deepEqual(day.hours[1].load, { bookings: 2, guests: 60, items: 17, pending: 1 });
+  assert.deepEqual(outletDay(list, '2026-11-21', 'nifayyi-warung').load, { bookings: 1, guests: 30, items: 8, pending: 0 });
+  assert.deepEqual(loadOf([]), { bookings: 0, guests: 0, items: 0, pending: 0 });
+  assert.equal(nextBookedDay(list, '2026-11-20', 'all'), '2026-11-21');
+  assert.equal(nextBookedDay(list, '2026-11-21', 'all'), '2026-11-22');
+  assert.equal(nextBookedDay(list, '2026-11-21', 'nifayyi-warung'), undefined);
+});
+
+test('busy days: seven-day blocks from today, real dates only (FE-227)', () => {
+  assert.equal(weekAround(today, today)[0], today);
+  assert.equal(weekAround('2026-11-22', today)[0], today);
+  assert.equal(weekAround('2026-11-23', today)[0], '2026-11-23');
+  assert.equal(weekAround('2026-11-15', today)[0], '2026-11-09');
+  assert.deepEqual(weekAround('2026-12-31', '2026-12-28').slice(3, 5), ['2026-12-31', '2027-01-01']);
+  assert.equal(isDayDate('2028-02-29'), true);
+  for (const bad of ['2026-02-29', '2026-13-01', '0002-11-25', '9999-12-31', '----------', '']) assert.equal(isDayDate(bad), false, bad);
+});
+
+const sample = n => samples.find(p => p.reference === `NF-SAMP${String(n).padStart(4, '0')}`);
+const editAt = new Date('2026-11-16T04:00:00Z');
+
+test('staff equipment: Theater main dining only, one option as on the package poster, charged and logged (FE-228, FE-236)', () => {
+  for (const p of samples) assert.equal(canAddEquipment(p), p.roomId === 'theater-main-dining', p.reference);
+  const before = sample(15);
+  assert.match(editErrors(before, { ...draftOf(before), equipment: ['projector', 'microphones'] }).equipment, /one/, 'no stacking');
+  const draft = { ...draftOf(before), equipment: ['projector-microphone'] };
+  const after = applyEdit(before, draft, 'Tester', editAt);
+  assert.deepEqual(after.extras.map(e => [e.extraId, e.quantity, e.lineTotalSen]), [['projector-microphone', 1, 15000]]);
+  assert.equal(after.extrasSen, 15000);
+  const charges = chargesOn(before.subtotalSen + 15000);
+  assert.equal(after.totalSen, before.subtotalSen + 15000 + charges.sstSen + charges.serviceChargeSen);
+  assert.equal(after.changes.at(-1).action, 'edited');
+  assert.equal(after.changes.at(-1).details.filter(d => d.startsWith('Added')).length, 1);
+  const swapped = applyEdit(after, { ...draftOf(after), equipment: ['microphones'] }, 'Tester', editAt);
+  assert.deepEqual(swapped.extras.map(e => e.extraId), ['microphones']);
+  assert.equal(swapped.extrasSen, 5000);
+  assert.equal(before.extras.length, 0, 'original is not mutated');
+  const removed = applyEdit(after, { ...draftOf(after), equipment: [] }, 'Tester', editAt);
+  assert.equal(removed.totalSen, before.totalSen);
+  const repriced = { ...after, extras: after.extras.map(e => ({ ...e, unitPriceSen: 4000, lineTotalSen: 4000 })) };
+  assert.deepEqual(previewEdit(repriced, draftOf(repriced)).next.extras.map(e => e.lineTotalSen), [4000], 'stored equipment prices stay');
+  for (const equipment of [['none'], ['extra-hour'], ['projector', 'projector']]) assert.ok(editErrors(before, { ...draft, equipment }).equipment, equipment.join());
+  const room = sample(1);
+  assert.deepEqual(previewEdit(room, { ...draftOf(room), equipment: [] }).next.extras, room.extras, 'room extras are left alone');
+});
+
+test('staff edits keep the stored unit price, drop zero lines and recalculate (FE-230)', () => {
+  const real = sample(5);
+  const before = { ...real, items: real.items.map(line => ({ ...line, unitPriceSen: 1234, lineTotalSen: 1234 * line.quantity })) };
+  const quantities = before.items.map((_, index) => index === 0 ? '10' : '0');
+  const after = applyEdit(before, { ...draftOf(before), guests: '22', quantities }, 'Tester', editAt);
+  assert.equal(after.guestCount, 22);
+  assert.equal(after.items.length, 1);
+  assert.equal(after.items[0].unitPriceSen, 1234, 'never repriced from the menu');
+  assert.equal(after.subtotalSen, 12340);
+  assert.deepEqual([after.sstSen, after.serviceChargeSen, after.totalSen], [740, 740, 13820]);
+  assert.deepEqual(after.items[0].choices, before.items[0].choices);
+});
+
+test('staff edits reject bad values and final requests, and never log note text (FE-230)', () => {
+  const p = sample(5);
+  const errorsFor = change => editErrors(p, { ...draftOf(p), ...change });
+  for (const guests of ['', '0', '15.5', '-3', '1e3', '10000']) assert.ok(errorsFor({ guests }).guests, guests);
+  for (const guests of ['1', '13', '9999']) assert.equal(errorsFor({ guests }).guests, undefined, `staff may enter ${guests} (FE-239)`);
+  for (const value of ['', '-1', '2.5', '10000']) assert.ok(errorsFor({ quantities: [value, '1', '1'] })['quantity-0'], value);
+  assert.match(errorsFor({ quantities: ['0', '00', '0'] })['quantity-0'], /at least one/);
+  assert.ok(errorsFor({ notes: 'x'.repeat(2001) }).notes);
+  assert.equal(editErrors(sample(6), { ...draftOf(sample(6)), guests: '20' }).guests, undefined, 'Dining Hall 40 is a recommendation (FE-235)');
+  assert.equal(editErrors(sample(1), { ...draftOf(sample(1)), guests: '35' }).guests, undefined, 'capacity is a soft limit');
+
+  const secret = 'Call 012-000 0000 about the surprise';
+  const noted = applyEdit(p, { ...draftOf(p), notes: secret }, 'Tester', editAt);
+  assert.equal(noted.notes, secret);
+  assert.deepEqual(noted.changes.at(-1).details, ['Notes changed']);
+
+  assert.throws(() => applyEdit(p, draftOf(p), 'Tester', editAt), /Nothing/);
+  for (const status of ['cancelled', 'completed']) {
+    const final = samples.find(x => x.status === status);
+    assert.equal(canEdit(final), false);
+    assert.throws(() => applyEdit(final, { ...draftOf(final), notes: 'new' }, 'Tester', editAt), /cannot be edited/);
+  }
+});
+
+test('staff adjust minimum spend and deposit for event rooms only (FE-232)', () => {
+  for (const p of samples) assert.equal(canAdjustTerms(p), ['theater-private-room', 'theater-dining-hall'].includes(p.roomId), p.reference);
+  const room = sample(3);
+  const after = applyEdit(room, { ...draftOf(room), minSpend: '350.50', deposit: '0' }, 'Tester', editAt);
+  assert.deepEqual([after.minSpendSen, after.depositSen], [35050, 0]);
+  assert.equal(after.totalSen, room.totalSen, 'terms do not change the bill');
+  for (const value of ['', '-1', '1,000', '5.999', 'NaN']) assert.ok(editErrors(room, { ...draftOf(room), deposit: value }).deposit, value);
+  const main = sample(15);
+  assert.equal(previewEdit(main, { ...draftOf(main), deposit: '1' }).next.depositSen, 30000);
+});
+
+test('an untouched draft changes nothing on any sample', () => {
+  for (const p of samples) {
+    assert.deepEqual(editErrors(p, draftOf(p)), {}, p.reference);
+    assert.deepEqual(previewEdit(p, draftOf(p)).details, [], p.reference);
+  }
+});
+
+test('a full reference is found whatever the filters say; "not cancelled" leaves out cancelled (RC-03, RC-04)', () => {
+  const narrow = { ...noFilters, status: 'pending', outletId: 'warung-theater', from: '2030-01-01', search: ' nf-samp0004 ' };
+  assert.deepEqual(filterPreorders(samples, narrow).map(p => p.reference), ['NF-SAMP0004']);
+  assert.equal(filterPreorders(samples, { ...narrow, search: 'samp0004' }).length, 0, 'part of a reference still obeys the filters');
+  const active = filterPreorders(samples, { ...noFilters, status: 'not-cancelled' });
+  assert.equal(active.length, samples.filter(p => p.status !== 'cancelled').length);
+  assert.ok(active.every(p => p.status !== 'cancelled'));
+});
+
+test('the kitchen sheet hides the phone number typed into free text (RC-01)', () => {
+  const phone = '+60120000005';
+  for (const typed of ['+60120000005', '60120000005', '0120000005', '012-000 0005', '+60 12-000 0005', '(012) 000.0005', '+60 (0)12 000 0005', '120000005', '012\n0000005'])
+    assert.doesNotMatch(hidePhone(`Call ${typed} please`, phone).replace('[phone number removed]', ''), /\d/, typed);
+  assert.equal(hidePhone('Call 012-000 0005 please', phone), 'Call [phone number removed] please');
+  assert.equal(hidePhone('Use +65 6000 0000 or table 12', phone), 'Use +65 6000 0000 or table 12');
+  assert.equal(hidePhone('Cake at 9 PM, 18 guests, RM 1,200.00', phone), 'Cake at 9 PM, 18 guests, RM 1,200.00');
+});
+
+test('audit lines are exact and the same dish on two lines can be told apart (CR-05, CR-07)', () => {
+  const real = sample(5);
+  const line = (choice, note) => ({ ...real.items[0], itemName: 'SAME DISH', quantity: 2, unitPriceSen: 1000, lineTotalSen: 2000, selectionSummary: [choice], note });
+  const p = { ...real, items: [line('Spicy', 'private one'), line('Mild', 'private two')], subtotalSen: 4000, sstSen: 240, serviceChargeSen: 240, totalSen: 4480, notes: 'private three' };
+  const after = applyEdit(p, { ...draftOf(p), guests: '20', quantities: ['2', '0'] }, 'Tester', editAt);
+  assert.deepEqual(after.changes.at(-1), { at: editAt.toISOString(), actor: 'Tester', action: 'edited',
+    details: ['Guests: 18 to 20', 'Removed Line 2, SAME DISH (Mild): was 2', 'Estimated total: RM 44.80 to RM 22.40'] });
+  assert.deepEqual(after.items, [p.items[0]], 'the untouched line is exactly as stored');
+  assert.throws(() => applyEdit(after, { ...draftOf(after), quantities: ['1', '1'] }, 'Tester', editAt), /order has changed/);
+
+  const room = sample(1);
+  const fewer = applyEdit(room, { ...draftOf(room), guests: '17', deposit: '300.29' }, 'Tester', editAt);
+  assert.deepEqual(fewer.extras, room.extras, 'equipment and extra hours are kept');
+  assert.equal(fewer.depositSen, 30029, 'sen are not lost');
+  assert.equal(fewer.changes.at(-1).details.length, 2);
+  assert.match(fewer.changes.at(-1).details[1], /^Deposit: RM [\d,.]+ to RM 300\.29$/);
+});
+
+test('edits leave everything they do not touch exactly as stored (CR-07 recheck)', () => {
+  const room = sample(3);
+  assert.equal(previewEdit(room, { ...draftOf(room), deposit: '1.15' }).next.depositSen, 115, '1.15 is not cut to 114 sen');
+
+  const small = { ...sample(5), guestCount: 12 };
+  assert.equal(editErrors(small, { ...draftOf(small), notes: 'new' }).guests, undefined, 'the minimum applies only to a changed guest number');
+
+  const main = { ...sample(15), extras: [{ extraId: 'other-extra', extraName: 'Other', quantity: 1, unitPriceSen: 700, lineTotalSen: 700 }] };
+  // (equipment edits on this booking keep extras that are not equipment)
+  assert.deepEqual(previewEdit(main, { ...draftOf(main), equipment: ['projector'] }).next.extras.map(e => e.extraId), ['projector', 'other-extra']);
+
+  const odd = { ...sample(5), notes: '  spaced  ' };
+  odd.items = odd.items.map((item, index) => index ? item : { ...item, lineTotalSen: item.lineTotalSen + 1 });
+  const guests = previewEdit(odd, { ...draftOf(odd), guests: '20' }).next;
+  assert.equal(guests.items[0].lineTotalSen, odd.items[0].lineTotalSen, 'an untouched line keeps its stored total');
+  assert.equal(guests.notes, '  spaced  ', 'untouched notes are not trimmed');
+});
+
+test('next booked day is the earliest, whatever the list order (CR-07)', () => {
+  const at = visitDate => ({ visitDate, status: 'confirmed', outletId: 'warung-theater' });
+  assert.equal(nextBookedDay([at('2026-12-09'), at('2026-12-02'), at('2026-12-05')], '2026-12-01', 'all'), '2026-12-02');
+});
+
+test('no sample request is received, or changed, in the future (RC-10)', () => {
+  const now = new Date('2026-11-15T18:00:00Z'); // 2 AM on 16 Nov in Malaysia
+  for (const p of buildSamplePreorders(today, now)) assert.ok(Date.parse(p.createdAt) < now.getTime(), p.reference);
+});
+
+test('phone hiding covers prefixes, separators, other scripts and foreign local forms (RC-01 recheck)', () => {
+  const cases = [
+    ['+60123456789', ['0060123456789', '0060 12 345 6789', '012\u2013345 6789', '012\u2011345\u20116789', '012/345/6789', '012_345_6789', '012, 345, 6789',
+      '012\u200B3456789', '012 - 345 - 6789', '\uFF10\uFF11\uFF12\uFF13\uFF14\uFF15\uFF16\uFF17\uFF18\uFF19', '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669', '\u{1D7CE}123456789']],
+    ['+601112345678', ['00601112345678', '011-1234 5678', '+60 11 1234 5678']],
+    ['+6591234567', ['9123 4567', '+65 9123 4567', '0065 91234567']],
+    ['+447911123456', ['07911 123456', '+44 (0)7911 123456', '00447911123456']],
+  ];
+  for (const [phone, forms] of cases) for (const form of forms)
+    assert.equal(hidePhone(`Call ${form} please`, phone), 'Call [phone number removed] please', `${phone} typed as ${form}`);
+  const phone = '+60123456789';
+  assert.equal(hidePhone('Table 4, 012-345 6789, 18 guests; again 0123456789.', phone), 'Table 4, [phone number removed], 18 guests; again [phone number removed].');
+  assert.equal(hidePhone('\u{1F382} 0123456789', phone), '\u{1F382} [phone number removed]');
+  for (const safe of ['18 guests at 7:30 PM, RM 1,200.00', 'Other number 019-876 5432', '2026-11-28, table 12, 34 chairs', '']) assert.equal(hidePhone(safe, phone), safe);
+});
+
+test('phone hiding keeps the numbers around it and ignores how wide the gaps are (RC-01, RC-13)', () => {
+  const phone = '+60123456789', gone = '[phone number removed]';
+  for (const before of ['Vegetarian pax: 20, ', '19:00, ', 'Table 6: ', 'Pax 60 ', 'RM 1,200.00 / ', 'Table 6 ', 'Cake at 10:00\n'])
+    assert.equal(hidePhone(`${before}012-345 6789, 18 guests`, phone), `${before}${gone}, 18 guests`, before);
+  for (const form of ['012 --- 345 6789', '012     345 6789', '012\n      345 6789', '012 .......... 3456789'])
+    assert.equal(hidePhone(`Call ${form} please`, phone), `Call ${gone} please`, form);
+  assert.equal(hidePhone('Other person 019-123 4567', '+6591234567'), 'Other person 019-123 4567');
+  assert.equal(hidePhone('Pax 60 12-345 6789', phone), `Pax 60 ${gone}`, 'a 60 before the number is not a country code');
+  for (const slip of ['012-345 6789012-345 6789', '2012-345 6789', '012-345 67892'])
+    assert.equal(hidePhone(`Call ${slip} please`, phone), `Call ${gone} please`, slip);
+  assert.doesNotMatch(hidePhone('Call +6 591 234 567', '+6591234567'), /234/, 'country code broken by a gap');
+  assert.equal(hidePhone('01234567890123456789', phone), gone, 'typed twice with no gap');
+});
+
+test('filters that follow today move on at midnight (RC-11)', () => {
+  const next = '2026-11-17', roll = (from, to) => { const f = rollFilters({ ...noFilters, from, to }, today, next); return [f.from, f.to]; };
+  assert.deepEqual(roll(today, ''), [next, '']);
+  assert.deepEqual(roll(today, today), [next, next]);
+  assert.deepEqual(roll(today, '2026-11-22'), [next, '2026-11-23']);
+  assert.deepEqual(roll(today, '2026-12-10'), [next, '2026-12-10']);
+  assert.deepEqual(roll('2026-11-01', '2026-11-30'), ['2026-11-01', '2026-11-30']);
 });
 
 test('customer site entry never imports staff code', () => {

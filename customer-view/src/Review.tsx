@@ -9,13 +9,13 @@ import { revealField } from './reveal';
 import { allowedExtras, avOptions, extraHourSen, extraLines, findRoom, maxExtraHours, roomTerms } from './rooms';
 import type { AvOption, Extras } from './rooms';
 import type { Contact, ContactErrors } from './request';
-import { chargesOn, guestRange, overCapacityNote } from './visit';
+import { chargesOn, formatVisitDate, formatVisitTime, guestRange, overCapacityNote } from './visit';
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
 
-export default function Review({ visit, outletIds, menu, basket, contact, onContact, onEditPreorder, extras, onExtras }: {
-  visit: Visit; outletIds: string[]; menu: MenuItem[]; basket: Basket; contact: Contact;
-  onContact: (contact: Contact) => void; onEditPreorder: () => void;
+export default function Review({ visit, outletName, outletIds, menu, basket, contact, onContact, onEditPreorder, onEditLine, extras, onExtras }: {
+  visit: Visit; outletName: string; outletIds: string[]; menu: MenuItem[]; basket: Basket; contact: Contact;
+  onContact: (contact: Contact) => void; onEditPreorder: () => void; onEditLine: (key: string) => void;
   extras: Extras; onExtras: (extras: Extras) => void;
 }) {
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -47,7 +47,8 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (pending || reference) return;
+    // FE-255 (user, 23 Nov 2026): an empty basket cannot be submitted
+    if (pending || reference || !lines.length) return;
     const validation = validateContact(contact); setErrors(validation); setFailure('');
     const firstError = (['name', 'phone', 'notes'] as const).find(field => validation[field]);
     if (firstError) { revealField(form.current?.querySelector<HTMLElement>(`[name="${firstError}"]`)); return; }
@@ -64,28 +65,50 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
       requestAnimationFrame(() => failureRef.current?.focus());
     } finally { setPending(false); }
   }
-  if (reference) return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>Request received</h2><p>Your reference: <strong>{reference}</strong></p><p>This is a request, not a confirmed reservation.</p><p>{contact.name}, your request includes {lines.reduce((sum, line) => sum + line.quantity, 0)} preordered items.</p></section>;
   const subtotalSen = lines.reduce((sum, line) => sum + line.totalSen, 0);
   const room = findRoom(visit.outlet, visit.room);
   const terms = room ? roomTerms(room, visit.date) : undefined;
   const extrasPriced = room ? extraLines(allowedExtras(room, extras)) : []; // FE-159: only extras this room/section allows
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
   const charges = chargesOn(subtotalSen + extrasSen);
+  const totalSen = subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen;
+  // FE-222/FE-225 (user, 20 Nov 2026): plain wording, no booking link. Main dining area bookings are confirmed at once;
+  // event rooms wait for staff to decide. FE-226 (user, 20 Nov 2026): a summary of what was sent, so the customer can
+  // check their booking and order again (not a receipt: no payment is taken).
+  if (reference) { const isEventRoom = room?.kind !== 'main';
+    const facts: [string, string][] = [
+      ['Outlet', outletName], ['Date', formatVisitDate(visit.date)], ['Arrival time', formatVisitTime(visit.time)],
+      ['Guests', visit.guests], ['Seating', room?.name ?? ''],
+      ['Room time', room && room.hours !== null ? `${room.hours + extras.extraHours} hours, ${terms?.weekend ? 'weekend' : 'weekday'} rate` : ''], ['Name', contact.name.trim()], ['Phone', contact.phone.trim()],
+      ...(contact.notes.trim() ? [['Notes', contact.notes.trim()] as [string, string]] : []),
+    ];
+    return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>{isEventRoom ? 'Request sent' : 'Booking confirmed'}</h2><p>Your reference is <strong>{reference}</strong>.</p><p>{isEventRoom ? 'Our staff will WhatsApp you to confirm the room. ' : ''}To change or cancel, WhatsApp us with this reference.</p>
+      <div className="received-summary">
+        <h3>Your booking</h3>
+        <dl className="request-totals">{facts.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        <h3>Your preorder</h3>
+        {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
+        <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(totalSen)}</dd></div></dl>
+        {room && terms && room.kind !== 'main' && (terms.minSpendSen > 0 || terms.depositSen > 0) && <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}{terms.depositSen > 0 && <div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div>}</dl>}
+      </div></section>; }
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
     <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></div>
-      {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /><small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
+      {/* FE-246 (user, 23 Nov 2026; Grab): no "each" price; a dish with options or a note gets an Edit link that opens it on the menu */}
+      {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} />{<button type="button" className="review-line-edit" disabled={pending} onClick={() => onEditLine(line.key)} aria-label={`Edit ${line.item.name}`}>Edit</button>}</div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div><p className="review-help">Menu items only, before charges.</p>
     </section>
-    {room && terms && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
-      {room.hours === null
-        ? <p className="review-help">Main dining area downstairs. {guestRange(room)}, no time limit.</p>
-        : <p className="review-help">{guestRange(room)} for {room.hours + extras.extraHours} hours, {terms.weekend ? 'weekend' : 'weekday'} rate.</p>}
+    {/* FE-224 (user, 20 Nov 2026): no card for the main dining area at all; staff tell the customer about the deposit
+        when they ask about payment. Event rooms keep their card. */}
+    {room && terms && room.kind !== 'main' && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
+      {/* FE-221: no extra line for the main dining area (user: the card heading is enough) */}
+      {room.hours !== null && <p className="review-help">{guestRange(room)} for {room.hours + extras.extraHours} hours, {terms.weekend ? 'weekend' : 'weekday'} rate.</p>}
       {room.capacity !== null && Number(visit.guests) > room.capacity && <p className="review-help">{overCapacityNote(room, Number(visit.guests))}</p>}
-      <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}<div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div></dl>
+      {/* FE-218: Warung Kafe has no stated minimum spend or deposit, so nothing is listed there */}
+      {(terms.minSpendSen > 0 || terms.depositSen > 0) && <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}{terms.depositSen > 0 && <div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div>}</dl>}
       {terms.minSpendSen === 0 ? null : subtotalSen >= terms.minSpendSen
         ? <p className="min-spend-status met">Minimum spend reached.</p>
         : <div className="min-spend-status"><p>Add <strong>{money(terms.minSpendSen - subtotalSen)}</strong> more to reach the minimum spend.</p><button type="button" className="strip-edit" disabled={pending} onClick={onEditPreorder}><Plus size={15} strokeWidth={2} aria-hidden="true" />Add dishes</button>{/* FE-199: same outlined button as Edit */}</div>}
-      <p className="review-help">The deposit is paid separately through the restaurant's payment method.</p>
+      {terms.depositSen > 0 && <p className="review-help">The deposit is paid separately through the restaurant's payment method.</p>}
     </section>}
     {room && (room.equipment || room.hours !== null) && <section className="review-equipment" aria-labelledby="equipment-heading"><h2 id="equipment-heading">Extras</h2>
       {room.equipment && <fieldset className="extras-options" disabled={pending}><legend className="group-label">Equipment <span className="optional">(optional)</span></legend>{avOptions.map(option => <label key={option.id} className={`equipment-option${extras.av === option.id ? ' selected' : ''}`}><input type="radio" name="av" checked={extras.av === option.id} onChange={() => onExtras({ ...extras, av: option.id as AvOption })} /><span><strong>{option.name}</strong></span><strong>{option.priceSen ? money(option.priceSen) : ''}</strong></label>)}</fieldset>}
@@ -94,7 +117,7 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
     <section className="review-totals" aria-labelledby="totals-heading"><h2 id="totals-heading" className="card-title">Estimated cost</h2>
       <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen)}</dd></div></dl><p className="review-help">{extrasPriced.length ? '6% SST and 6% service charge on menu items and extras.' : '6% SST and 6% service charge on menu items.'}</p>
     </section>
-    <fieldset disabled={pending} className="contact-details"><legend><span className="card-title">Your contact details</span></legend><p className="review-help">Tell us how to reach you about your visit. Fields marked <span className="req">*</span> are required.</p>
+    <fieldset disabled={pending} className="contact-details"><legend><span className="card-title">Your contact details</span></legend>
       <div className="contact-grid">{([
         ['name', 'Full name', 'text', 'name', true], ['phone', 'Phone number', 'tel', 'tel', true],
       ] as const).map(([field, label, type, autoComplete, required]) => <div className={`field contact-${field}`} key={field}><label htmlFor={`contact-${field}`}>{label}{required && <span className="req" aria-hidden="true">*</span>}</label><input id={`contact-${field}`} name={field} type={type} autoComplete={autoComplete} required={required} value={contact[field]} placeholder={field === 'name' ? 'Your full name' : '012-345 6789'} maxLength={field === 'name' ? 120 : 30} inputMode={field === 'phone' ? 'tel' : undefined} onChange={event => {
@@ -110,9 +133,8 @@ export default function Review({ visit, outletIds, menu, basket, contact, onCont
         if (field === 'phone') onContact(next);
         setErrors(current => ({ ...current, [field]: validateContact(next)[field] }));
       }} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `contact-${field}-error` : undefined} />{errors[field] && <p className="field-error" id={`contact-${field}-error`} role="alert">{errors[field]}</p>}</div>)}</div>
-      <div className="field review-notes"><label htmlFor="contact-notes">Special requests (optional)</label><textarea ref={notesRef} id="contact-notes" name="notes" rows={1} placeholder="Birthday cake, allergies or seating" maxLength={2000} value={contact.notes} onChange={event => update('notes', event.target.value)} aria-invalid={Boolean(errors.notes)} aria-describedby="notes-help" /><span className="field-help" id="notes-help">Share any dietary needs or arrangements you would like to discuss. Requests are subject to restaurant confirmation.</span>{errors.notes && <p className="field-error">{errors.notes}</p>}</div>
+      <div className="field review-notes"><label htmlFor="contact-notes">Special requests (optional)</label><textarea ref={notesRef} id="contact-notes" name="notes" rows={1} placeholder="Birthday cake, allergies or seating" maxLength={2000} value={contact.notes} onChange={event => update('notes', event.target.value)} aria-invalid={Boolean(errors.notes)} aria-describedby="notes-help" /><span className="field-help" id="notes-help">The restaurant will confirm your request.</span>{errors.notes && <p className="field-error">{errors.notes}</p>}</div>
     </fieldset>
-    <p className="request-note">Submitting sends a request. The restaurant confirms your reservation afterwards.</p>
     {!endpoint && <p className="submission-unavailable">Online requests are not available yet. Nothing will be sent from this preview.</p>}
     {failure && <p className="field-error submission-error" ref={failureRef} tabIndex={-1} role="alert">{failure}</p>}
     <button type="submit" className="primary-button review-submit" disabled={pending || !endpoint}>{pending ? 'Sending request…' : 'Submit request'}</button>

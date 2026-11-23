@@ -1,67 +1,124 @@
 // Staff view PROTOTYPE shell: banner, header, simple hash routes and in-memory state.
-// Routes: #/ (sign-in mock), #/requests (list), #/requests/NF-XXXXXXXX (detail).
+// Routes: #/ (sign-in mock), #/requests (list), #/requests/NF-XXXXXXXX (detail),
+// #/days and #/days/YYYY-MM-DD (busy days, FE-227).
 // Everything lives in React state, so a reload starts again from the sample data.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { kualaLumpurNow } from '../visit.ts';
 import { buildSamplePreorders } from './sample-data.ts';
-import { applyTransition, noFilters } from './staff-logic.ts';
+import { applyTransition, isDayDate, noFilters, rollFilters } from './staff-logic.ts';
 import type { StaffAction, StaffFilters, StaffPreorder } from './staff-logic.ts';
+import { applyEdit } from './edit-request.ts';
+import type { EditDraft } from './edit-request.ts';
 import SignIn from './SignIn';
 import RequestList from './RequestList';
+import BusyDays from './BusyDays';
 import RequestDetail from './RequestDetail';
-
-const actor = 'Prototype staff'; // a real name will come from the staff sign-in (BACKEND.md step 2)
+import { outletName } from './format.ts';
+import type { StaffAccount } from './format.ts';
 
 function readRoute() {
   const hash = window.location.hash.replace(/^#/, '');
   const detail = /^\/requests\/([A-Z0-9-]{1,20})$/.exec(hash);
   if (detail) return { name: 'detail' as const, reference: detail[1] };
   if (hash === '/requests') return { name: 'list' as const };
+  const days = /^\/days(?:\/(.*))?$/.exec(hash); // CR-11: a bad date opens today, not the sign-in page
+  if (days) return { name: 'days' as const, date: days[1] && isDayDate(days[1]) ? days[1] : undefined };
   return { name: 'sign-in' as const };
 }
 
 export default function StaffApp() {
-  const today = useMemo(() => kualaLumpurNow().date, []);
-  const [preorders, setPreorders] = useState<StaffPreorder[]>(() => buildSamplePreorders(today));
+  const [today, setToday] = useState(() => kualaLumpurNow().date);
+  const [preorders, setPreorders] = useState<StaffPreorder[]>(() => buildSamplePreorders(today, new Date()));
   const [filters, setFilters] = useState<StaffFilters>({ ...noFilters, from: today });
-  const [signedIn, setSignedIn] = useState(false);
+  const [account, setAccount] = useState<StaffAccount | null>(null);
+  const signedIn = account !== null;
+  const actor = account?.name ?? ''; // a real name will come from the staff sign-in (BACKEND.md step 2)
   const [route, setRoute] = useState(readRoute);
+  const [lastDay, setLastDay] = useState(today);
   const heading = useRef<HTMLHeadingElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const leaveGuard = useRef<(() => void) | null>(null); // set by the editor while it has unsaved changes
 
   useEffect(() => {
-    const onHash = () => setRoute(readRoute());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    // Each history entry gets a number, so a blocked Back or Forward can be undone exactly (RV-01).
+    let position: number = window.history.state?.position ?? 0;
+    let returning = false;
+    window.history.replaceState({ position }, '');
+    const onHash = () => {
+      const reached: number | undefined = window.history.state?.position;
+      if (returning && reached === position) { returning = false; return; }
+      // CR-04: Back or Forward with unsaved changes returns to the request and asks first.
+      if (returning || (leaveGuard.current && reached !== position)) {
+        returning = true;
+        if (reached === undefined) window.history.replaceState({ position: position + 1 }, ''); // RV-05
+        window.history.go(position - (reached ?? position + 1)); // an entry without a number is a new one, just ahead
+        leaveGuard.current?.();
+        return;
+      }
+      position = reached ?? position + 1;
+      window.history.replaceState({ position }, '');
+      setRoute(readRoute());
+    };
+    // RV-04: popstate, not hashchange: it also fires when moving between two entries with the same address.
+    window.addEventListener('popstate', onHash);
+    return () => window.removeEventListener('popstate', onHash);
   }, []);
+  // CR-06: a tab left open past Malaysia midnight moves on to the new day.
+  useEffect(() => {
+    const check = () => {
+      const now = kualaLumpurNow().date;
+      if (now === today) return;
+      setToday(now);
+      setFilters(current => rollFilters(current, today, now));
+      setLastDay(current => current === today ? now : current);
+    };
+    const timer = window.setInterval(check, 60000);
+    window.addEventListener('focus', check);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', check); };
+  }, [today]);
   // Move focus to the new page heading so keyboard and screen-reader users start at the top.
-  useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, [route, signedIn]);
+  // Changing the day stays on the same page, so it does not count as a new page.
+  const page = route.name === 'detail' ? route.reference : route.name;
+  useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, [page, signedIn]);
+  useEffect(() => { if (route.name === 'days' && route.date) setLastDay(route.date); }, [route]);
 
   const go = (hash: string) => { window.location.hash = hash; };
-  const signIn = () => { setSignedIn(true); go('/requests'); };
-  const signOut = () => { setSignedIn(false); go('/'); };
+  // FE-238: a new account starts with fresh filters, so nothing carries over from another outlet's view.
+  const signIn = (chosen: StaffAccount) => { setAccount(chosen); setFilters({ ...noFilters, from: today }); setLastDay(today); go('/requests'); };
+  const signOut = () => { setAccount(null); go('/'); };
   const change = (reference: string, to: StaffAction, reason?: string) =>
     setPreorders(list => list.map(item => item.reference === reference ? applyTransition(item, to, actor, new Date(), reason) : item));
+  const edit = (reference: string, draft: EditDraft) => {
+    const at = new Date();
+    setPreorders(list => list.map(item => item.reference === reference ? applyEdit(item, draft, actor, at) : item));
+  };
 
   const showSignIn = !signedIn || route.name === 'sign-in';
-  const selected = route.name === 'detail' ? preorders.find(item => item.reference === route.reference) : undefined;
+  // FE-238: everything below works on the signed-in account's outlet only (list, search, busy days, detail).
+  const mine = account ? preorders.filter(item => item.outletId === account.outletId) : [];
+  const selected = route.name === 'detail' ? mine.find(item => item.reference === route.reference) : undefined;
 
   return <div className="staff">
-    <a className="skip-link" href="#main">Skip to content</a>
+    {/* FE-231: the address hash is the router, so this link must not change it. */}
+    <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
     <p className="prototype-banner" role="note"><strong>Prototype with sample data.</strong> Nothing is saved.</p>
     <header className="staff-header">
-      <p className="staff-brand"><span>Nifayyi</span> Staff requests</p>
+      <p className="staff-brand"><span>Nifayyi</span> {account ? outletName(account.outletId) : 'Staff requests'}</p>
       {!showSignIn && <nav aria-label="Staff">
         <a href="#/requests" aria-current={route.name === 'list' ? 'page' : undefined}>Requests</a>
+        <a href={`#/days/${lastDay}`} aria-current={route.name === 'days' ? 'page' : undefined}>Busy days</a>
         <span className="staff-user">{actor}</span>
         <button type="button" className="link-button" onClick={signOut}>Sign out</button>
       </nav>}
     </header>
-    <main id="main">
+    <main id="main" ref={main} tabIndex={-1}>
       {showSignIn ? <SignIn headingRef={heading} onSignIn={signIn} />
+        : route.name === 'days'
+          ? <BusyDays headingRef={heading} preorders={mine} today={today} date={route.date ?? today} outletId={account!.outletId} />
         : route.name === 'detail'
-          ? (selected ? <RequestDetail headingRef={heading} preorder={selected} today={today} onChange={change} />
-            : <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request not found</h1><p>There is no sample request {route.reference}.</p><p><a href="#/requests">Back to requests</a></p></section>)
-          : <RequestList headingRef={heading} preorders={preorders} today={today} filters={filters} onFilters={setFilters} />}
+          ? (selected ? <RequestDetail key={selected.reference} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onEdit={edit} />
+            : <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request not found</h1><p>There is no request {route.reference} at {outletName(account!.outletId)}.</p><p><a href="#/requests">Back to requests</a></p></section>)
+          : <RequestList headingRef={heading} preorders={mine} today={today} filters={filters} onFilters={setFilters} />}
     </main>
   </div>;
 }

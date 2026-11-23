@@ -2,39 +2,29 @@
  * Event rooms and paid extras.
  * Source: Warung Theater "Event Package" weekday and weekend posters supplied by the user
  * (Desktop/Nifayyi Common Package, 26 Oct 2026), recorded in PRODUCT.md.
- * Private events are only at Warung Theater; the other outlets are preorder only, so they have no rooms.
+ * Event rooms are only at Warung Theater. Every outlet has a main dining area card (FE-218); staff choose the section.
  * Amounts are in sen (RM1 = 100 sen) to avoid rounding errors.
  */
 export type Room = {
-  id: string; outletId: string; name: string; kind: 'private' | 'hall' | 'section';
-  /** Most guests allowed; null = no maximum (main dining area: staff choose the tables). */
+  id: string; outletId: string; name: string; kind: 'private' | 'hall' | 'main';
+  /** FE-218: short line under the card and on the review step (e.g. staff choose the section). */
+  note?: string;
+  /** Most guests allowed; null = no maximum (main dining area: staff choose the section). */
   capacity: number | null;
-  /** Fewest guests allowed (main dining area sections: 15, Dining Hall: 40). */
+  /** Recommended fewest guests (Dining Hall: 40). Below it is allowed with a note (FE-235); 15 stays the group minimum. */
   minGuests?: number;
   /** FE-166: most guests on request, above the usual capacity (Private Room: 30, crowded). */
   maxOnRequest?: number;
   /** Included hours; null = no fixed time (main dining area: guests leave when they like), so no extra hours. */
   hours: number | null;
-  /** Whether microphone/projector equipment can be added. */
+  /** Whether the customer can add microphone/projector equipment (event rooms only; FE-221). */
   equipment: boolean;
   features: string[];
   minSpendSen: { weekday: number; weekend: number };
+  /** 0 = no deposit stated by the restaurant (Warung Kafe main dining area); nothing is shown then. */
   depositSen: { weekday: number; weekend: number };
   image?: string; // card cover, served from assets/nifayyi (see ASSET_SOURCES.md)
   gallery: { src: string; caption: string }[]; // photos shown when the customer opens the room
-};
-
-// FE-160: Section S photos supplied by the user (WhatsApp, 11 Nov 2026; ASSET_SOURCES.md). Sections A and C have none yet.
-const sectionSPhotos = {
-  image: '/rooms/section-s.jpg',
-  gallery: [
-    { src: '/rooms/section-s-1.jpg', caption: 'Section S' },
-    { src: '/rooms/section-s-2.jpg', caption: 'Long tables down the middle' },
-    { src: '/rooms/section-s-3.jpg', caption: 'Wooden table for a larger group' },
-    { src: '/rooms/section-s-4.jpg', caption: 'Shared tables' },
-    { src: '/rooms/section-s-5.jpg', caption: 'Brick wall and screens' },
-    { src: '/rooms/section-s-6.jpg', caption: 'Tables beside the stairs' },
-  ],
 };
 
 export const rooms: Room[] = [
@@ -48,7 +38,8 @@ export const rooms: Room[] = [
       { src: '/rooms/private-room-3.jpg', caption: 'Seating for your group' },
       { src: '/rooms/private-room-4.jpg', caption: 'Window view' },
     ] },
-  // FE-166 (user, 18 Nov 2026): Dining Hall minimum 40 guests (how it is usually booked).
+  // FE-166 (user, 18 Nov 2026): Dining Hall usually 40 guests. FE-235 (user, 23 Nov 2026): a recommendation, not a block;
+  // smaller groups may book but the minimum spend still applies.
   { id: 'theater-dining-hall', outletId: 'warung-theater', name: 'Dining Hall', kind: 'hall', capacity: 60, minGuests: 40, hours: 3, equipment: true,
     features: ['PA system included', 'à la carte menu'],
     minSpendSen: { weekday: 120000, weekend: 300000 }, depositSen: { weekday: 60000, weekend: 150000 }, image: '/rooms/dining-hall-cover.jpg',
@@ -59,22 +50,32 @@ export const rooms: Room[] = [
       { src: '/rooms/dining-hall-4.jpg', caption: 'Stairs to the Dining Hall' },
       { src: '/rooms/dining-hall-5.jpg', caption: 'Stairs to the Dining Hall' },
     ] },
-  // FE-159: main dining area sections (user, 17 Nov 2026, PRODUCT.md). No minimum spend, RM300 deposit every day,
-  // at least 15 guests, no maximum (staff choose the tables), no fixed time. Only section S can add equipment.
-  ...(['A', 'C', 'S'] as const).map((letter): Room => ({
-    id: `theater-section-${letter.toLowerCase()}`, outletId: 'warung-theater', name: `Section ${letter}`, kind: 'section',
-    capacity: null, minGuests: 15, hours: null, equipment: letter === 'S',
-    // FE-169: "Main dining area" dropped from the features; the group heading already says it
-    features: letter === 'S' ? ['microphone and projector available', 'à la carte menu'] : ['à la carte menu'],
+  // FE-218 (user's supervisor, 20 Nov 2026): one main dining area card instead of Sections A, C and S. Staff choose
+  // the section. No minimum spend, RM300 deposit every day (FE-159; not shown to customers, staff tell them: FE-224),
+  // at least 15 guests, no maximum, no fixed time.
+  // FE-221 (user, 20 Nov 2026): no equipment choice here. Only Section S has a microphone and projector, and the
+  // section is staff's call, so staff add equipment in the staff view when they give Section S or the customer asks.
+  { id: 'theater-main-dining', outletId: 'warung-theater', name: 'Main dining area', kind: 'main',
+    note: 'Staff will choose a section for you.',
+    capacity: null, minGuests: 15, hours: null, equipment: false,
+    features: ['à la carte menu'],
     minSpendSen: { weekday: 0, weekend: 0 }, depositSen: { weekday: 30000, weekend: 30000 },
-    ...(letter === 'S' ? sectionSPhotos : { gallery: [] }),
-  })),
+    // FE-220 (user, 20 Nov 2026): no photo. The Section S photos could make customers think they chose Section S;
+    // the files stay in public/rooms (FE-160, ASSET_SOURCES.md) for possible later use.
+    gallery: [] },
+  // FE-218: Warung Kafe has only its main dining area, so the card is chosen for the customer on load. The restaurant
+  // has not stated a deposit or minimum spend here, so none is shown (0 = not stated). No equipment.
+  { id: 'kafe-main-dining', outletId: 'nifayyi-warung', name: 'Main dining area', kind: 'main',
+    note: 'Staff will choose a section for you.',
+    capacity: null, minGuests: 15, hours: null, equipment: false,
+    features: ['à la carte menu'],
+    minSpendSen: { weekday: 0, weekend: 0 }, depositSen: { weekday: 0, weekend: 0 }, gallery: [] },
 ];
 
 export function roomsFor(outletId: string) { return rooms.filter(room => room.outletId === outletId); }
 export function findRoom(outletId: string, roomId: string) { return roomsFor(outletId).find(room => room.id === roomId); }
 
-/** Saturday and Sunday use the weekend rates (assumed weekend days; confirm with the restaurant). */
+/** Saturday and Sunday use the weekend rates (confirmed by the user's supervisor, 20 Nov 2026; no public-holiday rate). */
 export function isWeekend(date: string) {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();
   return day === 0 || day === 6;
