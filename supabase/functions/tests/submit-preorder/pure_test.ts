@@ -6,9 +6,12 @@ import { arrivalHours, chargesOn, earliestBookingDate, minDaysAhead, minGroupSiz
 import { loadConfig, parseOrigins } from '../../_shared/submit-preorder/config.ts';
 import { bucketName, newReference, sha256Hex } from '../../_shared/submit-preorder/crypto.ts';
 import { clientIp, corsHeaders, idempotencyKey, isJsonContentType, readCappedBody } from '../../_shared/submit-preorder/http.ts';
+import { sslFor } from '../../_shared/submit-preorder/db.ts';
+import { getMenu } from '@frontend/nifayyi-menu.ts';
+import type { OptionGroup } from '@frontend/options.ts';
 import { Throttle } from '../../_shared/submit-preorder/throttle.ts';
 import {
-  ARRIVAL_CLOSES, ARRIVAL_OPENS, earliestVisitDate, MIN_DAYS_AHEAD, MIN_GUESTS, validateRequest,
+  ARRIVAL_CLOSES, ARRIVAL_OPENS, earliestVisitDate, MAX_CHOICE_COUNT, MIN_DAYS_AHEAD, MIN_GUESTS, validateRequest,
 } from '../../_shared/submit-preorder/validate.ts';
 import { chargeSen, reprice } from '../../_shared/submit-preorder/reprice.ts';
 import { CONTACT, dishWithOptions, NOW, plainDish, realPayload, snapshotFor } from './fixtures.ts';
@@ -65,6 +68,34 @@ Deno.test('http: CORS echoes only an allowed origin, never *, never credentials'
   assert.equal(ok.get('access-control-allow-credentials'), null);
   assert.equal(corsHeaders('https://evil.example', allowed).get('access-control-allow-origin'), null);
   assert.equal(corsHeaders(null, allowed).get('access-control-allow-origin'), null);
+  // Security review L1: the browser may read Retry-After on a 429.
+  assert.equal(ok.get('access-control-expose-headers'), 'Retry-After');
+  assert.equal(corsHeaders('https://evil.example', allowed).get('access-control-expose-headers'), null);
+});
+
+Deno.test('db: TLS is required for every non-local database URL, whatever sslmode says (security review M2)', () => {
+  // Local stack: no TLS (the local Postgres serves none).
+  assert.equal(sslFor('postgres://app_submitter:x@db:5432/postgres'), false);
+  assert.equal(sslFor('postgres://app_submitter:x@127.0.0.1:54322/postgres'), false);
+  assert.equal(sslFor('postgres://app_submitter:x@localhost:54322/postgres'), false);
+  // Hosted pooler: TLS even when the copied string has no sslmode or turns it off.
+  const pooler = 'postgres://app_submitter.ref:x@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres';
+  assert.equal(sslFor(pooler), 'require');
+  assert.equal(sslFor(`${pooler}?sslmode=disable`), 'require');
+  assert.equal(sslFor(`${pooler}?sslmode=prefer`), 'require');
+  // A stronger mode in the URL is kept.
+  assert.equal(sslFor(`${pooler}?sslmode=verify-full`), 'verify-full');
+  assert.equal(sslFor('not a url'), 'require');
+});
+
+Deno.test('validate: the choice count cap never refuses a count the real menu allows (security review L2)', () => {
+  let largest = 0;
+  const walk = (groups: OptionGroup[]) => groups.forEach(group => {
+    largest = Math.max(largest, group.maximum, group.minimum);
+    group.options.forEach(option => { largest = Math.max(largest, option.maximum); walk(option.groups); });
+  });
+  for (const outlet of ['nifayyi-warung', 'warung-theater']) getMenu(outlet).forEach(item => walk(item.groups));
+  assert.ok(largest > 0 && largest <= MAX_CHOICE_COUNT, `largest menu maximum ${largest} fits under ${MAX_CHOICE_COUNT}`);
 });
 
 Deno.test('http: content type, idempotency key and client IP rules', () => {
@@ -160,6 +191,8 @@ Deno.test('validate: refusals named in BACKEND.md section 7 row 1d', () => {
     ['quantity 1.5', p => { p.items[0].quantity = 1.5; }, 'items[0].quantity:out_of_range'],
     ['bad choice key', p => { p.items[0].choices = { 'x/y': 1 }; }, 'items[0].choices:choice_invalid'],
     ['negative choice', p => { p.items[0].choices = { 'g0/o0': -1 }; }, 'items[0].choices:choice_invalid'],
+    ['choice count 100 (security review L2)', p => { p.items[0].choices = { 'g0/o0': 100 }; }, 'items[0].choices:out_of_range'],
+    ['huge choice count', p => { p.items[0].choices = { 'g0/o0': Number.MAX_SAFE_INTEGER }; }, 'items[0].choices:out_of_range'],
     ['selectionSummary not strings', p => { p.items[0].selectionSummary = [{ a: 1 }]; }, 'items[0].selectionSummary:invalid_type'],
     ['extras without a room', p => { p.extras = [{ id: 'extra-hour', quantity: 1 }]; }, 'extras:needs_room'],
     ['currency', p => { p.currency = 'USD'; }, 'currency:invalid'],

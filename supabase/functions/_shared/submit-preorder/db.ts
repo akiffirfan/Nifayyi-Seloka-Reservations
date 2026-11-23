@@ -76,6 +76,29 @@ async function safely<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
+// Hosts of the local Supabase stack, which serves Postgres without TLS: `db` is the container
+// alias the local edge runtime uses; the others are for tools run on the developer's machine.
+const LOCAL_DB_HOSTS = new Set(['db', 'localhost', '127.0.0.1', '::1', '[::1]', 'host.docker.internal']);
+
+/**
+ * TLS mode for the database connection (security review M2, S20). A hosted URL always gets TLS,
+ * whatever its query string says: the explicit option wins over `sslmode` in postgres.js, so a
+ * pooler string copied without `?sslmode=require` (or with `sslmode=disable`) cannot send the
+ * customer's details in clear text. `verify-full` in the URL is kept, since it is stronger
+ * (it also checks the certificate). Only the local stack connects without TLS.
+ */
+export function sslFor(databaseUrl: string): false | 'require' | 'verify-full' {
+  let url: URL;
+  try {
+    url = new URL(databaseUrl);
+  } catch {
+    return 'require'; // not parseable here: never fall back to clear text
+  }
+  if (LOCAL_DB_HOSTS.has(url.hostname.toLowerCase())) return false;
+  const mode = url.searchParams.get('sslmode') ?? url.searchParams.get('ssl');
+  return mode === 'verify-full' || url.searchParams.get('sslrootcert') === 'system' ? 'verify-full' : 'require';
+}
+
 /**
  * Opens the pool once per isolate. `prepare: false` because Supabase's pooler in transaction mode
  * (port 6543, recommended for Edge Functions) does not support prepared statements (2.2). A small
@@ -84,6 +107,7 @@ async function safely<T>(run: () => Promise<T>): Promise<T> {
 export function createDb(databaseUrl: string): SubmitDb {
   const sql = postgres(databaseUrl, {
     prepare: false,
+    ssl: sslFor(databaseUrl),
     max: 2,
     idle_timeout: 20,
     connect_timeout: 10,

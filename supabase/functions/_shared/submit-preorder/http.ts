@@ -17,6 +17,9 @@ export function corsHeaders(origin: string | null, allowed: ReadonlySet<string>)
     headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
     headers.set('Access-Control-Allow-Headers', 'content-type, idempotency-key');
     headers.set('Access-Control-Max-Age', '600');
+    // Retry-After is not a CORS-safelisted response header; without this the browser's code reads
+    // null on a 429 (security review L1).
+    headers.set('Access-Control-Expose-Headers', 'Retry-After');
   }
   return headers;
 }
@@ -75,6 +78,10 @@ export function idempotencyKey(value: string | null): string | null {
   return UUID.test(key) ? key.toLowerCase() : null;
 }
 
+/** The shared throttle and bucket key for every request without a usable client IP (security
+ *  review M1). It can never equal a real address: IP_TEXT allows only hex digits, dots and colons. */
+export const UNKNOWN_CLIENT_IP = 'unknown';
+
 // An IPv4 or IPv6 address in text form: digits, hex letters, dots and colons only.
 const IP_TEXT = /^[0-9a-f.:]{2,45}$/i;
 
@@ -82,7 +89,8 @@ const IP_TEXT = /^[0-9a-f.:]{2,45}$/i;
  * The client IP used for rate-limit buckets (S10). Which header a client cannot forge on Supabase
  * is not documented, so this is ADVISORY until the staging spoofing test is done; the source is
  * configuration so the test result can be applied without a code change. Returns null when no
- * usable value exists; the caller then skips the IP buckets and logs that it did. The value is
+ * usable value exists; the caller then uses one shared fallback bucket (UNKNOWN_CLIENT_IP) instead
+ * of skipping the IP limits (security review M1), and logs `client_ip_missing`. The value is
  * only ever used inside an HMAC, never logged or stored raw (S13).
  */
 export function clientIp(headers: Headers, source: ClientIpSource): string | null {

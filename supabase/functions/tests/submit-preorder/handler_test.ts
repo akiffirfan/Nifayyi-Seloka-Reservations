@@ -201,6 +201,7 @@ Deno.test('handler: 6th rapid submission from one IP → 429 with Retry-After, r
     if (i === 5) {
       assert.ok(Number(response.headers.get('retry-after')) > 0);
       assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN);
+      assert.equal(response.headers.get('access-control-expose-headers'), 'Retry-After');
       assert.deepEqual(await response.json(), { error: 'rate_limited' });
     } else await response.body?.cancel();
   }
@@ -215,6 +216,40 @@ Deno.test('handler: a random-key flood from one IP is stopped by the in-memory t
   assert.ok(statuses.slice(20).every(s => s === 429), 'after the burst of 20 every request is throttled');
   for (let i = 0; i < 20; i++) await handle(post({}, { ip: '203.0.113.77' }));
   assert.equal(db.calls, callsAfterBurst, 'throttled requests never reach the database');
+});
+
+Deno.test('handler: without a usable client IP the IP limits still apply, through one shared bucket (security review M1)', async () => {
+  const { db, logs, handle } = setup();
+  const statuses: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    // A left-hand entry a client could forge, then a rightmost entry that is not an IP.
+    const response = await handle(post({ ...realPayload(), totalSen: 1 }, { ip: '203.0.113.5, not-an-ip' }));
+    statuses.push(response.status);
+    await response.body?.cancel();
+  }
+  assert.deepEqual(statuses, [409, 409, 409, 409, 409, 429], 'the 6th request without an IP is limited like any one IP');
+  assert.ok(logs.some(entry => entry.code === 'client_ip_missing'));
+  assert.ok(!JSON.stringify(logs).includes('203.0.113.5'));
+  assert.ok(db.calls > 0);
+  // The same when the IP source is switched off: the shared throttle stops a random-key flood
+  // before the database, instead of every request reaching it.
+  const off = setup({ ...ENV, CLIENT_IP_SOURCE: 'none' });
+  for (let i = 0; i < 40; i++) await (await off.handle(post({}))).body?.cancel();
+  const callsAfterBurst = off.db.calls;
+  for (let i = 0; i < 10; i++) assert.equal((await off.handle(post({}))).status, 429);
+  assert.equal(off.db.calls, callsAfterBurst);
+});
+
+Deno.test('handler: a body stream error answers 500 through the contract, with CORS (security review L3)', async () => {
+  const { db, logs, handle } = setup();
+  const body = new ReadableStream<Uint8Array>({ pull(controller) { controller.error(new Error('client went away')); } });
+  const headers = new Headers({ 'content-type': 'application/json', origin: ORIGIN, 'idempotency-key': crypto.randomUUID() });
+  const response = await handle(new Request('http://localhost/submit', { method: 'POST', headers, body }));
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.deepEqual(await response.json(), { error: 'server_error' });
+  assert.equal(db.calls, 0);
+  assert.equal(logs.at(-1)?.code, 'unexpected_error');
 });
 
 Deno.test('handler: rooms closed (409), room required at an outlet with rooms (422), unknown outlet (422)', async () => {
@@ -250,7 +285,13 @@ Deno.test('handler: database code words map to the 5.4 contract', async () => {
     [new DbError(null, '57014', null), 503, { error: 'server_error' }],
     [new DbError(null, '55P03', null), 503, { error: 'server_error' }],
     [new DbError(null, '40P01', null), 503, { error: 'server_error' }],
-    [new DbError(null, null, null), 503, { error: 'server_error' }],
+    // Security review I5: only connection problems without a SQLSTATE are transient (503); a driver
+    // TypeError or a missing row is a bug (500).
+    [new DbError(null, null, null, 'CONNECT_TIMEOUT'), 503, { error: 'server_error' }],
+    [new DbError(null, null, null, 'ECONNREFUSED'), 503, { error: 'server_error' }],
+    [new DbError(null, null, null, 'CONNECTION_CLOSED'), 503, { error: 'server_error' }],
+    [new DbError(null, null, null, 'TypeError'), 500, { error: 'server_error' }],
+    [new DbError(null, null, null), 500, { error: 'server_error' }],
     [new DbError(null, '42501', null), 500, { error: 'server_error' }],
   ];
   for (const [error, status, body] of cases) {

@@ -23,6 +23,11 @@ export const MAX_GUESTS = 9999;
 export const MAX_LINES = 100;
 export const MAX_QUANTITY = 999;
 export const MAX_CHOICE_KEYS = 50;
+// Largest count for one choice (security review L2). Many options have no maximum of their own
+// (option and group maximum both 0), so without this a free sauce could be sent 9,007,199,254,740,991
+// times and printed on the kitchen sheet. The largest maximum in the real menu is 19 (a group), so
+// 99 never refuses a count the menu allows; a test checks that against the menu data.
+export const MAX_CHOICE_COUNT = 99;
 const MAX_FIELD_ERRORS = 20;
 
 export interface FieldError { path: string; code: string }
@@ -285,13 +290,15 @@ export function validateRequest(body: unknown, now: Date): ValidationResult {
   };
 }
 
-/** Shape of a line's choices (5.2). Whether they fit the dish is checked when repricing. */
+/** Shape of a line's choices (5.2): at most 50 keys, each a whole number from 1 to 99. Whether
+ *  they fit the dish is checked when repricing. */
 function checkChoices(errors: Errors, value: unknown, path: string): Record<string, number> | null {
   if (!isObject(value)) return errors.add(path, 'invalid_type'), null;
   const entries = Object.entries(value);
   if (entries.length > MAX_CHOICE_KEYS) return errors.add(path, 'too_many'), null;
   for (const [key, count] of entries) {
     if (!CHOICE_KEY.test(key) || !isWholeNumber(count) || count < 1) return errors.add(path, 'choice_invalid'), null;
+    if (count > MAX_CHOICE_COUNT) return errors.add(path, 'out_of_range'), null;
   }
   return value as Record<string, number>;
 }

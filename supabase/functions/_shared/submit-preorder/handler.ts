@@ -15,7 +15,7 @@ import type { ConfigResult, SubmitConfig } from './config.ts';
 import { bucketName, newReference, sha256Hex } from './crypto.ts';
 import { DbError } from './db.ts';
 import type { SubmitDb } from './db.ts';
-import { clientIp, corsHeaders, idempotencyKey, isJsonContentType, json, readCappedBody } from './http.ts';
+import { clientIp, corsHeaders, idempotencyKey, isJsonContentType, json, readCappedBody, UNKNOWN_CLIENT_IP } from './http.ts';
 import type { LogEntry, Logger } from './log.ts';
 import { reprice } from './reprice.ts';
 import { Throttle } from './throttle.ts';
@@ -40,6 +40,11 @@ const MALAYSIA_OFFSET_SECONDS = 8 * 3600;
 // SQLSTATEs that mean "try again later" rather than a bug: query cancelled by statement_timeout,
 // lock timeout, deadlock (security review I3), too many connections, connection failures, and the server shutting down.
 const TRANSIENT = /^(57014|55P03|40P01|53300|08...|57P0.)$/;
+// Driver errors without a SQLSTATE that also mean "try again later": postgres.js connection codes,
+// Node-style network codes (ECONNREFUSED, ENOTFOUND, ETIMEDOUT, EAI_AGAIN ...) and Deno's network
+// error classes. Anything else without a SQLSTATE (a TypeError, a missing row) is a bug in this
+// code and answers 500, so it is not hidden as an availability problem (security review I5).
+const TRANSIENT_DRIVER = /^(CONNECT_TIMEOUT|CONNECTION_(CLOSED|ENDED|DESTROYED)|E[A-Z_]{2,}|ConnectionRefused|ConnectionReset|ConnectionAborted|NotConnected|TimedOut|BrokenPipe)$/;
 
 const secondsLeftInWindow = (now: Date, windowSeconds: number) =>
   windowSeconds - (Math.floor(now.getTime() / 1000 - WINDOW_ORIGIN_SECONDS) % windowSeconds);
@@ -90,24 +95,34 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
     if (!isJsonContentType(request.headers.get('content-type'))) {
       return answer(415, { error: 'unsupported_media_type' }, { code: 'unsupported_media_type' });
     }
-    const raw = await readCappedBody(request);
-    if (!raw) return answer(413, { error: 'payload_too_large' }, { code: 'payload_too_large' });
-    const key = idempotencyKey(request.headers.get('idempotency-key'));
-    if (!key) return invalid([{ path: 'headers.idempotency-key', code: 'invalid' }]);
-    // The hash is over the exact bytes received, so any change to the body is a different payload.
-    const payloadSha256 = await sha256Hex(raw);
-
-    // ---- 2. Throttle, lookup bucket, replay --------------------------------------------------
-    const ip = clientIp(request.headers, config.clientIpSource);
-    const { limits } = config;
-    if (ip && !throttle!.take(ip)) return limited(Math.ceil(60 / limits.throttleRefillPerMinute));
 
     let outlet: string | undefined;
+    // Everything from the body read onwards is inside this try: a client abort or stream error
+    // while reading answers 500 through the same contract (CORS, fixed code word) instead of
+    // escaping to Deno.serve's default error page and console.error (security review L3).
     try {
+      const raw = await readCappedBody(request);
+      if (!raw) return answer(413, { error: 'payload_too_large' }, { code: 'payload_too_large' });
+      const key = idempotencyKey(request.headers.get('idempotency-key'));
+      if (!key) return invalid([{ path: 'headers.idempotency-key', code: 'invalid' }]);
+      // The hash is over the exact bytes received, so any change to the body is a different payload.
+      const payloadSha256 = await sha256Hex(raw);
+
+      // ---- 2. Throttle, lookup bucket, replay ------------------------------------------------
+      const { limits } = config;
+      // No usable client IP: every such request shares ONE fallback key for the throttle and both
+      // IP buckets, so the IP limits still apply instead of being skipped (security review M1).
+      let ip = clientIp(request.headers, config.clientIpSource);
+      if (!ip) {
+        log({ code: 'client_ip_missing', brand, ms: elapsed() });
+        ip = UNKNOWN_CLIENT_IP;
+      }
+      if (!throttle!.take(ip)) return limited(Math.ceil(60 / limits.throttleRefillPerMinute));
+
       const db = deps.getDb();
       const bucket = (kind: string, value: string) => bucketName(config.rateLimitHmacKey, kind, `${brand}:${value}`);
 
-      if (ip && await db.hitRateLimits([await bucket('lookup_ip', ip)], [limits.lookupPerIp], limits.lookupWindowSeconds)) {
+      if (await db.hitRateLimits([await bucket('lookup_ip', ip)], [limits.lookupPerIp], limits.lookupWindowSeconds)) {
         return limited(secondsLeftInWindow(now(), limits.lookupWindowSeconds));
       }
       // Replay BEFORE rate limits, validation and prices (SEC-PLAN-04): a retry after midnight or
@@ -116,7 +131,7 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       if (earlier) return success(earlier.reference, 'replay');
 
       // ---- 3. Rate limits ------------------------------------------------------------------
-      if (ip && await db.hitRateLimits([await bucket('submit_ip', ip)], [limits.submitPerIp], limits.submitWindowSeconds)) {
+      if (await db.hitRateLimits([await bucket('submit_ip', ip)], [limits.submitPerIp], limits.submitWindowSeconds)) {
         return limited(secondsLeftInWindow(now(), limits.submitWindowSeconds));
       }
       if (await db.hitRateLimits([await bucket('submit_brand', 'all')], [limits.brandAlertPerHour], 3600)) {
@@ -204,7 +219,8 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
     /** Maps a database code word to the 5.4 contract; logs only the code, SQLSTATE and constraint. */
     function databaseError(error: unknown): Response {
       if (!(error instanceof DbError)) {
-        // A bug in this code, not a database answer. Log a fixed code only, never the error.
+        // A bug in this code or a broken request stream, not a database answer. Log a fixed code
+        // only, never the error.
         return answer(500, { error: 'server_error' }, { code: 'unexpected_error', outlet });
       }
       const safe = { outlet, sqlstate: error.sqlstate, constraint: error.constraint, driver: error.driverCode ?? undefined };
@@ -228,7 +244,8 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
           return answer(422, { error: 'validation_failed', fields: [{ path: 'body', code: 'invalid' }] },
             { code: 'db_validation_failed', ...safe });
       }
-      const transient = error.sqlstate === null || TRANSIENT.test(error.sqlstate);
+      const transient = error.sqlstate !== null ? TRANSIENT.test(error.sqlstate)
+        : error.driverCode !== null && TRANSIENT_DRIVER.test(error.driverCode);
       return answer(transient ? 503 : 500, { error: 'server_error' },
         { code: error.codeWord ?? (transient ? 'database_unavailable' : 'database_error'), ...safe });
     }
