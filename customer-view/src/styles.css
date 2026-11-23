@@ -224,7 +224,8 @@ dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric:
 .menu-basket-link:active { transform: translateY(1px); }
 .basket-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12px; font-variant-numeric: tabular-nums; transition: background .2s, color .2s; }
 .menu-basket-link:hover .basket-count { background: var(--surface); color: var(--ink); }
-html { scroll-behavior: smooth; }
+/* FE-258 (QA-025, 23 Nov 2026): the scrollbar keeps its space while a sheet locks the page (overflow: hidden), so the page no longer shifts ~15px sideways on desktop */
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 #preorder-basket { scroll-margin-top: 80px; }
 .menu-filters { display: grid; grid-template-columns: 1fr; gap: 14px; }
 .menu-filters select { width: 100%; min-width: 0; min-height: 54px; border: 1px solid var(--input-line); border-radius: 10px; padding: 12px; color: var(--ink); background: var(--surface); font: inherit; font-size: 14px; }
@@ -1292,8 +1293,6 @@ button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-off
   .dish-inline .dish-add-footer { scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 .order-bar-button.primary-button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 560px; min-height: 52px; margin: 0 auto; padding: 8px 16px 8px 10px; font-size: 16px; }
-/* no dishes yet: a quiet outlined button, so it does not compete with a dish panel's Add button */
-.order-bar-button.primary-button.is-empty { justify-content: center; padding-inline: 16px; border: 1.5px solid var(--input-line); background: var(--surface); color: var(--ink); box-shadow: none; }
 .order-bar-count { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 999px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .order-bar-label { flex: 1; text-align: center; }
 .order-bar-total { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1435,3 +1434,50 @@ button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-off
   /* FE-254: a missing group inside a set item kept its 12px right bleed and touched the card's border on phones */
   .preorder-menu .dish-inline .nested-options .dish-option-group.is-missing { margin-right: -2px; }
 }
+
+/* FE-255 (user, 23 Nov 2026): an empty basket cannot be submitted; the desktop basket's Continue is greyed out until a
+   dish is added (phones show no order bar until then) */
+.primary-button.basket-continue:disabled, .primary-button.basket-continue:disabled:hover { background: var(--tint); color: var(--muted); box-shadow: none; transform: none; cursor: not-allowed; }
+
+/* FE-256 (user, 23 Nov 2026): the desktop open dish is as tight as the phone card: thin lines between groups instead
+   of grey bands, less padding, smaller title and rows */
+@media (min-width: 761px) {
+  .dish-inline .dish-detail-content { padding: 18px 20px 16px; }
+  .dish-inline .dish-detail-heading h2 { font-size: 16px; }
+  .dish-inline .dish-detail-heading > strong { font-size: 14px; }
+  .dish-inline .dish-detail-description { margin: 6px 0 10px; font-size: 13px; line-height: 1.6; }
+  .dish-inline .dish-detail-content > .option-groups { margin-inline: -20px; padding: 0; background: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .dish-inline .dish-detail-content > .option-groups > .dish-option-group,
+  .dish-inline .dish-detail-content > .option-groups > .dish-option-group.is-missing { margin: 0; padding: 12px 20px 6px; }
+  .dish-inline .dish-detail-content > .option-groups > .dish-option-group + .dish-option-group { margin-top: 0; border-top: 1px solid var(--line); }
+  .dish-inline .dish-detail-content > .option-groups > .dish-option-group.is-missing::after { inset: 4px 8px; }
+  .dish-inline .dish-option-group > legend > .option-title, .dish-inline .option-fold .option-title { font-size: 14px; }
+  .dish-inline .dish-option-row { min-height: 40px; }
+  .dish-inline .dish-option-copy strong { font-size: 13px; }
+  .dish-inline .dish-detail-content > .option-groups + .dish-note-toggle { margin-top: 6px; }
+  .dish-inline .dish-add-footer { margin: 12px -20px -16px; padding: 12px 20px; border-top: 1px solid var(--line); }
+}
+
+/* FE-257 (user, 23 Nov 2026): a dish with no choices still rendered the empty choices area with a top and a bottom
+   line, which stacked into one darker double line under the description; with nothing inside, only one line stays */
+.dish-inline .dish-detail-content > .option-groups:empty { border-top: 0; }
+
+/* FE-260 (user, 23 Nov 2026; Grab): every basket and review line has Edit (plain dishes too: quantity and note), shown
+   as a blue text link like Grab's, without underline; 4.5:1 contrast on white */
+.basket-line-edit-link, .review-line-edit { color: #1a64c8; font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .basket-line-edit:hover .basket-line-edit-link, .review-line-edit:hover { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* FE-261 (user, 23 Nov 2026): on phones the step 2/3 photo is a slim banner, and the full-width location bar and 36px
+   expand button covered most of it; there the location is a small pill at the bottom left and the button 30px,
+   both on one line at the bottom */
+@media (max-width: 760px) {
+  .restaurant-layout.step-2 .scene-caption, .restaurant-layout.step-3 .scene-caption { top: auto; right: auto; left: 12px; bottom: 10px; padding: 4px 10px; border-radius: 999px; font-size: 12px; line-height: 1.4; }
+  .restaurant-layout.step-2 .scene-open-icon, .restaurant-layout.step-3 .scene-open-icon { right: 12px; bottom: 8px; width: 30px; height: 30px; }
+  .restaurant-layout.step-2 .scene-open-icon svg, .restaurant-layout.step-3 .scene-open-icon svg { width: 15px; height: 15px; }
+}
+
+/* FE-262 (user, 23 Nov 2026): on phones a long group title pushed its badge ("Completed", "Pick 1") onto the next line;
+   the badge now always stays on the right of the title, and the title wraps in its own space */
+.dish-option-group > legend { flex-wrap: nowrap; }
+.dish-option-group > legend > .option-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dish-option-group > legend > .option-requirement { flex-shrink: 0; align-self: flex-start; }

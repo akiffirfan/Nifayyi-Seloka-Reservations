@@ -148,6 +148,17 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
     // FE-211: closing a panel returns focus to its dish so keyboard users keep their place
     if (detail) document.querySelector<HTMLElement>(`[data-dish="${detail.id}"] .dish-photo-button`)?.focus({ preventScroll: true });
     setDetail(null); setSplitFrom(null);
+    // FE-258 (QA-025, 23 Nov 2026): after Add (or Update, or close) the panel folds away and everything below it moves
+    // up, so the screen showed a later section. Keep the dish's row in view: when the row is not fully on screen, it
+    // goes just under the sticky menu bar at once (the fold is instant too). No scroll when it is already visible (FE-253).
+    const id = detail?.id;
+    if (id) requestAnimationFrame(() => {
+      const card = document.querySelector<HTMLElement>(`[data-dish="${id}"]`);
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const { top, bottom } = visibleArea();
+      if (rect.top < top || rect.bottom > bottom) window.scrollBy({ top: rect.top - top - 8, behavior: 'instant' });
+    });
   }
   // FE-211: a card opens its panel in place; tapping the same card again closes it
   function openFromCard(item: MenuItem) {
@@ -224,7 +235,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
         <button type="button" className="dish-inline-close" onClick={closeDetail} aria-label={`Close ${detail.name}`}><X size={20} strokeWidth={1.8} aria-hidden="true" /></button>
       </div>
       {detailDescription && <p className="dish-detail-description">{detailDescription}</p>}
-      {detail.verified && <OptionGroups key={`${detail.id}${splitFrom ? '/edit' : ''}`} groups={detail.groups} choices={choices} onChange={changeChoices} showErrors={showErrors} />}
+      {detail.verified && <OptionGroups key={`${detail.id}${splitFrom ? '/edit' : ''}`} groups={detail.groups} choices={choices} onChange={changeChoices} showErrors={showErrors} priceIsChoice={detail.priceSen === 0} />}
       {orderable && (noteOpen
         ? <div className="field dish-note"><label htmlFor="dish-note">Note to restaurant</label><textarea id="dish-note" rows={2} maxLength={200} value={note} onChange={event => setNote(event.target.value)} placeholder="Add your request (subject to restaurant's discretion)" autoFocus={!splitFrom} /></div>
         : <button type="button" className="dish-note-toggle" onClick={() => setNoteOpen(true)}><Plus size={16} strokeWidth={2} aria-hidden="true" />Add a note to the restaurant</button>)}
@@ -240,10 +251,24 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   const visible = browsingMenu.filter(item => `${item.name} ${item.category}`.toLowerCase().includes(search.trim().toLowerCase()));
   const groups = [...new Set(visible.map(item => item.category))].map(name => ({ name, items: visible.filter(item => item.category === name) }));
   const lines = basketLines(menu, basket);
+  // FE-258 (QA-025, 23 Nov 2026): after typing in the search, the first result comes up just under the sticky menu bar
+  // (the screen otherwise stayed far down, among the last results). No scroll when it is already in view.
+  useEffect(() => {
+    if (!search.trim()) return;
+    requestAnimationFrame(() => {
+      const first = document.querySelector<HTMLElement>('.preorder-menu .menu-category-section, .preorder-menu .menu-no-results');
+      if (!first) return;
+      const rect = first.getBoundingClientRect();
+      const { top, bottom } = visibleArea();
+      if (rect.top < top || rect.top + 120 > bottom) window.scrollBy({ top: rect.top - top, behavior: 'instant' });
+    });
+  }, [search]);
   useEffect(() => {
     if (!editKey) return;
     const line = lines.find(entry => entry.key === editKey);
     if (line) editLine(line.item, { choices: line.choices, quantity: line.quantity, note: line.note });
+    // FE-258: the review step left the scrolling to this dish; with no such line, show the top of the step instead
+    else document.getElementById('reservation')?.scrollIntoView({ block: 'start' });
     onEditOpened?.();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editKey]);
@@ -339,12 +364,12 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
       <div className="basket-body">
         {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, parts, note: lineNote, quantity, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => editLine(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); editLine(item, { choices: selectedChoices, quantity, note: lineNote }); } }}>{item.image && <span className="basket-line-photo" aria-hidden="true"><img src={item.image} style={getPhotoStyle(item.image)} alt="" width="64" height="64" loading="lazy" decoding="async" /></span>}<span className="basket-line-text"><span className="basket-line-head"><strong>{item.name}</strong><span className="basket-line-price">{money(totalSen)}</span></span><ChoiceLines parts={parts} note={lineNote} />
             {/* FE-246 (user, 23 Nov 2026; Grab): the line total sits beside the name; a visible "Edit" under the choices
-                (dishes with options or a note) says the line can be changed; the stepper keeps its own row on the right */}
-            <span className="basket-line-foot">{(item.groups.length > 0 || lineNote) && <span className="basket-line-edit-link" aria-hidden="true">Edit</span>}</span></span></div>{controls(item, selectedChoices, quantity, lineNote, key)}</li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
+                (every line, FE-260) says the line can be changed; the stepper keeps its own row on the right */}
+            <span className="basket-line-foot"><span className="basket-line-edit-link" aria-hidden="true">Edit</span></span></span></div>{controls(item, selectedChoices, quantity, lineNote, key)}</li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
       </div>
       <div className="basket-foot">
         <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div>
-        <button type="button" className="primary-button basket-continue" onClick={onContinue}><span>Continue to Review</span></button>
+        {/* FE-255: an empty basket cannot be submitted */}<button type="button" className="primary-button basket-continue" disabled={!lines.length} onClick={onContinue}><span>Continue to Review</span></button>
       </div>
     </section>
     {confirmUpdate && detail && splitFrom && <ConfirmDialog icon={<RefreshCw size={22} strokeWidth={1.8} />}

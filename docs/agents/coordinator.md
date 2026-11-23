@@ -4,15 +4,19 @@ Updated: 23 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-23 Nov 2026, session 15 (CO-072). Master still 1 commit ahead of GitHub (session 14, not pushed). New, uncommitted: FE-240, dishes open in place instead of the pop-up, with a one-time scroll to the next option group and folded optional groups; FE-241, foodpanda-style bottom bar on phones, fixing the Add button hidden behind the old bar; FE-242, "x1" removal tried and reverted; FE-243, same-dish lines together and choices shown in full; FE-244, no add-on price beside choices; FE-245, shorter contact wording; FE-246, Grab-style basket and review lines with Edit links; FE-247, no basket panel scrollbar; FE-248, red boxes on a missing option group; FE-249, Grab-style phone menu list; FE-250, phone page no longer drags sideways; FE-251, no repeated price in the phone dish panel, first test on the user's phone over USB; FE-252, open dish as one card on phones; FE-253, no forced scroll when already on screen; FE-254, sharing glasses start at 0 ([frontend.md](frontend.md)). Backend paused as before.
+23 Nov 2026, session 15 (CO-072, CO-073). Frontend FE-240 to FE-254 committed on master (a8f83b6), not pushed (master 2 ahead; pushing deploys the customer site). Backend resumed in `.claude/worktrees/backend` (`feat/backend-step-1b`), all uncommitted: BE-018 review fixes (QA-024 approve with fixes), BE-017 approved, BE-019/BE-020 BACKEND.md aligned with the 20 and 23 Nov decisions. Blocking for go-live: the backend refuses the main dining room id the site sends (BE-020).
 
 ## Next assignment
 
-User reviews FE-240 to FE-254 on a phone and desktop (phone and desktop), then decides on commit and push. Session 14's open questions still stand (below).
+User decides: commit the backend worktree; how main dining bookings are stored (BE-020, Q28) and QA-023-M1/L1. Then apply QA-024 L1 and I1-I4, merge master into the backend branch and re-run the seed parity test. See [backend.md](backend.md).
 
 ## Session 15 - 23 November 2026
 
 CO-072, primary agent. User asked where work stopped, then (supervisor still not answering) to replace the dish pop-up with the in-place panel for the whole menu and revamp it: scroll on to the next section once after a choice, optional groups behind a chevron. Done as FE-240; not committed.
+
+CO-073 (23 Nov 2026, 13:10 Malaysia), primary agent: user said "commit this then continue for the backend until the context ends", stop by 14:19, agents allowed, user on a break. Frontend FE-240 to FE-254 committed on master as a8f83b6 (builds and 71 tests pass; not pushed). Backend resumed in the worktree `.claude/worktrees/backend` (`feat/backend-step-1b`, 611c5d0): BE-018 apply the approved BE-016 review fixes (developer agent), BE-019 reflect the 23 Nov decisions in BACKEND.md (docs agent), then QA-024 independent review of BE-018 and BE-017 (reviewer agent). Backend work stays uncommitted (commit only when asked); Docker Desktop started for the local stack.
+
+CO-074 (23 Nov 2026, afternoon), primary agent: user decisions: main dining bookings stored with no room; Dining Hall 40 website wording only (may change); empty basket cannot be submitted; set main-choice prices without "+"; use the user's own hosted Supabase dev project (their personal account, not the company's) for deploying and testing. Frontend FE-255 to FE-262 (QA-025 hands-on review, its defects fixed in FE-258) and backend BE-021 to BE-024 (QA-026, QA-027 approve) committed; next: merge master into the backend branch, deploy to the dev project, connect Submit, test end to end.
 
 ## Session 14 - 23 November 2026
 

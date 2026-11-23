@@ -8,7 +8,7 @@ import { getOutletIdentity } from './site';
 import Preorder from './Preorder';
 import ArrivalTime from './ArrivalTime';
 import Review from './Review';
-import { basketLines, changeQuantity, money, wholeMoney } from './menu';
+import { basketLines, changeQuantity, money, replaceLine, wholeMoney } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
 import type { Choices } from './options';
@@ -58,6 +58,9 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   stepRef.current = step;
   const draftRef = useRef(false);
   draftRef.current = Object.keys(basket).length > 0;
+  // FE-258 (QA-025, 23 Nov 2026): Back/Forward must not reach the review step with an empty basket (after "Remove all")
+  const basketRef = useRef(basket);
+  basketRef.current = basket;
   // FE-154: iPhone Safari never shows the browser's "Leave site?" warning, so Back from step 1 (bottom button or
   // edge swipe) dropped a preorder silently. On the customer's first tap we put a "guard" entry under the page
   // (browsers skip history entries that were added without a tap, hence not on load). Back with dishes in the
@@ -92,6 +95,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
       if (target > 1) {
         const validation = validateVisit(visitRef.current, site.outlets.map(outlet => outlet.id));
         if (Object.values(validation).some(Boolean)) { setErrors(validation); target = 1; }
+        else if (target === 3 && !basketLines(getMenu(visitRef.current.outlet), basketRef.current).length) target = 2;
       }
       if (target !== state?.nifayyiStep || state?.nifayyiSession !== historySession.current) history.replaceState({ ...state, nifayyiStep: target, nifayyiSession: historySession.current }, '');
       if (stepRef.current !== target) showStep(target);
@@ -139,6 +143,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
     });
   }
   function continueToReview() {
+    // FE-255 (user, 23 Nov 2026): an empty basket cannot be submitted, so the review step needs at least one dish
+    if (!basketLines(getMenu(visit.outlet), basket).length) return;
     const validation = validateVisit(visit, site.outlets.map(outlet => outlet.id));
     setErrors(validation);
     const firstError = (['outlet', 'room', 'date', 'time', 'guests'] as const).find((field) => validation[field]);
@@ -148,19 +154,22 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   }
   // FE-151: every step change is a browser history entry, so the phone's Back (iPhone edge swipe, Android back)
   // returns to the previous step instead of leaving the outlet page and losing the preorder.
-  function moveToStep(target: 1 | 2 | 3) {
+  // FE-258: `scroll: false` when the next step brings its own part into view (Edit on a review line opens that dish)
+  function moveToStep(target: 1 | 2 | 3, scroll = true) {
     const entry = { ...history.state, nifayyiStep: target, nifayyiSession: historySession.current, nifayyiBasket: undefined };
     // From the phone basket screen, replace its entry so one Back still returns to the menu, not the closed basket.
     if (history.state?.nifayyiBasket) history.replaceState(entry, ''); else history.pushState(entry, '');
-    showStep(target);
+    showStep(target, scroll);
   }
-  function showStep(target: 1 | 2 | 3) {
+  function showStep(target: 1 | 2 | 3, scroll = true) {
     // The visit stays in this parent state while either step is displayed.
     setStep(target);
     setBasketOpen(false);
     requestAnimationFrame(() => {
       headingRef.current?.focus({ preventScroll: true });
-      panelRef.current?.scrollIntoView({
+      // FE-258 (QA-025, 23 Nov 2026): on phones this smooth scroll to the top of the step raced the opened dish's
+      // own scroll (Preorder), so Edit on a dish far down the menu left the page at the top
+      if (scroll) panelRef.current?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
         block: 'start',
       });
@@ -211,12 +220,10 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
           {step !== 2 && <p>{step === 3 ? 'Check your dishes and add your contact details.' : identity.description}</p>}
         </div>
         {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2); }} /> : step === 2 ? <><Preorder key={visit.outlet} editKey={editKey} onEditOpened={() => setEditKey(null)} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => { const removed = changeQuantity(current, item, -from.quantity, from.choices, from.note); const next = changeQuantity(removed, item, to.quantity, to.choices, to.note); return next === removed ? current : next; })} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
-            one button: count, "View your preorder", total. Continue to Review is on the basket screen; with no dishes
-            the button goes straight to Review. Hidden on desktop, where the basket panel is always shown. */}
-        <div className="order-bar" role="region" aria-label="Order summary">{orderCount
-          ? <button type="button" className="primary-button order-bar-button" onClick={() => setBasketOpen(true)} aria-label={`View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}`}><span className="order-bar-count" aria-hidden="true">{orderCount}</span><span className="order-bar-label" aria-hidden="true">View your preorder</span><span className="order-bar-total" aria-hidden="true">{money(orderSubtotal)}</span></button>
-          : <button type="button" className="primary-button order-bar-button is-empty" onClick={continueToReview}>Continue to Review</button>}</div></> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
+        {step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2, false); }} /> : step === 2 ? <><Preorder key={visit.outlet} editKey={editKey} onEditOpened={() => setEditKey(null)} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => replaceLine(current, item, from, to))} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
+            one button: count, "View your preorder", total. Continue to Review is on the basket screen. FE-255: no bar
+            until there is a dish (an empty basket cannot be submitted). Hidden on desktop, where the basket panel is always shown. */}
+        {orderCount > 0 && <div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="primary-button order-bar-button" onClick={() => setBasketOpen(true)} aria-label={`View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}`}><span className="order-bar-count" aria-hidden="true">{orderCount}</span><span className="order-bar-label" aria-hidden="true">View your preorder</span><span className="order-bar-total" aria-hidden="true">{money(orderSubtotal)}</span></button></div>}</> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>
           {outletRooms.length > 0 && <fieldset className="room-section" aria-describedby={errors.room ? 'room-error' : 'room-help'}>
             {/* FE-218: one card (Warung Kafe) is already chosen, so it is not a question there */}
             <legend>{outletRooms.length > 1 ? <>Choose your room or area<span className="req" aria-hidden="true">*</span></> : 'Seating'}</legend>

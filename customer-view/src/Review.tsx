@@ -47,7 +47,8 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (pending || reference) return;
+    // FE-255 (user, 23 Nov 2026): an empty basket cannot be submitted
+    if (pending || reference || !lines.length) return;
     const validation = validateContact(contact); setErrors(validation); setFailure('');
     const firstError = (['name', 'phone', 'notes'] as const).find(field => validation[field]);
     if (firstError) { revealField(form.current?.querySelector<HTMLElement>(`[name="${firstError}"]`)); return; }
@@ -93,7 +94,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
     <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></div>
       {/* FE-246 (user, 23 Nov 2026; Grab): no "each" price; a dish with options or a note gets an Edit link that opens it on the menu */}
-      {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} />{(line.item.groups.length > 0 || line.note) && <button type="button" className="review-line-edit" disabled={pending} onClick={() => onEditLine(line.key)} aria-label={`Edit ${line.item.name}`}>Edit</button>}</div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
+      {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} />{<button type="button" className="review-line-edit" disabled={pending} onClick={() => onEditLine(line.key)} aria-label={`Edit ${line.item.name}`}>Edit</button>}</div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div><p className="review-help">Menu items only, before charges.</p>
     </section>
     {/* FE-224 (user, 20 Nov 2026): no card for the main dining area at all; staff tell the customer about the deposit

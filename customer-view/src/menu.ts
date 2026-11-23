@@ -42,6 +42,23 @@ export function changeQuantity(basket: Basket, item: MenuItem, delta: number, ch
   else delete next[key];
   return next;
 }
+// FE-104: Update swaps a basket line in one step, so a rejected new line never deletes the old one.
+// FE-258 (QA-025, 23 Nov 2026): the updated line keeps the old line's place in the basket instead of moving to the end.
+// If the new choices match another existing line, the two merge at that line's place.
+export function replaceLine(basket: Basket, item: MenuItem, from: { choices: Choices; quantity: number; note: string }, to: { choices: Choices; quantity: number; note: string }): Basket {
+  const removed = changeQuantity(basket, item, -from.quantity, from.choices, from.note);
+  const next = changeQuantity(removed, item, to.quantity, to.choices, to.note);
+  if (next === removed) return basket;
+  const oldKey = Object.keys(basket).find(key => basket[key] !== removed[key]);
+  const newKey = Object.keys(next).find(key => next[key] !== removed[key]);
+  const ordered: Basket = {};
+  for (const key of Object.keys(basket)) {
+    if (key === oldKey && newKey && !(newKey in basket)) ordered[newKey] = next[newKey];
+    if (key in next) ordered[key] = next[key];
+  }
+  for (const key of Object.keys(next)) if (!(key in ordered)) ordered[key] = next[key];
+  return ordered;
+}
 // FE-243 (user, 23 Nov 2026): lines of the same dish sit together, in the order each dish was first added; within a
 // dish they keep the order they were added (the card's − takes off the last-added line, FE-203).
 export function basketLines(menu: MenuItem[], basket: Basket) {

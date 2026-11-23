@@ -11,8 +11,10 @@ function Tick() {
 }
 
 // Option rows follow Odaring (FE-091/096): plain rows, tap to select; choices apply to the whole quantity.
-export default function OptionGroups({ groups, choices, onChange, prefix = '', showErrors = false }: {
+export default function OptionGroups({ groups, choices, onChange, prefix = '', showErrors = false, priceIsChoice = false }: {
   groups: OptionGroup[]; choices: Choices; onChange: (choices: Choices) => void; prefix?: string;
+  // FE-259 (user, 23 Nov 2026): the dish's own price is RM 0, so its required pick-one choices carry the real price
+  priceIsChoice?: boolean;
   // FE-135: after a blocked Add, groups still missing a choice are marked in place (red outline, red Required, a line saying what to pick)
   showErrors?: boolean;
 }) {
@@ -53,7 +55,10 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
         // FE-193 (user, 18 Nov 2026): the exception is a group that is just one thing counted, such as "Quantity of
         // sharing glass" (jugs, Set Empat Sekawan) or the Evian glass groups: the number matters, so it keeps − 1 +.
         const tick = !single && !isQuantityOnly(group);
-        const price = option.priceSen !== 0 ? `${option.priceSen > 0 ? '+' : '−'}${money(Math.abs(option.priceSen) * (option.units ?? 1))}` : '';
+        // FE-259: a set priced by its main choice (dish RM 0, top-level pick-one group) shows that choice's price as
+        // "RM 19.90", not "+RM 19.90" (which read as extra on top); real add-ons keep the "+"
+        const isSetPrice = priceIsChoice && !prefix && single && group.minimum > 0 && option.priceSen > 0;
+        const price = option.priceSen !== 0 ? `${isSetPrice ? '' : option.priceSen > 0 ? '+' : '−'}${money(Math.abs(option.priceSen) * (option.units ?? 1))}` : '';
         // Add-ons that can be picked more than once are counted: tapping the row adds one, only − removes.
         const counted = !single && !tick;
         const value = quantity;

@@ -19,6 +19,34 @@ Updated 23 Nov 2026 (session 14). Older task evidence (FE-001 to FE-191) is in [
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-262 - group badge stays beside the title on phones (session 15, ready for review)
+
+23 Nov 2026, user phone screenshot (Theater Family Feast): "Completed" dropped under long group titles. styles.css: group legends no longer wrap; the title takes the remaining width and wraps itself; the badge stays on the right. Checks: real page 375 px, Theater Family Feast open: screenshot shows "Completed" and "Pick 1" on the right of two-line titles; page width 375 (no sideways scroll). My automatic same-row measurement also counted foldable groups and was not conclusive; the screenshot is the evidence. Not committed.
+
+## FE-261 - small location pill and button on the phone banner (session 15, ready for review)
+
+23 Nov 2026, user phone screenshot: on the 96 px step 2/3 banner the full-width location bar and 36 px expand button covered most of the photo. styles.css (phones, steps 2 and 3): the location is a pill at the bottom left (12 px text), the button 30 px at the bottom right. Checks: real page 375 px step 2: banner 96 px, pill 169 x 25, button 30, no overlap; screenshot shows both on one bottom line. Not committed.
+
+## FE-260 - Edit on every line, in blue (session 15, ready for review)
+
+23 Nov 2026, user screenshot (two pizzas without Edit; "make the blue like Grab"). Preorder.tsx and Review.tsx: every basket and review line has Edit, plain dishes too (quantity and note). styles.css: Edit is a blue text link (#1a64c8, 4.5:1 on white), no underline, underline on hover. Checks: typecheck; 72 tests; real page 1366 px, two plain dishes: 2 lines, 2 Edit links in rgb(26, 100, 200). Not committed.
+
+## FE-258 - QA-025 defects fixed (session 15, ready for review)
+
+23 Nov 2026, frontend developer subagent of the primary agent (CO-073); recorded by the primary agent. (1) H: step 3 line Edit for a far-down dish opened step 2 at the top on phones: `showStep`'s scroll raced the dish scroll; `moveToStep`/`showStep` take a `scroll` flag, line Edit passes false (Preorder scrolls to the step top if the line is gone). (2) M: Back reached step 3 with an empty basket: popstate now sends a step-3 target with no basket lines to step 2 (`basketRef`, App.tsx). (3) M: after Add the view landed in a later section: `closeDetail` moves the dish row under the sticky bar only when it is not fully on screen (also Update and X). (4) L: Update moved the line to the bottom: new `replaceLine` in menu.ts used by `onReplace`, with a test. (5) L: desktop page shift when a confirm sheet opens: `scrollbar-gutter: stable` on `html`. (6) L: search left the view at the last result: the first result moves under the sticky bar when out of view. Checks: typecheck; 72 tests; real page at 375 and 1366: Kafe TEH O Edit card at 124 px (page 13,109 px down), Theater Soya Milk Cincau at 1366 card 124; Back after Remove all stays on step 2; 9 adds all in view, already-visible rows did not move; edited lines kept their place; sheet shift 0 (14.4 px without the rule); first search result at the sticky bar's bottom. Not checked: step 3 on Dulang Riuh Ayam and a jug drink (test script limit). Not committed.
+
+## FE-259 - a set's main choice shows its price without "+" (session 15, ready for review)
+
+23 Nov 2026, user agreed to the primary agent's proposal after QA-025 (set option prices read as add-ons). OptionGroups.tsx `priceIsChoice` (Preorder passes `detail.priceSen === 0`): in a dish whose own price is RM 0, a top-level required pick-one choice shows "RM 19.90"; real add-ons keep "+RM x". Checks: typecheck; 72 tests; real page 1366 px, Kandar Kaw Kaw: "NASI KANDAR AYAM MADU RM 19.90", add-ons "+RM 3.00", "+RM 8.00", "+RM 2.00". Not committed.
+
+## FE-257 - single line under a dish with no choices (session 15, ready for review)
+
+23 Nov 2026, user screenshot (Sweet & Sour Crispy Chicken Chop): a dish with no choices rendered the empty choices area's top and bottom lines together, a darker double line under the description. styles.css: `.option-groups:empty` drops its top line. Checks: headless Chrome, real app, a no-choice Theater dish at 1366 px and 375 px: borders 0 top, 1 px bottom; screenshot shows single lines. Not committed.
+
+## FE-255 and FE-256 - empty basket cannot be submitted; tight desktop dish panel (session 15, ready for review)
+
+23 Nov 2026, user decisions. FE-255: an empty basket cannot be submitted (backend side BE-022). App.tsx `continueToReview` returns when the basket has no lines; the phone order bar is not shown until there is a dish (its outlined "Continue to Review" and style removed); the desktop basket's Continue is disabled and greyed when empty (Preorder.tsx); Review.tsx `submit` returns with no lines. FE-256 (styles.css, 761px and up): the open dish panel is tight like the phone card: thin lines between groups instead of grey bands, 20 px padding, smaller title and rows. Checks: typecheck; 71 tests; headless Chrome, real app at 1366 px: empty basket gave a disabled Continue and no order bar; Dulang Riuh Ayam open with thin group lines, transparent group background, no horizontal overflow. Not run: phone, step 3 with an emptied basket. Not committed.
+
 ## FE-254 - sharing glasses start at 0 (session 15, ready for review)
 
 23 Nov 2026, user: start "Quantity of sharing glass" at 0 so customers are warned to add it. options.ts: `initialChoices` no longer fills a counted-only group (`isQuantityOnly`, e.g. QUANTITY OF SHARING GLASS, 1-6, on 16 jug drinks in the sharing sets); a new third argument `fillCounts` fills it for complete default orders (staff sample data and tests only). OptionGroups.tsx: a counted-only group shows − 0 + from the start (− disabled at 0); its missing line reads "Add at least 1 to continue.". styles.css: on phones a missing group inside a set item no longer touches the card's right border. Evian glass groups (optional) unchanged. Tests updated to use `fillCounts` where they need a complete order; new test: glasses start empty and block Add. Checks: typecheck; 71 tests; on the user's phone with real touch taps (their own 127.0.0.1:5173 tab, Dulang Riuh Ayam): glasses at 0 with − disabled; Add showed the red box with the new line and no focus outlines; + set 1, the box cleared, badge "Completed", "Add for RM 103.55". Not committed.
