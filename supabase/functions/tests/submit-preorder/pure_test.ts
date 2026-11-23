@@ -85,6 +85,8 @@ Deno.test('db: TLS is required for every non-local database URL, whatever sslmod
   assert.equal(sslFor(`${pooler}?sslmode=prefer`), 'require');
   // A stronger mode in the URL is kept.
   assert.equal(sslFor(`${pooler}?sslmode=verify-full`), 'verify-full');
+  // postgres.js has no verify-ca: a URL asking for a certificate check gets the full check (QA-024-I3).
+  assert.equal(sslFor(`${pooler}?sslmode=verify-ca`), 'verify-full');
   assert.equal(sslFor('not a url'), 'require');
 });
 

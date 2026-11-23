@@ -8,10 +8,14 @@
 // A missing or malformed value makes the function refuse every request (fail closed) instead of
 // guessing a default.
 
+import { sslFor } from './db.ts';
+
 export type Brand = 'nifayyi' | 'seloka';
 
 /** Where the client IP is read from (S10). Which header a client cannot forge on Supabase is not
- *  documented; the staging test decides. Until then the IP buckets are advisory. */
+ *  documented; the staging test decides. Until then the IP buckets are advisory. `none` puts every
+ *  customer in one shared bucket, so it is accepted only with ALLOW_NO_CLIENT_IP=local and a local
+ *  database URL (QA-024-L1, QA-026-L1). */
 export type ClientIpSource = 'x-forwarded-for-rightmost' | 'cf-connecting-ip' | 'none';
 
 export interface SubmitConfig {
@@ -77,12 +81,21 @@ export function loadConfig(brand: Brand, env: Env): ConfigResult {
     ipSource === 'x-forwarded-for-rightmost' || ipSource === 'cf-connecting-ip' || ipSource === 'none'
       ? ipSource
       : (problems.push('CLIENT_IP_SOURCE'), 'none');
+  // `none` turns the per-IP limits into one brand-wide budget (one script would get every customer a
+  // 429), so a hosted project must name a real source. It is allowed only with the explicit local-only
+  // flag AND a database on the local stack (the same host list that turns TLS off, S20), so a local env
+  // file copied to a hosted project still refuses to start (QA-026-L1).
+  const databaseUrl = text('PREORDER_DB_URL');
+  const isLocalDatabase = databaseUrl !== '' && sslFor(databaseUrl) === false;
+  if (ipSource === 'none' && !(env('ALLOW_NO_CLIENT_IP')?.trim() === 'local' && isLocalDatabase)) {
+    problems.push('CLIENT_IP_SOURCE');
+  }
 
   const config: SubmitConfig = {
     brand,
     referencePrefix: brand === 'nifayyi' ? 'NF' : 'SL',
     allowedOrigins: allowedOrigins ?? new Set(),
-    databaseUrl: text('PREORDER_DB_URL'),
+    databaseUrl,
     // The HMAC key must be a long random string (e.g. `openssl rand -base64 48`); 32 characters is a
     // floor that catches an obviously wrong or placeholder value.
     rateLimitHmacKey: text('RATE_LIMIT_HMAC_KEY', 32),

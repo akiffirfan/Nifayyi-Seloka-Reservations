@@ -97,20 +97,17 @@ const PRODUCT = {
     minSpend: [50000, 100000], deposit: [30000, 50000], turnaroundMinutes: 180 },
   'theater-dining-hall': { kind: 'hall', capacity: 60, maxOnRequest: null, minGuests: 40, hours: 3, equipment: true,
     minSpend: [120000, 300000], deposit: [60000, 150000], turnaroundMinutes: 180 },
-  // "Warung Theater main dining area": minimum 15, no maximum, no fixed time, no minimum spend, deposit RM300
-  // every day, equipment in Section S only. Whether a section needs the 3-hour gap is NOT decided: null.
-  'theater-section-a': { kind: 'section', capacity: null, maxOnRequest: null, minGuests: 15, hours: null, equipment: false,
-    minSpend: null, deposit: [30000, 30000], turnaroundMinutes: null },
-  'theater-section-c': { kind: 'section', capacity: null, maxOnRequest: null, minGuests: 15, hours: null, equipment: false,
-    minSpend: null, deposit: [30000, 30000], turnaroundMinutes: null },
-  'theater-section-s': { kind: 'section', capacity: null, maxOnRequest: null, minGuests: 15, hours: null, equipment: true,
-    minSpend: null, deposit: [30000, 30000], turnaroundMinutes: null },
+  // The main dining area is NOT a room (user's supervisor, 20 Nov 2026; user, 23 Nov 2026, BACKEND.md 4.1): its
+  // bookings are stored with no room, and Sections A, C and S were dropped, so neither is seeded here.
 } as const;
 // "Warung Theater packages" extras and "Extra hours: maximum 6", RM100/hour weekday and weekend.
 const PRODUCT_EXTRAS = { microphones: 5000, projector: 10000, 'projector-microphone': 15000, extraHourSen: 10000, maxExtraHours: 6 };
 
 const problems: string[] = [];
-const roomRows = rooms.map(room => {
+// Only event rooms are stored. The website's main dining area cards (and, on older website data, its section
+// cards) are not rooms in the database, so they are left out instead of being reported as unknown rooms.
+const eventRooms = rooms.filter(room => room.kind === 'private' || room.kind === 'hall');
+const roomRows = eventRooms.map(room => {
   const expected = PRODUCT[room.id as keyof typeof PRODUCT];
   if (!expected) { problems.push(`room ${room.id} is not in PRODUCT.md`); return null; }
   const minSpend = room.minSpendSen.weekday === 0 && room.minSpendSen.weekend === 0 ? null : [room.minSpendSen.weekday, room.minSpendSen.weekend];
@@ -124,7 +121,7 @@ const roomRows = rooms.map(room => {
   }
   return { room, actual, turnaroundMinutes: expected.turnaroundMinutes };
 }).filter(row => row !== null);
-for (const id of Object.keys(PRODUCT)) if (!rooms.some(room => room.id === id)) problems.push(`PRODUCT.md room ${id} is missing from the website`);
+for (const id of Object.keys(PRODUCT)) if (!eventRooms.some(room => room.id === id)) problems.push(`PRODUCT.md room ${id} is missing from the website`);
 const equipment = avOptions.filter(option => option.id !== 'none');
 for (const option of equipment) {
   if (PRODUCT_EXTRAS[option.id as keyof typeof PRODUCT_EXTRAS] !== option.priceSen) problems.push(`extra ${option.id}: website ${option.priceSen}, PRODUCT.md ${PRODUCT_EXTRAS[option.id as keyof typeof PRODUCT_EXTRAS]}`);
@@ -220,8 +217,8 @@ values
 ${outletValues(text).map(row => `  ${row}`).join(',\n')}
 on conflict (slug) do nothing;
 
--- Rooms and main dining area sections (PRODUCT.md values, checked by the generator; BACKEND.md 4.1).
--- turnaround_minutes: 180 for the two rooms (user, 17 Nov 2026); null for sections (not decided).
+-- Event rooms (PRODUCT.md values, checked by the generator; BACKEND.md 4.1). The main dining area is not a
+-- room: its bookings are stored with no room (user, 23 Nov 2026). turnaround_minutes: 180 (user, 17 Nov 2026).
 insert into app.rooms (outlet_id, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours,
   accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes)
 select o.id, v.slug, v.name, v.kind, v.capacity, v.max_guests_on_request, v.min_guests, v.included_hours,
@@ -355,7 +352,7 @@ set local standard_conforming_strings = on;
 select is((select count(*)::int from app.outlets where brand <> ${text(BRAND)}), 0, 'no Seloka outlet seeded');
 select is((select count(*)::int from app.menu_items m join app.outlets o on o.id = m.outlet_id where o.brand <> ${text(BRAND)} or m.slug like 'seloka%'), 0, 'no Seloka dish seeded');
 
--- Rooms, sections and extras hold the PRODUCT.md values.
+-- Rooms and extras hold the PRODUCT.md values.
 select results_eq(
   $$select slug, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment,
            min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes
@@ -363,7 +360,7 @@ select results_eq(
   $$select slug, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment,
            min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes
       from (values ${roomValues(text).join(',\n                   ')}) as v (${roomColumns}) order by slug$$,
-  'rooms and sections hold the PRODUCT.md values');
+  'rooms hold the PRODUCT.md values');
 select results_eq(
   $$select slug, kind, unit_price_sen, max_quantity from app.extras order by slug$$,
   $$select slug, kind, unit_price_sen, max_quantity from (values ${extraValues(text).join(', ')}) as v (outlet_slug, slug, name, kind, unit_price_sen, max_quantity) order by slug$$,
@@ -406,10 +403,10 @@ select set_eq($$select * from app.menu_items where slug = 'test-seloka-dish'$$, 
 -- QA-019-L2: a re-import never reopens a closed outlet or reverts a room value changed by reviewed SQL,
 -- and a slug that now belongs to another brand stops the seed.
 update app.outlets set accepts_preorders = false where slug = 'nifayyi-warung';
-update app.rooms set min_guests = 20 where slug = 'theater-section-a';
+update app.rooms set min_guests = 20 where slug = 'theater-private-room';
 ${referenceSql}
 select is((select accepts_preorders from app.outlets where slug = 'nifayyi-warung'), false, 'a re-import keeps a closed outlet closed');
-select is((select min_guests from app.rooms where slug = 'theater-section-a'), 20, 'a re-import keeps a room value changed by reviewed SQL');
+select is((select min_guests from app.rooms where slug = 'theater-private-room'), 20, 'a re-import keeps a room value changed by reviewed SQL');
 update app.outlets set brand = 'seloka' where slug = 'nifayyi-warung';
 select throws_ok($brand_test$${brandCheckSql}$brand_test$, 'P0001', null, 'an outlet slug owned by another brand stops the seed');
 

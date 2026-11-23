@@ -84,8 +84,8 @@ const LOCAL_DB_HOSTS = new Set(['db', 'localhost', '127.0.0.1', '::1', '[::1]', 
  * TLS mode for the database connection (security review M2, S20). A hosted URL always gets TLS,
  * whatever its query string says: the explicit option wins over `sslmode` in postgres.js, so a
  * pooler string copied without `?sslmode=require` (or with `sslmode=disable`) cannot send the
- * customer's details in clear text. `verify-full` in the URL is kept, since it is stronger
- * (it also checks the certificate). Only the local stack connects without TLS.
+ * customer's details in clear text. `verify-full` (or `verify-ca`) in the URL gives `verify-full`,
+ * since it is stronger (it also checks the certificate). Only the local stack connects without TLS.
  */
 export function sslFor(databaseUrl: string): false | 'require' | 'verify-full' {
   let url: URL;
@@ -96,7 +96,9 @@ export function sslFor(databaseUrl: string): false | 'require' | 'verify-full' {
   }
   if (LOCAL_DB_HOSTS.has(url.hostname.toLowerCase())) return false;
   const mode = url.searchParams.get('sslmode') ?? url.searchParams.get('ssl');
-  return mode === 'verify-full' || url.searchParams.get('sslrootcert') === 'system' ? 'verify-full' : 'require';
+  // postgres.js has no verify-ca mode, so a URL asking for a certificate check gets the full check
+  // rather than none (QA-024-I3).
+  return mode === 'verify-full' || mode === 'verify-ca' || url.searchParams.get('sslrootcert') === 'system' ? 'verify-full' : 'require';
 }
 
 /**

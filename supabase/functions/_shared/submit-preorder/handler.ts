@@ -41,10 +41,30 @@ const MALAYSIA_OFFSET_SECONDS = 8 * 3600;
 // lock timeout, deadlock (security review I3), too many connections, connection failures, and the server shutting down.
 const TRANSIENT = /^(57014|55P03|40P01|53300|08...|57P0.)$/;
 // Driver errors without a SQLSTATE that also mean "try again later": postgres.js connection codes,
-// Node-style network codes (ECONNREFUSED, ENOTFOUND, ETIMEDOUT, EAI_AGAIN ...) and Deno's network
-// error classes. Anything else without a SQLSTATE (a TypeError, a missing row) is a bug in this
-// code and answers 500, so it is not hidden as an availability problem (security review I5).
-const TRANSIENT_DRIVER = /^(CONNECT_TIMEOUT|CONNECTION_(CLOSED|ENDED|DESTROYED)|E[A-Z_]{2,}|ConnectionRefused|ConnectionReset|ConnectionAborted|NotConnected|TimedOut|BrokenPipe)$/;
+// the Node-style network codes listed one by one (QA-024-I2) and Deno's network error classes.
+// Anything else without a SQLSTATE (a TypeError, a missing row) is a bug in this code and answers
+// 500, so it is not hidden as an availability problem (security review I5).
+const TRANSIENT_DRIVER = new Set([
+  'CONNECT_TIMEOUT', 'CONNECTION_CLOSED', 'CONNECTION_ENDED', 'CONNECTION_DESTROYED',
+  'ECONNREFUSED', 'ECONNRESET', 'ECONNABORTED', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', 'EPIPE', 'EHOSTUNREACH', 'ENETUNREACH',
+  'ConnectionRefused', 'ConnectionReset', 'ConnectionAborted', 'NotConnected', 'TimedOut', 'BrokenPipe',
+]);
+// The main dining area is not a room (user, 23 Nov 2026; BACKEND.md 4.1): the website sends one of
+// these ids as `room.id` for every main dining booking, and the booking is stored with no room, so
+// it is confirmed at once (4.2). Each id is accepted only at its own outlet of its own brand: the map
+// is keyed by brand, then outlet, so another brand's function never inherits these ids (QA-026-I1).
+// The values repeat the website's rooms.ts (which the function must not import, 5.1).
+export const MAIN_DINING_ROOM_IDS: Readonly<Record<SubmitConfig['brand'], Readonly<Record<string, string>>>> = {
+  nifayyi: {
+    'warung-theater': 'theater-main-dining',
+    'nifayyi-warung': 'kafe-main-dining',
+  },
+  seloka: {},
+};
+// Requests without a usable client IP: the first is logged at once, then at most one line per window
+// with how many arrived since the last line, so a hosted misconfiguration stays visible without one
+// log line per request (QA-024-I1, QA-026-I2).
+const MISSING_IP_LOG_WINDOW_MS = 10 * 60 * 1000;
 
 const secondsLeftInWindow = (now: Date, windowSeconds: number) =>
   windowSeconds - (Math.floor(now.getTime() / 1000 - WINDOW_ORIGIN_SECONDS) % windowSeconds);
@@ -54,6 +74,10 @@ const secondsToMalaysiaMidnight = (now: Date) =>
 export function createHandler(deps: HandlerDeps): (request: Request) => Promise<Response> {
   const { brand, log } = deps;
   const now = deps.now ?? (() => new Date());
+  // `client_ip_missing` is counted per isolate and logged at most once per window, not per request,
+  // so a flood without an IP cannot fill the logs but the signal does not stop after the first line.
+  let missingIpCount = 0;
+  let missingIpLoggedAt: number | null = null;
   const throttle = deps.config.ok
     ? new Throttle({ burst: deps.config.config.limits.throttleBurst, refillPerMinute: deps.config.config.limits.throttleRefillPerMinute })
     : null;
@@ -114,7 +138,13 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       // IP buckets, so the IP limits still apply instead of being skipped (security review M1).
       let ip = clientIp(request.headers, config.clientIpSource);
       if (!ip) {
-        log({ code: 'client_ip_missing', brand, ms: elapsed() });
+        missingIpCount++;
+        const nowMs = now().getTime();
+        if (missingIpLoggedAt === null || nowMs - missingIpLoggedAt >= MISSING_IP_LOG_WINDOW_MS) {
+          log({ code: 'client_ip_missing', brand, ms: elapsed(), count: missingIpCount });
+          missingIpCount = 0;
+          missingIpLoggedAt = nowMs;
+        }
         ip = UNKNOWN_CLIENT_IP;
       }
       if (!throttle!.take(ip)) return limited(Math.ceil(60 / limits.throttleRefillPerMinute));
@@ -151,17 +181,22 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       const order = checked.value;
       outlet = order.outletSlug;
 
-      // Rooms and sections stay closed until step 3 and the S24 gates (5.5).
-      if (order.roomSlug !== null) {
+      // The main dining area id of this outlet means "no room" (BE-021). Any other room id (the
+      // Private Room, the Dining Hall, or another outlet's main dining id) stays closed until step 3
+      // and the S24 gates (5.5).
+      const isMainDining = order.roomSlug !== null && MAIN_DINING_ROOM_IDS[brand][order.outletSlug] === order.roomSlug;
+      if (order.roomSlug !== null && !isMainDining) {
         return answer(409, { error: 'room_booking_not_open' }, { code: 'room_booking_not_open', outlet });
       }
+      // Customers cannot add equipment or extra hours in the main dining area (4.1, 5.2 `extras[]`).
+      if (isMainDining && order.extras.length > 0) return invalid([{ path: 'extras', code: 'not_allowed' }], outlet);
 
       // ---- 5. Trusted data ------------------------------------------------------------------
       const itemSlugs = [...new Set(order.items.map(line => line.itemSlug))];
       const snapshot = await db.pricingSnapshot(brand, order.outletSlug, itemSlugs, null);
       if (!snapshot) return invalid([{ path: 'outletId', code: 'outlet_unavailable' }], outlet);
-      // At an outlet with rooms (Warung Theater) a room or section is required (5.2).
-      if (snapshot.outlet.is_room_required) return invalid([{ path: 'room', code: 'required' }], outlet);
+      // At an outlet with rooms (Warung Theater) the request must name a room or the main dining area (5.2).
+      if (snapshot.outlet.is_room_required && !isMainDining) return invalid([{ path: 'room', code: 'required' }], outlet);
 
       // ---- 6-7. Reprice and compare -----------------------------------------------------------
       const priced = reprice(order.items, snapshot, config);
@@ -173,7 +208,7 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       // ---- 8. Write -----------------------------------------------------------------------------
       const preorder = {
         outlet_slug: order.outletSlug,
-        room_slug: null,
+        room_slug: null, // main dining area: no room (BE-021); event rooms were refused above
         visit_date: order.visitDate,
         arrival_time: order.arrivalTime,
         guest_count: order.guestCount,
@@ -245,7 +280,7 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
             { code: 'db_validation_failed', ...safe });
       }
       const transient = error.sqlstate !== null ? TRANSIENT.test(error.sqlstate)
-        : error.driverCode !== null && TRANSIENT_DRIVER.test(error.driverCode);
+        : error.driverCode !== null && TRANSIENT_DRIVER.has(error.driverCode);
       return answer(transient ? 503 : 500, { error: 'server_error' },
         { code: error.codeWord ?? (transient ? 'database_unavailable' : 'database_error'), ...safe });
     }

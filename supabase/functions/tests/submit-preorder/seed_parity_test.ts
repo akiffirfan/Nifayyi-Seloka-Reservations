@@ -121,6 +121,12 @@ Deno.test('seed parity: every orderable dish has the same price and option group
       assert.equal(row.priceSen, item.priceSen, `${item.id} price`);
       assert.deepEqual(row.groups, item.groups, `${item.id} option groups`);
     }
+    // And the other way (QA-024-I4): every dish the seed makes orderable is an orderable website dish,
+    // so the database never sells a dish the website does not offer.
+    const orderableIds = new Set(orderable.map(item => item.id));
+    for (const row of seeded.values()) {
+      if (row.available && row.verified && row.priceSen !== null) assert.ok(orderableIds.has(row.slug), `${row.slug} is orderable on the website`);
+    }
   }
 });
 

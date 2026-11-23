@@ -32,8 +32,9 @@ alter table app.outlets enable row level security;
 comment on table app.outlets is 'Restaurants. Brand separation: preorders reference (id, brand). BACKEND.md 4.1.';
 
 -- ---------------------------------------------------------------------------------------------
--- rooms: bookable places at an outlet. Warung Theater: Private Room, Dining Hall and the main
--- dining area Sections A, C and S (kind 'section'; BE-008).
+-- rooms: bookable event rooms at an outlet. Warung Theater: Private Room and Dining Hall. The main
+-- dining area is not a room: its bookings are stored with no room (user, 23 Nov 2026), and the
+-- Sections A, C and S were dropped (user's supervisor, 20 Nov 2026; BE-023), so kind 'section' is gone.
 -- ---------------------------------------------------------------------------------------------
 create table app.rooms (
   id bigint generated always as identity primary key,
@@ -44,8 +45,8 @@ create table app.rooms (
   name text not null
     constraint rooms_name_check check (char_length(name) between 1 and 120),
   kind text not null
-    constraint rooms_kind_check check (kind in ('private', 'hall', 'section')),
-  -- Usual most guests; null = no maximum (sections: staff choose the tables). A soft limit: the
+    constraint rooms_kind_check check (kind in ('private', 'hall')),
+  -- Usual most guests; null = no maximum. A soft limit: the
   -- server never rejects a larger group (user, 17 Nov 2026).
   capacity integer
     constraint rooms_capacity_check check (capacity is null or capacity >= 1),
@@ -56,11 +57,11 @@ create table app.rooms (
   -- Fewest guests for this room (Dining Hall 40); the 15-guest outlet minimum is checked by the server.
   min_guests integer not null
     constraint rooms_min_guests_check check (min_guests >= 1 and (capacity is null or min_guests <= capacity)),
-  -- Hours included in the booking; null = no fixed time, so no extra hours (sections).
+  -- Hours included in the booking; null = no fixed time, so no extra hours.
   included_hours integer
     constraint rooms_included_hours_check check (included_hours is null or included_hours between 1 and 24),
   accepts_equipment boolean not null,
-  -- Null = no minimum spend (sections). Minimum spend is guidance, never a rejection reason.
+  -- Null = no minimum spend. Minimum spend is guidance, never a rejection reason.
   min_spend_weekday_sen integer
     constraint rooms_min_spend_weekday_sen_check
       check ((min_spend_weekday_sen is null) = (min_spend_weekend_sen is null)
@@ -81,7 +82,7 @@ create table app.rooms (
   constraint rooms_id_outlet_id_key unique (id, outlet_id)
 );
 alter table app.rooms enable row level security;
-comment on table app.rooms is 'Rooms and main dining area sections. Values from PRODUCT.md (BE-008). BACKEND.md 4.1.';
+comment on table app.rooms is 'Event rooms (not the main dining area). Values from PRODUCT.md (BE-008, BE-023). BACKEND.md 4.1.';
 
 -- ---------------------------------------------------------------------------------------------
 -- extras: equipment and extra hours, priced per outlet.

@@ -6,9 +6,9 @@
 -- validates in TypeScript, so even buggy server code cannot store an impossible row.
 
 -- ---------------------------------------------------------------------------------------------
--- preorders: one customer submission (always dine-in; at Warung Theater it also asks for a room
--- or section). Starting status: no room -> 'confirmed'; with a room -> 'pending' until staff
--- confirm (5.5). Status changes after that are made only by functions (step 2).
+-- preorders: one customer submission (always dine-in; it may ask for an event room). A main dining
+-- area booking has no room (user, 23 Nov 2026). Starting status: no room -> 'confirmed'; with a
+-- room -> 'pending' until staff confirm (5.5). Status changes after that are made only by functions (step 2).
 -- ---------------------------------------------------------------------------------------------
 create table app.preorders (
   id bigint generated always as identity primary key,
@@ -47,8 +47,8 @@ create table app.preorders (
   -- Required when staff cancel, null when the customer cancels. The fixed list of reasons is not
   -- agreed yet (Q7 follow-up), so only the length is checked for now.
   cancel_reason text,
-  -- Room terms copied from the room at submission; null without a room. A section has a room but
-  -- no minimum spend (BE-008).
+  -- Room terms copied from the room at submission; null without a room. A room without a minimum
+  -- spend gives a null min_spend_sen (BE-008).
   is_weekend_rate boolean,
   min_spend_sen integer,
   deposit_sen integer,

@@ -119,5 +119,15 @@ select throws_ok(pg_temp.item_sql('''{}''', '''[1, 2]'''), '23514', null,
 select throws_ok(pg_temp.item_sql('''{}''', format('%L', jsonb_build_object('g0/o1', repeat('9', 4000)))), '23514', null,
   'choices: more than 4,000 bytes refused');
 
+-- BE-023: Sections A, C and S were dropped (20 Nov 2026) and the main dining area is not a room
+-- (23 Nov 2026), so only event rooms exist and kind 'section' is refused.
+select throws_ok($$insert into app.rooms (outlet_id, slug, name, kind, min_guests, accepts_equipment,
+                     deposit_weekday_sen, deposit_weekend_sen)
+                   select id, 'be023-section', 'Section', 'section', 15, false, 0, 0 from app.outlets limit 1$$,
+  '23514', 'new row for relation "rooms" violates check constraint "rooms_kind_check"',
+  'rooms: kind section refused by rooms_kind_check');
+select is((select count(*)::int from app.rooms where kind not in ('private', 'hall') or slug like '%section%'), 0,
+  'rooms: no section rows remain');
+
 select * from finish();
 rollback;

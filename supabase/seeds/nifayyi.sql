@@ -24,18 +24,15 @@ values
   ('warung-theater', 'nifayyi', 'Warung Theater @ Cathay', true)
 on conflict (slug) do nothing;
 
--- Rooms and main dining area sections (PRODUCT.md values, checked by the generator; BACKEND.md 4.1).
--- turnaround_minutes: 180 for the two rooms (user, 17 Nov 2026); null for sections (not decided).
+-- Event rooms (PRODUCT.md values, checked by the generator; BACKEND.md 4.1). The main dining area is not a
+-- room: its bookings are stored with no room (user, 23 Nov 2026). turnaround_minutes: 180 (user, 17 Nov 2026).
 insert into app.rooms (outlet_id, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours,
   accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes)
 select o.id, v.slug, v.name, v.kind, v.capacity, v.max_guests_on_request, v.min_guests, v.included_hours,
   v.accepts_equipment, v.min_spend_weekday_sen, v.min_spend_weekend_sen, v.deposit_weekday_sen, v.deposit_weekend_sen, v.turnaround_minutes
 from (values
   ('warung-theater', 'theater-private-room', 'Private Room', 'private', 25::integer, 30::integer, 15, 3::integer, true, 50000::integer, 100000::integer, 30000, 50000, 180::integer),
-  ('warung-theater', 'theater-dining-hall', 'Dining Hall', 'hall', 60::integer, null::integer, 40, 3::integer, true, 120000::integer, 300000::integer, 60000, 150000, 180::integer),
-  ('warung-theater', 'theater-section-a', 'Section A', 'section', null::integer, null::integer, 15, null::integer, false, null::integer, null::integer, 30000, 30000, null::integer),
-  ('warung-theater', 'theater-section-c', 'Section C', 'section', null::integer, null::integer, 15, null::integer, false, null::integer, null::integer, 30000, 30000, null::integer),
-  ('warung-theater', 'theater-section-s', 'Section S', 'section', null::integer, null::integer, 15, null::integer, true, null::integer, null::integer, 30000, 30000, null::integer)
+  ('warung-theater', 'theater-dining-hall', 'Dining Hall', 'hall', 60::integer, null::integer, 40, 3::integer, true, 120000::integer, 300000::integer, 60000, 150000, 180::integer)
 ) as v (outlet_slug, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes)
 join app.outlets o on o.slug = v.outlet_slug and o.brand = 'nifayyi'
 on conflict (outlet_id, slug) do nothing;

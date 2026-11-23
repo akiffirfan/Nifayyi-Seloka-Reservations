@@ -23,7 +23,7 @@
 --   price_changed           price_version moved, a price is below the menu price, or totals differ (409)
 --   item_unavailable        a dish is not orderable at this outlet (422)
 --   outlet_unavailable      outlet unknown, of another brand, or not accepting preorders (422)
---   room_booking_not_open   any room or section requested: rooms stay closed until step 3 and the
+--   room_booking_not_open   any event room requested: rooms stay closed until step 3 and the
 --                           S24 gates (409)
 --   rate_limited            the phone's daily limit is used up (429)
 --   reference_taken         the random reference already exists; the Edge Function makes a new
@@ -164,7 +164,7 @@ comment on function private.hit_rate_limits(text[], integer[], integer) is
 -- Returns null when the outlet does not exist, belongs to another brand, or does not accept
 -- preorders, so the Edge Function answers 422 for outletId without learning which.
 -- Otherwise one JSON object:
---   outlet:  slug, name, price_version, is_room_required (the outlet has rooms, so a room or section is required, 5.2)
+--   outlet:  slug, name, price_version, is_room_required (the outlet has event rooms, so the request must name a room or the main dining area, 5.2)
 --   room:    the requested room of this outlet, or null (unknown slug, other outlet, inactive)
 --   extras:  this outlet's active extras (only meaningful with a room)
 --   items:   only the requested dishes that are orderable here: available AND verified AND priced
@@ -361,8 +361,9 @@ begin
     raise exception using errcode = 'P0001', message = 'outlet_unavailable';
   end if;
 
-  -- Rooms, sections and extras stay closed in step 1c: room_bookings arrives in step 3, and
-  -- the S24 gates (staff confirm screens, room rate limits) are not met yet.
+  -- Event rooms and extras stay closed in step 1c: room_bookings arrives in step 3, and the S24
+  -- gates (staff confirm screens, room rate limits) are not met yet. A main dining area booking
+  -- arrives with room_slug null and is saved 'confirmed' (user, 23 Nov 2026; BE-021).
   if (v_preorder ->> 'room_slug') is not null then
     raise exception using errcode = 'P0001', message = 'room_booking_not_open';
   end if;

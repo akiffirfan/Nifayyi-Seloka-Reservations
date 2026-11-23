@@ -5,14 +5,15 @@ import assert from 'node:assert/strict';
 import { loadConfig } from '../../_shared/submit-preorder/config.ts';
 import { DbError } from '../../_shared/submit-preorder/db.ts';
 import type { SubmitArgs, SubmitDb } from '../../_shared/submit-preorder/db.ts';
-import { createHandler } from '../../_shared/submit-preorder/handler.ts';
+import { createHandler, MAIN_DINING_ROOM_IDS } from '../../_shared/submit-preorder/handler.ts';
 import type { LogEntry } from '../../_shared/submit-preorder/log.ts';
 import { CONTACT, NOW, realPayload, snapshotFor } from './fixtures.ts';
 
 const ORIGIN = 'https://nifayyi.example';
 const ENV: Record<string, string> = {
   NIFAYYI_ALLOWED_ORIGINS: ORIGIN,
-  PREORDER_DB_URL: 'postgres://unused',
+  // A local-stack URL (the fake database never connects); QA-026-L1 ties CLIENT_IP_SOURCE=none to it.
+  PREORDER_DB_URL: 'postgres://app_submitter:x@127.0.0.1:54322/postgres',
   RATE_LIMIT_HMAC_KEY: 'test-rate-limit-key-'.repeat(3),
   NIFAYYI_SST_RATE_BP: '600',
   NIFAYYI_SERVICE_CHARGE_RATE_BP: '600',
@@ -71,7 +72,7 @@ class FakeDb implements SubmitDb {
   }
 }
 
-function setup(env: Record<string, string> = ENV) {
+function setup(env: Record<string, string> = ENV, now: () => Date = () => NOW) {
   const db = new FakeDb();
   const logs: LogEntry[] = [];
   const handle = createHandler({
@@ -79,7 +80,7 @@ function setup(env: Record<string, string> = ENV) {
     config: loadConfig('nifayyi', name => env[name]),
     getDb: () => db,
     log: entry => logs.push(entry),
-    now: () => NOW,
+    now,
   });
   return { db, logs, handle };
 }
@@ -228,12 +229,13 @@ Deno.test('handler: without a usable client IP the IP limits still apply, throug
     await response.body?.cancel();
   }
   assert.deepEqual(statuses, [409, 409, 409, 409, 409, 429], 'the 6th request without an IP is limited like any one IP');
-  assert.ok(logs.some(entry => entry.code === 'client_ip_missing'));
+  // Logged once per window, not once per request (QA-024-I1, QA-026-I2).
+  assert.equal(logs.filter(entry => entry.code === 'client_ip_missing').length, 1);
   assert.ok(!JSON.stringify(logs).includes('203.0.113.5'));
   assert.ok(db.calls > 0);
-  // The same when the IP source is switched off: the shared throttle stops a random-key flood
-  // before the database, instead of every request reaching it.
-  const off = setup({ ...ENV, CLIENT_IP_SOURCE: 'none' });
+  // The same when the IP source is switched off (allowed only with the local-only flag, QA-024-L1):
+  // the shared throttle stops a random-key flood before the database.
+  const off = setup({ ...ENV, CLIENT_IP_SOURCE: 'none', ALLOW_NO_CLIENT_IP: 'local' });
   for (let i = 0; i < 40; i++) await (await off.handle(post({}))).body?.cancel();
   const callsAfterBurst = off.db.calls;
   for (let i = 0; i < 10; i++) assert.equal((await off.handle(post({}))).status, 429);
@@ -250,6 +252,120 @@ Deno.test('handler: a body stream error answers 500 through the contract, with C
   assert.deepEqual(await response.json(), { error: 'server_error' });
   assert.equal(db.calls, 0);
   assert.equal(logs.at(-1)?.code, 'unexpected_error');
+});
+
+Deno.test('handler: CLIENT_IP_SOURCE=none is refused unless the local-only flag is set (QA-024-L1)', async () => {
+  for (const flag of [undefined, '', 'true', 'yes']) {
+    const env: Record<string, string> = { ...ENV, CLIENT_IP_SOURCE: 'none' };
+    if (flag !== undefined) env.ALLOW_NO_CLIENT_IP = flag;
+    const config = loadConfig('nifayyi', name => env[name]);
+    assert.deepEqual(config.ok ? [] : config.problems, ['CLIENT_IP_SOURCE'], `flag ${flag}`);
+  }
+  const local: Record<string, string> = { ...ENV, CLIENT_IP_SOURCE: 'none', ALLOW_NO_CLIENT_IP: 'local' };
+  assert.ok(loadConfig('nifayyi', name => local[name]).ok);
+  // A real source never needs the flag.
+  assert.ok(loadConfig('nifayyi', name => ENV[name]).ok);
+  const { db, logs, handle } = setup({ ...ENV, CLIENT_IP_SOURCE: 'none' });
+  const response = await handle(post(realPayload()));
+  assert.equal(response.status, 500);
+  assert.equal(db.calls, 0);
+  assert.deepEqual(logs[0].config, ['CLIENT_IP_SOURCE']);
+});
+
+Deno.test('handler: missing client IPs keep a signal, one summary line per 10-minute window (QA-026-I2)', async () => {
+  let clock = NOW.getTime();
+  const { logs, handle } = setup(ENV, () => new Date(clock));
+  const noIp = async () => (await handle(post({ ...realPayload(), totalSen: 1 }, { ip: 'not-an-ip' }))).body?.cancel();
+  const missing = () => logs.filter(entry => entry.code === 'client_ip_missing');
+  await noIp();
+  assert.deepEqual(missing().map(entry => entry.count), [1], 'the first request is logged at once');
+  for (let i = 0; i < 3; i++) await noIp();
+  clock += 9 * 60 * 1000;
+  await noIp();
+  assert.equal(missing().length, 1, 'no new line inside the window');
+  clock += 60 * 1000;
+  await noIp();
+  assert.deepEqual(missing().map(entry => entry.count), [1, 5], 'after the window: one line counting every request since the last');
+  assert.ok(!JSON.stringify(logs).includes('not-an-ip'));
+});
+
+Deno.test('handler: CLIENT_IP_SOURCE=none is refused with a hosted database URL even with the flag (QA-026-L1)', () => {
+  for (const url of [
+    'postgres://app_submitter.abcdefghijklmnop:x@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres',
+    'postgres://app_submitter:x@db.abcdefghijklmnop.supabase.co:5432/postgres?sslmode=disable',
+    'not a url',
+  ]) {
+    const env: Record<string, string> = { ...ENV, PREORDER_DB_URL: url, CLIENT_IP_SOURCE: 'none', ALLOW_NO_CLIENT_IP: 'local' };
+    const config = loadConfig('nifayyi', name => env[name]);
+    assert.deepEqual(config.ok ? [] : config.problems, ['CLIENT_IP_SOURCE'], url);
+  }
+  // A hosted URL with a real IP source is fine.
+  const hosted: Record<string, string> = { ...ENV, PREORDER_DB_URL: 'postgres://app_submitter:x@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres' };
+  assert.ok(loadConfig('nifayyi', name => hosted[name]).ok);
+});
+
+const mainDining = (id: string) => ({ id, name: 'Main dining area', weekend: false, minSpendSen: 0, depositSen: 30000 });
+/** The fake database answering as Warung Theater (an outlet with rooms), with the same dishes. */
+const theaterSnapshot = () => {
+  const snapshot = snapshotFor(undefined, true);
+  return { ...snapshot, outlet: { ...snapshot.outlet, slug: 'warung-theater', name: 'Warung Theater @ Cathay' } };
+};
+
+Deno.test('handler: a main dining area booking is stored with no room at its own outlet (BE-021)', async () => {
+  // Warung Theater: the main dining id satisfies "room required" and is saved with no room.
+  const theater = setup();
+  theater.db.snapshot = theaterSnapshot();
+  const atTheater = await theater.handle(post({ ...realPayload(), outletId: 'warung-theater', room: mainDining('theater-main-dining') }));
+  assert.equal(atTheater.status, 200);
+  const saved = theater.db.submits[0].preorder as any;
+  assert.equal(saved.outlet_slug, 'warung-theater');
+  assert.equal(saved.room_slug, null, 'main dining is stored with no room, so the database confirms it at once (4.2)');
+  assert.deepEqual(saved.extras, []);
+  // Warung Kafe: its own main dining id is accepted the same way.
+  const kafe = setup();
+  const atKafe = await kafe.handle(post({ ...realPayload(), room: mainDining('kafe-main-dining') }));
+  assert.equal(atKafe.status, 200);
+  assert.equal((kafe.db.submits[0].preorder as any).room_slug, null);
+  // Warung Kafe with no room at all still works (it has no rooms).
+  assert.equal((await kafe.handle(post(realPayload()))).status, 200);
+});
+
+Deno.test('handler: main dining ids only at their own outlet, never with extras; event rooms stay closed (BE-021)', async () => {
+  const { db, handle } = setup();
+  // Another outlet's main dining id is not this outlet's main dining area: refused like any room.
+  const wrongOutlet = await handle(post({ ...realPayload(), room: mainDining('theater-main-dining') }));
+  assert.equal(wrongOutlet.status, 409);
+  assert.deepEqual(await wrongOutlet.json(), { error: 'room_booking_not_open' });
+  db.snapshot = theaterSnapshot();
+  const kafeIdAtTheater = await handle(post({ ...realPayload(), outletId: 'warung-theater', room: mainDining('kafe-main-dining') }));
+  assert.equal(kafeIdAtTheater.status, 409);
+  await kafeIdAtTheater.body?.cancel();
+  // Extras (equipment or extra hours) are refused with the main dining area.
+  for (const extra of [{ id: 'extra-hour', quantity: 1 }, { id: 'microphones', quantity: 1 }]) {
+    const withExtras = await handle(post({ ...realPayload(), outletId: 'warung-theater', room: mainDining('theater-main-dining'), extras: [extra] }));
+    assert.equal(withExtras.status, 422);
+    assert.deepEqual(await withExtras.json(), { error: 'validation_failed', fields: [{ path: 'extras', code: 'not_allowed' }] });
+  }
+  // The event rooms stay closed until step 3.
+  for (const id of ['theater-private-room', 'theater-dining-hall']) {
+    const room = await handle(post({ ...realPayload(), outletId: 'warung-theater', room: { id, name: id, weekend: false, minSpendSen: 0, depositSen: 0 } }));
+    assert.equal(room.status, 409);
+    assert.deepEqual(await room.json(), { error: 'room_booking_not_open' });
+  }
+  assert.equal(db.submits.length, 0, 'nothing refused here reaches submit_preorder');
+});
+
+Deno.test('handler: main dining ids are keyed by brand, so another brand inherits none (QA-026-I1)', () => {
+  assert.deepEqual(MAIN_DINING_ROOM_IDS.nifayyi, { 'warung-theater': 'theater-main-dining', 'nifayyi-warung': 'kafe-main-dining' });
+  assert.deepEqual(MAIN_DINING_ROOM_IDS.seloka, {});
+});
+
+Deno.test('handler: an empty basket is refused before the database write (BE-022, QA-023-M1)', async () => {
+  const { db, handle } = setup();
+  const response = await handle(post({ ...realPayload(), items: [], subtotalSen: 0, sstSen: 0, serviceChargeSen: 0, totalSen: 0 }));
+  assert.equal(response.status, 422);
+  assert.deepEqual(await response.json(), { error: 'validation_failed', fields: [{ path: 'items', code: 'required' }] });
+  assert.equal(db.submits.length, 0);
 });
 
 Deno.test('handler: rooms closed (409), room required at an outlet with rooms (422), unknown outlet (422)', async () => {
@@ -289,6 +405,11 @@ Deno.test('handler: database code words map to the 5.4 contract', async () => {
     // TypeError or a missing row is a bug (500).
     [new DbError(null, null, null, 'CONNECT_TIMEOUT'), 503, { error: 'server_error' }],
     [new DbError(null, null, null, 'ECONNREFUSED'), 503, { error: 'server_error' }],
+    [new DbError(null, null, null, 'ECONNRESET'), 503, { error: 'server_error' }],
+    [new DbError(null, null, null, 'EAI_AGAIN'), 503, { error: 'server_error' }],
+    // Only the listed network codes (QA-024-I2): any other E... code is not an availability problem.
+    [new DbError(null, null, null, 'ERR_INVALID_ARG_TYPE'), 500, { error: 'server_error' }],
+    [new DbError(null, null, null, 'EINVAL'), 500, { error: 'server_error' }],
     [new DbError(null, null, null, 'CONNECTION_CLOSED'), 503, { error: 'server_error' }],
     [new DbError(null, null, null, 'TypeError'), 500, { error: 'server_error' }],
     [new DbError(null, null, null), 500, { error: 'server_error' }],

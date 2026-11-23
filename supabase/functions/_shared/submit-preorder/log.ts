@@ -1,7 +1,7 @@
 // Logging without personal data (S13).
 //
 // The only function the handler uses to log. Its type lists every field that may be logged:
-// reference, brand, outlet slug, the plan's code word, SQLSTATE, constraint name, duration, plus
+// reference, brand, outlet slug, the plan's code word, SQLSTATE, constraint name, duration, a request count, plus
 // the names of missing configuration variables (names, never values). There is deliberately no
 // way to pass the body, a name, a phone, a note, an IP, a token or a database error message.
 
@@ -16,6 +16,8 @@ export interface LogEntry {
   /** Driver error kind without a SQLSTATE (e.g. CONNECT_TIMEOUT); never a message. */
   driver?: string;
   config?: string[];
+  /** How many requests a summary line covers (e.g. `client_ip_missing` since the last line). */
+  count?: number;
 }
 
 export type Logger = (entry: LogEntry) => void;

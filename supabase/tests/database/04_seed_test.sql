@@ -51,7 +51,7 @@ set local standard_conforming_strings = on;
 select is((select count(*)::int from app.outlets where brand <> 'nifayyi'), 0, 'no Seloka outlet seeded');
 select is((select count(*)::int from app.menu_items m join app.outlets o on o.id = m.outlet_id where o.brand <> 'nifayyi' or m.slug like 'seloka%'), 0, 'no Seloka dish seeded');
 
--- Rooms, sections and extras hold the PRODUCT.md values.
+-- Rooms and extras hold the PRODUCT.md values.
 select results_eq(
   $$select slug, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment,
            min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes
@@ -59,11 +59,8 @@ select results_eq(
   $$select slug, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment,
            min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes
       from (values ('warung-theater', 'theater-private-room', 'Private Room', 'private', 25::integer, 30::integer, 15, 3::integer, true, 50000::integer, 100000::integer, 30000, 50000, 180::integer),
-                   ('warung-theater', 'theater-dining-hall', 'Dining Hall', 'hall', 60::integer, null::integer, 40, 3::integer, true, 120000::integer, 300000::integer, 60000, 150000, 180::integer),
-                   ('warung-theater', 'theater-section-a', 'Section A', 'section', null::integer, null::integer, 15, null::integer, false, null::integer, null::integer, 30000, 30000, null::integer),
-                   ('warung-theater', 'theater-section-c', 'Section C', 'section', null::integer, null::integer, 15, null::integer, false, null::integer, null::integer, 30000, 30000, null::integer),
-                   ('warung-theater', 'theater-section-s', 'Section S', 'section', null::integer, null::integer, 15, null::integer, true, null::integer, null::integer, 30000, 30000, null::integer)) as v (outlet_slug, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes) order by slug$$,
-  'rooms and sections hold the PRODUCT.md values');
+                   ('warung-theater', 'theater-dining-hall', 'Dining Hall', 'hall', 60::integer, null::integer, 40, 3::integer, true, 120000::integer, 300000::integer, 60000, 150000, 180::integer)) as v (outlet_slug, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes) order by slug$$,
+  'rooms hold the PRODUCT.md values');
 select results_eq(
   $$select slug, kind, unit_price_sen, max_quantity from app.extras order by slug$$,
   $$select slug, kind, unit_price_sen, max_quantity from (values ('warung-theater', 'microphones', '2 microphones', 'equipment', 5000, 1), ('warung-theater', 'projector', 'Projector & white screen', 'equipment', 10000, 1), ('warung-theater', 'projector-microphone', 'Projector, white screen & microphone', 'equipment', 15000, 1), ('warung-theater', 'extra-hour', 'Extra hour', 'extra_hour', 10000, 6)) as v (outlet_slug, slug, name, kind, unit_price_sen, max_quantity) order by slug$$,
@@ -87,18 +84,15 @@ values
   ('warung-theater', 'nifayyi', 'Warung Theater @ Cathay', true)
 on conflict (slug) do nothing;
 
--- Rooms and main dining area sections (PRODUCT.md values, checked by the generator; BACKEND.md 4.1).
--- turnaround_minutes: 180 for the two rooms (user, 17 Nov 2026); null for sections (not decided).
+-- Event rooms (PRODUCT.md values, checked by the generator; BACKEND.md 4.1). The main dining area is not a
+-- room: its bookings are stored with no room (user, 23 Nov 2026). turnaround_minutes: 180 (user, 17 Nov 2026).
 insert into app.rooms (outlet_id, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours,
   accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes)
 select o.id, v.slug, v.name, v.kind, v.capacity, v.max_guests_on_request, v.min_guests, v.included_hours,
   v.accepts_equipment, v.min_spend_weekday_sen, v.min_spend_weekend_sen, v.deposit_weekday_sen, v.deposit_weekend_sen, v.turnaround_minutes
 from (values
   ('warung-theater', 'theater-private-room', 'Private Room', 'private', 25::integer, 30::integer, 15, 3::integer, true, 50000::integer, 100000::integer, 30000, 50000, 180::integer),
-  ('warung-theater', 'theater-dining-hall', 'Dining Hall', 'hall', 60::integer, null::integer, 40, 3::integer, true, 120000::integer, 300000::integer, 60000, 150000, 180::integer),
-  ('warung-theater', 'theater-section-a', 'Section A', 'section', null::integer, null::integer, 15, null::integer, false, null::integer, null::integer, 30000, 30000, null::integer),
-  ('warung-theater', 'theater-section-c', 'Section C', 'section', null::integer, null::integer, 15, null::integer, false, null::integer, null::integer, 30000, 30000, null::integer),
-  ('warung-theater', 'theater-section-s', 'Section S', 'section', null::integer, null::integer, 15, null::integer, true, null::integer, null::integer, 30000, 30000, null::integer)
+  ('warung-theater', 'theater-dining-hall', 'Dining Hall', 'hall', 60::integer, null::integer, 40, 3::integer, true, 120000::integer, 300000::integer, 60000, 150000, 180::integer)
 ) as v (outlet_slug, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes)
 join app.outlets o on o.slug = v.outlet_slug and o.brand = 'nifayyi'
 on conflict (outlet_id, slug) do nothing;
@@ -575,7 +569,7 @@ select set_eq($$select * from app.menu_items where slug = 'test-seloka-dish'$$, 
 -- QA-019-L2: a re-import never reopens a closed outlet or reverts a room value changed by reviewed SQL,
 -- and a slug that now belongs to another brand stops the seed.
 update app.outlets set accepts_preorders = false where slug = 'nifayyi-warung';
-update app.rooms set min_guests = 20 where slug = 'theater-section-a';
+update app.rooms set min_guests = 20 where slug = 'theater-private-room';
 -- Outlets (Nifayyi only; Seloka outlets are added when Seloka is approved, BACKEND.md 2.4).
 do $brand_check$
 begin
@@ -590,18 +584,15 @@ values
   ('warung-theater', 'nifayyi', 'Warung Theater @ Cathay', true)
 on conflict (slug) do nothing;
 
--- Rooms and main dining area sections (PRODUCT.md values, checked by the generator; BACKEND.md 4.1).
--- turnaround_minutes: 180 for the two rooms (user, 17 Nov 2026); null for sections (not decided).
+-- Event rooms (PRODUCT.md values, checked by the generator; BACKEND.md 4.1). The main dining area is not a
+-- room: its bookings are stored with no room (user, 23 Nov 2026). turnaround_minutes: 180 (user, 17 Nov 2026).
 insert into app.rooms (outlet_id, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours,
   accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes)
 select o.id, v.slug, v.name, v.kind, v.capacity, v.max_guests_on_request, v.min_guests, v.included_hours,
   v.accepts_equipment, v.min_spend_weekday_sen, v.min_spend_weekend_sen, v.deposit_weekday_sen, v.deposit_weekend_sen, v.turnaround_minutes
 from (values
   ('warung-theater', 'theater-private-room', 'Private Room', 'private', 25::integer, 30::integer, 15, 3::integer, true, 50000::integer, 100000::integer, 30000, 50000, 180::integer),
-  ('warung-theater', 'theater-dining-hall', 'Dining Hall', 'hall', 60::integer, null::integer, 40, 3::integer, true, 120000::integer, 300000::integer, 60000, 150000, 180::integer),
-  ('warung-theater', 'theater-section-a', 'Section A', 'section', null::integer, null::integer, 15, null::integer, false, null::integer, null::integer, 30000, 30000, null::integer),
-  ('warung-theater', 'theater-section-c', 'Section C', 'section', null::integer, null::integer, 15, null::integer, false, null::integer, null::integer, 30000, 30000, null::integer),
-  ('warung-theater', 'theater-section-s', 'Section S', 'section', null::integer, null::integer, 15, null::integer, true, null::integer, null::integer, 30000, 30000, null::integer)
+  ('warung-theater', 'theater-dining-hall', 'Dining Hall', 'hall', 60::integer, null::integer, 40, 3::integer, true, 120000::integer, 300000::integer, 60000, 150000, 180::integer)
 ) as v (outlet_slug, slug, name, kind, capacity, max_guests_on_request, min_guests, included_hours, accepts_equipment, min_spend_weekday_sen, min_spend_weekend_sen, deposit_weekday_sen, deposit_weekend_sen, turnaround_minutes)
 join app.outlets o on o.slug = v.outlet_slug and o.brand = 'nifayyi'
 on conflict (outlet_id, slug) do nothing;
@@ -619,7 +610,7 @@ join app.outlets o on o.slug = v.outlet_slug and o.brand = 'nifayyi'
 on conflict (outlet_id, slug) do nothing;
 
 select is((select accepts_preorders from app.outlets where slug = 'nifayyi-warung'), false, 'a re-import keeps a closed outlet closed');
-select is((select min_guests from app.rooms where slug = 'theater-section-a'), 20, 'a re-import keeps a room value changed by reviewed SQL');
+select is((select min_guests from app.rooms where slug = 'theater-private-room'), 20, 'a re-import keeps a room value changed by reviewed SQL');
 update app.outlets set brand = 'seloka' where slug = 'nifayyi-warung';
 select throws_ok($brand_test$do $brand_check$
 begin
