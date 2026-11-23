@@ -77,3 +77,13 @@ test('a note to restaurant keeps its own basket line (FE-100)', async () => {
   basket = changeQuantity(basket, item, -1, {}, 'less spicy, sauce on the side');
   assert.equal(basketLines(menu, basket).length, 1);
 });
+
+test('FE-243: lines of the same dish sit together, in first-added order', () => {
+  const menu = getMenu('warung-theater').filter(item => item.available && item.verified && item.priceSen !== null && !item.groups.length);
+  const [a, b] = menu;
+  let basket = changeQuantity({}, a, 1, {}, '');
+  basket = changeQuantity(basket, b, 1, {}, '');
+  basket = changeQuantity(basket, a, 1, {}, 'less spicy');
+  const order = basketLines(menu, basket).map(line => `${line.item.id}/${line.note}`);
+  assert.deepEqual(order, [`${a.id}/`, `${a.id}/less spicy`, `${b.id}/`]);
+});

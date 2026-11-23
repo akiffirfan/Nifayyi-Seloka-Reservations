@@ -80,7 +80,7 @@ export function buildSamplePreorders(today: string, now = new Date(`${today}T15:
     for (const line of spec.lines) {
       const item = menu.find(entry => entry.id === line.itemId);
       if (!item) throw new Error(`Sample data: ${line.itemId} is not on the ${spec.outletId} menu.`);
-      const choices = line.choices === 'default' ? initialChoices(item.groups) : line.choices ?? {};
+      const choices = line.choices === 'default' ? initialChoices(item.groups, '', true) : line.choices ?? {};
       const next = changeQuantity(basket, item, line.quantity, choices, line.note);
       if (next === basket) throw new Error(`Sample data: ${line.itemId} could not be added (not orderable or choices incomplete).`);
       basket = next;

@@ -19,7 +19,7 @@ test('contact requires name and phone and rejects malformed fields', () => {
 });
 test('review payload preserves configured dishes and computes subtotal from menu', () => {
   const item = menu.find(item => item.name === 'DULANG RIUH AYAM (3-4 pax)');
-  const choices = initialChoices(item.groups);
+  const choices = initialChoices(item.groups, '', true);
   choices['g2/o0/g0/o0'] = 2;
   const basket = changeQuantity({}, item, 2, choices);
   const payload = prepareRequest(visit, ['warung-theater'], menu, basket, contact, now);
@@ -52,7 +52,7 @@ test('extras are optional, only priced for a room booking, and charged like the 
   assert.equal(kafe.room?.depositSen, 0);
   assert.deepEqual(kafe.extras, []);
   const item = menu.find(item => item.name === 'DULANG RIUH AYAM (3-4 pax)');
-  const basket = changeQuantity({}, item, 2, initialChoices(item.groups));
+  const basket = changeQuantity({}, item, 2, initialChoices(item.groups, '', true));
   const payload = prepareRequest(visit, ['warung-theater'], menu, basket, contact, now, extras);
   assert.equal(payload.subtotalSen, 20710);
   // SST and service charge are each 6% of menu subtotal + extras: (20710 + 35000) x 6% = 3342.6 -> 3343

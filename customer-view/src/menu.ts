@@ -42,8 +42,15 @@ export function changeQuantity(basket: Basket, item: MenuItem, delta: number, ch
   else delete next[key];
   return next;
 }
+// FE-243 (user, 23 Nov 2026): lines of the same dish sit together, in the order each dish was first added; within a
+// dish they keep the order they were added (the card's − takes off the last-added line, FE-203).
 export function basketLines(menu: MenuItem[], basket: Basket) {
-  return Object.entries(basket).flatMap(([key, quantity]) => {
+  const firstSeen = new Map<string, number>();
+  Object.keys(basket).forEach((key, index) => { const id = key.split('::')[0]; if (!firstSeen.has(id)) firstSeen.set(id, index); });
+  const entries = Object.entries(basket).map((entry, index) => ({ entry, index }))
+    .sort((a, b) => (firstSeen.get(a.entry[0].split('::')[0])! - firstSeen.get(b.entry[0].split('::')[0])!) || a.index - b.index)
+    .map(({ entry }) => entry);
+  return entries.flatMap(([key, quantity]) => {
     const [id, encoded, encodedNote] = key.split('::');
     const item = menu.find(item => item.id === id);
     if (!item?.available || !item.verified || item.priceSen === null || !Number.isSafeInteger(quantity) || quantity < 1) return [];

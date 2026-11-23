@@ -1,12 +1,12 @@
 import ChoiceLines from './ChoiceLines';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Minus, Plus, RefreshCw, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { basketLines, money, fromPriceSen } from './menu';
 import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
 import CategoryBar from './CategoryBar';
 import OptionGroups from './OptionGroups';
-import { evaluateChoices, initialChoices } from './options';
+import { evaluateChoices, finishedGroups, initialChoices } from './options';
 import type { Choices } from './options';
 import { getPhotoStyle } from './photo-framing';
 import ConfirmDialog from './ConfirmDialog';
@@ -14,7 +14,26 @@ import ConfirmDialog from './ConfirmDialog';
 // FE-129: categories arrive in capitals from the POS; shown in title case (all-caps labels read as template design)
 const titleCase = (text: string) => text.toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (_, gap: string, letter: string) => gap + letter.toUpperCase());
 
-export default function Preorder({ outlet, outletName, basket, onQuantity, onReplace, onClear, basketOpen, onBasketClose, onContinue }: {
+// FE-240 (user, 23 Nov 2026): every dish opens in place, in a full-width panel under its row of cards (first built as
+// FE-211 on the inline-menu branch for the supervisor); the dish pop-up is gone. Editing a basket line opens the same
+// panel under that dish's card. Inside the panel, finishing a "Pick 1" group moves the page on to the next section
+// once, and optional groups are folded behind a chevron (OptionGroups.tsx).
+// FE-249: a dish's own description, or for dishes whose text is just "from" (priced by a choice) the first option's
+const cardDescription = (item: MenuItem) => {
+  if (item.description && item.description.trim().toLowerCase() !== 'from') return item.description;
+  return item.groups.find(group => group.maximum === 1)?.options.find(option => option.description)?.description ?? '';
+};
+// FE-253: the part of the screen not covered by the sticky menu bar (top) or the phone order bar (bottom)
+const visibleArea = () => {
+  const sticky = document.querySelector('.menu-sticky')?.getBoundingClientRect();
+  const bar = document.querySelector('.order-bar')?.getBoundingClientRect();
+  return { top: sticky && sticky.height ? Math.max(0, sticky.bottom) : 0, bottom: bar && bar.height ? bar.top : window.innerHeight };
+};
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export default function Preorder({ outlet, outletName, basket, onQuantity, onReplace, onClear, basketOpen, onBasketClose, onContinue, editKey, onEditOpened }: {
+  // FE-246: Edit on a review-step line comes back here with that basket line's key; it opens in place once
+  editKey?: string | null; onEditOpened?: () => void;
   outlet: string; outletName: string; basket: Basket; onQuantity: (item: MenuItem, delta: number, choices?: Choices, note?: string) => void;
   onClear: () => void; basketOpen: boolean; onBasketClose: () => void; onContinue: () => void;
   // FE-104: Update swaps a basket line in one step, so a rejected new line never deletes the old one
@@ -43,7 +62,7 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
     basketReturn.current = document.activeElement as HTMLElement | null;
     history.pushState({ ...history.state, nifayyiBasket: true }, '');
     const onPop = () => onBasketClose();
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !dialog.current?.open) closeBasket(); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') closeBasket(); };
     window.addEventListener('popstate', onPop);
     window.addEventListener('keydown', onKey);
     const previous = document.body.style.overflow;
@@ -77,7 +96,13 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   // FE-098 (Odaring): tapping a basket line reopens the item with its choices; Update replaces that line
   const [splitFrom, setSplitFrom] = useState<{ choices: Choices; quantity: number; note: string } | null>(null);
   const [note, setNote] = useState('');
+  // FE-211: the note box stays folded behind "Add a note" so an open dish stays short
+  const [noteOpen, setNoteOpen] = useState(false);
+  const inlinePanel = useRef<HTMLDivElement>(null);
+  // FE-240: groups that already moved the page on (once each per opened dish)
+  const movedOn = useRef(new Set<string>());
   function openDetail(item: MenuItem, from?: { choices: Choices; quantity: number; note: string }) {
+    movedOn.current = new Set(); setNoteOpen(Boolean(from?.note));
     setNote(from?.note ?? '');
     setChoices(from ? { ...from.choices } : initialChoices(item.groups)); setDraftQuantity(from ? from.quantity : 1); setShowErrors(false); setSplitFrom(from ?? null); setDetail(item);
   }
@@ -103,20 +128,125 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
   const plateTotalSen = plates.reduce((sum, plate) => sum + (detail?.priceSen ?? 0) + plate.priceSen, 0);
   // FE-103: until required choices are made, show the same "from" price as the menu card instead of RM 0.00
   const fromSen = detail && plateErrors.length ? fromPriceSen(detail) : null;
-  const dialog = useRef<HTMLDialogElement>(null);
+  // FE-211: bring the opened panel into view (below the sticky menu bar) and move focus to its heading
   useEffect(() => {
     if (!detail) return;
-    dialog.current?.showModal();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previous; };
+    requestAnimationFrame(() => {
+      const panel = inlinePanel.current;
+      if (!panel) return;
+      // FE-253 (user, 23 Nov 2026: forced scrolling is annoying): scroll only when the dish row is hidden under the
+      // menu bar or the start of its choices is below the visible screen (also when opened from the basket or step 3);
+      // then the row goes to the top, just under the sticky menu bar (scroll-margin-top)
+      const card = panel.previousElementSibling as HTMLElement | null;
+      const { top, bottom } = visibleArea();
+      const needsScroll = !card || card.getBoundingClientRect().top < top || panel.getBoundingClientRect().top + 120 > bottom;
+      if (needsScroll) card?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+      panel.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    });
   }, [detail]);
-  function closeDetail() { dialog.current?.close(); setDetail(null); setSplitFrom(null); }
+  function closeDetail() {
+    // FE-211: closing a panel returns focus to its dish so keyboard users keep their place
+    if (detail) document.querySelector<HTMLElement>(`[data-dish="${detail.id}"] .dish-photo-button`)?.focus({ preventScroll: true });
+    setDetail(null); setSplitFrom(null);
+  }
+  // FE-211: a card opens its panel in place; tapping the same card again closes it
+  function openFromCard(item: MenuItem) {
+    if (detail?.id === item.id && !splitFrom) closeDetail(); else openDetail(item);
+  }
+  // FE-240: tapping a basket line opens that line in the panel under its dish. On phones the basket screen closes first;
+  // the panel opens once the basket's Back entry is gone, so the browser does not restore the old scroll position.
+  const pendingEdit = useRef<{ item: MenuItem; from: { choices: Choices; quantity: number; note: string } } | null>(null);
+  function editLine(item: MenuItem, from: { choices: Choices; quantity: number; note: string }) {
+    if (!visible.some(entry => entry.id === item.id)) { setSearch(''); setSearchOpen(false); }
+    if (basketOpen && isBasketScreen()) { basketReturn.current = null; pendingEdit.current = { item, from }; closeBasket(); }
+    else openDetail(item, from);
+  }
+  useEffect(() => {
+    if (basketOpen || !pendingEdit.current) return;
+    const { item, from } = pendingEdit.current;
+    pendingEdit.current = null;
+    openDetail(item, from);
+  }, [basketOpen]);
+  // FE-240 (user, 23 Nov 2026): when a choice finishes a "Pick 1" group, the page moves on to the next section (the next
+  // group, or the quantity and Add bar after the last one) if it is not already on screen (FE-253). Once per group per
+  // opened dish, so changing a pick later does not jump.
+  function changeChoices(next: Choices) {
+    if (!detail) return;
+    const before = finishedGroups(detail.groups, choices);
+    const fresh = finishedGroups(detail.groups, next).find(path => !before.includes(path) && !movedOn.current.has(path));
+    setChoices(next);
+    if (!fresh) return;
+    movedOn.current.add(fresh);
+    requestAnimationFrame(() => {
+      const panel = inlinePanel.current;
+      if (!panel) return;
+      const sections = [...panel.querySelectorAll<HTMLElement>('.dish-option-group')];
+      const index = sections.findIndex(section => section.dataset.group === fresh);
+      const target = sections[index + 1] ?? panel.querySelector<HTMLElement>('.dish-add-footer');
+      if (!target) return;
+      const isFooter = target.classList.contains('dish-add-footer');
+      const rect = target.getBoundingClientRect();
+      // FE-253: no scroll when the next part is already on screen (a group's title and first option, or the whole Add
+      // area above the order bar, FE-241)
+      const { top, bottom } = visibleArea();
+      const onScreen = isFooter ? rect.top >= top && rect.bottom <= bottom : rect.top >= top && rect.top + Math.min(rect.height, 110) <= bottom;
+      if (!onScreen) target.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: isFooter ? 'end' : 'start' });
+    });
+  }
+  function submitDetail() {
+    if (!detail) return;
+    if (plateErrors.length) {
+      setShowErrors(true);
+      requestAnimationFrame(() => {
+        const group = inlinePanel.current?.querySelector<HTMLElement>('.dish-option-group.is-missing');
+        if (!group) return;
+        group.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+        group.querySelector<HTMLElement>('input:not(:disabled), [role="button"], button:not(:disabled)')?.focus({ preventScroll: true });
+      });
+      return;
+    }
+    if (splitFrom) {
+      const same = JSON.stringify(splitFrom.choices) === JSON.stringify(choices) && splitFrom.quantity === draftQuantity && splitFrom.note.trim() === note.trim();
+      if (same) { closeDetail(); return; }
+      setConfirmUpdate(true); return;
+    }
+    onQuantity(detail, draftQuantity, choices, note);
+    showPill(detail.id);
+    closeDetail();
+  }
+  // The open dish's choices, note, quantity and Add button, shown in place under its card (FE-211)
+  function detailBody() {
+    if (!detail) return null;
+    const price = detail.priceSen === null ? 'Price to be confirmed' : fromSen !== null ? `from ${money(fromSen)}` : money(detail.priceSen + evaluated.priceSen);
+    const orderable = detail.verified && detail.available && detail.priceSen !== null;
+    return <div className="dish-detail-content">
+      <div className="dish-detail-heading"><h2 id="dish-detail-name" tabIndex={-1}>{detail.name}</h2><strong>{price}</strong>
+        <button type="button" className="dish-inline-close" onClick={closeDetail} aria-label={`Close ${detail.name}`}><X size={20} strokeWidth={1.8} aria-hidden="true" /></button>
+      </div>
+      {detailDescription && <p className="dish-detail-description">{detailDescription}</p>}
+      {detail.verified && <OptionGroups key={`${detail.id}${splitFrom ? '/edit' : ''}`} groups={detail.groups} choices={choices} onChange={changeChoices} showErrors={showErrors} />}
+      {orderable && (noteOpen
+        ? <div className="field dish-note"><label htmlFor="dish-note">Note to restaurant</label><textarea id="dish-note" rows={2} maxLength={200} value={note} onChange={event => setNote(event.target.value)} placeholder="Add your request (subject to restaurant's discretion)" autoFocus={!splitFrom} /></div>
+        : <button type="button" className="dish-note-toggle" onClick={() => setNoteOpen(true)}><Plus size={16} strokeWidth={2} aria-hidden="true" />Add a note to the restaurant</button>)}
+      {showErrors && plateErrors.length > 0 && <div className="visually-hidden" role="alert">Complete the required selections: {plateErrors.join(' ')}</div>}
+      <div className="dish-add-footer">
+        <div className="dish-detail-order"><span>Quantity</span><div className="quantity-control"><button type="button" aria-label="Decrease dish quantity" disabled={draftQuantity <= 1} onClick={() => changeQuantityDraft(-1)}>−</button><span>{draftQuantity}</span><button type="button" aria-label="Increase dish quantity" onClick={() => changeQuantityDraft(1)}>+</button></div></div>
+        {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className={`primary-button${plateErrors.length ? ' is-incomplete' : ''}`} aria-disabled={plateErrors.length ? true : undefined} onClick={submitDetail}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
+      </div>
+    </div>;
+  }
   const menu = getMenu(outlet);
   const browsingMenu = menu.filter(item => item.category !== 'CHEF RECOMMENDATION');
   const visible = browsingMenu.filter(item => `${item.name} ${item.category}`.toLowerCase().includes(search.trim().toLowerCase()));
   const groups = [...new Set(visible.map(item => item.category))].map(name => ({ name, items: visible.filter(item => item.category === name) }));
   const lines = basketLines(menu, basket);
+  useEffect(() => {
+    if (!editKey) return;
+    const line = lines.find(entry => entry.key === editKey);
+    if (line) editLine(line.item, { choices: line.choices, quantity: line.quantity, note: line.note });
+    onEditOpened?.();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editKey]);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   function controls(item: MenuItem, selectedChoices: Choices, quantity: number, lineNote: string, key: string) {
     const stepper = <div className="quantity-control" aria-label={`Quantity for ${item.name}`}>
@@ -151,10 +281,10 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
     <div className="menu-results-heading"><span role="status" className="visually-hidden">{visible.length} {visible.length === 1 ? 'item' : 'items'}</span></div>
     {groups.map((group, index) => <section className="menu-category-section" key={group.name} aria-labelledby={group.name === 'CHEF RECOMMENDATION' ? undefined : `menu-group-${index}`}>
     {group.name !== 'CHEF RECOMMENDATION' && <h3 className="menu-category-title" id={`menu-group-${index}`}>{titleCase(group.name)}</h3>}
-    <div className="menu-grid">{group.items.map(item => {
+    <div className={`menu-grid${group.items.some(entry => entry.id === detail?.id) ? ' has-inline' : ''}`}>{group.items.map(item => {
       // FE-201 (user, 18 Nov 2026; foodpanda): a round + on the photo. A dish with no choices to make is added straight
       // away and the + becomes bin/− 1 + (the count of the plain line, no options or note); a dish with options opens
-      // its pop-up so the customer can choose.
+      // its panel so the customer can choose (FE-240: in place, no pop-up).
       const orderable = item.available && item.verified && item.priceSen !== null;
       const needsInput = item.groups.length > 0;
       const plainQuantity = needsInput ? 0 : basket[item.id] ?? 0;
@@ -165,9 +295,10 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
       // FE-203 (user: where is the −?): − on a dish with options takes one off its most recently added line (the basket
       // keeps lines in the order they were added); bin at 1 like plain dishes
       const lastLine = itemLines[itemLines.length - 1];
-      return <article className={`menu-card${totalQuantity ? ' is-in-basket' : ''}`} key={item.id} onClick={event => { if (!(event.target as HTMLElement).closest('button')) openDetail(item); }}>
+      const isOpen = detail?.id === item.id;
+      return <Fragment key={item.id}><article className={`menu-card${totalQuantity ? ' is-in-basket' : ''}${isOpen ? ' is-expanded' : ''}`} data-dish={item.id} onClick={event => { if (!(event.target as HTMLElement).closest('button')) openFromCard(item); }}>
       <div className="dish-photo-wrap">
-      <button type="button" className="dish-photo-button" onClick={() => openDetail(item)} aria-label={`View photo and details for ${item.name}`}>
+      <button type="button" className="dish-photo-button" onClick={() => openFromCard(item)} aria-label={`${isOpen ? 'Close' : 'Open'} ${item.name}`} aria-expanded={isOpen} aria-controls={isOpen ? `dish-inline-${item.id}` : undefined}>
         {item.image && <img src={item.image} style={getPhotoStyle(item.image)} alt={item.name} width="360" height="360" loading="lazy" decoding="async" />}
       </button>
       {orderable && (totalQuantity && openPill !== item.id
@@ -184,14 +315,17 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
             <span aria-live="polite">{totalQuantity}</span>
             <button type="button" onClick={() => openDetail(item)} aria-label={`Add another ${item.name}`}><Plus size={16} strokeWidth={2} aria-hidden="true" /></button>
           </div>
-        : <button type="button" className="card-add" onClick={() => { if (needsInput) openDetail(item); else { onQuantity(item, 1); showPill(item.id); } }} aria-label={needsInput ? `Choose options for ${item.name}` : `Add ${item.name}`}><Plus size={18} strokeWidth={2} aria-hidden="true" /></button>)}
+        : <button type="button" className="card-add" onClick={() => { if (needsInput) openFromCard(item); else { onQuantity(item, 1); showPill(item.id); } }} aria-label={needsInput ? `Choose options for ${item.name}` : `Add ${item.name}`}><Plus size={18} strokeWidth={2} aria-hidden="true" /></button>)}
       </div>
-      <div className="menu-card-body"><h4>{item.name}</h4>
+      {/* FE-249: phones show the menu as a Grab-style list with two lines of description; hidden on wider screens */}
+      <div className="menu-card-body"><h4>{item.name}</h4>{cardDescription(item) && <p className="menu-card-description">{cardDescription(item)}</p>}
         <div className="menu-card-actions"><strong>{item.priceSen === null ? 'Price to be confirmed' : item.groups.length && item.priceSen === 0 ? `from ${money(fromPriceSen(item) ?? 0)}` : money(item.priceSen)}</strong>
           {!item.available ? <span className="menu-unavailable">Unavailable</span> : !item.verified ? <span className="menu-unavailable">Details need confirmation</span> : item.priceSen === null ? <span className="menu-unavailable">Not selectable yet</span> : null}
         </div>
       </div>
-    </article>; })}</div>
+    </article>
+    {isOpen && <div className="dish-inline" id={`dish-inline-${item.id}`} ref={inlinePanel} role="region" aria-labelledby="dish-detail-name" onKeyDown={event => { if (event.key === 'Escape') closeDetail(); }}>{detailBody()}</div>}
+    </Fragment>; })}</div>
     </section>)}
     {!visible.length && <div className="menu-no-results"><h3>No dishes found</h3><p>Try another search.</p><button className="strip-edit" type="button" onClick={() => { setSearch(''); setSearchOpen(false); }}>Show all items</button></div>}
     </div>
@@ -203,9 +337,10 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
         {lines.length > 0 && <button type="button" className="basket-clear" onClick={() => setClearing(true)} aria-label="Remove all dishes"><Trash2 size={18} strokeWidth={1.8} aria-hidden="true" /></button>}
       </div>
       <div className="basket-body">
-        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, parts, note: lineNote, quantity, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => openDetail(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(item, { choices: selectedChoices, quantity, note: lineNote }); } }}>{item.image && <span className="basket-line-photo" aria-hidden="true"><img src={item.image} style={getPhotoStyle(item.image)} alt="" width="64" height="64" loading="lazy" decoding="async" /></span>}<span className="basket-line-text"><strong>{item.name}</strong><ChoiceLines parts={parts} note={lineNote} />
-            {/* FE-158: the line total sits under the text; the small stepper is at the line's right edge */}
-            <span className="basket-line-price">{money(totalSen)}</span></span></div>{controls(item, selectedChoices, quantity, lineNote, key)}</li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
+        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, parts, note: lineNote, quantity, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => editLine(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); editLine(item, { choices: selectedChoices, quantity, note: lineNote }); } }}>{item.image && <span className="basket-line-photo" aria-hidden="true"><img src={item.image} style={getPhotoStyle(item.image)} alt="" width="64" height="64" loading="lazy" decoding="async" /></span>}<span className="basket-line-text"><span className="basket-line-head"><strong>{item.name}</strong><span className="basket-line-price">{money(totalSen)}</span></span><ChoiceLines parts={parts} note={lineNote} />
+            {/* FE-246 (user, 23 Nov 2026; Grab): the line total sits beside the name; a visible "Edit" under the choices
+                (dishes with options or a note) says the line can be changed; the stepper keeps its own row on the right */}
+            <span className="basket-line-foot">{(item.groups.length > 0 || lineNote) && <span className="basket-line-edit-link" aria-hidden="true">Edit</span>}</span></span></div>{controls(item, selectedChoices, quantity, lineNote, key)}</li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}
       </div>
       <div className="basket-foot">
         <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div>
@@ -218,24 +353,5 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
       onConfirm={() => { setConfirmUpdate(false); onReplace(detail, splitFrom, { choices, quantity: draftQuantity, note }); closeDetail(); }} />}
     {clearing && <ConfirmDialog icon={<Trash2 size={22} strokeWidth={1.8} />} question="Do you want to remove all dishes from your preorder?"
       danger confirmLabel="Remove all" onCancel={() => setClearing(false)} onConfirm={() => { setClearing(false); onClear(); }} />}
-    <dialog ref={dialog} className="dish-dialog" aria-labelledby="dish-detail-name" onCancel={() => setDetail(null)} onClose={() => setDetail(null)} onClick={event => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDetail(); } }}>
-      {detail && <>
-        <button type="button" className="dish-detail-close" onClick={closeDetail} aria-label="Close dish details" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
-        {detail.image && <img className="dish-detail-photo" src={detail.image} alt={detail.name} />}
-        <div className="dish-detail-content">
-          <div className="dish-detail-heading"><h2 id="dish-detail-name">{detail.name}</h2><strong>{detail.priceSen === null ? 'Price to be confirmed' : fromSen !== null ? `from ${money(fromSen)}` : money(detail.priceSen + evaluated.priceSen)}</strong></div>
-          {detailDescription && <p className="dish-detail-description">{detailDescription}</p>}
-          
-          {detail.verified && <OptionGroups groups={detail.groups} choices={choices} onChange={setChoices} showErrors={showErrors} />}
-          {detail.verified && detail.available && detail.priceSen !== null && <div className="field dish-note"><label htmlFor="dish-note">Note to restaurant</label><textarea id="dish-note" rows={2} maxLength={200} value={note} onChange={event => setNote(event.target.value)} placeholder="Add your request (subject to restaurant's discretion)" /></div>}
-          {showErrors && plateErrors.length > 0 && <div className="visually-hidden" role="alert">Complete the required selections: {plateErrors.join(' ')}</div>}
-          <div className="dish-add-footer">
-            <div className="dish-detail-order"><span>Quantity</span><div className="quantity-control"><button type="button" aria-label="Decrease dish quantity" disabled={draftQuantity <= 1} onClick={() => changeQuantityDraft(-1)}>−</button><span>{draftQuantity}</span><button type="button" aria-label="Increase dish quantity" onClick={() => changeQuantityDraft(1)}>+</button></div></div>
-            
-            {!detail.available ? <span className="menu-unavailable">Unavailable</span> : !detail.verified ? <p>Menu details need restaurant confirmation before this item can be selected.</p> : detail.priceSen === null ? <span className="menu-unavailable">Price to be confirmed</span> : <button type="button" className={`primary-button${plateErrors.length ? ' is-incomplete' : ''}`} aria-disabled={plateErrors.length ? true : undefined} onClick={() => { if (plateErrors.length) { setShowErrors(true); requestAnimationFrame(() => { const group = dialog.current?.querySelector<HTMLElement>('.dish-option-group.is-missing'); if (!group) return; group.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); group.querySelector<HTMLElement>('input:not(:disabled), [role="button"], button:not(:disabled)')?.focus({ preventScroll: true }); }); return; } if (splitFrom) { const same = JSON.stringify(splitFrom.choices) === JSON.stringify(choices) && splitFrom.quantity === draftQuantity && splitFrom.note.trim() === note.trim(); if (same) { closeDetail(); return; } setConfirmUpdate(true); return; } onQuantity(detail, draftQuantity, choices, note); closeDetail(); }}>{fromSen !== null ? `${splitFrom ? 'Update' : 'Add'} from ${money(fromSen * draftQuantity)}` : splitFrom ? `Update ${money(plateTotalSen)}` : `Add for ${money(plateTotalSen)}`}</button>}
-          </div>
-        </div>
-      </>}
-    </dialog>
   </div>;
 }

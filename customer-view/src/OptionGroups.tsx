@@ -1,4 +1,5 @@
-import { CircleAlert } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, CircleAlert } from 'lucide-react';
 import { groupPath, isQuantityOnly, optionPath, setOption } from './options';
 import type { Choices, OptionGroup } from './options';
 import { money } from './menu';
@@ -15,26 +16,36 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
   // FE-135: after a blocked Add, groups still missing a choice are marked in place (red outline, red Required, a line saying what to pick)
   showErrors?: boolean;
 }) {
+  // FE-240 (user, 23 Nov 2026): optional groups (remove a side, add-ons) are folded behind their title with a chevron so
+  // an open dish stays short; required groups always show. A folded group that already has choices (editing a basket
+  // line) starts open.
+  const chosenIn = (gp: string, group: OptionGroup) => group.options.filter((_, oi) => (choices[optionPath(gp, oi)] || 0) > 0);
+  const [unfolded, setUnfolded] = useState(() => new Set(groups.map((_, gi) => groupPath(prefix, gi)).filter((gp, gi) => chosenIn(gp, groups[gi]).length > 0)));
+  const toggle = (gp: string) => setUnfolded(current => { const next = new Set(current); if (next.has(gp)) next.delete(gp); else next.add(gp); return next; });
   return <div className="option-groups">{groups.map((group, gi) => {
     const gp = groupPath(prefix, gi);
     const count = group.options.reduce((sum, _, oi) => sum + (choices[optionPath(gp, oi)] || 0), 0);
     const optionsOn = group.options.filter((_, oi) => (choices[optionPath(gp, oi)] || 0) > 0).length;
     const missing = showErrors && count < group.minimum;
     const need = group.minimum - count;
-    return <fieldset className={`dish-option-group${missing ? ' is-missing' : ''}`} key={gp} aria-invalid={missing || undefined} aria-describedby={missing ? `${gp}-missing` : undefined}>
-      {/* FE-184 (user, 18 Nov 2026; Grab / foodpanda pattern): the badge says what to do ("Pick 1", "Optional, max 4")
-          and turns into "Completed" once a required group has enough choices */}
-      {/* FE-184 badge kept (user, 18 Nov 2026: like Grab): "Pick 1" / "Optional, max 4" on the right, "Completed" once done */}
-      <legend>{(() => {
-        const done = group.minimum > 0 && count >= group.minimum;
-        const rule = group.minimum > 0
-          ? (group.maximum > group.minimum ? `Pick ${group.minimum}–${group.maximum}` : `Pick ${group.minimum}`)
-          : group.maximum > 0 ? `Optional, max ${group.maximum}` : 'Optional';
-        return <><span className="option-title">{group.title}</span>
-          <span className={`option-requirement${done ? ' is-done' : group.minimum > 0 ? ' is-required' : ''}`}>{done ? 'Completed' : rule}</span></>;
-      })()}</legend>
-      {missing && <p className="option-missing" id={`${gp}-missing`}><CircleAlert size={15} strokeWidth={2.2} aria-hidden="true" />{group.minimum === 1 && group.maximum === 1 ? 'Choose 1 to continue.' : `Choose ${need} more to continue.`}</p>}
-      {group.options.map((option, oi) => {
+    const foldable = group.minimum === 0;
+    const open = !foldable || unfolded.has(gp);
+    // FE-184 (user, 18 Nov 2026; Grab / foodpanda pattern): the badge says what to do ("Pick 1", "Optional, max 4")
+    // and turns into "Completed" once a required group has enough choices
+    const done = group.minimum > 0 && count >= group.minimum;
+    const rule = group.minimum > 0
+      ? (group.maximum > group.minimum ? `Pick ${group.minimum}–${group.maximum}` : `Pick ${group.minimum}`)
+      : group.maximum > 0 ? `Optional, max ${group.maximum}` : 'Optional';
+    const legendContent = <><span className="option-title">{group.title}</span>
+      <span className={`option-requirement${done ? ' is-done' : group.minimum > 0 ? ' is-required' : ''}`}>{done ? 'Completed' : rule}</span></>;
+    const chosen = group.options.flatMap((option, oi) => { const n = choices[optionPath(gp, oi)] || 0; return n ? [`${n > 1 ? `${n} × ` : ''}${option.name}`] : []; });
+    return <fieldset className={`dish-option-group${missing ? ' is-missing' : ''}${foldable ? ' is-foldable' : ''}${open ? '' : ' is-folded'}`} key={gp} data-group={gp} aria-invalid={missing || undefined} aria-describedby={missing ? `${gp}-missing` : undefined}>
+      <legend>{foldable
+        ? <button type="button" className="option-fold" aria-expanded={open} aria-controls={`${gp}-list`} onClick={() => toggle(gp)}>{legendContent}<ChevronDown className="option-chevron" size={20} strokeWidth={1.8} aria-hidden="true" /></button>
+        : legendContent}</legend>
+      {missing && <p className="option-missing" id={`${gp}-missing`}><CircleAlert size={15} strokeWidth={2.2} aria-hidden="true" />{isQuantityOnly(group) ? `Add at least ${group.minimum} to continue.` : group.minimum === 1 && group.maximum === 1 ? 'Choose 1 to continue.' : `Choose ${need} more to continue.`}</p>}
+      {!open && chosen.length > 0 && <p className="option-fold-summary">{chosen.join(', ')}</p>}
+      {open && <div className="option-list" id={`${gp}-list`}>{group.options.map((option, oi) => {
         const path = optionPath(gp, oi), quantity = choices[path] || 0;
         const single = group.maximum === 1;
         // FE-084: an option that can only be picked once (e.g. REMOVE BENDI) is a tick box, not a 0/1 counter
@@ -48,8 +59,9 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
         const value = quantity;
         const canAdd = option.available && !(option.maximum > 0 && quantity >= option.maximum) && !(group.maximum > 0 && count >= group.maximum);
         const set = (n: number) => onChange(setOption(groups, choices, prefix, gi, oi, n));
-        const stepper = counted && value > 0
-          ? <div className="round-stepper"><button type="button" aria-label={`One fewer ${option.name}`} onClick={event => { event.stopPropagation(); set(value - 1); }}>−</button><span aria-live="polite">{value}</span><button type="button" aria-label={`One more ${option.name}`} disabled={!canAdd}>+</button></div>
+        // FE-254: a counted-only group (sharing glasses) shows − 0 + from the start, − off at 0
+        const stepper = counted && (value > 0 || isQuantityOnly(group))
+          ? <div className="round-stepper"><button type="button" aria-label={`One fewer ${option.name}`} disabled={value === 0} onClick={event => { event.stopPropagation(); set(value - 1); }}>−</button><span aria-live="polite">{value}</span><button type="button" aria-label={`One more ${option.name}`} disabled={!canAdd}>+</button></div>
           : null;
         const rowContent = <>
           {/* FE-184: a visible round (pick one) or square (tick) box on the left, filled when chosen */}
@@ -71,7 +83,7 @@ export default function OptionGroups({ groups, choices, onChange, prefix = '', s
               </label>}
           {quantity > 0 && option.groups.length > 0 && <div className="nested-options"><p>Customise {option.name}</p><OptionGroups groups={option.groups} choices={choices} onChange={onChange} prefix={`${path}/`} showErrors={showErrors} /></div>}
         </div>;
-      })}
+      })}</div>}
     </fieldset>;
   })}</div>;
 }

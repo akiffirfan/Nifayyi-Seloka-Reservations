@@ -4,11 +4,15 @@ Updated: 23 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-23 Nov 2026, session 14 closed (CO-071). Session work **committed on master locally, not pushed** (pushing master redeploys the customer site): staff prototype with one outlet per account, busy days and editing (FE-227 to FE-239), the user's 23 Nov customer decisions, and the `dev:staff` blank-page fix. Backend still paused; its work is backed up as 611c5d0 on GitHub branch `feat/backend-step-1b` (WIP: BE-016 fixes not applied, BE-017 not reviewed).
+23 Nov 2026, session 15 (CO-072). Master still 1 commit ahead of GitHub (session 14, not pushed). New, uncommitted: FE-240, dishes open in place instead of the pop-up, with a one-time scroll to the next option group and folded optional groups; FE-241, foodpanda-style bottom bar on phones, fixing the Add button hidden behind the old bar; FE-242, "x1" removal tried and reverted; FE-243, same-dish lines together and choices shown in full; FE-244, no add-on price beside choices; FE-245, shorter contact wording; FE-246, Grab-style basket and review lines with Edit links; FE-247, no basket panel scrollbar; FE-248, red boxes on a missing option group; FE-249, Grab-style phone menu list; FE-250, phone page no longer drags sideways; FE-251, no repeated price in the phone dish panel, first test on the user's phone over USB; FE-252, open dish as one card on phones; FE-253, no forced scroll when already on screen; FE-254, sharing glasses start at 0 ([frontend.md](frontend.md)). Backend paused as before.
 
 ## Next assignment
 
-User decides when to push master. Then: supervisor review of the staff screens; open questions in the session 14 entry below (added-dish price, other staff edits, completion rule, Excel format). Backend only when the user resumes it, applying PRODUCT.md "Decided rules (user, 23 Nov 2026)".
+User reviews FE-240 to FE-254 on a phone and desktop (phone and desktop), then decides on commit and push. Session 14's open questions still stand (below).
+
+## Session 15 - 23 November 2026
+
+CO-072, primary agent. User asked where work stopped, then (supervisor still not answering) to replace the dish pop-up with the in-place panel for the whole menu and revamp it: scroll on to the next section once after a choice, optional groups behind a chevron. Done as FE-240; not committed.
 
 ## Session 14 - 23 November 2026
 

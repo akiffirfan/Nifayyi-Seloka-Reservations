@@ -13,9 +13,9 @@ import { chargesOn, formatVisitDate, formatVisitTime, guestRange, overCapacityNo
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
 
-export default function Review({ visit, outletName, outletIds, menu, basket, contact, onContact, onEditPreorder, extras, onExtras }: {
+export default function Review({ visit, outletName, outletIds, menu, basket, contact, onContact, onEditPreorder, onEditLine, extras, onExtras }: {
   visit: Visit; outletName: string; outletIds: string[]; menu: MenuItem[]; basket: Basket; contact: Contact;
-  onContact: (contact: Contact) => void; onEditPreorder: () => void;
+  onContact: (contact: Contact) => void; onEditPreorder: () => void; onEditLine: (key: string) => void;
   extras: Extras; onExtras: (extras: Extras) => void;
 }) {
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -92,7 +92,8 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
       </div></section>; }
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
     <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></div>
-      {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /><small>{money(line.unitPriceSen)} each</small></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
+      {/* FE-246 (user, 23 Nov 2026; Grab): no "each" price; a dish with options or a note gets an Edit link that opens it on the menu */}
+      {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} />{(line.item.groups.length > 0 || line.note) && <button type="button" className="review-line-edit" disabled={pending} onClick={() => onEditLine(line.key)} aria-label={`Edit ${line.item.name}`}>Edit</button>}</div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
       <div className="basket-subtotal"><span>Menu subtotal</span><strong>{money(lines.reduce((sum, line) => sum + line.totalSen, 0))}</strong></div><p className="review-help">Menu items only, before charges.</p>
     </section>
     {/* FE-224 (user, 20 Nov 2026): no card for the main dining area at all; staff tell the customer about the deposit
@@ -115,7 +116,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
     <section className="review-totals" aria-labelledby="totals-heading"><h2 id="totals-heading" className="card-title">Estimated cost</h2>
       <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen)}</dd></div></dl><p className="review-help">{extrasPriced.length ? '6% SST and 6% service charge on menu items and extras.' : '6% SST and 6% service charge on menu items.'}</p>
     </section>
-    <fieldset disabled={pending} className="contact-details"><legend><span className="card-title">Your contact details</span></legend><p className="review-help">Tell us how to reach you about your visit. Fields marked <span className="req">*</span> are required.</p>
+    <fieldset disabled={pending} className="contact-details"><legend><span className="card-title">Your contact details</span></legend>
       <div className="contact-grid">{([
         ['name', 'Full name', 'text', 'name', true], ['phone', 'Phone number', 'tel', 'tel', true],
       ] as const).map(([field, label, type, autoComplete, required]) => <div className={`field contact-${field}`} key={field}><label htmlFor={`contact-${field}`}>{label}{required && <span className="req" aria-hidden="true">*</span>}</label><input id={`contact-${field}`} name={field} type={type} autoComplete={autoComplete} required={required} value={contact[field]} placeholder={field === 'name' ? 'Your full name' : '012-345 6789'} maxLength={field === 'name' ? 120 : 30} inputMode={field === 'phone' ? 'tel' : undefined} onChange={event => {
@@ -131,7 +132,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
         if (field === 'phone') onContact(next);
         setErrors(current => ({ ...current, [field]: validateContact(next)[field] }));
       }} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `contact-${field}-error` : undefined} />{errors[field] && <p className="field-error" id={`contact-${field}-error`} role="alert">{errors[field]}</p>}</div>)}</div>
-      <div className="field review-notes"><label htmlFor="contact-notes">Special requests (optional)</label><textarea ref={notesRef} id="contact-notes" name="notes" rows={1} placeholder="Birthday cake, allergies or seating" maxLength={2000} value={contact.notes} onChange={event => update('notes', event.target.value)} aria-invalid={Boolean(errors.notes)} aria-describedby="notes-help" /><span className="field-help" id="notes-help">Share any dietary needs or arrangements you would like to discuss. Requests are subject to restaurant confirmation.</span>{errors.notes && <p className="field-error">{errors.notes}</p>}</div>
+      <div className="field review-notes"><label htmlFor="contact-notes">Special requests (optional)</label><textarea ref={notesRef} id="contact-notes" name="notes" rows={1} placeholder="Birthday cake, allergies or seating" maxLength={2000} value={contact.notes} onChange={event => update('notes', event.target.value)} aria-invalid={Boolean(errors.notes)} aria-describedby="notes-help" /><span className="field-help" id="notes-help">The restaurant will confirm your request.</span>{errors.notes && <p className="field-error">{errors.notes}</p>}</div>
     </fieldset>
     {!endpoint && <p className="submission-unavailable">Online requests are not available yet. Nothing will be sent from this preview.</p>}
     {failure && <p className="field-error submission-error" ref={failureRef} tabIndex={-1} role="alert">{failure}</p>}

@@ -9,7 +9,7 @@ test('Theater Dulang source includes fixed dishes and required glass quantity', 
   const item = getMenu('warung-theater').find(item => item.name === 'DULANG RIUH AYAM (3-4 pax)');
   assert.equal(item.priceSen, 10355);
   assert.equal(item.groups.length, 3);
-  const defaults = initialChoices(item.groups);
+  const defaults = initialChoices(item.groups, '', true);
   const result = evaluateChoices(item.groups, defaults);
   assert.deepEqual(result.errors, []);
   assert.ok(result.summary.some(text => text.includes('DULANG BRIYANI AYAM')));
@@ -25,7 +25,7 @@ test('Theater Dulang source includes fixed dishes and required glass quantity', 
 test('different nested customisations remain separate and equivalent selections merge', () => {
   const menu = getMenu('warung-theater');
   const item = menu.find(item => item.name === 'DULANG RIUH AYAM (3-4 pax)');
-  const one = initialChoices(item.groups);
+  const one = initialChoices(item.groups, '', true);
   const two = { ...one, 'g2/o0/g0/o0': 2 };
   let basket = changeQuantity({}, item, 1, one);
   basket = changeQuantity(basket, item, 1, two);
@@ -63,20 +63,20 @@ test('Warung Kafe has its own fixed set definitions and nested count limits', ()
   const menu = getMenu('nifayyi-warung');
   const item = menu.find(item => item.name === 'SET EMPAT SEKAWAN');
   assert.equal(item.groups.length, 5);
-  const choices = initialChoices(item.groups);
+  const choices = initialChoices(item.groups, '', true);
   assert.deepEqual(evaluateChoices(item.groups, choices).errors, []);
   const basket = changeQuantity({}, item, 1, choices);
   assert.equal(basketLines(menu, basket).length, 1);
   assert.deepEqual(basketLines(getMenu('warung-theater'), basket), []);
   const theater = getMenu('warung-theater').find(item => item.name === 'DULANG RIUH AYAM (3-4 pax)');
-  const invalid = { ...initialChoices(theater.groups), 'g2/o0/g0/o0': 7 };
+  const invalid = { ...initialChoices(theater.groups, '', true), 'g2/o0/g0/o0': 7 };
   assert.ok(evaluateChoices(theater.groups, invalid).errors.length);
   assert.deepEqual(changeQuantity({}, theater, 1, invalid), {});
 });
 
 test('family feast preserves two included jugs as one required choice', () => {
   const item = getMenu('warung-theater').find(item => item.name === 'THEATER FAMILY FEAST (8-10 pax)');
-  const choices = initialChoices(item.groups);
+  const choices = initialChoices(item.groups, '', true);
   const evaluated = evaluateChoices(item.groups, choices);
   assert.ok(evaluated.errors.every(error => error.startsWith('BRIYANI OPTION:')));
   assert.ok(evaluated.summary.some(line => line.startsWith('2 × NIFAYYI MILK TEA')));
@@ -104,4 +104,12 @@ test('basket rows: direct choices at depth 0, set-item choices nested, per-piece
     { depth: 1, count: 4, name: '+ KUAH', priceSen: 200 },
   ]);
   assert.deepEqual(result.summary, ['NASI BRIYANI', '  4 × + KUAH']); // text sent to staff is unchanged
+});
+
+test('FE-254: sharing glasses start at 0 for the customer and block Add until chosen', () => {
+  const item = getMenu('warung-theater').find(entry => /DULANG RIUH AYAM/.test(entry.name));
+  const choices = initialChoices(item.groups);
+  const errors = evaluateChoices(item.groups, choices).errors;
+  assert.ok(errors.some(error => /SHARING GLASS/.test(error)), 'the glass count is required and starts empty');
+  assert.deepEqual(evaluateChoices(item.groups, initialChoices(item.groups, '', true)).errors, []);
 });
