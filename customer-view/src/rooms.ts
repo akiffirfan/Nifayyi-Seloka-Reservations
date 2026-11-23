@@ -11,7 +11,7 @@ export type Room = {
   note?: string;
   /** Most guests allowed; null = no maximum (main dining area: staff choose the section). */
   capacity: number | null;
-  /** Fewest guests allowed (main dining area: 15, Dining Hall: 40). */
+  /** Recommended fewest guests (Dining Hall: 40). Below it is allowed with a note (FE-235); 15 stays the group minimum. */
   minGuests?: number;
   /** FE-166: most guests on request, above the usual capacity (Private Room: 30, crowded). */
   maxOnRequest?: number;
@@ -38,7 +38,8 @@ export const rooms: Room[] = [
       { src: '/rooms/private-room-3.jpg', caption: 'Seating for your group' },
       { src: '/rooms/private-room-4.jpg', caption: 'Window view' },
     ] },
-  // FE-166 (user, 18 Nov 2026): Dining Hall minimum 40 guests (how it is usually booked).
+  // FE-166 (user, 18 Nov 2026): Dining Hall usually 40 guests. FE-235 (user, 23 Nov 2026): a recommendation, not a block;
+  // smaller groups may book but the minimum spend still applies.
   { id: 'theater-dining-hall', outletId: 'warung-theater', name: 'Dining Hall', kind: 'hall', capacity: 60, minGuests: 40, hours: 3, equipment: true,
     features: ['PA system included', 'à la carte menu'],
     minSpendSen: { weekday: 120000, weekend: 300000 }, depositSen: { weekday: 60000, weekend: 150000 }, image: '/rooms/dining-hall-cover.jpg',

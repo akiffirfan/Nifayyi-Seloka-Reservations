@@ -1,10 +1,10 @@
 # Frontend agent progress
 
-Current handoff: 18 November 2026 (Asia/Kuala_Lumpur). This file holds the implementation map and the current session's tasks only (session 10: FE-192 to FE-210, all committed and pushed at session close; final checks: build, staff build, 53 tests pass). Session 9 and earlier were committed (FE-155 to FE-191 as fff9ed8, FE-192 as 25a27c1) and their evidence moved to [history/frontend-history.md](history/frontend-history.md) on 18 Nov 2026. Prepared by the primary agent; developer checks only, not an independent review.
+Current handoff: 23 November 2026 (Asia/Kuala_Lumpur), session 14 (FE-227 to FE-232, uncommitted). Earlier note, 18 Nov: This file holds the implementation map and the current session's tasks only (session 10: FE-192 to FE-210, all committed and pushed at session close; final checks: build, staff build, 53 tests pass). Session 9 and earlier were committed (FE-155 to FE-191 as fff9ed8, FE-192 as 25a27c1) and their evidence moved to [history/frontend-history.md](history/frontend-history.md) on 18 Nov 2026. Prepared by the primary agent; developer checks only, not an independent review.
 
 ## Current implementation map / resume here
 
-Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [history/frontend-history.md](history/frontend-history.md); open it only to answer a specific question.
+Updated 23 Nov 2026 (session 14). Older task evidence (FE-001 to FE-191) is in [history/frontend-history.md](history/frontend-history.md); open it only to answer a specific question.
 
 - main.tsx: `/` front page (OutletChooser.tsx), `/warung-kafe` and `/warung-theater` render App for one outlet (FE-146); vercel.json rewrites those paths. Each step is a history entry; a guard entry gives the leave sheet on phone Back with dishes (FE-151, FE-154). DatePicker.tsx is the own calendar (FE-153); scroll-lock.ts locks the page under sheets (FE-156).
 - App.tsx: steps 1-3; parent-held visit, basket, contact, extras. Step 1: room/section cards (Theater; RoomGallery.tsx), date, guests (from 15), ArrivalTime.tsx (hour / minute / AM-PM sheet, any minute, FE-171/FE-177); Continue to Preorder is grey until valid (FE-192). Refresh resets state.
@@ -13,10 +13,36 @@ Updated 18 Nov 2026 (session 10). Older task evidence (FE-001 to FE-191) is in [
 - Dish pop-up: OptionGroups.tsx (radio / tick boxes, Grab-style badges, − 1 + only for one-item quantity groups such as sharing glass, FE-193; tick drawn like Grab, FE-200); Add grey until complete (FE-185).
 - menu.ts / options.ts: outlet menus, recursive options, integer-sen prices, basket keys `id[::choices][::note]`; evaluateChoices returns `summary` (text sent to staff) and `parts` (display rows).
 - Review.tsx / request.ts / phone.ts: same choice rows (FE-198), name + phone, notes; Submit disabled until a real endpoint; never simulate a receipt.
-- rooms.ts: Theater Private Room 25 (30 on request), Dining Hall 40-60, sections A/C/S (RM300 deposit, no minimum spend); weekday/weekend minimum spend and deposit; AV extras and extra hours.
+- rooms.ts: Theater Private Room 25 (30 on request), Dining Hall 40-60, one main dining area per outlet (Theater RM300 deposit, Kafe none, no minimum spend); weekday/weekend minimum spend and deposit; AV extras and extra hours.
+- staff/: prototype with sample data. Logic in staff-logic.ts, busy-days.ts, edit-request.ts; screens RequestList, RequestDetail, BusyDays, EditRequest. StaffApp numbers history entries for the unsaved-changes guard: use popstate, not hashchange.
 - data/: menu.json (142 Kafe, 183 Theater), menu-options.json (captured Odaring options), photo-framing.json. Data rules: [customer-view/src/data/README.md](../../customer-view/src/data/README.md).
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
+
+## FE-227 to FE-232 - staff prototype (session 14, done; awaiting user review)
+
+23 Nov 2026 (Malaysia), owner primary agent. Fake data only; customer site unchanged; not committed.
+
+- FE-227 busy-day view, done. Accept: per day and per outlet bookings, arrival times, guests and plates/items; cancelled not counted; pending distinguishable; no capacity or clash rule.
+- FE-229 seating and sample data, done. Accept: no "Room:" label for the main dining area; samples follow the 20 Nov rules (main dining at both outlets, confirmed at once, Dining Hall from 40).
+- FE-231 skip link sent signed-in staff to sign-in (reproduced in Chrome; severity high, accessibility), verified.
+- FE-232 staff adjust minimum spend and deposit for event rooms (PRODUCT.md 10 Nov), done.
+- FE-228 staff add equipment to main dining bookings, done. Accept: Warung Theater only, totals recalculated, audit entry, no section recorded.
+- FE-230 staff edit quantities, guests and notes, done. Accept: stored unit prices kept, totals recalculated, audit entry without customer text. Anything needing an undecided rule is left out.
+- Files: src/staff busy-days.ts and BusyDays.tsx, edit-request.ts and EditRequest.tsx (new); StaffApp, RequestList, RequestDetail, SignIn, staff-logic, sample-data, format, staff.css; tests/staff.test.mjs; customer-view/README.md.
+- Checks by the developer, headless Chrome only: on the final tree typecheck, both builds and 69 tests PASS; 284 staff browser checks PASS (suites in the session scratchpad, not in the repo). FE-226 follow-up: success screen PASS for 5 outlet/room/width cases against a local fake endpoint (test build outside the repo, no real submission); customer sweep 21 page/width cases PASS.
+
+## FE-239 - staff may enter any number of guests (session 14, done)
+
+23 Nov 2026 (Malaysia), primary agent. User: staff are admins, so the editor accepts any whole number of guests from 1 (edit-request.ts; 9999 stays as a typo guard). Check: typecheck, staff tests. Committed with session 14.
+
+## FE-234 to FE-238 - user decisions of 23 Nov (session 14, done)
+
+23 Nov 2026 (Malaysia), primary agent. Decisions in PRODUCT.md "Decided rules (user, 23 Nov 2026)". FE-234: review-step note removed (Review.tsx, styles.css). FE-235: Dining Hall 40 is a recommendation; choosing it fills 40, lowering it shows nothing (a grey note was removed at the user's request the same day; App.tsx, visit.ts, rooms.ts; staff edit-request.ts checks only 15). FE-236: staff equipment is one choice (radio, "No equipment" first). FE-237: busy-day note no longer explains items. FE-238: one outlet per account: two sample accounts on the sign-in screen, the app filters every screen to the account's outlet, another outlet's reference shows "Request not found", no outlet filter or column. Checks: typecheck, 69 tests, both builds; customer decisions 13 browser checks with a local fake endpoint (Dining Hall 22 guests submitted); staff suites on the dev server, all PASS (e2e 116, regression 29, history 13, RV-04 13, RV-05 4, accessibility 97 + 12, double-click 2). Not independently reviewed. Not committed.
+
+## FE-233 - staff dev server showed a blank page (session 14, done)
+
+23 Nov 2026 (Malaysia), primary agent. User found `npm run dev:staff` blank. Cause (since FE-114, 16 Nov): the dev server sent the staff Content Security Policy, which blocks Vite's inline React refresh script ("@vitejs/plugin-react can't detect preamble") and inline dev styles. Session 14 had tested only the built preview, so it was missed. vite.staff.config.ts: dev sends every staff header except the CSP; preview keeps the full policy. Checks: dev page renders with no console errors; all 284 staff browser checks PASS on the dev server (React StrictMode); preview still sends the CSP and renders. Not committed.
 
 ## FE-226 - booking summary on the success screen (session 13, done)
 

@@ -65,8 +65,7 @@ export function validateVisit(visit: Visit, outletIds: readonly string[], now = 
     errors.guests = 'Enter how many guests are coming.'; // FE-165: plain wording (user, 18 Nov 2026)
   else if (Number(visit.guests) < minGroupSize)
     errors.guests = `Minimum ${minGroupSize} guests. Smaller groups can walk in.`; // FE-164: short wording (user)
-  else if (room?.minGuests && Number(visit.guests) < room.minGuests)
-    errors.guests = `${room.name} bookings are for at least ${room.minGuests} guests.`;
+  // FE-235 (user, 23 Nov 2026): a room's own minimum (Dining Hall 40) is a recommendation, not a block, with no note (user).
   // FE-163: a room's capacity is not a hard limit (staff can sometimes fit more, user 17 Nov 2026); see overCapacity().
   return errors;
 }

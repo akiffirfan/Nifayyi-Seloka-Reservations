@@ -67,13 +67,14 @@ test('the main dining area needs at least 15 guests and has no maximum', async (
   assert.equal(validateVisit(visit('200'), ids, now).guests, undefined);
 });
 
-test('FE-166: Dining Hall needs 40 guests; Private Room is best at 25 and up to 30 on request', async () => {
+test('FE-166/FE-235: Dining Hall recommends 40 guests (not a block); Private Room is best at 25 and up to 30 on request', async () => {
   const { validateVisit, overCapacity, overCapacityNote } = await import('../src/visit.ts');
   const ids = ['nifayyi-warung', 'warung-theater'];
   const now = new Date('2026-11-01T04:00:00Z');
   const visit = (room, guests) => ({ outlet: 'warung-theater', room, date: '2026-11-09', time: '12:00', guests });
-  assert.equal(validateVisit(visit('theater-dining-hall', '39'), ids, now).guests, 'Dining Hall bookings are for at least 40 guests.');
-  assert.equal(validateVisit(visit('theater-dining-hall', '40'), ids, now).guests, undefined);
+  assert.equal(validateVisit(visit('theater-dining-hall', '20'), ids, now).guests, undefined, 'below 40 can be submitted');
+  assert.match(validateVisit(visit('theater-dining-hall', '14'), ids, now).guests, /Minimum 15 guests/, 'the 15 group minimum stays');
+
   assert.equal(validateVisit(visit('theater-private-room', '15'), ids, now).guests, undefined);
   assert.equal(overCapacity(visit('theater-private-room', '25')), undefined);
   const room = overCapacity(visit('theater-private-room', '30'));

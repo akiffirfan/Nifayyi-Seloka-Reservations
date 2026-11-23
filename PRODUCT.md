@@ -1,6 +1,6 @@
 # Product — current scope
 
-Updated: 20 November 2026 (Asia/Kuala_Lumpur). Current decisions supersede historical notes in the root handoffs. Scope decisions below were made by the user on 10 November 2026 during proposal work (CO-031 to CO-036); the frontend has not yet been changed to match them. The user's answers of 16 November 2026 to the backend questions (BACKEND.md section 9) are recorded below and in "Decided rules (user, 16 Nov 2026)".
+Updated: 23 November 2026 (Asia/Kuala_Lumpur). Current decisions supersede historical notes in the root handoffs. Scope decisions below were made by the user on 10 November 2026 during proposal work (CO-031 to CO-036); the frontend has not yet been changed to match them. The user's answers of 16 November 2026 to the backend questions (BACKEND.md section 9) are recorded below and in "Decided rules (user, 16 Nov 2026)".
 
 ## Purpose and outlets
 
@@ -104,6 +104,14 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Confirmation (user's supervisor, 20 Nov 2026): main dining area bookings are confirmed at once (all times are open); Private Room and Dining Hall bookings stay pending for staff to decide (unchanged).
 - Sections are not recorded (user's supervisor, 20 Nov 2026): staff choose where to seat main dining area groups themselves, at both outlets; the system has no section names or section field. Supersedes the proposed staff "section field".
 - Success screen wording (FE-222/FE-225): main dining area "Booking confirmed", "Your reference is NF-XXXX.", "To change or cancel, WhatsApp us with this reference."; event rooms "Request sent", the same reference line, "Our staff will WhatsApp you to confirm the room. To change or cancel, WhatsApp us with this reference."
+
+## Decided rules (user, 23 Nov 2026)
+
+- Review step: the line "Submitting sends a request. The restaurant confirms your reservation afterwards." is removed completely (FE-234).
+- Dining Hall guests: 40 is the recommended group, not a block. Choosing the Dining Hall fills in 40; customers may lower it (down to the 15-guest group minimum, which stays) and still submit, with no note (user, same day). The minimum spend still applies as guidance. In the staff view any whole number of guests can be entered, because staff are admins (user, same day, FE-239). Supersedes "Dining Hall minimum 40 guests" (18 Nov).
+- Equipment follows the Warung Theater package poster: one option per booking (2 microphones RM50, projector and white screen RM100, or projector, white screen and microphone RM150), on the customer site and in the staff view (FE-236). Supersedes "one booking may have more than one equipment option" (16 Nov, Q22).
+- Busy-day counts follow Grab and Odaring: "x items" counts every item ordered, dishes and drinks (FE-237).
+- Staff view: no combined view across outlets. Each staff account belongs to one outlet and sees only that outlet's requests, search results, busy days and request pages; Warung Theater @ Cathay and Warung Kafe are separate views (FE-238). Narrows the 19 Nov "outlet(s)" rule to one outlet per account until the user says otherwise.
 
 ## Implemented frontend (unchanged)
 

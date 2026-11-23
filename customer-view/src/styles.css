@@ -160,7 +160,6 @@ dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric:
 .primary-button svg { transition: transform 180ms ease; }
 .primary-button:active { transform: translateY(0); }
 .primary-button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
-.request-note { margin: 16px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); max-width: 55ch; }
 .brand-footer { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 5%; background: var(--tint); color: var(--muted); font-size: 13px; }
 .brand-footer > span:first-child { font-weight: 600; color: var(--accent); }
 .brand-footer a { display: inline-flex; align-items: center; gap: 16px; min-height: 44px; color: var(--accent); }
@@ -574,7 +573,7 @@ button.room-photo:hover img { transform: scale(1.03); }
 /* Headings moved to by script: no focus box */
 h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 /* Submit area */
-.request-note { margin: 8px 0 0; }
+
 .submission-unavailable { margin: 12px 0 0; padding: 0; background: none; } /* FE-169: plain note, not a box */
 .review-submit:disabled { cursor: not-allowed; }
 /* Phones: on steps 2-3 the hero shrinks to a slim banner */

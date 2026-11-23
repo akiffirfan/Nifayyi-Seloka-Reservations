@@ -2,6 +2,47 @@
 
 Updated 18 Nov 2026 (session 10). Live record: the backend-related reviews still in force (QA-013 to QA-016). Older QA work (QA-001 to QA-012, 5-16 Nov 2026) is in [history/qa-history.md](history/qa-history.md). Sessions 7-10 had developer checks only (recorded in [frontend.md](frontend.md) and its history), no independent QA review.
 
+## QA-017 - independent review of the staff prototype (FE-227 to FE-232), 23 Nov 2026
+
+Three fresh subagents (Code Reviewer, Reality Checker, Accessibility Auditor; role sources in tools/agency-agents), read-only, recorded by the primary agent on their behalf. Recheck by the same reviewers is marked when it returns.
+
+| ID | Severity | Finding | State |
+| --- | --- | --- | --- |
+| CR-01 | High | "Keep editing" saved the edit | resolved |
+| CR-02 | High | Typed dates wrong on Busy days, history entry per key | resolved |
+| CR-03 | Medium | Second Escape discarded changes | resolved |
+| CR-04 | Medium | Browser Back lost an edit | resolved |
+| CR-05 | Medium | Audit lines ambiguous for the same dish on two lines | resolved |
+| CR-06 | Medium | "Today" stale after Malaysia midnight | resolved |
+| CR-07 | Medium | Tests missed 12 of 13 mutations | resolved |
+| CR-08 to CR-11 | Low | Truncated numbers, focus jump on Ctrl+click, hidden field error, bad day address opened sign-in | resolved |
+| RC-01 | High | Phone typed into notes printed on the kitchen sheet | resolved |
+| RC-02 | Medium | Printed notes lost line breaks or were clipped | resolved |
+| RC-03 | Medium | "Next 7 days" count differed from its list, eight dates | resolved |
+| RC-04 | Medium | Reference search hidden by other filters | resolved |
+| RC-05 | Medium | Confirm did not say to tell the customer | resolved |
+| RC-06 | Medium | One click completed irreversibly | resolved |
+| RC-07 to RC-10 | Low | Equipment, sign-in and charges copy; sample times in the future | resolved |
+
+Reality Checker recheck, 23 Nov: RC-02 to RC-10 verified. RC-01 failed on other phone formats and, after three rounds of fixes, is verified. RC-11 (low, date filters at midnight), RC-12 (low, double-click on Confirm opened Cancel) and RC-13 (high, the first rewrite removed digits from neighbouring numbers) were found in recheck and are verified. Accepted low limits of phone hiding: numbers with words or letters in them, other people's numbers, and a foreign local-form number with an extra touching digit (listed in staff-logic.ts).
+
+Accessibility review (A11Y, no screen reader run). All verified on recheck, with five issues found in that recheck (N1-N5: click moved a field, forced-colour focus, print outlet, double scrollbar, repeated announcements) also verified:
+
+| ID | Severity | Finding | State |
+| --- | --- | --- | --- |
+| A11Y-01 | Medium | Booking row overlap at 901-950 px | verified |
+| A11Y-02 | Medium | Focused day clipped in the phone strip | verified |
+| A11Y-03 | Medium | Focused editor field under the footer | verified |
+| A11Y-04 | Medium | Busy-day changes not announced | verified |
+| A11Y-05 | Medium | Empty cancel reason silent (older code) | verified |
+| A11Y-06 to A11Y-12 | Low | Descriptions, focus after Keep editing, alert timing, short screens, forced colours, targets, print | verified |
+
+ Final state, 23 Nov: CR-01 to CR-11 and RV-01 to RV-04 verified by the Code Reviewer (RV-04, high: navigation froze after the first RV-01 fix; stress test 401 steps clean). RV-05 (low, blocked typed address unnumbered): resolved with the reviewer's tested fix and checked by the developer, not independently rechecked. RC-01 to RC-13 and A11Y-01 to A11Y-12 with N1 to N5 verified by their reviewers, RC-01 with the documented low limits. The tables above show the state before recheck where they say "resolved". Not checked by anyone: screen readers, real phones, Safari, Firefox, physical printing. Reviewers verified on the builds of their time; the developer's suites (284 browser checks) ran on the final tree.
+
+After QA-017 the user's 23 Nov decisions and fixes (FE-233 to FE-238) were checked by the developer only; no independent review.
+
+Business questions from the reviews: coordinator.md session 14.
+
 ## QA-013 - independent security review of the backend plan, 16 Nov 2026
 
 Subagent (Security Architect + AppSec role sources), plan review only, nothing executed (tmp/session-6/backend-plan-security-review.md). Round 1 on BE-001: approve with changes, 25 findings (0 Critical, 3 High: function EXECUTE open to everyone, unbounded extra hours, instant room bookings open to spam). Round 2 on BE-002: 3 Highs fixed, new SEC-PLAN-26 to 34 (2 Medium: app_submitter password handling, column privileges/test role). Round 3 on BE-003: **approve**; nothing Critical to Low open. Info: SEC-PLAN-35 (SSO plan tier unverified), SEC-PLAN-36 (staff list maintained by the user via reviewed SQL, never an agent). Verified online: custom role via the pooler as [ROLE].[PROJECT-REF], transaction mode 6543. Still for build time: step-0 pooler test, step-1d client-IP header test, open questions in BACKEND.md section 9.

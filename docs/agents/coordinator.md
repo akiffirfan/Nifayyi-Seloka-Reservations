@@ -1,14 +1,28 @@
 # Coordinator - current session handoff
 
-Updated: 20 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 23 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
 
-20 Nov 2026, session 13 closed (CO-067 to CO-070). Master committed and pushed: FE-216 to FE-226 (one main dining area card per outlet, staff choose the section; no booking link, customers WhatsApp their reference; success screen by booking type with a full booking summary; no main dining review card; sheet headings in the normal font). Decisions in PRODUCT.md "Decided rules (... 20 Nov 2026 ...)". Backend **paused by the user**: worktree `.claude/worktrees/backend` (`feat/backend-step-1b`, uncommitted) has step 1c approved, step 1d built with review fixes not applied, and BE-017 (booking link removed). Open: whether a free room is confirmed automatically or waits for staff (PRODUCT.md says waits). The success summary is not browser-checked (needs the backend).
+23 Nov 2026, session 14 closed (CO-071). Session work **committed on master locally, not pushed** (pushing master redeploys the customer site): staff prototype with one outlet per account, busy days and editing (FE-227 to FE-239), the user's 23 Nov customer decisions, and the `dev:staff` blank-page fix. Backend still paused; its work is backed up as 611c5d0 on GitHub branch `feat/backend-step-1b` (WIP: BE-016 fixes not applied, BE-017 not reviewed).
 
 ## Next assignment
 
-Staff prototype (fake data): busy-day view (bookings per day with times, guests, plates), staff adding equipment to main dining bookings, "Room:" label for the main dining area. Backend only when the user resumes it: BE-016 fixes, review of BE-017, main dining rows in the seed.
+User decides when to push master. Then: supervisor review of the staff screens; open questions in the session 14 entry below (added-dish price, other staff edits, completion rule, Excel format). Backend only when the user resumes it, applying PRODUCT.md "Decided rules (user, 23 Nov 2026)".
+
+## Session 14 - 23 November 2026
+
+CO-071, primary agent, done (ready for the user's review). User: "go, start with the busy-day view", work unattended until context runs out, agents allowed, skip anything that needs a critical answer from the user; then "finish anything you can". Order: FE-227 to FE-230, independent review (QA-017), fixes. Boundaries: backend stays paused (not resumed by the user), no commit, push or deploy, open business questions are parked here for the user.
+
+Parked list, after the user's answers of 23 Nov (items 1-4 decided, PRODUCT.md "Decided rules (user, 23 Nov 2026)"):
+
+1. Still open: price of an added or swapped dish (Q6); changing room extras or hours, the main dining RM300 deposit, date, time or room.
+2. "Mark completed" only from the visit date is an unapproved proposal.
+3. Excel export format: waiting on the user.
+4. Backend backup: done (user, 23 Nov), 611c5d0 on `feat/backend-step-1b`.
+5. Staff accounts are one outlet each (user); whether a manager may later see both outlets is not asked.
+
+Correction to the session 13 stop point: "free room confirmed automatically or waits" is not open. PRODUCT.md (supervisor, 20 Nov) says event rooms stay pending for staff and the main dining area is confirmed at once.
 
 ## Session 13 - 20 November 2026
 

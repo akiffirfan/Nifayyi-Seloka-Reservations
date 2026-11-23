@@ -58,6 +58,11 @@ FE-192 (user, 18 Nov 2026): Continue to Preorder is grey until room, date, time 
 - Card-only framing is separate from popup: 138 reviewed profiles for drink whitespace/centres, separate Nasi Putih plate-edge crops, portrait gelato contain at 0.94 scale, mixed grill at 0.9. Do not apply card transforms to popup images. Original photos unchanged; cropping already present in originals cannot be recovered through CSS.
 - Review: name + strict formatted phone; no email and no e.g. placeholders. Special requests textarea grows/shrinks with text, no resize handle. At end of review, optional microphone/projector/white-screen package RM150, unchecked by default; item subtotal/equipment/request total are distinct. Disconnected Submit disabled with honest notice.
 
+Decisions of 23 Nov 2026 (user):
+- Review step has no closing note above Submit (FE-234).
+- Dining Hall: choosing it sets the guest counter to 40; customers may lower it with no note and no error (FE-235; the user rejected a note the same day).
+- Staff view: one outlet per account; the header shows the outlet name, and there are no outlet filters or outlet columns (FE-238). The other staff screens (DES-005 in docs/agents/design.md) are still proposals.
+
 ## Quality and evidence
 
 Target touch-friendly 44px controls, labelled errors, visible focus, long-name wrapping, readable 16px inputs and no small-screen overflow. Preserve keyboard access with hidden scrollbars. Earlier representative desktop/390 px browser checks exist, but recent final modifications require recheck. Do not call full accessibility, all-photo or independent visual acceptance complete. Review evidence/limitations in docs/agents/qa-review.md.

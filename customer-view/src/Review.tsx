@@ -133,7 +133,6 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
       }} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `contact-${field}-error` : undefined} />{errors[field] && <p className="field-error" id={`contact-${field}-error`} role="alert">{errors[field]}</p>}</div>)}</div>
       <div className="field review-notes"><label htmlFor="contact-notes">Special requests (optional)</label><textarea ref={notesRef} id="contact-notes" name="notes" rows={1} placeholder="Birthday cake, allergies or seating" maxLength={2000} value={contact.notes} onChange={event => update('notes', event.target.value)} aria-invalid={Boolean(errors.notes)} aria-describedby="notes-help" /><span className="field-help" id="notes-help">Share any dietary needs or arrangements you would like to discuss. Requests are subject to restaurant confirmation.</span>{errors.notes && <p className="field-error">{errors.notes}</p>}</div>
     </fieldset>
-    <p className="request-note">Submitting sends a request. The restaurant confirms your reservation afterwards.</p>
     {!endpoint && <p className="submission-unavailable">Online requests are not available yet. Nothing will be sent from this preview.</p>}
     {failure && <p className="field-error submission-error" ref={failureRef} tabIndex={-1} role="alert">{failure}</p>}
     <button type="submit" className="primary-button review-submit" disabled={pending || !endpoint}>{pending ? 'Sending request…' : 'Submit request'}</button>

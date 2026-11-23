@@ -4,7 +4,17 @@ import { formatPhoneComplete } from '../phone.ts';
 
 export const outlets = nifayyiSite.outlets.map(outlet => ({ id: outlet.id, name: outlet.name }));
 export const outletName = (id: string) => outlets.find(outlet => outlet.id === id)?.name ?? id;
+
+/** FE-238: sample staff accounts. Each account belongs to one outlet and sees only that outlet's requests
+ *  (PRODUCT.md, 19 and 23 Nov 2026). Real accounts come with staff sign-in (BACKEND.md step 2). */
+export type StaffAccount = { name: string; outletId: string };
+export const sampleAccounts: StaffAccount[] = [
+  { name: 'Sample Theater staff', outletId: 'warung-theater' },
+  { name: 'Sample Kafe staff', outletId: 'nifayyi-warung' },
+];
 export const phoneDisplay = formatPhoneComplete;
+/** "1 guest", "18 guests". */
+export const count = (value: number, word: string) => `${value} ${word}${value === 1 ? '' : 's'}`;
 
 /** "Thu, 20 Nov 2026" for a YYYY-MM-DD visit date (a calendar date, so formatted in UTC). */
 export function shortDate(date: string) {

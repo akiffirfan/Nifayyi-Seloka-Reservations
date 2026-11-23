@@ -125,6 +125,9 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   const roomTapped = useRef(false);
   function chooseRoom(roomId: string) {
     update('room', roomId);
+    // FE-235 (user, 23 Nov 2026): choosing a room fills in its recommended group size (Dining Hall 40); customers may lower it.
+    const fewest = roomsFor(visit.outlet).find(room => room.id === roomId)?.minGuests ?? 0;
+    if (Number(visit.guests) < fewest) update('guests', String(fewest));
     if (!roomTapped.current) return;
     roomTapped.current = false;
     requestAnimationFrame(() => {

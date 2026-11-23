@@ -46,6 +46,7 @@ h1[tabindex='-1']:focus { outline: none; }
 .staff-brand { font-weight: 600; }
 .staff-brand span { font-family: RestaurantDisplay, Georgia, serif; font-size: 1.35rem; margin-right: 6px; }
 .staff-header nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.staff-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .staff-header nav a[aria-current='page'] { font-weight: 600; text-decoration-thickness: 2px; }
 .staff-user { color: var(--muted); }
 .staff-page { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
@@ -66,6 +67,7 @@ h1[tabindex='-1']:focus { outline: none; }
 /* Sign-in mock */
 .sign-in { display: grid; place-items: center; min-height: 70vh; }
 .sign-in-card { width: min(100%, 440px); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: var(--shadow); display: grid; gap: 16px; }
+.sign-in-accounts { display: grid; gap: 10px; }
 .sign-in-note { font-size: .9rem; color: var(--pending-ink); background: var(--pending-bg); border-radius: 8px; padding: 10px 12px; }
 
 /* List */
@@ -75,7 +77,7 @@ h1[tabindex='-1']:focus { outline: none; }
 .quick strong { font-size: 1.1rem; margin-right: 4px; }
 .quick:first-child strong { color: var(--pending-ink); }
 .quick[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.filters { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(130px, 1fr)) auto; gap: 10px 12px; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.filters { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(130px, 1fr)) auto; gap: 10px 12px; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .filter { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
 .filter input, .filter select, .cancel-dialog textarea { min-height: 44px; padding: 8px 10px; border: 1px solid var(--input-line); border-radius: 8px; background: #fff; font-weight: 400; font-size: 16px; width: 100%; }
 .filter input:focus-visible, .filter select:focus-visible, .cancel-dialog textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: 0 0 0 4px var(--focus-glow); }
@@ -94,7 +96,7 @@ h1[tabindex='-1']:focus { outline: none; }
 .ref { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-block; padding: 2px 0; }
 .sub { display: block; color: var(--muted); font-size: .85rem; }
 .visit-date { font-weight: 600; }
-.row-pending > :first-child { box-shadow: inset 4px 0 0 var(--pending-line); }
+tr.row-pending > :first-child { box-shadow: inset 4px 0 0 var(--pending-line); }
 .row-cancelled { color: var(--muted); }
 .row-cancelled .ref { text-decoration: line-through; }
 .row-past { color: var(--muted); }
@@ -107,6 +109,47 @@ h1[tabindex='-1']:focus { outline: none; }
 .status-cancelled { background: var(--cancelled-bg); color: var(--cancelled-ink); }
 .status-completed { background: var(--completed-bg); color: var(--completed-ink); }
 
+main:focus { outline: none; }
+
+/* Busy days (FE-227) */
+.page-note { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+.day-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.day-filters .filter { min-width: 170px; }
+.days-layout { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.week { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.week ul, .hour ul { list-style: none; margin: 0; padding: 0; }
+.week-move { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.week-move a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; white-space: nowrap; }
+.week-move a:focus-visible { outline-offset: -3px; }
+.week li + li { border-top: 1px solid var(--line); }
+.week-day { display: grid; gap: 4px; min-height: 44px; padding: 10px 14px; text-decoration: none; font-size: .88rem; }
+.week-day:hover { background: #FAFAFA; }
+.week-day:focus-visible { outline-offset: -3px; }
+.week-day[aria-current='date'] { background: var(--tint); box-shadow: inset 4px 0 0 var(--accent); }
+.week-date { font-weight: 700; font-size: .95rem; }
+.week-load, .load { display: flex; flex-wrap: wrap; gap: 2px 14px; font-variant-numeric: tabular-nums; }
+.week-outlet { flex-basis: 100%; color: var(--muted); }
+.load-pending { color: var(--pending-ink); background: var(--pending-bg); border-radius: 999px; padding: 0 8px; font-weight: 600; }
+.day { display: grid; gap: 12px; min-width: 0; }
+.day-title { font-size: 1.25rem; }
+.day-title:focus { outline: none; }
+.day-outlet h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.day-outlet > .load { font-weight: 600; }
+.hour { margin-top: 16px; }
+.hour h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; padding: 6px 8px; background: var(--tint); border-radius: 6px; font-size: .85rem; }
+.hour h4 .load { font-weight: 400; }
+.day-booking { position: relative; display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 6em 6.5em; gap: 4px 12px; align-items: start; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.day-booking:last-child { border-bottom: 0; }
+.day-booking.row-pending { box-shadow: inset 4px 0 0 var(--pending-line); }
+.day-booking > .status { justify-self: end; }
+.day-time { font-weight: 700; }
+.day-time span { display: block; color: var(--muted); font-weight: 400; font-size: .85rem; }
+.day-who span, .day-size span { display: block; overflow-wrap: anywhere; }
+.day-who .ref { display: inline-block; }
+.day-size { text-align: right; font-variant-numeric: tabular-nums; }
+.day-link { margin-top: 8px; }
+.day-link a { display: inline-flex; align-items: center; min-height: 44px; }
+
 .req-cards { display: none; list-style: none; margin: 0; padding: 0; gap: 10px; }
 .req-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
 .req-card.row-pending { border-left: 5px solid var(--pending-line); }
@@ -118,12 +161,11 @@ h1[tabindex='-1']:focus { outline: none; }
 
 /* Detail */
 .back { margin-bottom: 10px; }
-.back a { display: inline-block; padding: 10px 0; }
+.back a, .next-day { display: inline-flex; align-items: center; min-height: 44px; }
 .detail-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .detail-head .status { font-size: .95rem; padding: 4px 14px; }
 .detail-sub { color: var(--muted); margin-top: 4px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
-.edit-soon { display: inline-flex; align-items: center; gap: 8px; }
 .action-message { min-height: 1.45em; margin: 8px 0; font-weight: 600; color: var(--confirmed-ink); }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
 .detail-main, .detail-side { display: grid; gap: 16px; }
@@ -146,7 +188,7 @@ h1[tabindex='-1']:focus { outline: none; }
 .totals .grand { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 700; }
 .totals .grand dt { color: var(--ink); }
 .fine { margin-top: 10px; font-size: .82rem; color: var(--muted); }
-.notes { white-space: pre-wrap; }
+.notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .facts { margin: 0; display: grid; gap: 6px; }
 .facts div { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
 .facts dt { color: var(--muted); }
@@ -161,7 +203,7 @@ h1[tabindex='-1']:focus { outline: none; }
 .extras { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
 .extras li { display: flex; justify-content: space-between; gap: 12px; }
 .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.log li { border-left: 3px solid var(--line); padding-left: 10px; display: grid; gap: 2px; font-size: .9rem; }
+.log > li { border-left: 3px solid var(--line); padding-left: 10px; display: grid; gap: 2px; font-size: .9rem; }
 
 /* Cancel dialog (native <dialog>: focus is kept inside and Escape closes it) */
 .cancel-dialog { width: min(calc(100% - 32px), 460px); border: 0; border-radius: 16px; padding: 22px; box-shadow: 0 20px 60px rgb(0 0 0 / 25%); }
@@ -171,13 +213,60 @@ h1[tabindex='-1']:focus { outline: none; }
 .field-error { color: var(--danger); font-weight: 600; font-size: .9rem; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
+.log-details { margin: 0; padding-left: 18px; }
+.equipment-button { margin-top: 10px; }
+
+/* Edit dialog (FE-228, FE-230, FE-232): the fields scroll, the total and buttons stay in view */
+.edit-dialog { width: min(calc(100% - 32px), 640px); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgb(0 0 0 / 25%); }
+.edit-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.edit-dialog form { display: flex; flex-direction: column; max-height: 88vh; max-height: 88dvh; }
+.edit-body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px; display: grid; gap: 16px; align-content: start; }
+.edit-body h2:focus { outline: none; }
+.edit-field, .edit-line, .edit-check { scroll-margin: 10px 0; }
+.edit-body fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.edit-body legend { padding: 0; font-weight: 700; margin-bottom: 4px; }
+.edit-help { display: block; color: var(--muted); font-size: .85rem; font-weight: 400; overflow-wrap: anywhere; }
+.edit-field { display: grid; gap: 4px; align-content: start; }
+.edit-field label { font-weight: 700; }
+.edit-body input:not([type='checkbox']):not([type='radio']), .edit-body textarea { min-height: 44px; width: 100%; padding: 8px 10px; border: 1px solid var(--input-line); border-radius: 8px; background: #fff; font-size: 16px; }
+.edit-body [aria-invalid='true'] { border-color: var(--danger) !important; }
+.edit-body textarea { resize: vertical; }
+.edit-line { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.edit-line label { font-weight: 600; overflow-wrap: anywhere; }
+.edit-line input { text-align: right; }
+.edit-line > p { grid-column: 1 / -1; }
+.line-removed { color: var(--danger); font-size: .85rem; }
+.edit-check { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.edit-check input { margin: 0; width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+.edit-check span:first-of-type { flex: 1; }
+.edit-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 12px; }
+.edit-foot { border-top: 1px solid var(--line); padding: 12px 22px 16px; background: var(--surface); }
+.edit-foot .field-error:empty { min-height: 0; }
+.edit-total { display: flex; justify-content: space-between; gap: 12px; }
+.edit-short { color: var(--pending-ink); font-size: .85rem; }
+.edit-foot .dialog-actions { align-items: center; }
+.dialog-actions > p { margin-right: auto; font-weight: 600; }
+
 /* Kitchen order sheet: printed only */
-.kitchen-sheet { display: none; }
+.kitchen-sheet, .print-only { display: none; }
 
 @media (max-width: 1100px) {
+  .day-booking { grid-template-columns: minmax(0, 1fr) auto; }
+  .day-booking > .day-who { grid-column: 1; grid-row: 2; }
+  .day-booking > .day-size { grid-column: 2; grid-row: 2; }
+  .day-booking > .status { grid-column: 2; grid-row: 1; }
   .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filter-search { grid-column: 1 / -1; }
   .detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .days-layout { grid-template-columns: minmax(0, 1fr); }
+  .week { min-width: 0; }
+  .week ul { position: relative; display: flex; overflow-x: auto; }
+  .week li { flex: 0 0 min(240px, 78%); }
+  .week li + li { border-top: 0; border-left: 1px solid var(--line); }
+  .week-day { height: 100%; align-content: start; }
+  .week-day[aria-current='date'] { box-shadow: inset 0 4px 0 var(--accent); }
 }
 /* Phones and narrow tablets: the table becomes cards */
 @media (max-width: 760px) {
@@ -189,18 +278,38 @@ h1[tabindex='-1']:focus { outline: none; }
   .table-wrap { display: none; }
   .req-cards { display: grid; }
   .quick { flex: 1 1 100%; }
-  .actions > button, .edit-soon { flex: 1 1 100%; }
-  .edit-soon button { flex: 1; }
+  .day-filters { width: 100%; }
+  .day-filters .filter { flex: 1 1 140px; min-width: 0; }
+  .actions > button { flex: 1 1 100%; }
+  .edit-dialog { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
+  .edit-dialog form { height: 100%; max-height: none; }
   .facts div { grid-template-columns: 100px 1fr; }
   .lines thead th:nth-child(3), .lines td:nth-child(3) { display: none; } /* hide "Each" on phones */
+}
+
+/* A11Y-09: on short screens (phone sideways, high zoom) the whole editor scrolls */
+@media (max-height: 480px) {
+  .edit-dialog { max-height: 100%; overflow: hidden; } /* N4: only the form scrolls */
+  .edit-dialog form { display: block; height: auto; max-height: 100vh; max-height: 100dvh; overflow-y: auto; }
+  .edit-body { overflow: visible; }
+  .edit-foot button { scroll-margin: 12px; }
+}
+/* A11Y-10: forced colours drop backgrounds and shadows */
+@media (forced-colors: active) {
+  .week-day[aria-current='date'] { border: 3px solid Highlight; }
+  .week-day[aria-current='date'] .week-date { text-decoration: underline; }
+  .week-day[aria-current='date']:focus-visible { outline: 3px solid CanvasText; outline-offset: -10px; } /* N2 */
 }
 
 @media print {
   @page { margin: 12mm; }
   html, body { background: #fff; }
   body { font-size: 11pt; }
-  .prototype-banner, .staff-header, .skip-link, .staff-page > :not(.kitchen-sheet), .cancel-dialog { display: none !important; }
+  .prototype-banner, .staff-header, .skip-link, .detail > :not(.kitchen-sheet), .cancel-dialog { display: none !important; }
   .staff-page { padding: 0; max-width: none; }
+  .week, .day-filters { display: none; } /* A11Y-12: Busy days prints the chosen day */
+  .days-layout { display: block; }
+  .print-only { display: block; font-weight: 700; } /* N3 */
   .kitchen-sheet { display: block; color: #000; }
   .sheet-flag { font-size: 9pt; border: 1px dashed #000; padding: 2px 6px; display: inline-block; margin-bottom: 6pt; }
   .kitchen-sheet header { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; border-bottom: 2px solid #000; padding-bottom: 4pt; }
@@ -217,6 +326,8 @@ h1[tabindex='-1']:focus { outline: none; }
   .sheet-lines .qty { font-size: 13pt; }
   .sheet-lines tr { break-inside: avoid; }
   .kitchen-sheet .choices { color: #000; }
+  .sheet-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sheet-facts dd { min-width: 0; overflow-wrap: anywhere; }
   .sheet-notes { margin-top: 8pt; padding: 6pt; border: 1px solid #000; }
   .kitchen-sheet .totals { margin-top: 8pt; }
   .kitchen-sheet .totals dt { color: #000; }
