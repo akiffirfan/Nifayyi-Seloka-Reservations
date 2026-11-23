@@ -6,7 +6,7 @@
 -- created_at = now(). "Older" rows (a customer's earlier booking) are inserted by postgres with a
 -- created_at in the past, which is how they look to a later transaction.
 begin;
-select plan(43);
+select plan(48);
 
 -- Test-only scaffolding, rolled back with the transaction ----------------------------------------
 -- app_submitter may call the pgTAP functions (they live in schema extensions).
@@ -23,7 +23,8 @@ values ('nifayyi', 'pgTAP test', date '2026-11-19', 2), ('seloka', 'pgTAP test',
 insert into app.outlets (slug, brand, name, accepts_preorders)
 values ('test-nifayyi', 'nifayyi', 'Test Nifayyi', true),
        ('test-nifayyi-2', 'nifayyi', 'Test Nifayyi 2', true),
-       ('test-seloka', 'seloka', 'Test Seloka', false);
+       -- Open, so a Seloka preorder at a Seloka outlet passes the insert policy (BE-015).
+       ('test-seloka', 'seloka', 'Test Seloka', true);
 insert into app.rooms (outlet_id, slug, name, kind, capacity, min_guests, included_hours, accepts_equipment,
                        deposit_weekday_sen, deposit_weekend_sen)
 select id, slug || '-room', 'Test Room', 'private', 25, 15, 3, true, 0, 0
@@ -42,21 +43,21 @@ create function pg_temp.preorder_sql(p_brand text, p_outlet text, p_room text, p
 returns text language sql as $$
   select format(
     'insert into app.preorders (reference, brand, outlet_id, room_id, visit_date, arrival_time, starts_at,
-       guest_count, contact_name, contact_phone, status, link_token_sha256, link_token_key_version,
+       guest_count, contact_name, contact_phone, status,
        is_weekend_rate, min_spend_sen, deposit_sen, subtotal_sen, extras_sen, sst_sen, service_charge_sen,
        total_sen, sst_rate_bp, service_charge_rate_bp, price_version %s)
      values (%L, %L, (select id from app.outlets where slug = %L), %s, date ''2026-12-01'', time ''19:07'',
-       timestamptz ''2026-12-01 19:07+08'', 20, ''Test Person'', ''+60123456789'', %L, %L, 1,
-       %s, null, %s, 1000, 0, 60, 100, 1160, 600, 1000, 1 %s)',
+       timestamptz ''2026-12-01 19:07+08'', 20, ''Test Person'', ''+60123456789'', %L,
+       %s, null, %s, 1000, 0, 60, 100, 1160, 600, 1000,
+       (select price_version from app.outlets where slug = %L) %s)',
     p_extra_columns,
     case when p_brand = 'seloka' then 'SL-' else 'NF-' end || upper(substr(md5(random()::text), 1, 8)),
     p_brand, p_outlet,
     case when p_room is null then 'null' else format('(select id from app.rooms where slug = %L)', p_room) end,
     p_status,
-    md5(random()::text) || md5(random()::text),
     case when p_room is null then 'null' else 'false' end,
     case when p_room is null then 'null' else '0' end,
-    p_extra_values);
+    p_outlet, p_extra_values);
 $$;
 grant execute on function pg_temp.preorder_sql(text, text, text, text, text, text) to app_submitter;
 
@@ -95,9 +96,8 @@ select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'confirme
 select throws_ok('select contact_name from app.preorders', '42501', null, 'contact_name: permission denied');
 select throws_ok('select contact_phone from app.preorders', '42501', null, 'contact_phone: permission denied');
 select throws_ok('select notes from app.preorders', '42501', null, 'notes: permission denied');
-select throws_ok('select link_token_sha256 from app.preorders', '42501', null, 'link_token_sha256: permission denied');
 select throws_ok('select * from app.preorders', '42501', null, 'select * on preorders: permission denied');
-select lives_ok('select id, brand, reference, status, room_id, outlet_id, link_token_key_version, created_at from app.preorders',
+select lives_ok('select id, brand, reference, status, room_id, outlet_id, created_at from app.preorders',
   'granted preorders columns are readable');
 select is((select count(*)::int from app.preorders where created_at = now()), 2,
   'app_submitter sees its two new preorders');
@@ -132,33 +132,62 @@ select throws_ok(
   '42501', null, 'extra on an earlier customer''s preorder: refused by RLS');
 
 -- 5. Brand and outlet separation (S16), both directions --------------------------------------------
-select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-seloka', null, 'confirmed'), '23503', null,
-  'nifayyi preorder at a seloka outlet: refused by foreign key');
-select throws_ok(pg_temp.preorder_sql('seloka', 'test-nifayyi', null, 'confirmed'), '23503', null,
-  'seloka preorder at a nifayyi outlet: refused by foreign key');
+-- Since BE-015 the insert policies refuse these first (42501). The same statements then run as the
+-- table owner, which RLS does not apply to, to prove the foreign keys still refuse them (23503).
+select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-seloka', null, 'confirmed'), '42501', null,
+  'nifayyi preorder at a seloka outlet: refused by RLS (BE-015 insert policy)');
+select throws_ok(pg_temp.preorder_sql('seloka', 'test-nifayyi', null, 'confirmed'), '42501', null,
+  'seloka preorder at a nifayyi outlet: refused by RLS (BE-015 insert policy)');
 select lives_ok(pg_temp.preorder_sql('seloka', 'test-seloka', null, 'confirmed'),
   'seloka preorder at its own outlet: accepted (to test the reverse dish case)');
 select throws_ok(
   $$insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, quantity, unit_price_sen, line_total_sen)
     select p.id, p.outlet_id, (select id from app.menu_items where slug = 'test-seloka-dish'), 'Test Dish', 1, 1000, 1000
       from app.preorders as p where p.brand = 'nifayyi' and p.room_id is null and p.created_at = now()$$,
-  '23503', null, 'seloka dish on a nifayyi preorder: refused by foreign key');
+  '42501', null, 'seloka dish on a nifayyi preorder: refused by RLS (BE-015 insert policy)');
 select throws_ok(
   $$insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, quantity, unit_price_sen, line_total_sen)
     select p.id, p.outlet_id, (select id from app.menu_items where slug = 'test-nifayyi-dish'), 'Test Dish', 1, 1000, 1000
       from app.preorders as p where p.brand = 'seloka' and p.created_at = now()$$,
-  '23503', null, 'nifayyi dish on a seloka preorder: refused by foreign key');
+  '42501', null, 'nifayyi dish on a seloka preorder: refused by RLS (BE-015 insert policy)');
 select throws_ok(
   $$insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, quantity, unit_price_sen, line_total_sen)
     select p.id, (select id from app.outlets where slug = 'test-nifayyi-2'),
            (select id from app.menu_items where slug = 'test-nifayyi-2-dish'), 'Test Dish', 1, 1000, 1000
       from app.preorders as p where p.brand = 'nifayyi' and p.room_id is null and p.created_at = now()$$,
-  '23503', null, 'line claiming another outlet than its preorder: refused by foreign key');
+  '23503', null, 'line claiming another outlet than its preorder: refused by foreign key (the dish itself passes RLS)');
 select throws_ok(
   $$insert into app.preorder_extras (preorder_id, outlet_id, extra_id, extra_name, quantity, unit_price_sen, line_total_sen)
     select p.id, p.outlet_id, (select id from app.extras where slug = 'test-nifayyi-2-mic'), 'Test Mic', 1, 5000, 5000
       from app.preorders as p where p.room_id is not null and p.created_at = now()$$,
-  '23503', null, 'extra from another outlet: refused by foreign key');
+  '42501', null, 'extra from another outlet: refused by RLS (BE-015 insert policy)');
+reset role;
+select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-seloka', null, 'confirmed'), '23503', null,
+  'nifayyi preorder at a seloka outlet: refused by foreign key (as owner, without RLS)');
+select throws_ok(pg_temp.preorder_sql('seloka', 'test-nifayyi', null, 'confirmed'), '23503', null,
+  'seloka preorder at a nifayyi outlet: refused by foreign key (as owner, without RLS)');
+select throws_ok(
+  $$insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, quantity, unit_price_sen, line_total_sen)
+    select p.id, p.outlet_id, (select id from app.menu_items where slug = 'test-seloka-dish'), 'Test Dish', 1, 1000, 1000
+      from app.preorders as p where p.brand = 'nifayyi' and p.room_id is null and p.created_at = now()$$,
+  '23503', null, 'seloka dish on a nifayyi preorder: refused by foreign key (as owner, without RLS)');
+select throws_ok(
+  $$insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, quantity, unit_price_sen, line_total_sen)
+    select p.id, p.outlet_id, (select id from app.menu_items where slug = 'test-nifayyi-dish'), 'Test Dish', 1, 1000, 1000
+      from app.preorders as p where p.brand = 'seloka' and p.created_at = now()$$,
+  '23503', null, 'nifayyi dish on a seloka preorder: refused by foreign key (as owner, without RLS)');
+select throws_ok(
+  $$insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, quantity, unit_price_sen, line_total_sen)
+    select p.id, (select id from app.outlets where slug = 'test-nifayyi-2'),
+           (select id from app.menu_items where slug = 'test-nifayyi-2-dish'), 'Test Dish', 1, 1000, 1000
+      from app.preorders as p where p.brand = 'nifayyi' and p.room_id is null and p.created_at = now()$$,
+  '23503', null, 'line claiming another outlet than its preorder: refused by foreign key (as owner, without RLS)');
+select throws_ok(
+  $$insert into app.preorder_extras (preorder_id, outlet_id, extra_id, extra_name, quantity, unit_price_sen, line_total_sen)
+    select p.id, p.outlet_id, (select id from app.extras where slug = 'test-nifayyi-2-mic'), 'Test Mic', 1, 5000, 5000
+      from app.preorders as p where p.room_id is not null and p.created_at = now()$$,
+  '23503', null, 'extra from another outlet: refused by foreign key (as owner, without RLS)');
+set local role app_submitter;
 select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', 'test-nifayyi-2-room', 'pending'), '23503', null,
   'room from another outlet: refused by foreign key');
 

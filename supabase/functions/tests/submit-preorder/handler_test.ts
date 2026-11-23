@@ -1,0 +1,287 @@
+// deno-lint-ignore-file no-explicit-any -- tests edit payloads freely to build bad requests
+// Handler tests with a fake database: the 5.1 order, the 5.4 answers and S13 logging.
+// The real database path is checked separately by the local end-to-end smoke test.
+import assert from 'node:assert/strict';
+import { loadConfig } from '../../_shared/submit-preorder/config.ts';
+import { DbError } from '../../_shared/submit-preorder/db.ts';
+import type { SubmitArgs, SubmitDb } from '../../_shared/submit-preorder/db.ts';
+import { createHandler } from '../../_shared/submit-preorder/handler.ts';
+import type { LogEntry } from '../../_shared/submit-preorder/log.ts';
+import { CONTACT, NOW, realPayload, snapshotFor } from './fixtures.ts';
+
+const ORIGIN = 'https://nifayyi.example';
+const ENV: Record<string, string> = {
+  NIFAYYI_ALLOWED_ORIGINS: ORIGIN,
+  PREORDER_DB_URL: 'postgres://unused',
+  RATE_LIMIT_HMAC_KEY: 'test-rate-limit-key-'.repeat(3),
+  NIFAYYI_SST_RATE_BP: '600',
+  NIFAYYI_SERVICE_CHARGE_RATE_BP: '600',
+  CLIENT_IP_SOURCE: 'x-forwarded-for-rightmost',
+  SUBMIT_THROTTLE_BURST: '20',
+  SUBMIT_THROTTLE_REFILL_PER_MINUTE: '30',
+  SUBMIT_LOOKUP_LIMIT_PER_IP: '60',
+  SUBMIT_LOOKUP_WINDOW_SECONDS: '600',
+  SUBMIT_LIMIT_PER_IP: '5',
+  SUBMIT_IP_WINDOW_SECONDS: '600',
+  SUBMIT_BRAND_ALERT_PER_HOUR: '200',
+  SUBMIT_PHONE_LIMIT_PER_DAY: '3',
+};
+
+/** An in-memory stand-in for the four private.* functions. */
+class FakeDb implements SubmitDb {
+  counters = new Map<string, number>();
+  saved = new Map<string, { hash: string; reference: string }>();
+  submits: SubmitArgs[] = [];
+  calls = 0;
+  failWith: DbError | null = null;
+  takenReferences = 0;
+  snapshot = snapshotFor();
+
+  hitRateLimits(buckets: string[], limits: number[]) {
+    this.calls++;
+    let limited = false;
+    buckets.forEach((bucket, i) => {
+      const count = (this.counters.get(bucket) ?? 0) + 1;
+      this.counters.set(bucket, count);
+      if (count > limits[i]) limited = true;
+    });
+    return Promise.resolve(limited);
+  }
+  findIdempotentReference(_brand: string, key: string, hash: string) {
+    this.calls++;
+    const row = this.saved.get(key);
+    if (!row) return Promise.resolve(null);
+    if (row.hash !== hash) return Promise.reject(new DbError('idempotency_key_reused', 'P0001', null));
+    return Promise.resolve({ reference: row.reference });
+  }
+  pricingSnapshot(_brand: string, outletSlug: string) {
+    this.calls++;
+    return Promise.resolve(outletSlug === this.snapshot.outlet.slug ? this.snapshot : null);
+  }
+  submitPreorder(args: SubmitArgs) {
+    this.calls++;
+    this.submits.push(args);
+    if (this.failWith) return Promise.reject(this.failWith);
+    if (this.takenReferences > 0) {
+      this.takenReferences--;
+      return Promise.reject(new DbError('reference_taken', 'P0001', null));
+    }
+    this.saved.set(args.key, { hash: args.payloadSha256, reference: args.reference });
+    return Promise.resolve({ reference: args.reference, isReplay: false });
+  }
+}
+
+function setup(env: Record<string, string> = ENV) {
+  const db = new FakeDb();
+  const logs: LogEntry[] = [];
+  const handle = createHandler({
+    brand: 'nifayyi',
+    config: loadConfig('nifayyi', name => env[name]),
+    getDb: () => db,
+    log: entry => logs.push(entry),
+    now: () => NOW,
+  });
+  return { db, logs, handle };
+}
+
+let ipCounter = 0;
+function post(body: unknown, options: { key?: string | null; origin?: string | null; ip?: string; type?: string; raw?: BodyInit } = {}) {
+  const headers = new Headers({ 'content-type': options.type ?? 'application/json' });
+  if (options.origin !== null) headers.set('origin', options.origin ?? ORIGIN);
+  if (options.key !== null) headers.set('idempotency-key', options.key ?? crypto.randomUUID());
+  // A fresh IP per request unless a test wants the same one (the throttle is per IP).
+  headers.set('x-forwarded-for', options.ip ?? `198.51.100.${++ipCounter % 250}`);
+  return new Request('http://localhost/submit', { method: 'POST', headers, body: options.raw ?? JSON.stringify(body) });
+}
+
+Deno.test('handler: success returns only the reference (no booking link); the database gets server prices', async () => {
+  const { db, handle } = setup();
+  const payload = realPayload();
+  const key = crypto.randomUUID();
+  const response = await handle(post(payload, { key }));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const body = await response.json();
+  assert.match(body.reference, /^NF-[0-9A-HJKMNP-TV-Z]{8}$/);
+  assert.deepEqual(Object.keys(body), ['reference'], 'no booking token or other field (user, 20 Nov 2026)');
+  const args = db.submits[0];
+  assert.equal(args.brand, 'nifayyi');
+  assert.equal(args.priceVersion, 7);
+  assert.match(args.phoneBucket, /^phone_day:[0-9a-f]{64}$/);
+  const preorder = args.preorder as any;
+  assert.equal(preorder.contact_phone, '+60123456789');
+  assert.equal(preorder.total_sen, payload.totalSen);
+  assert.equal(preorder.room_slug, null);
+  assert.deepEqual(preorder.extras, []);
+  assert.deepEqual(Object.keys(preorder.items[0]).sort(), ['choices', 'menu_item_slug', 'note', 'quantity', 'selection_summary', 'unit_price_sen']);
+});
+
+Deno.test('handler: replay of the same key and body returns the same reference, even after the clock and prices move', async () => {
+  const { db, handle } = setup();
+  const payload = realPayload();
+  const key = crypto.randomUUID();
+  const first = await (await handle(post(payload, { key }))).json();
+  // A later menu import: prices change, so a NEW submission would get price_changed.
+  db.snapshot = { ...db.snapshot, outlet: { ...db.snapshot.outlet, price_version: 8 }, items: [] };
+  const again = await handle(post(payload, { key }));
+  assert.equal(again.status, 200);
+  assert.deepEqual(await again.json(), first);
+  assert.equal(db.submits.length, 1, 'nothing new written');
+});
+
+Deno.test('handler: replay after a lead-time rollover (date now too early) still returns the original booking', async () => {
+  const db = new FakeDb();
+  let now = NOW;
+  const handle = createHandler({ brand: 'nifayyi', config: loadConfig('nifayyi', n => ENV[n]), getDb: () => db, log: () => {}, now: () => now });
+  const payload = realPayload({ date: '2026-11-08' });
+  const key = crypto.randomUUID();
+  const first = await (await handle(post(payload, { key }))).json();
+  now = new Date('2026-11-06T00:00:00Z'); // 8 Nov is now only 2 days ahead
+  const again = await handle(post(payload, { key }));
+  assert.equal(again.status, 200);
+  assert.equal((await again.json()).reference, first.reference);
+});
+
+Deno.test('handler: same key, different body → 409 idempotency_key_reused', async () => {
+  const { handle } = setup();
+  const key = crypto.randomUUID();
+  await handle(post(realPayload(), { key }));
+  const changed = { ...realPayload(), notes: 'different' };
+  const response = await handle(post(changed, { key }));
+  assert.equal(response.status, 409);
+  assert.deepEqual(await response.json(), { error: 'idempotency_key_reused' });
+});
+
+Deno.test('handler: tampered price → 409 price_changed, nothing saved, answer readable by the browser', async () => {
+  const { db, handle } = setup();
+  const payload = { ...realPayload(), totalSen: realPayload().totalSen - 1 };
+  const response = await handle(post(payload));
+  assert.equal(response.status, 409);
+  assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.deepEqual(await response.json(), { error: 'price_changed' });
+  assert.equal(db.submits.length, 0);
+});
+
+Deno.test('handler: transport checks (405, 403, 415, 413, 422 key, 400 JSON) in the 5.1 order', async () => {
+  const { db, handle } = setup();
+  const status = async (request: Request) => (await handle(request)).status;
+  assert.equal(await status(new Request('http://localhost', { method: 'GET', headers: { origin: ORIGIN } })), 405);
+  assert.equal(await status(post(realPayload(), { origin: 'https://evil.example' })), 403);
+  assert.equal(await status(post(realPayload(), { origin: null })), 403);
+  assert.equal(await status(post(realPayload(), { type: 'text/plain' })), 415);
+  assert.equal(await status(post(null, { raw: 'x'.repeat(64 * 1024 + 1) })), 413);
+  const badKey = await handle(post(realPayload(), { key: 'not-a-uuid' }));
+  assert.equal(badKey.status, 422);
+  assert.deepEqual(await badKey.json(), { error: 'validation_failed', fields: [{ path: 'headers.idempotency-key', code: 'invalid' }] });
+  assert.equal(await status(post(null, { key: null })), 422);
+  assert.equal(db.calls, 0, 'no database call before the transport checks pass');
+  const badJson = await handle(post(null, { raw: '{"outletId":' }));
+  assert.equal(badJson.status, 400);
+  assert.deepEqual(await badJson.json(), { error: 'invalid_json' });
+});
+
+Deno.test('handler: preflight answers only an allowed origin', async () => {
+  const { handle } = setup();
+  const good = await handle(new Request('http://localhost', { method: 'OPTIONS', headers: { origin: ORIGIN } }));
+  assert.equal(good.status, 204);
+  assert.equal(good.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.equal(good.headers.get('access-control-allow-headers'), 'content-type, idempotency-key');
+  const bad = await handle(new Request('http://localhost', { method: 'OPTIONS', headers: { origin: 'https://evil.example' } }));
+  assert.equal(bad.status, 403);
+  assert.equal(bad.headers.get('access-control-allow-origin'), null);
+});
+
+Deno.test('handler: 6th rapid submission from one IP → 429 with Retry-After, readable by the browser', async () => {
+  const { handle } = setup();
+  const statuses: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    const response = await handle(post({ ...realPayload(), totalSen: 1 }, { ip: '203.0.113.50' })); // 409s still count
+    statuses.push(response.status);
+    if (i === 5) {
+      assert.ok(Number(response.headers.get('retry-after')) > 0);
+      assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN);
+      assert.deepEqual(await response.json(), { error: 'rate_limited' });
+    } else await response.body?.cancel();
+  }
+  assert.deepEqual(statuses, [409, 409, 409, 409, 409, 429]);
+});
+
+Deno.test('handler: a random-key flood from one IP is stopped by the in-memory throttle without database calls', async () => {
+  const { db, handle } = setup();
+  const statuses: number[] = [];
+  for (let i = 0; i < 40; i++) statuses.push((await handle(post({}, { ip: '203.0.113.77' }))).status);
+  const callsAfterBurst = db.calls;
+  assert.ok(statuses.slice(20).every(s => s === 429), 'after the burst of 20 every request is throttled');
+  for (let i = 0; i < 20; i++) await handle(post({}, { ip: '203.0.113.77' }));
+  assert.equal(db.calls, callsAfterBurst, 'throttled requests never reach the database');
+});
+
+Deno.test('handler: rooms closed (409), room required at an outlet with rooms (422), unknown outlet (422)', async () => {
+  const { db, handle } = setup();
+  const withRoom = { ...realPayload(), room: { id: 'theater-private-room', name: 'Private Room', weekend: false, minSpendSen: 0, depositSen: 0 } };
+  const room = await handle(post(withRoom));
+  assert.equal(room.status, 409);
+  assert.deepEqual(await room.json(), { error: 'room_booking_not_open' });
+  db.snapshot = snapshotFor(undefined, true);
+  const noRoom = await handle(post(realPayload()));
+  assert.deepEqual(await noRoom.json(), { error: 'validation_failed', fields: [{ path: 'room', code: 'required' }] });
+  const unknown = await handle(post({ ...realPayload(), outletId: 'no-such-outlet' }));
+  assert.deepEqual(await unknown.json(), { error: 'validation_failed', fields: [{ path: 'outletId', code: 'outlet_unavailable' }] });
+});
+
+Deno.test('handler: reference_taken is retried with a fresh reference', async () => {
+  const { db, handle } = setup();
+  db.takenReferences = 2;
+  const response = await handle(post(realPayload()));
+  assert.equal(response.status, 200);
+  assert.equal(db.submits.length, 3);
+  assert.equal(new Set(db.submits.map(s => s.reference)).size, 3);
+});
+
+Deno.test('handler: database code words map to the 5.4 contract', async () => {
+  const cases: [DbError, number, unknown][] = [
+    [new DbError('price_changed', 'P0001', null), 409, { error: 'price_changed' }],
+    [new DbError('rate_limited', 'P0001', null), 429, { error: 'rate_limited' }],
+    [new DbError('item_unavailable', 'P0001', null), 422, { error: 'validation_failed', fields: [{ path: 'items', code: 'item_unavailable' }] }],
+    [new DbError('outlet_unavailable', 'P0001', null), 422, { error: 'validation_failed', fields: [{ path: 'outletId', code: 'outlet_unavailable' }] }],
+    [new DbError('room_booking_not_open', 'P0001', null), 409, { error: 'room_booking_not_open' }],
+    [new DbError('validation_failed', '23514', 'preorders_notes_check'), 422, { error: 'validation_failed', fields: [{ path: 'body', code: 'invalid' }] }],
+    [new DbError(null, '57014', null), 503, { error: 'server_error' }],
+    [new DbError(null, '55P03', null), 503, { error: 'server_error' }],
+    [new DbError(null, '40P01', null), 503, { error: 'server_error' }],
+    [new DbError(null, null, null), 503, { error: 'server_error' }],
+    [new DbError(null, '42501', null), 500, { error: 'server_error' }],
+  ];
+  for (const [error, status, body] of cases) {
+    const { db, handle } = setup();
+    db.failWith = error;
+    const response = await handle(post(realPayload()));
+    assert.equal(response.status, status, String(error.codeWord ?? error.sqlstate));
+    assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN);
+    assert.deepEqual(await response.json(), body);
+  }
+});
+
+Deno.test('handler: logs hold no name, phone, notes, IP or body (S13), even after a database error', async () => {
+  const { db, logs, handle } = setup();
+  const payload = realPayload();
+  const ok = await (await handle(post(payload, { ip: '203.0.113.99' }))).json();
+  db.failWith = new DbError('validation_failed', '23514', 'preorders_notes_check');
+  await handle(post(payload, { ip: '203.0.113.99' }));
+  const text = JSON.stringify(logs);
+  for (const secret of [CONTACT.name.trim(), '+60123456789', '0123456789', CONTACT.notes, '203.0.113.99']) {
+    assert.ok(!text.includes(secret), 'log contains personal data');
+  }
+  assert.ok(logs.some(entry => entry.code === 'db_validation_failed' && entry.constraint === 'preorders_notes_check'));
+  assert.ok(logs.some(entry => entry.code === 'ok' && entry.reference === ok.reference && entry.outlet === 'nifayyi-warung'));
+});
+
+Deno.test('handler: missing configuration fails closed with 500 and no CORS headers', async () => {
+  const { handle, logs } = setup({ ...ENV, NIFAYYI_SST_RATE_BP: '' });
+  const response = await handle(post(realPayload()));
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get('access-control-allow-origin'), null);
+  assert.deepEqual(logs[0].config, ['NIFAYYI_SST_RATE_BP']);
+});
+

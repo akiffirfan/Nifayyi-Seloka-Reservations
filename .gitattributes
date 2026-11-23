@@ -1,3 +1,7 @@
 # Database SQL keeps LF line endings on every machine: a Windows CRLF conversion would change
 # multi-line text values inside seed literals (step 1b, BE-014).
 supabase/**/*.sql text eol=lf
+# The two generated step 1b files are kept byte for byte (BE-015): seed test value 9 holds a
+# deliberate carriage return inside a literal, which the eol=lf rule above would strip on commit.
+supabase/seeds/nifayyi.sql -text
+supabase/tests/database/04_seed_test.sql -text

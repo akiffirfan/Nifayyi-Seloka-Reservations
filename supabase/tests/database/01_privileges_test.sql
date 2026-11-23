@@ -37,7 +37,14 @@ join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.rel
 select ok(not has_function_privilege(r, p.oid, 'execute'), format('%s cannot execute %s', r, p.oid::regprocedure))
 from pg_proc as p
 join pg_namespace as n on n.oid = p.pronamespace and n.nspname in ('private', 'api'),
-     unnest(array['anon', 'authenticated', 'service_role', 'app_submitter']) as r;
+     unnest(array['anon', 'authenticated', 'service_role', 'app_submitter']) as r
+-- Step 1c (BE-015): app_submitter may execute exactly its four S6 functions, tested in 05_*.
+where not (r = 'app_submitter'
+           and p.oid::regprocedure::text in (
+             'private.find_idempotent_reference(text,uuid,text)',
+             'private.hit_rate_limits(text[],integer[],integer)',
+             'private.pricing_snapshot(text,text,text[],text)',
+             'private.submit_preorder(text,uuid,text,bigint,text,text,integer,integer,integer,text)'));
 
 -- PUBLIC (every role) has no ACL entry on any object in app, private or api (grantee 0 = PUBLIC).
 select is(
@@ -83,18 +90,21 @@ insert into expected_table_privileges values
   ('outlets', 'select'), ('rooms', 'select'), ('extras', 'select'), ('menu_items', 'select'),
   ('preorders', 'insert'), ('preorder_items', 'insert'), ('preorder_extras', 'insert'),
   ('idempotency_keys', 'select'),
-  ('rate_limit_counters', 'select'), ('rate_limit_counters', 'insert'), ('rate_limit_counters', 'update');
+  ('rate_limit_counters', 'select'), ('rate_limit_counters', 'insert');
 
 -- Column-only privileges in the matrix.
 create temp table expected_column_privileges (table_name text, column_name text, privilege text) on commit drop;
 insert into expected_column_privileges
 select 'preorders', col, 'select'
   from unnest(array['id', 'brand', 'reference', 'status', 'room_id', 'outlet_id',
-                    'link_token_key_version', 'created_at']) as col
+                    'created_at']) as col
 union all
 select 'idempotency_keys', col, 'insert' from unnest(array['brand', 'key', 'payload_sha256']) as col
 union all
-select 'idempotency_keys', 'preorder_id', 'update';
+select 'idempotency_keys', 'preorder_id', 'update'
+union all
+-- BE-015 (security review L2): counters change only through hit_count, by +1 (trigger).
+select 'rate_limit_counters', 'hit_count', 'update';
 
 select is(
   has_table_privilege('app_submitter', c.oid, p),
@@ -116,10 +126,10 @@ join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.rel
 join pg_attribute as a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped,
      unnest(array['select', 'insert', 'update', 'references']) as p;
 
--- The personal and secret columns, named once more so a reader sees them checked.
+-- The personal columns, named once more so a reader sees them checked.
 select ok(not has_column_privilege('app_submitter', 'app.preorders', col, 'select'),
           format('app_submitter cannot read app.preorders.%s', col))
-from unnest(array['contact_name', 'contact_phone', 'notes', 'link_token_sha256']) as col;
+from unnest(array['contact_name', 'contact_phone', 'notes']) as col;
 
 -- Sequences: usage only on the identity sequences of the tables it inserts into.
 select is(

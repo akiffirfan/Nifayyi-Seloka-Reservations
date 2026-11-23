@@ -40,12 +40,6 @@ create table app.preorders (
     constraint preorders_notes_check check (char_length(notes) <= 2000),
   status text not null
     constraint preorders_status_check check (status in ('pending', 'confirmed', 'cancelled', 'completed')),
-  -- Only the SHA-256 of the booking-link token is stored (S26); no role may select it.
-  link_token_sha256 text not null
-    constraint preorders_link_token_sha256_key unique
-    constraint preorders_link_token_sha256_check check (link_token_sha256 ~ '^[0-9a-f]{64}$'),
-  link_token_key_version smallint not null
-    constraint preorders_link_token_key_version_check check (link_token_key_version >= 1),
   confirmed_at timestamptz,
   completed_at timestamptz,
   cancelled_at timestamptz,

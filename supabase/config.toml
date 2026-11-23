@@ -392,6 +392,12 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# BACKEND.md step 1d: the Nifayyi submit function. Customers have no account, so there is no JWT to
+# verify; the function does its own origin, size, key and rate checks (5.1, S11). Its imports are
+# in its own deno.json (S18).
+[functions.submit-preorder-nifayyi]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

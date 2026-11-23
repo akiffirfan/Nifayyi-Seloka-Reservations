@@ -81,10 +81,10 @@ select is((select updated_at from app.menu_items where slug = 'test-dish-b'), no
 -- preorder_items size caps (QA-017-L2): selection_summary at most 50 lines of 1-300 characters,
 -- no null line; choices at most 4,000 bytes of JSON text. 23514 = check constraint violation.
 insert into app.preorders (reference, brand, outlet_id, visit_date, arrival_time, starts_at, guest_count,
-  contact_name, contact_phone, status, link_token_sha256, link_token_key_version, subtotal_sen, extras_sen,
+  contact_name, contact_phone, status, subtotal_sen, extras_sen,
   sst_sen, service_charge_sen, total_sen, sst_rate_bp, service_charge_rate_bp, price_version)
 select 'NF-TESTCAP1', 'nifayyi', id, date '2026-12-01', time '19:00', timestamptz '2026-12-01 19:00+08', 20,
-       'Test Person', '+60123456789', 'confirmed', repeat('e', 64), 1, 0, 0, 0, 0, 0, 600, 1000, 1
+       'Test Person', '+60123456789', 'confirmed', 0, 0, 0, 0, 0, 600, 1000, 1
   from app.outlets where slug = 'test-outlet';
 create function pg_temp.item_sql(p_summary text, p_choices text) returns text language sql as $$
   select format(

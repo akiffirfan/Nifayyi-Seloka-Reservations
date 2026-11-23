@@ -2,8 +2,8 @@
 -- the S6 grant matrix, and its S5 policies.
 --
 -- app_submitter is the login the submit Edge Function uses (2.2). It may read reference data, write
--- new submissions and update its protection counters. It may NOT read names, phones, notes or the
--- booking-link hash, delete anything, update a preorder, or change the schema.
+-- new submissions and update its protection counters. It may NOT read names, phones or notes,
+-- delete anything, update a preorder, or change the schema.
 --
 -- "Only what this transaction created" (QA-017-M1, -M2). Postgres's now() is the start time of the
 -- current transaction, and created_at defaults to now(). So `created_at = now()` is true only for
@@ -38,9 +38,9 @@ create policy menu_items_select_app_submitter on app.menu_items
 
 -- preorders: insert, and read back only non-personal columns ------------------------------------
 -- The column list is what the constraint checks, RETURNING and the policies below need; never
--- contact_name, contact_phone, notes or link_token_sha256. created_at is not personal; it lets the
+-- contact_name, contact_phone or notes. created_at is not personal; it lets the
 -- line and key policies check that a preorder was created in the current transaction.
-grant select (id, brand, reference, status, room_id, outlet_id, link_token_key_version, created_at)
+grant select (id, brand, reference, status, room_id, outlet_id, created_at)
   on app.preorders to app_submitter;
 grant insert on app.preorders to app_submitter;
 grant usage on sequence app.preorders_id_seq to app_submitter;
