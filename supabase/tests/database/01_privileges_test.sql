@@ -1,0 +1,190 @@
+-- BE-009 / BE-010, BACKEND.md S6 / S22: one check per grant-matrix cell that exists in step 1a.
+-- These read the catalog (has_*_privilege), so running as postgres is correct here: the functions
+-- answer for the role named, not for the caller. Behaviour as the real role is in 02_*.
+--
+-- Column privileges matter: has_table_privilege() is false when a role holds only column-level
+-- grants, so every column of every app table is checked too (QA-017-L1).
+begin;
+select * from no_plan();
+
+-- ---------------------------------------------------------------------------------------------
+-- 1. anon, authenticated and service_role: nothing on any schema, table, column, sequence or function.
+-- ---------------------------------------------------------------------------------------------
+select ok(not has_schema_privilege(r, s, p), format('%s has no %s on schema %s', r, p, s))
+from unnest(array['anon', 'authenticated', 'service_role']) as r,
+     unnest(array['app', 'private', 'api']) as s,
+     unnest(array['usage', 'create']) as p;
+
+select ok(not has_table_privilege(r, c.oid, p), format('%s has no %s on app.%s', r, p, c.relname))
+from pg_class as c
+join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'r',
+     unnest(array['anon', 'authenticated', 'service_role']) as r,
+     unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) as p;
+
+-- A stray column grant (e.g. select (contact_phone) to authenticated) fails here.
+select ok(not has_any_column_privilege(r, c.oid, p), format('%s has no column %s on app.%s', r, p, c.relname))
+from pg_class as c
+join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'r',
+     unnest(array['anon', 'authenticated', 'service_role']) as r,
+     unnest(array['select', 'insert', 'update', 'references']) as p;
+
+select ok(not has_sequence_privilege(r, c.oid, p), format('%s has no %s on sequence app.%s', r, p, c.relname))
+from pg_class as c
+join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'S',
+     unnest(array['anon', 'authenticated', 'service_role']) as r,
+     unnest(array['usage', 'select', 'update']) as p;
+
+select ok(not has_function_privilege(r, p.oid, 'execute'), format('%s cannot execute %s', r, p.oid::regprocedure))
+from pg_proc as p
+join pg_namespace as n on n.oid = p.pronamespace and n.nspname in ('private', 'api'),
+     unnest(array['anon', 'authenticated', 'service_role', 'app_submitter']) as r
+-- Step 1c (BE-015): app_submitter may execute exactly its four S6 functions, tested in 05_*.
+where not (r = 'app_submitter'
+           and p.oid::regprocedure::text in (
+             'private.find_idempotent_reference(text,uuid,text)',
+             'private.hit_rate_limits(text[],integer[],integer)',
+             'private.pricing_snapshot(text,text,text[],text)',
+             'private.submit_preorder(text,uuid,text,bigint,text,text,integer,integer,integer,text)'));
+
+-- PUBLIC (every role) has no ACL entry on any object in app, private or api (grantee 0 = PUBLIC).
+select is(
+  (select count(*)::int
+     from pg_class as c
+     join pg_namespace as n on n.oid = c.relnamespace and n.nspname in ('app', 'private', 'api'),
+          aclexplode(c.relacl) as a
+    where a.grantee = 0),
+  0, 'PUBLIC has no privilege on any table or sequence in app, private, api');
+select is(
+  (select count(*)::int
+     from pg_attribute as att
+     join pg_class as c on c.oid = att.attrelid
+     join pg_namespace as n on n.oid = c.relnamespace and n.nspname in ('app', 'private', 'api'),
+          aclexplode(att.attacl) as a
+    where a.grantee = 0),
+  0, 'PUBLIC has no column privilege on any table in app, private, api');
+select is(
+  (select count(*)::int
+     from pg_proc as p
+     join pg_namespace as n on n.oid = p.pronamespace and n.nspname in ('private', 'api'),
+          aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) as a
+    where a.grantee = 0),
+  0, 'PUBLIC cannot execute any function in private or api');
+select is(
+  (select count(*)::int
+     from pg_namespace as n, aclexplode(coalesce(n.nspacl, acldefault('n', n.nspowner))) as a
+    where n.nspname in ('app', 'private', 'api') and a.grantee = 0),
+  0, 'PUBLIC has no privilege on schemas app, private, api');
+
+-- ---------------------------------------------------------------------------------------------
+-- 2. app_submitter: exactly its S6 row (step 1a part), table by table and column by column.
+-- ---------------------------------------------------------------------------------------------
+select ok(has_schema_privilege('app_submitter', 'app', 'usage'), 'app_submitter has usage on app');
+select ok(has_schema_privilege('app_submitter', 'private', 'usage'), 'app_submitter has usage on private');
+select ok(not has_schema_privilege('app_submitter', 'api', 'usage'), 'app_submitter has no usage on api');
+select ok(not has_schema_privilege('app_submitter', s, 'create'), format('app_submitter cannot create in %s', s))
+from unnest(array['app', 'private', 'api', 'public']) as s;
+
+-- Whole-table privileges in the matrix.
+create temp table expected_table_privileges (table_name text, privilege text) on commit drop;
+insert into expected_table_privileges values
+  ('outlets', 'select'), ('rooms', 'select'), ('extras', 'select'), ('menu_items', 'select'),
+  ('preorders', 'insert'), ('preorder_items', 'insert'), ('preorder_extras', 'insert'),
+  ('idempotency_keys', 'select'),
+  ('rate_limit_counters', 'select'), ('rate_limit_counters', 'insert');
+
+-- Column-only privileges in the matrix.
+create temp table expected_column_privileges (table_name text, column_name text, privilege text) on commit drop;
+insert into expected_column_privileges
+select 'preorders', col, 'select'
+  from unnest(array['id', 'brand', 'reference', 'status', 'room_id', 'outlet_id',
+                    'created_at']) as col
+union all
+select 'idempotency_keys', col, 'insert' from unnest(array['brand', 'key', 'payload_sha256']) as col
+union all
+select 'idempotency_keys', 'preorder_id', 'update'
+union all
+-- BE-015 (security review L2): counters change only through hit_count, by +1 (trigger).
+select 'rate_limit_counters', 'hit_count', 'update';
+
+select is(
+  has_table_privilege('app_submitter', c.oid, p),
+  exists (select 1 from expected_table_privileges as e where e.table_name = c.relname and e.privilege = p),
+  format('app_submitter %s on app.%s matches the matrix', p, c.relname))
+from pg_class as c
+join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'r',
+     unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) as p;
+
+-- Every column, every column-level privilege: true only if the whole table or that column is granted.
+select is(
+  has_column_privilege('app_submitter', c.oid, a.attname, p),
+  exists (select 1 from expected_table_privileges as e where e.table_name = c.relname and e.privilege = p)
+    or exists (select 1 from expected_column_privileges as e
+                where e.table_name = c.relname and e.column_name = a.attname and e.privilege = p),
+  format('app_submitter %s on app.%s.%s matches the matrix', p, c.relname, a.attname))
+from pg_class as c
+join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'r'
+join pg_attribute as a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped,
+     unnest(array['select', 'insert', 'update', 'references']) as p;
+
+-- The personal columns, named once more so a reader sees them checked.
+select ok(not has_column_privilege('app_submitter', 'app.preorders', col, 'select'),
+          format('app_submitter cannot read app.preorders.%s', col))
+from unnest(array['contact_name', 'contact_phone', 'notes']) as col;
+
+-- Sequences: usage only on the identity sequences of the tables it inserts into.
+select is(
+  has_sequence_privilege('app_submitter', c.oid, 'usage'),
+  c.relname in ('preorders_id_seq', 'preorder_items_id_seq', 'preorder_extras_id_seq'),
+  format('app_submitter usage on sequence app.%s matches the matrix', c.relname))
+from pg_class as c
+join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'S';
+
+select ok(not has_sequence_privilege('app_submitter', c.oid, 'update'),
+          format('app_submitter cannot setval app.%s', c.relname))
+from pg_class as c
+join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'S';
+
+-- The login role itself: least privilege attributes (2.2).
+select ok((select not rolsuper and not rolcreatedb and not rolcreaterole and not rolreplication
+                  and not rolbypassrls and not rolinherit and rolcanlogin and rolconnlimit = 20
+             from pg_roles where rolname = 'app_submitter'),
+          'app_submitter: login, no superuser/createdb/createrole/replication/bypassrls, noinherit, limit 20');
+select is((select count(*)::int from pg_auth_members where member = 'app_submitter'::regrole), 0,
+          'app_submitter is a member of no other role');
+
+-- ---------------------------------------------------------------------------------------------
+-- 3. Objects created LATER in app, private or api start closed (S6 default privileges; QA-017-L4).
+--    Created here as postgres, like a future migration would, and rolled back.
+-- ---------------------------------------------------------------------------------------------
+create table app.zz_later_table (id bigint generated always as identity primary key, note text);
+create table api.zz_later_table (id bigint);
+create sequence private.zz_later_sequence;
+create function private.zz_later_function() returns integer language sql as 'select 1';
+create function api.zz_later_function() returns integer language sql as 'select 1';
+
+select ok(not has_table_privilege(r, t, p) and not has_any_column_privilege(r, t, p),
+          format('%s has no %s on later table %s', r, p, t))
+from unnest(array['app.zz_later_table', 'api.zz_later_table']) as t,
+     unnest(array['anon', 'authenticated', 'service_role', 'app_submitter']) as r,
+     unnest(array['select', 'insert', 'update', 'references']) as p;
+select ok(not has_sequence_privilege(r, s, 'usage'), format('%s has no usage on later sequence %s', r, s))
+from unnest(array['private.zz_later_sequence', 'app.zz_later_table_id_seq']) as s,
+     unnest(array['anon', 'authenticated', 'service_role', 'app_submitter']) as r;
+select ok(not has_function_privilege(r, f, 'execute'), format('%s cannot execute later function %s', r, f))
+from unnest(array['private.zz_later_function()', 'api.zz_later_function()']) as f,
+     unnest(array['anon', 'authenticated', 'service_role', 'app_submitter']) as r;
+select is(
+  (select count(*)::int
+     from pg_class as c
+     join pg_namespace as n on n.oid = c.relnamespace and n.nspname in ('app', 'private', 'api'),
+          aclexplode(c.relacl) as a
+    where c.relname like 'zz_later%' and a.grantee = 0),
+  0, 'PUBLIC has nothing on later tables and sequences');
+select is(
+  (select count(*)::int
+     from pg_proc as p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) as a
+    where p.proname = 'zz_later_function' and a.grantee = 0),
+  0, 'PUBLIC cannot execute later functions');
+
+select * from finish();
+rollback;
