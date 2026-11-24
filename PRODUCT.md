@@ -113,6 +113,14 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Busy-day counts follow Grab and Odaring: "x items" counts every item ordered, dishes and drinks (FE-237).
 - Staff view: no combined view across outlets. Each staff account belongs to one outlet and sees only that outlet's requests, search results, busy days and request pages; Warung Theater @ Cathay and Warung Kafe are separate views (FE-238). Narrows the 19 Nov "outlet(s)" rule to one outlet per account until the user says otherwise.
 
+## Decided rules (user, 23 Nov 2026, later)
+
+- Main dining area bookings are stored in the backend with no room (no room record, no section, no equipment from the customer; staff add equipment). Confirmed at once; the Warung Theater RM300 deposit is not shown to the customer and whether it is stored per booking is undecided (BACKEND.md BE-020).
+- Dining Hall 40 guests stays website wording only (not a stored value for now); the user may change this later (BACKEND.md Q28).
+- An empty basket cannot be submitted (website and backend refuse it).
+- Backend testing and first deploy use the user's own hosted dev project (personal account), not the company's live account; company accounts, plan, retention and production origins remain open (BACKEND.md Q9, Q17, Q18).
+- Website look (FE-240 to FE-263): dishes open in place instead of a pop-up; a set priced by its main choice shows that choice's price without "+"; every basket and review line has Edit (blue); no "x1" or "-" before choices, no add-on price beside choices; sharing glasses start at 0 and must be chosen; forced scrolling only when the next part is off-screen. Details: DESIGN.md.
+
 ## Implemented frontend (unchanged)
 
 1. Visit details: Nifayyi outlets only; outlet/date/arrival/guests. Malaysia timezone, noon–11 PM inclusive, any minute (user, 18 Nov 2026, FE-177; was 15-minute choices), AM/PM, positive whole guests. Dine-in or takeaway choice added (FE-061), takeaway since removed (FE-116, 16 Nov 2026); Theater room choice with capacity limit (FE-063); no availability yet.

@@ -1,14 +1,14 @@
 # Coordinator - current session handoff
 
-Updated: 23 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 24 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
 
-23 Nov 2026, session 15 (CO-072, CO-073). Frontend FE-240 to FE-254 committed on master (a8f83b6), not pushed (master 2 ahead; pushing deploys the customer site). Backend resumed in `.claude/worktrees/backend` (`feat/backend-step-1b`), all uncommitted: BE-018 review fixes (QA-024 approve with fixes), BE-017 approved, BE-019/BE-020 BACKEND.md aligned with the 20 and 23 Nov decisions. Blocking for go-live: the backend refuses the main dining room id the site sends (BE-020).
+24 Nov 2026, session 15 closed (CO-075). **Master** has FE-240 to FE-263 committed locally (not pushed; pushing deploys the customer site). **Backend** `feat/backend-step-1b` has BE-018 to BE-024 (QA-024, QA-026, QA-027 approved) and master merged (1d5e299), with test fixes committed at close. The user's own hosted dev project "NifayyiReservation" (personal account, not the company's) is linked; only the step 0 migration is applied; the user switched the Data API off in the dashboard (their word, not yet probed). Not started: `db push`, secrets, function deploy, live tests, Submit connection (BE-026, BE-027). Docker Desktop is running.
 
 ## Next assignment
 
-User decides: commit the backend worktree; how main dining bookings are stored (BE-020, Q28) and QA-023-M1/L1. Then apply QA-024 L1 and I1-I4, merge master into the backend branch and re-run the seed parity test. See [backend.md](backend.md).
+Resume BE-026: probe that the hosted Data API is off, then `db push` + seed, set `app_submitter` password and function secrets, deploy `submit-preorder-nifayyi`, smoke-test, S10 IP test, connect `VITE_RESERVATION_API_URL` in `.env.local`, one real test booking through the page ([backend.md](backend.md)). Then the supervisor questions (session 14 list) and the push decision.
 
 ## Session 15 - 23 November 2026
 
@@ -58,16 +58,4 @@ CO-063 (user request, 19 Nov 2026): backend skills check. Official Supabase skil
 
 CO-062 (user request): deleted five branches, each checked as fully merged into master locally and on GitHub first (tips, to restore with `git branch <name> <sha>`): feat/odaring-style-dish-and-basket 43848c1, feat/staff-view-prototype 088c804, feat/step2-fixes-fe066-067 fde1e11, fix/qa-009-layout-and-pricing 7a0972c (local and GitHub), feat/zeoniq-codes-and-seloka-menu db3bf01 (local only). Kept: master, inline-menu, staff-production-off (staff Vercel production parking branch, never delete). The three missing from Vercel's Active Branches were last pushed before the customer Vercel project was created (16 Nov); zeoniq was never pushed.
 
-## Session 10 - 18 November 2026
-
-CO-059, primary agent as coordinator. User asked to commit everything and push: build and 51 tests passed first, then FE-155 to FE-191 were committed and pushed as fff9ed8. Then FE-192 (grey Continue to Preorder until step 1 is complete), committed and pushed on the user's same request (25a27c1). Then FE-193 (glass quantity keeps the − 1 + counter) FE-194 (row lines in nested option groups), FE-195 (remove confirmation dropped, then found undone in the code) and FE-196 (the remove confirmation is its own row under the dish so the name does not re-wrap) FE-197 (Odaring-style choices and note in the basket) FE-198 (same rows on the review step) FE-199 (Add dishes button like Edit) FE-200 (tick redrawn like Grab) FE-201 (foodpanda-style + on menu cards) FE-202 (one in-basket feedback on cards) and FE-203 (− on options dishes), not committed; details in [frontend.md](frontend.md).
-
-Later: FE-204 to FE-210 (card count circle, step 1 bands, unbolded prices, sage tried and reverted after a taste-skill review, red destructive confirms, grey card heading bands). Working rules the user set this session, saved in memory: ask only when crucial (a council of agents is allowed), light checks per fix with full checks at wrap-up, move tracker entries to history only past 30 KB or 5 days.
-
-CO-060 (user request): documentation audit to keep session context small. See the session-guide note "Where things live"; live trackers 171 KB -> about 27 KB, nothing deleted.
-
-## Session 9 - 18 November 2026
-
-CO-058, primary agent as coordinator; delegated agents for FE-167 (front page) and FE-169 (booking-page copy), both checked by the primary agent (build, tests, screenshots), not an independent QA review. User decisions recorded in PRODUCT.md (room guest numbers; any-minute arrival) and DESIGN.md (FE-167 to FE-189 lines). Anthropic's frontend-design skill was cloned from github.com/anthropics/skills and installed project-only at .claude/skills/frontend-design (advisory, per AGENTS.md). The user reversed several suggestions (front-page wording, photo tagline, review single surface, list time picker, grey option area, ring-and-dot radios); the trackers record each final state. Videos from the user were read by pulling frames with headless Chrome (no ffmpeg installed). Twice the dev server served a stale module ("Pencil is not defined", "ringgit is not defined"); touching the file fixed it and the code was correct.
-
-Earlier sessions (1-8, CO-001 to CO-057, including the university proposal work) are in [history/coordinator-history.md](history/coordinator-history.md).
+CO-075 (24 Nov 2026), primary agent: session closed at the user's request ("wrap up and commit what hasn't"). frontend.md shortened (51 to 27 KB; FE-192 to FE-226 moved to history, sessions 10, 11, 13); coordinator sessions 9 and 10 moved to history. Same-day additions after CO-074: FE-259 to FE-263 (set prices without "+", blue Edit on every line, phone banner pill, badges beside titles, step 3 Edit under the name). The QA review of the hands-on page check (QA-025) found defects fixed in FE-258. Sub-agents used this session: developer, docs, independent reviewer and hands-on QA agents (all subagents of the primary agent; their reports recorded in backend.md, qa-review.md and frontend.md). Not pushed, not deployed; the live Supabase project was never touched (only the user's dev project, read-only and linked).
