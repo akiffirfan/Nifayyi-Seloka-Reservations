@@ -97,7 +97,7 @@ function snapshotFromSeed(rows: SeedRow[], outlet: string): Snapshot {
 
 /** Default choices, plus every top-level option set to 1 and to its maximum when the frontend allows it. */
 function choiceSets(item: MenuItem): Choices[] {
-  const base = initialChoices(item.groups);
+  const base = initialChoices(item.groups, '', true);
   const sets: Choices[] = [base];
   item.groups.forEach((group, gi) => group.options.forEach((option, oi) => {
     for (const quantity of new Set([1, option.maximum || 1])) {
@@ -141,8 +141,8 @@ Deno.test('seed parity: frontend baskets are repriced against the seed to the fr
         if (evaluateChoices(item.groups, choices).errors.length) continue; // the frontend would not let it into the basket
         const basket = changeQuantity({}, item, 2, choices, 'Test item note');
         const payload = prepareRequest(
-          // Warung Theater needs a room in the frontend; the room only adds terms, not dish prices.
-          { outlet, room: outlet === 'warung-theater' ? 'theater-private-room' : '', date: '2026-11-10', time: '19:30', guests: '20' },
+          // Every outlet needs a room card in the frontend (FE-218); the room only adds terms, not dish prices.
+          { outlet, room: outlet === 'warung-theater' ? 'theater-private-room' : 'kafe-main-dining', date: '2026-11-10', time: '19:30', guests: '20' },
           [outlet], menu, basket, CONTACT, NOW,
         );
         const checked = validateRequest(payload, NOW);

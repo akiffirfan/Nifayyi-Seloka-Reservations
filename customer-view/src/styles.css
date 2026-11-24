@@ -1481,3 +1481,8 @@ button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-off
 .dish-option-group > legend { flex-wrap: nowrap; }
 .dish-option-group > legend > .option-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .dish-option-group > legend > .option-requirement { flex-shrink: 0; align-self: flex-start; }
+
+/* FE-263 (user, 23 Nov 2026): on step 3 a dish without choices showed "PINEAPPLEEdit": the name is now its own line,
+   so Edit always sits under it, as on dishes with choices */
+.review-lines > li > div > strong { display: block; }
+.review-line-edit { display: flex; width: fit-content; }

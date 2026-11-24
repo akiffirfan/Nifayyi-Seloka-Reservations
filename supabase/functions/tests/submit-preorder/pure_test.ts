@@ -151,7 +151,7 @@ Deno.test('validate: a real prepareRequest() payload is accepted and normalised'
   assert.equal(result.value.contactName, CONTACT.name.trim());
   assert.equal(result.value.contactPhone, '+60123456789');
   assert.equal(result.value.items.length, 2);
-  assert.equal(result.value.roomSlug, null);
+  assert.equal(result.value.roomSlug, 'kafe-main-dining', 'the website always sends the main dining id; the handler maps it to no room');
 });
 
 Deno.test('validate: a real room payload with extras passes the allow-list (rooms are refused later)', () => {
@@ -196,7 +196,7 @@ Deno.test('validate: refusals named in BACKEND.md section 7 row 1d', () => {
     ['choice count 100 (security review L2)', p => { p.items[0].choices = { 'g0/o0': 100 }; }, 'items[0].choices:out_of_range'],
     ['huge choice count', p => { p.items[0].choices = { 'g0/o0': Number.MAX_SAFE_INTEGER }; }, 'items[0].choices:out_of_range'],
     ['selectionSummary not strings', p => { p.items[0].selectionSummary = [{ a: 1 }]; }, 'items[0].selectionSummary:invalid_type'],
-    ['extras without a room', p => { p.extras = [{ id: 'extra-hour', quantity: 1 }]; }, 'extras:needs_room'],
+    ['extras without a room', p => { p.room = null; p.extras = [{ id: 'extra-hour', quantity: 1 }]; }, 'extras:needs_room'],
     ['currency', p => { p.currency = 'USD'; }, 'currency:invalid'],
     ['total as text', p => { p.totalSen = '100'; }, 'totalSen:invalid_type'],
     ['missing contact', p => { delete p.contact; }, 'body.contact:required'],

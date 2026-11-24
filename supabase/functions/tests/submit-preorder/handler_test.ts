@@ -8,6 +8,7 @@ import type { SubmitArgs, SubmitDb } from '../../_shared/submit-preorder/db.ts';
 import { createHandler, MAIN_DINING_ROOM_IDS } from '../../_shared/submit-preorder/handler.ts';
 import type { LogEntry } from '../../_shared/submit-preorder/log.ts';
 import { CONTACT, NOW, realPayload, snapshotFor } from './fixtures.ts';
+import { rooms as frontendRooms } from '@frontend/rooms.ts';
 
 const ORIGIN = 'https://nifayyi.example';
 const ENV: Record<string, string> = {
@@ -326,8 +327,8 @@ Deno.test('handler: a main dining area booking is stored with no room at its own
   const atKafe = await kafe.handle(post({ ...realPayload(), room: mainDining('kafe-main-dining') }));
   assert.equal(atKafe.status, 200);
   assert.equal((kafe.db.submits[0].preorder as any).room_slug, null);
-  // Warung Kafe with no room at all still works (it has no rooms).
-  assert.equal((await kafe.handle(post(realPayload()))).status, 200);
+  // Warung Kafe with no room at all still works (no room is required there).
+  assert.equal((await kafe.handle(post({ ...realPayload(), room: null }))).status, 200);
 });
 
 Deno.test('handler: main dining ids only at their own outlet, never with extras; event rooms stay closed (BE-021)', async () => {
@@ -360,6 +361,12 @@ Deno.test('handler: main dining ids are keyed by brand, so another brand inherit
   assert.deepEqual(MAIN_DINING_ROOM_IDS.seloka, {});
 });
 
+Deno.test('handler: main dining ids match the website room list (BE-025)', () => {
+  // Every 'main' card on the website must map to no room at its own outlet, and nothing else may.
+  const fromWebsite = Object.fromEntries(frontendRooms.filter((r) => r.kind === 'main').map((r) => [r.outletId, r.id]));
+  assert.deepEqual(MAIN_DINING_ROOM_IDS.nifayyi, fromWebsite);
+});
+
 Deno.test('handler: an empty basket is refused before the database write (BE-022, QA-023-M1)', async () => {
   const { db, handle } = setup();
   const response = await handle(post({ ...realPayload(), items: [], subtotalSen: 0, sstSen: 0, serviceChargeSen: 0, totalSen: 0 }));
@@ -375,9 +382,9 @@ Deno.test('handler: rooms closed (409), room required at an outlet with rooms (4
   assert.equal(room.status, 409);
   assert.deepEqual(await room.json(), { error: 'room_booking_not_open' });
   db.snapshot = snapshotFor(undefined, true);
-  const noRoom = await handle(post(realPayload()));
+  const noRoom = await handle(post({ ...realPayload(), room: null }));
   assert.deepEqual(await noRoom.json(), { error: 'validation_failed', fields: [{ path: 'room', code: 'required' }] });
-  const unknown = await handle(post({ ...realPayload(), outletId: 'no-such-outlet' }));
+  const unknown = await handle(post({ ...realPayload(), room: null, outletId: 'no-such-outlet' }));
   assert.deepEqual(await unknown.json(), { error: 'validation_failed', fields: [{ path: 'outletId', code: 'outlet_unavailable' }] });
 });
 

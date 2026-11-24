@@ -47,6 +47,8 @@ After QA-017 the user's 23 Nov decisions and fixes (FE-233 to FE-238) were check
 
 Business questions from the reviews: coordinator.md session 14.
 
+> Note (24 Nov 2026): two different reviews carry the id QA-017: the step 1a review (see history/qa-history.md) and the staff prototype review below; read the title when citing it.
+
 ## QA-027 - recheck of BE-024 (QA-026 fixes), 23 Nov 2026
 
 Same security reviewer subagent as QA-026 (independent of the developer); recorded by the primary agent. **Approve**: L1, I1, I2, I3, I5 resolved, no new issue (L1 URL check tried against postgres.js parsing: multi-host, `?host=`, look-alike and unparseable URLs are refused or connect to the checked host; `count` is a plain number). I4 stays with the user before the first `db push`. Checks: Deno 47 passed, check and lint clean; `db reset` + `test db` PASS 5 files 1,275 tests; concurrency PASS. Not run: local end-to-end, advisors, hosted. Notes appended to `tmp/session-15/qa-026-security-review.md`.
