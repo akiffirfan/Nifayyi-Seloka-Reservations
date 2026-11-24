@@ -1,5 +1,5 @@
 import ChoiceLines from './ChoiceLines';
-import { Pencil, Plus } from 'lucide-react';
+import { Check, Pencil, Plus } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { basketLines, money, wholeMoney } from './menu';
@@ -13,10 +13,10 @@ import { chargesOn, formatVisitDate, formatVisitTime, guestRange, overCapacityNo
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
 
-export default function Review({ visit, outletName, outletIds, menu, basket, contact, onContact, onEditPreorder, onEditLine, extras, onExtras }: {
+export default function Review({ visit, outletName, outletIds, menu, basket, contact, onContact, onEditPreorder, onEditLine, extras, onExtras, onSubmitted }: {
   visit: Visit; outletName: string; outletIds: string[]; menu: MenuItem[]; basket: Basket; contact: Contact;
   onContact: (contact: Contact) => void; onEditPreorder: () => void; onEditLine: (key: string) => void;
-  extras: Extras; onExtras: (extras: Extras) => void;
+  extras: Extras; onExtras: (extras: Extras) => void; onSubmitted?: () => void;
 }) {
   const [errors, setErrors] = useState<ContactErrors>({});
   const [failure, setFailure] = useState('');
@@ -42,6 +42,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
   const attempt = useRef({ payload: '', key: '' });
   const lines = basketLines(menu, basket);
   const endpoint = import.meta.env.VITE_RESERVATION_API_URL?.trim() ?? '';
+  const ready = lines.length > 0 && !Object.keys(validateContact(contact)).length;
   function update(field: keyof Contact, value: string) {
     onContact({ ...contact, [field]: value }); setErrors(current => ({ ...current, [field]: undefined })); setFailure('');
   }
@@ -59,7 +60,9 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
       setPending(true);
       const received = await sendRequest(endpoint, payload, attempt.current.key);
       setReference(received);
-      requestAnimationFrame(() => successRef.current?.focus());
+      onSubmitted?.();
+      // Start the success screen at its top: on a phone the form was scrolled far down
+      requestAnimationFrame(() => { successRef.current?.scrollIntoView({ block: 'start' }); successRef.current?.focus({ preventScroll: true }); });
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'We couldn’t submit your request. Please try again.');
       requestAnimationFrame(() => failureRef.current?.focus());
@@ -82,15 +85,20 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
       ['Room time', room && room.hours !== null ? `${room.hours + extras.extraHours} hours, ${terms?.weekend ? 'weekend' : 'weekday'} rate` : ''], ['Name', contact.name.trim()], ['Phone', contact.phone.trim()],
       ...(contact.notes.trim() ? [['Notes', contact.notes.trim()] as [string, string]] : []),
     ];
-    return <section className="request-received"><h2 ref={successRef} tabIndex={-1}>{isEventRoom ? 'Request sent' : 'Booking confirmed'}</h2><p>Your reference is <strong>{reference}</strong>.</p><p>{isEventRoom ? 'Our staff will WhatsApp you to confirm the room. ' : ''}To change or cancel, WhatsApp us with this reference.</p>
-      <div className="received-summary">
-        <h3>Your booking</h3>
-        <dl className="request-totals">{facts.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        <h3>Your preorder</h3>
+    // FE-266 (user, 24 Nov 2026: crowded on a phone): the success screen stands alone (App hides the steps, heading
+    // and visit strip), with the reference in its own block and the summary in two plain cards.
+    return <section className="request-received">
+      <div className="received-head"><span className="received-icon" aria-hidden="true"><Check size={22} strokeWidth={2.5} /></span>
+        <h1 ref={successRef} tabIndex={-1}>{isEventRoom ? 'Request sent' : 'Booking confirmed'}</h1>
+        {isEventRoom && <p>Our staff will WhatsApp you to confirm the room.</p>}</div>
+      <div className="received-reference"><span>Your reference</span><strong>{reference}</strong><p>To change or cancel, WhatsApp us with this reference.</p></div>
+      <section className="received-card" aria-labelledby="received-booking"><h2 id="received-booking">Your booking</h2>
+        <dl className="received-facts">{facts.filter(([, value]) => value).map(([label, value]) => <div key={label} className={label === 'Notes' || label === 'Outlet' ? 'wide' : undefined}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
+      <section className="received-card" aria-labelledby="received-preorder"><h2 id="received-preorder">Your preorder</h2>
         {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
         <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(totalSen)}</dd></div></dl>
         {room && terms && room.kind !== 'main' && (terms.minSpendSen > 0 || terms.depositSen > 0) && <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}{terms.depositSen > 0 && <div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div>}</dl>}
-      </div></section>; }
+      </section></section>; }
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
     <section className="review-order" aria-labelledby="review-order-heading"><div className="card-header"><h2 id="review-order-heading">Your preorder</h2><button type="button" disabled={pending} className="strip-edit" onClick={onEditPreorder} aria-label="Edit preorder"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></div>
       {/* FE-246 (user, 23 Nov 2026; Grab): no "each" price; a dish with options or a note gets an Edit link that opens it on the menu */}
@@ -120,14 +128,16 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
     <fieldset disabled={pending} className="contact-details"><legend><span className="card-title">Your contact details</span></legend>
       <div className="contact-grid">{([
         ['name', 'Full name', 'text', 'name', true], ['phone', 'Phone number', 'tel', 'tel', true],
-      ] as const).map(([field, label, type, autoComplete, required]) => <div className={`field contact-${field}`} key={field}><label htmlFor={`contact-${field}`}>{label}{required && <span className="req" aria-hidden="true">*</span>}</label><input id={`contact-${field}`} name={field} type={type} autoComplete={autoComplete} required={required} value={contact[field]} placeholder={field === 'name' ? 'Your full name' : '012-345 6789'} maxLength={field === 'name' ? 120 : 30} inputMode={field === 'phone' ? 'tel' : undefined} onChange={event => {
+      ] as const).map(([field, label, type, autoComplete, required]) => <div className={`field contact-${field}`} key={field}><label htmlFor={`contact-${field}`}>{label}{required && <span className="req" aria-hidden="true">*</span>}</label><input id={`contact-${field}`} name={field} type={type} autoComplete={autoComplete} required={required} value={contact[field]} placeholder={field === 'name' ? 'Your full name' : '012-345 6789'} maxLength={field === 'name' ? 120 : 30} inputMode={field === 'phone' ? 'tel' : undefined} autoCapitalize={field === 'name' ? 'words' : undefined} onChange={event => {
         const value = event.target.value;
         if (field === 'phone') {
           if (!/^[+\d\s().-]*$/.test(value)) return;
           const deleting = (event.nativeEvent as InputEvent).inputType?.startsWith('delete');
           const atEnd = event.target.selectionStart === value.length;
           update(field, !deleting && atEnd ? formatPhoneInput(value) : value);
-        } else update(field, value);
+        // FE-264 (user, 24 Nov 2026): capitalise the first letter of each word in the name as it is typed.
+        // Only lowercase first letters change, so "McDonald" or "bin" typed as "Bin" stay as written.
+        } else update(field, value.replace(/(^|\s)(\p{Ll})/gu, (_, space: string, letter: string) => space + letter.toUpperCase()));
       }} onBlur={() => {
         const next = field === 'phone' ? { ...contact, phone: formatPhoneComplete(contact.phone) } : contact;
         if (field === 'phone') onContact(next);
@@ -137,6 +147,8 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
     </fieldset>
     {!endpoint && <p className="submission-unavailable">Online requests are not available yet. Nothing will be sent from this preview.</p>}
     {failure && <p className="field-error submission-error" ref={failureRef} tabIndex={-1} role="alert">{failure}</p>}
-    <button type="submit" className="primary-button review-submit" disabled={pending || !endpoint}>{pending ? 'Sending request…' : 'Submit request'}</button>
+    {/* FE-265 (user, 24 Nov 2026): the button stays grey until the required details are filled in */}
+    {endpoint && !ready && <p className="review-help" id="submit-help">{lines.length ? 'Enter your name and a valid phone number to submit.' : 'Add at least one dish to submit.'}</p>}
+    <button type="submit" className="primary-button review-submit" disabled={pending || !endpoint || !ready} aria-describedby={endpoint && !ready ? 'submit-help' : undefined}>{pending ? 'Sending request…' : 'Submit request'}</button>
   </form>;
 }

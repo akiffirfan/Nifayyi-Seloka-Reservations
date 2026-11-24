@@ -31,6 +31,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   const [step, setStep] = useState<1 | 2 | 3>(1);
   // FE-246: a review-step line's Edit returns to the menu with that line open in place
   const [editKey, setEditKey] = useState<string | null>(null);
+  // FE-266: once the booking is sent, the success screen stands alone (no steps, heading or Edit buttons)
+  const [submitted, setSubmitted] = useState(false);
   const [contact, setContact] = useState<Contact>({ name: '', phone: '', notes: '' });
   const [extras, setExtras] = useState<Extras>(noExtras);
   const [galleryRoom, setGalleryRoom] = useState<Room | null>(null);
@@ -209,18 +211,18 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
       </section>
       {sceneOpen && <RoomGallery title={identity.caption} photos={[{ src: identity.image, caption: 'Ipoh, Perak' }]} onClose={() => setSceneOpen(false)} />}
       <section className="reservation-panel" id="reservation" ref={panelRef} aria-labelledby="reservation-heading">
-        <ol className="booking-progress" aria-label="Reservation progress">
+        {!submitted && <ol className="booking-progress" aria-label="Reservation progress">
           <li className={step === 1 ? 'current' : 'complete'} aria-current={step === 1 ? 'step' : undefined}><span aria-hidden="true">1</span>Visit details</li>
           <li className={step === 2 ? 'current' : step === 3 ? 'complete' : ''} aria-current={step === 2 ? 'step' : undefined}><span aria-hidden="true">2</span>Preorder</li>
           <li className={step === 3 ? 'current' : ''} aria-current={step === 3 ? 'step' : undefined}><span aria-hidden="true">3</span>Review and submit</li>
-        </ol>
+        </ol>}
         <div className="step-content" key={step}>
-        <div className="reservation-intro">
+        {!submitted && <div className="reservation-intro">
           <h1 id="reservation-heading" ref={headingRef} tabIndex={-1}>{step === 3 ? 'Review your request' : step === 2 ? 'Preorder' : identity.heading}</h1>
           {step !== 2 && <p>{step === 3 ? 'Check your dishes and add your contact details.' : identity.description}</p>}
-        </div>
-        {step > 1 && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2, false); }} /> : step === 2 ? <><Preorder key={visit.outlet} editKey={editKey} onEditOpened={() => setEditKey(null)} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => replaceLine(current, item, from, to))} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
+        </div>}
+        {step > 1 && !submitted && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></section>}
+        {step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2, false); }} onSubmitted={() => setSubmitted(true)} /> : step === 2 ? <><Preorder key={visit.outlet} editKey={editKey} onEditOpened={() => setEditKey(null)} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => replaceLine(current, item, from, to))} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
             one button: count, "View your preorder", total. Continue to Review is on the basket screen. FE-255: no bar
             until there is a dish (an empty basket cannot be submitted). Hidden on desktop, where the basket panel is always shown. */}
         {orderCount > 0 && <div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="primary-button order-bar-button" onClick={() => setBasketOpen(true)} aria-label={`View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}`}><span className="order-bar-count" aria-hidden="true">{orderCount}</span><span className="order-bar-label" aria-hidden="true">View your preorder</span><span className="order-bar-total" aria-hidden="true">{money(orderSubtotal)}</span></button></div>}</> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>

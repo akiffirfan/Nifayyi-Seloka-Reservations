@@ -364,12 +364,27 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 .submission-unavailable { padding: 14px 16px; border-radius: 10px; background: var(--tint); color: var(--muted); font-size: 13px; line-height: 1.6; }
 .review-submit { margin-top: 20px; }
 .submission-error { margin: 18px 0; }
-.request-received { background: var(--tint); padding: 24px; border-radius: 16px; }
-/* FE-226: summary of the sent booking on the success screen */
-.received-summary { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line); }
-.received-summary h3 { margin: 20px 0 0; font-size: 16px; font-weight: 600; }
-.received-summary .request-totals { margin-top: 8px; }
-.received-summary .request-totals dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+/* FE-266 (user, 24 Nov 2026): the success screen on its own: a check mark and title, the reference in a tinted block,
+   then two plain cards. Booking facts are label-above-value in two columns so nothing is squeezed on a phone. */
+.request-received { display: grid; gap: 16px; }
+.received-head { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 8px 0 4px; }
+.received-head h1 { margin: 0; font-family: var(--display); font-size: 30px; line-height: 1.15; scroll-margin-top: 96px; }
+.received-head p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.received-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--forward-bg); color: #fff; }
+.received-reference { display: grid; justify-items: center; gap: 4px; padding: 20px 16px; border-radius: 16px; background: var(--tint); text-align: center; }
+.received-reference span { color: var(--muted); font-size: 13px; }
+.received-reference strong { font-size: 26px; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.received-reference p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.received-card { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.received-card h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.received-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; margin: 16px 0 0; }
+.received-facts > div { min-width: 0; }
+.received-facts .wide { grid-column: 1 / -1; }
+.received-facts dt { color: var(--muted); font-size: 12px; }
+.received-facts dd { margin: 3px 0 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; white-space: pre-wrap; }
+.received-card .review-lines > li { font-size: 14px; }
+.received-card .request-totals dd { margin: 0; text-align: right; }
+@media (max-width: 480px) { .received-card { padding: 16px; } .received-head h1 { font-size: 26px; } }
 @media (max-width: 480px) { .contact-grid { grid-template-columns: 1fr; } .review-order { padding: 16px; } }
 .review-equipment { margin-top: 28px; }
 .review-equipment h2 { margin: 0; font-family: var(--display); font-size: 23px; }

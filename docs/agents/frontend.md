@@ -12,12 +12,21 @@ Updated 24 Nov 2026 (session 15). Older task evidence (FE-001 to FE-226, session
 - Preorder.tsx / CategoryBar.tsx: sticky outlet bar with search and category tabs; menu cards with a round + on the photo (FE-201): plain dishes add at once and show bin/− · count · +, dishes with options open a panel in place under their row (FE-240; no pop-up), − takes one off the last-added line (FE-202, FE-203). Basket (desktop panel, phone screen) with Odaring-style choice rows (ChoiceLines.tsx, FE-197) and a "Remove this dish?" row at 1 (FE-196).
 - Dish panel (opens in place under its row since FE-240; no pop-up): OptionGroups.tsx (radio / tick boxes, Grab-style badges, − 1 + only for one-item quantity groups such as sharing glass, FE-193; tick drawn like Grab, FE-200); Add grey until complete (FE-185).
 - menu.ts / options.ts: outlet menus, recursive options, integer-sen prices, basket keys `id[::choices][::note]`; evaluateChoices returns `summary` (text sent to staff) and `parts` (display rows).
-- Review.tsx / request.ts / phone.ts: same choice rows (FE-198), name + phone, notes; Submit disabled until a real endpoint; never simulate a receipt.
+- Review.tsx / request.ts / phone.ts: same choice rows (FE-198), name + phone, notes; Submit disabled until a real endpoint and until dish + name + valid phone (FE-265); standalone success screen (FE-266); never simulate a receipt.
 - rooms.ts: Theater Private Room 25 (30 on request), Dining Hall 40-60, one main dining area per outlet (Theater RM300 deposit, Kafe none, no minimum spend); weekday/weekend minimum spend and deposit; AV extras and extra hours.
 - staff/: prototype with sample data. Logic in staff-logic.ts, busy-days.ts, edit-request.ts; screens RequestList, RequestDetail, BusyDays, EditRequest. StaffApp numbers history entries for the unsaved-changes guard: use popstate, not hashchange.
 - data/: menu.json (142 Kafe, 183 Theater), menu-options.json (captured Odaring options), photo-framing.json. Data rules: [customer-view/src/data/README.md](../../customer-view/src/data/README.md).
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
+
+## FE-264 to FE-266 - name capitals, Submit grey until ready, standalone success screen (session 16, ready for review)
+
+24 Nov 2026, user requests during the first hosted test booking (BE-027). Primary agent; developer checks only.
+- FE-264 Review.tsx: the name capitalises the first letter of each word as typed (only lowercase first letters change); `autoCapitalize="words"`.
+- FE-265 Review.tsx: Submit stays grey until at least one dish, a name and a valid phone (`validateContact`), with a hint line above it (`#submit-help`, linked by `aria-describedby`).
+- FE-266 (user: crowded on a phone, WhatsApp video): App.tsx hides the steps, intro heading and visit strip once submitted (`onSubmitted`); Review.tsx success screen has a check mark, h1, the reference in its own tinted block, then "Your booking" (label above value, two columns) and "Your preorder" cards; scrolls to the top and focuses the h1. styles.css `.received-*`.
+- Checks: `tsc -b` clean; `npm test` 72 pass. Headless Chrome 390 px and 1440 px with a mocked submit: grey + hint empty, enabled filled, "akiff irfan" becomes "Akiff Irfan", success standalone with one h1 focused. Real phone (Xiaomi, 375 px, USB): one real booking NF-4PDY4BM0 stored and confirmed; no sideways overflow. Known: the date wraps to two lines at 375 px. Not committed.
+- Local only: `customer-view/nifayyi/.env.local` (git-ignored; Vite reads env files from the `nifayyi` root, not `customer-view`) points `VITE_RESERVATION_API_URL` at the user's dev project function.
 
 ## FE-263 - step 3 Edit under the dish name (session 15, ready for review)
 
