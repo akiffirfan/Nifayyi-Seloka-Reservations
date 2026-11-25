@@ -18,6 +18,8 @@ import RequestDetail from './RequestDetail';
 import OutletMark from './OutletMark';
 import { outletName, outlets } from './format.ts';
 import type { StaffAccount } from './format.ts';
+import { signInWith } from './format.ts';
+import * as staffApi from './staff-api.ts';
 
 function readRoute() {
   const hash = window.location.hash.replace(/^#/, '');
@@ -32,7 +34,10 @@ function readRoute() {
 
 export default function StaffApp() {
   const [today, setToday] = useState(() => kualaLumpurNow().date);
-  const [preorders, setPreorders] = useState<StaffPreorder[]>(() => buildSamplePreorders(today, new Date()));
+  // Step 2a: real bookings when the site is connected to Supabase, otherwise the demo bookings.
+  const [preorders, setPreorders] = useState<StaffPreorder[]>(() => staffApi.isLive ? [] : buildSamplePreorders(today, new Date()));
+  const [checkingSession, setCheckingSession] = useState(staffApi.isLive);
+  const [notice, setNotice] = useState('');
   const [filters, setFilters] = useState<StaffFilters>({ ...noFilters, from: today });
   const [account, setAccount] = useState<StaffAccount | null>(null);
   // FE-273: a staff account is fixed to its outlet; the admin (outletId null) picks one in the top bar.
@@ -105,11 +110,57 @@ export default function StaffApp() {
   useEffect(() => { if (route.name === 'days' && route.date) setLastDay(route.date); }, [route]);
 
   const go = (hash: string) => { window.location.hash = hash; };
+  // Step 2a: load the signed-in account and its outlet's bookings. Returns an error message, or null.
+  const loadLive = async (): Promise<string | null> => {
+    try {
+      const me = await staffApi.loadAccount();
+      if (!me) { await staffApi.signOut(); return 'This account cannot use the staff site. Ask the admin.'; }
+      setPreorders(await staffApi.loadPreorders());
+      setAccount(current => current?.username === me.username ? current : me);
+      return null;
+    } catch {
+      return 'Could not load the bookings. Check the internet connection and try again.';
+    }
+  };
+  // Stay signed in (user, 25 Nov 2026): a session kept in this browser opens the site without signing in again.
+  useEffect(() => {
+    if (!staffApi.isLive) return;
+    let active = true;
+    (async () => {
+      const problem = await staffApi.hasSession() ? await loadLive() : null;
+      if (!active) return;
+      if (problem) setNotice(problem);
+      setCheckingSession(false);
+    })();
+    return () => { active = false; };
+  }, []);
+  // New website bookings show up when staff come back to the tab.
+  useEffect(() => {
+    if (!staffApi.isLive || !account) return;
+    const refresh = () => { void loadLive(); };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [account]);
   // FE-238: a new account starts with fresh filters, so nothing carries over from another outlet's view.
   const signIn = (chosen: StaffAccount) => { setAccount(chosen); setOutletChoice(outlets[0].id); setFilters({ ...noFilters, from: today }); setLastDay(today); go('/overview'); };
+  const submitSignIn = async (username: string, password: string): Promise<string | null> => {
+    setNotice('');
+    if (!staffApi.isLive) {
+      const demo = signInWith(username, password);
+      if (!demo) return 'Wrong username or password.';
+      signIn(demo); return null;
+    }
+    const problem = await staffApi.signIn(username, password) ?? await loadLive();
+    if (problem) return problem;
+    setOutletChoice(outlets[0].id); setFilters({ ...noFilters, from: today }); setLastDay(today); go('/overview');
+    return null;
+  };
   // FE-272: the overview's summary cards open the matching list or day.
   const openList = (next: StaffFilters) => { setFilters(next); go('/requests'); };
-  const signOut = () => { setAccount(null); go('/'); };
+  const signOut = () => {
+    if (staffApi.isLive) { void staffApi.signOut(); setPreorders([]); }
+    setAccount(null); go('/');
+  };
   const change = (reference: string, to: StaffAction, reason?: string) =>
     setPreorders(list => list.map(item => item.reference === reference ? applyTransition(item, to, actor, new Date(), reason) : item));
   const edit = (reference: string, draft: EditDraft) => {
@@ -170,7 +221,8 @@ export default function StaffApp() {
       </div>
     </header>}
     <main id="main" ref={main} tabIndex={-1}>
-      {showSignIn ? <SignIn headingRef={heading} onSignIn={signIn} />
+      {checkingSession ? <section className="staff-page sign-in"><p role="status">Loading…</p></section>
+        : showSignIn ? <SignIn headingRef={heading} onSubmit={submitSignIn} notice={notice} />
         : route.name === 'overview'
           ? <Overview headingRef={heading} preorders={mine} today={today} onOpenList={openList} />
         : route.name === 'days'

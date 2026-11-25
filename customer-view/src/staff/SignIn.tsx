@@ -3,19 +3,27 @@
 import OutletMark from './OutletMark';
 import { useState } from 'react';
 import type { FormEvent, RefObject } from 'react';
-import { outlets, signInWith } from './format.ts';
+import { outlets } from './format.ts';
 import { outletLogos } from './outlet-logos.ts';
-import type { StaffAccount } from './format.ts';
 
-export default function SignIn({ headingRef, onSignIn }: { headingRef: RefObject<HTMLHeadingElement | null>; onSignIn: (account: StaffAccount) => void }) {
+// Step 2a: `onSubmit` signs in (real accounts, or the demo logins when the site is not connected) and returns an error
+// message, or null when it worked.
+export default function SignIn({ headingRef, onSubmit, notice }: {
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onSubmit: (username: string, password: string) => Promise<string | null>;
+  notice?: string;
+}) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  function submit(event: FormEvent) {
+  const [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent) {
     event.preventDefault();
-    const account = signInWith(username, password);
-    if (account) onSignIn(account);
-    else { setError('Wrong username or password.'); setPassword(''); }
+    if (busy) return;
+    setBusy(true);
+    const problem = await onSubmit(username, password);
+    setBusy(false);
+    if (problem) { setError(problem); setPassword(''); }
   }
   return <section className="staff-page sign-in" aria-labelledby="sign-in-title">
     <form className="sign-in-card" onSubmit={submit} noValidate>
@@ -35,7 +43,8 @@ export default function SignIn({ headingRef, onSignIn }: { headingRef: RefObject
           aria-invalid={error ? true : undefined} aria-describedby={error ? 'sign-in-error' : undefined}
           onChange={event => { setPassword(event.target.value); setError(''); }} /></label>
       {error && <p className="field-error" id="sign-in-error" role="alert">{error}</p>}
-      <button type="submit" className="primary-button">Sign in</button>
+      {notice && !error && <p className="field-error" role="alert">{notice}</p>}
+      <button type="submit" className="primary-button" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
     </form>
   </section>;
 }

@@ -371,7 +371,7 @@ Each step follows the project's Iterative Waterfall (requirements, design, build
 | **4. Staff edits** (only if time remains) | Edit RPCs that recalculate totals on the server and audit. Existing lines **keep their original unit price** (user, 16 Nov 2026, Q6: no repricing from the current menu); quantities, guests and notes change (staff may enter any whole number of guests, user 23 Nov 2026; only the technical cap applies); staff also add or change equipment (one option per booking); the price of a dish staff add that was not on the order is a follow-up (Q6) | Edit changes totals server-side from stored unit prices with an audit row; a menu price change after submission does not alter an edited order; UPDATE policies tested with `WITH CHECK`; no direct table write path |
 | **5. Go-live / handover** | Company Supabase and Vercel accounts and plan (Q17); production migrations and functions; backups (S19); **retention period agreed with the company and its purge/anonymise job (S14, go-live blocker)**; production domains for CORS/CSP (Q18); disable legacy keys (S1); Edge Function secrets checked: `CLIENT_IP_SOURCE` names a real source and `ALLOW_NO_CLIENT_IP` is **never** set on a hosted project (S10); staff acceptance; Seloka function and site when approved (Station 18 on Meru's items, Q14); live daily menu availability when Zeoniq/Odaring access exists (Q13, Q15); reCAPTCHA if still wanted (Q16) | Production test submission then deletion; data-dump restore test done; advisors clean; QA record complete |
 
-### 7.1 Step 2 detailed plan (proposed 25 Nov 2026, waiting for the user's approval)
+### 7.1 Step 2 detailed plan (proposed 25 Nov 2026; account questions answered the same day; waiting for the user's go-ahead)
 
 Written by the primary agent after the user's sign-in decision (PRODUCT.md "Decided rules (user, 25 Nov 2026: staff sign-in, Q10)"). Nothing here is built yet. It replaces the step 2 row above once approved; staff editing (step 4) is already a committed feature (19 Nov) and is planned here as 2c.
 
@@ -391,9 +391,9 @@ Written by the primary agent after the user's sign-in decision (PRODUCT.md "Deci
 - Controls kept: minimum password length (proposal: 10), Supabase's built-in sign-in rate limits, a generic "Wrong username or password" message (no hint which part was wrong).
 - Not in this step (user, 25 Nov 2026): leaver handling, second factor, password reset by email. The user resets a password by hand in the Dashboard.
 
-**Still to decide before 2a starts (user).**
-1. One shared account per outlet (as the demo: `cathay`, `fairpark`, `station18`, `meru`, `admin`) or one account per staff member? Per person gives a real name in the activity log; shared is simpler to run.
-2. May the admin account change bookings at every outlet, or only look?
+**Answered (user, 25 Nov 2026).**
+1. One **shared account per outlet** for now (`cathay`, `fairpark`, `station18`, `meru`) plus `admin`. The activity log therefore names the outlet account, not a person.
+2. The **admin account has full power at every outlet** (read and change), to help early development. `staff_members.outlet_id` is null only for the admin row, and the RLS helper treats that row as all outlets.
 
 **Security review focus (section 8).** S4 to S8 (new `api` schema, views with `security_invoker`, RLS by outlet, grants), S15 (sign-in), S22 (function privileges), S25 (staff site isolation: own Vercel project and CSP `connect-src` with the Supabase origin). Customer bundle must still contain no staff code.
 

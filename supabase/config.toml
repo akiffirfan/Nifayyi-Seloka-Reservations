@@ -5,16 +5,14 @@
 project_id = "Nifayyi_Reservation_Customer_Project"
 
 [api]
-# BACKEND.md S7 (BE-009): Data API off in step 1. With `schemas = []` PostgREST still falls back to
-# exposing `public`, so turning it off is the only way to expose no schema at all. Step 2 turns it on
-# with `schemas = ["api"]`.
-enabled = false
+# BACKEND.md S7: Data API off in step 1 (BE-009). Step 2a turns it on exposing only `api` (the staff
+# views); `public` and `graphql_public` are not listed, so they are not exposed.
+enabled = true
 # Port to use for the API URL.
 port = 54321
 # Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
 # endpoints. `public` and `graphql_public` schemas are included by default.
-# Kept empty for when the Data API is turned on again (step 2 sets ["api"]).
-schemas = []
+schemas = ["api"]
 # Extra schemas to add to the search_path of every request.
 extra_search_path = ["public", "extensions"]
 # The maximum number of rows returns from a view, table, or stored procedure. Limits payload size

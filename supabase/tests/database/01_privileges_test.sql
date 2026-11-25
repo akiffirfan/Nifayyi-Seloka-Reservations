@@ -13,20 +13,43 @@ select * from no_plan();
 select ok(not has_schema_privilege(r, s, p), format('%s has no %s on schema %s', r, p, s))
 from unnest(array['anon', 'authenticated', 'service_role']) as r,
      unnest(array['app', 'private', 'api']) as s,
-     unnest(array['usage', 'create']) as p;
+     unnest(array['usage', 'create']) as p
+-- Step 2a (BE-031): authenticated (staff) may use schemas app and api, nothing more; checked in section 1b.
+where not (r = 'authenticated' and p = 'usage' and s in ('app', 'api'));
 
 select ok(not has_table_privilege(r, c.oid, p), format('%s has no %s on app.%s', r, p, c.relname))
 from pg_class as c
 join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'r',
      unnest(array['anon', 'authenticated', 'service_role']) as r,
-     unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) as p;
+     unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) as p
+-- Step 2a: authenticated may select the tables the staff views read (section 1b); every other privilege stays off.
+where not (r = 'authenticated' and p = 'select' and c.relname in
+           ('staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras'));
 
 -- A stray column grant (e.g. select (contact_phone) to authenticated) fails here.
 select ok(not has_any_column_privilege(r, c.oid, p), format('%s has no column %s on app.%s', r, p, c.relname))
 from pg_class as c
 join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'r',
      unnest(array['anon', 'authenticated', 'service_role']) as r,
-     unnest(array['select', 'insert', 'update', 'references']) as p;
+     unnest(array['select', 'insert', 'update', 'references']) as p
+where not (r = 'authenticated' and p = 'select' and c.relname in
+           ('staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras'));
+
+-- 1b. Step 2a (BE-031): exactly what authenticated (signed-in staff) holds. RLS then limits rows (06_*).
+select ok(has_schema_privilege('authenticated', s, 'usage'), format('authenticated has usage on schema %s', s))
+from unnest(array['app', 'api']) as s;
+select ok(has_table_privilege('authenticated', format('app.%s', t), 'select'), format('authenticated may select app.%s', t))
+from unnest(array['staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras']) as t;
+select ok(has_table_privilege('authenticated', format('api.%s', v), 'select'), format('authenticated may select api.%s', v))
+from unnest(array['staff_me', 'staff_outlets', 'staff_preorders', 'staff_preorder_items', 'staff_preorder_extras']) as v;
+select ok(not has_table_privilege(r, c.oid, p), format('%s has no %s on api.%s', r, p, c.relname))
+from pg_class as c
+join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'api' and c.relkind = 'v',
+     unnest(array['anon', 'authenticated', 'service_role']) as r,
+     unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) as p
+where not (r = 'authenticated' and p = 'select');
+select ok(not has_table_privilege('anon', format('app.%s', t), 'select'), format('anon still cannot select app.%s', t))
+from unnest(array['staff_members', 'preorders', 'preorder_items']) as t;
 
 select ok(not has_sequence_privilege(r, c.oid, p), format('%s has no %s on sequence app.%s', r, p, c.relname))
 from pg_class as c
