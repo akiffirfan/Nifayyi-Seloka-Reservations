@@ -3,9 +3,17 @@
 // for Warung Theater's main dining area (20 Nov 2026) and may adjust an event room's minimum spend and deposit.
 // Adding or swapping dishes is not here: the price of an added dish is still an open question (BACKEND.md Q6).
 import { money } from '../menu.ts';
-import { avOptions, findRoom } from '../rooms.ts';
+import { normalisePhone } from '../phone.ts';
+import { avOptions, findRoom, roomTerms, roomsFor } from '../rooms.ts';
+import type { Room } from '../rooms.ts';
+import { getMenu } from '../nifayyi-menu.ts';
+import { evaluateChoices } from '../options.ts';
+import type { Choices } from '../options.ts';
+import type { PreorderItem } from './staff-logic.ts';
 import { chargesOn } from '../visit.ts';
-import { canTransition } from './staff-logic.ts';
+import { canTransition, isDayDate } from './staff-logic.ts';
+import { phoneDisplay, shortDate } from './format.ts';
+import { formatVisitTime } from '../visit.ts';
 import type { PreorderExtra, StaffPreorder } from './staff-logic.ts';
 
 export const equipmentOptions = avOptions.filter(option => option.id !== 'none');
@@ -14,6 +22,16 @@ export const maxNotesLength = 2000; // same as the customer form
 
 /** What staff type. Kept as text until checked, so an empty field is not read as zero. */
 export type EditDraft = {
+  // FE-273 (user, 24 Nov 2026): staff may change everything except the outlet.
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM, 24-hour
+  name: string;
+  phone: string;
+  /** FE-280: the outlet's room or area id, and the section or tables (staff choose the section). */
+  roomId: string;
+  section: string;
+  /** FE-280: dishes staff add from the menu, priced at today's menu price. */
+  added: AddedLine[];
   guests: string;
   /** One per order line, in the same order. 0 removes the line. */
   quantities: string[];
@@ -22,6 +40,22 @@ export type EditDraft = {
   minSpend: string; // ringgit
   deposit: string; // ringgit
 };
+
+export type AddedLine = { itemId: string; choices: Choices; note: string; quantity: string };
+/** FE-280: Warung Theater's main dining sections (PRODUCT.md, 17 and 20 Nov 2026); other areas take free text. */
+export const theaterSections = ['Section A', 'Section C', 'Section S'];
+/** Dishes staff can add: on this outlet's menu, available, checked and priced. */
+export const addableMenu = (outletId: string) => getMenu(outletId).filter(item => item.available && item.verified && item.priceSen !== null);
+/** Prices and describes an added dish exactly as the customer site would. */
+export function priceAdded(outletId: string, line: AddedLine) {
+  const item = addableMenu(outletId).find(menuItem => menuItem.id === line.itemId);
+  if (!item) return null;
+  const evaluated = evaluateChoices(item.groups, line.choices);
+  return { item, evaluated, unitPriceSen: (item.priceSen ?? 0) + evaluated.priceSen };
+}
+/** A booking stored with no room sat in the main dining area (backend rule, 23 Nov 2026). */
+const mainDiningOf = (outletId: string) => roomsFor(outletId).find(room => room.kind === 'main')?.id;
+const equipmentAllowed = (outletId: string, room: Room | undefined) => !!room && (room.equipment || (outletId === 'warung-theater' && room.kind === 'main'));
 
 const roomOf = (preorder: StaffPreorder) => preorder.roomId ? findRoom(preorder.outletId, preorder.roomId) : undefined;
 
@@ -44,6 +78,9 @@ const toSen = (ringgit: string) => Math.round(Number(ringgit) * 100);
 
 export function draftOf(preorder: StaffPreorder): EditDraft {
   return {
+    roomId: preorder.roomId ?? mainDiningOf(preorder.outletId) ?? '', section: preorder.section ?? '', added: [],
+    date: preorder.visitDate, time: preorder.arrivalTime.slice(0, 5),
+    name: preorder.contactName, phone: phoneDisplay(preorder.contactPhone),
     guests: String(preorder.guestCount),
     quantities: preorder.items.map(line => String(line.quantity)),
     notes: preorder.notes,
@@ -57,14 +94,30 @@ export function draftOf(preorder: StaffPreorder): EditDraft {
 export function editErrors(preorder: StaffPreorder, draft: EditDraft) {
   const errors: Record<string, string> = {};
 
+  if (!isDayDate(draft.date)) errors.date = 'Choose a date.';
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)) errors.time = 'Choose a time.';
+  if (!draft.name.trim()) errors.name = 'Enter the customer’s name.';
+  else if (draft.name.trim().length > 120) errors.name = 'Use 120 characters or fewer.';
+  if (!normalisePhone(draft.phone)) errors.phone = 'Enter a valid phone number, for example 012-345 6789.';
+
   const guests = Number(draft.guests);
-  if (!/^\d+$/.test(draft.guests) || guests < 1 || guests > maxCount) errors.guests = `Enter a whole number from 1 to ${maxCount}.`;
+  if (!/^\d+$/.test(draft.guests) || guests < 1 || guests > maxCount) errors.guests = 'Enter the number of guests.';
   // FE-239 (user, 23 Nov 2026): staff are admins, so no guest minimum or maximum applies here; 9999 only stops typos.
 
   draft.quantities.forEach((value, index) => {
     if (!/^\d+$/.test(value) || Number(value) > maxCount) errors[`quantity-${index}`] = `Enter a whole number from 0 to ${maxCount}.`;
   });
-  if (draft.quantities.every(value => /^0+$/.test(value))) errors['quantity-0'] = 'Keep at least one item. To drop the whole order, cancel the request.';
+  if (draft.quantities.every(value => /^0+$/.test(value)) && !draft.added.length) errors['quantity-0'] = 'Keep at least one item. To drop the whole order, cancel the request.';
+
+  if (!roomsFor(preorder.outletId).some(room => room.id === draft.roomId)) errors.roomId = 'Choose where the group sits.';
+  if (draft.section.length > 60) errors.section = 'Use 60 characters or fewer.';
+  draft.added.forEach((line, index) => {
+    const priced = priceAdded(preorder.outletId, line);
+    if (!priced) errors[`added-${index}`] = 'This dish is no longer on the menu. Remove it.';
+    else if (priced.evaluated.errors.length) errors[`added-${index}`] = priced.evaluated.errors[0];
+    else if (!/^\d+$/.test(line.quantity) || Number(line.quantity) < 1 || Number(line.quantity) > maxCount) errors[`added-${index}`] = `Enter a whole number from 1 to ${maxCount}.`;
+    else if (line.note.length > 200) errors[`added-${index}`] = 'Keep the note to 200 characters.';
+  });
 
   if (draft.notes.length > maxNotesLength) errors.notes = 'Use 2,000 characters or fewer.';
 
@@ -82,6 +135,24 @@ export function editErrors(preorder: StaffPreorder, draft: EditDraft) {
 export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
   const details: string[] = [];
 
+  const visitDate = draft.date;
+  if (visitDate !== preorder.visitDate) details.push(`Date: ${shortDate(preorder.visitDate)} to ${shortDate(visitDate)}`);
+  const arrivalTime = draft.time;
+  if (arrivalTime !== preorder.arrivalTime.slice(0, 5)) details.push(`Arrival: ${formatVisitTime(preorder.arrivalTime)} to ${formatVisitTime(arrivalTime)}`);
+  // BACKEND.md 4.3: the log says that contact details changed, never what they are.
+  const contactName = draft.name.trim();
+  if (contactName !== preorder.contactName) details.push('Customer name changed');
+  const contactPhone = normalisePhone(draft.phone) ?? preorder.contactPhone;
+  if (contactPhone !== preorder.contactPhone) details.push('Phone number changed');
+  // FE-280: seating and section. A new room or area brings its own minimum spend, deposit and rate for the date.
+  const room = findRoom(preorder.outletId, draft.roomId) ?? roomOf(preorder);
+  const roomChanged = (room?.id ?? null) !== (preorder.roomId ?? mainDiningOf(preorder.outletId) ?? null);
+  if (roomChanged) details.push(`Seating: ${preorder.roomName ?? 'Not recorded'} to ${room?.name ?? 'Not recorded'}`);
+  const section = draft.section.trim() || null;
+  if (section !== (preorder.section ?? null)) details.push(`Section: ${preorder.section || 'Not set'} to ${section || 'Not set'}`);
+  // A room's weekday or weekend rate follows the new date; the amounts stay as staff set them.
+  const isWeekendRate = room && room.kind !== 'main' ? roomTerms(room, visitDate).weekend : null;
+
   const guestCount = Number(draft.guests);
   if (guestCount !== preorder.guestCount) details.push(`Guests: ${preorder.guestCount} to ${guestCount}`);
 
@@ -94,9 +165,29 @@ export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
     details.push(quantity ? `${name}: ${line.quantity} to ${quantity}` : `Removed ${name}: was ${line.quantity}`);
     return quantity ? [{ ...line, quantity, lineTotalSen: quantity * line.unitPriceSen }] : []; // the stored price, never the menu's
   });
+  // FE-280: added dishes are priced at today's menu price, with the customer site's own choice rules. The log names
+  // the dish and its choices, never the note.
+  for (const line of draft.added) {
+    const priced = priceAdded(preorder.outletId, line);
+    if (!priced) continue;
+    const quantity = Number(line.quantity);
+    const item: PreorderItem = { itemId: priced.item.id, itemName: priced.item.name, zeoniqCode: priced.item.code ?? null, quantity,
+      choices: priced.evaluated.canonical, selectionSummary: priced.evaluated.summary, note: line.note.trim() || null,
+      unitPriceSen: priced.unitPriceSen, lineTotalSen: quantity * priced.unitPriceSen };
+    items.push(item);
+    const choices = priced.evaluated.summary.map(choice => choice.trim()).join(', ');
+    details.push(`Added ${quantity} × ${priced.item.name}${choices ? ` (${choices})` : ''} at ${money(priced.unitPriceSen)} each`);
+  }
 
   let extras: PreorderExtra[] = preorder.extras;
-  if (canAddEquipment(preorder)) {
+  if (roomChanged) {
+    // Keep only the extras the new seating offers: equipment where it is allowed, extra hours only for a timed room.
+    extras = preorder.extras.filter(extra => {
+      const keep = isEquipment(extra.extraId) ? equipmentAllowed(preorder.outletId, room) : extra.extraId === 'extra-hour' ? room?.hours !== null : true;
+      if (!keep) details.push(`Removed ${extra.extraName} (not offered in the new seating)`);
+      return keep;
+    });
+  } else if (canAddEquipment(preorder)) {
     const equipment: PreorderExtra[] = [];
     for (const option of equipmentOptions) {
       const stored = preorder.extras.find(extra => extra.extraId === option.id);
@@ -109,7 +200,11 @@ export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
   }
 
   let { minSpendSen, depositSen } = preorder;
-  if (canAdjustTerms(preorder)) {
+  if (roomChanged && room) {
+    const terms = roomTerms(room, visitDate);
+    minSpendSen = terms.minSpendSen || null;
+    depositSen = terms.depositSen || null;
+  } else if (canAdjustTerms(preorder)) {
     minSpendSen = toSen(draft.minSpend);
     depositSen = toSen(draft.deposit);
     if (minSpendSen !== preorder.minSpendSen) details.push(`Minimum spend: ${money(preorder.minSpendSen ?? 0)} to ${money(minSpendSen)}`);
@@ -128,7 +223,7 @@ export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
   if (totalSen !== preorder.totalSen) details.push(`Estimated total: ${money(preorder.totalSen)} to ${money(totalSen)}`);
 
   const next: StaffPreorder = {
-    ...preorder, guestCount, items, extras, minSpendSen, depositSen,
+    ...preorder, roomId: room?.id ?? null, roomName: room?.name ?? null, section, visitDate, arrivalTime, contactName, contactPhone, isWeekendRate, guestCount, items, extras, minSpendSen, depositSen,
     notes: notesChanged ? notes : preorder.notes,
     subtotalSen, extrasSen, sstSen, serviceChargeSen, totalSen,
   };
@@ -145,3 +240,4 @@ export function applyEdit(preorder: StaffPreorder, draft: EditDraft, actor: stri
   if (!details.length) throw new Error('Nothing has been changed.');
   return { ...next, changes: [...preorder.changes, { at: at.toISOString(), actor, action: 'edited', details }] };
 }
+

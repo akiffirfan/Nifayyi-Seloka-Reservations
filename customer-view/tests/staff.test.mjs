@@ -330,3 +330,82 @@ test('customer site entry never imports staff code', () => {
     for (const line of imports) assert.doesNotMatch(line, /staff/i);
   }
 });
+
+test('staff change date, time, name and phone; the log names the change, never the contact details (FE-273)', () => {
+  const before = sample(5);
+  const draft = { ...draftOf(before), date: '2026-12-01', time: '19:30', name: 'Another Name', phone: '019-876 5432' };
+  assert.deepEqual(editErrors(before, draft), {});
+  const after = applyEdit(before, draft, 'Tester', editAt);
+  assert.equal(after.visitDate, '2026-12-01');
+  assert.equal(after.arrivalTime, '19:30');
+  assert.equal(after.contactName, 'Another Name');
+  assert.equal(after.contactPhone, '+60198765432');
+  assert.equal(after.outletId, before.outletId, 'the outlet never changes');
+  const log = after.changes.at(-1).details.join('\n');
+  assert.match(log, /^Date: .+ to .+$/m);
+  assert.match(log, /^Arrival: .+ to 7:30 PM$/m);
+  assert.match(log, /^Customer name changed$/m);
+  assert.match(log, /^Phone number changed$/m);
+  assert.doesNotMatch(log, /Another Name|876|5432/, 'no contact details in the log');
+  const bad = editErrors(before, { ...draftOf(before), date: '2026-02-30', time: '25:00', name: ' ', phone: '123' });
+  assert.deepEqual(Object.keys(bad).sort(), ['date', 'name', 'phone', 'time']);
+});
+
+test('the PRE ORDER file uses the restaurant\'s own wording; Sheet2 lists each name once with a price (FE-276, FE-278)', async () => {
+  const { fileDate, linesByCategory, priceList, roundingSen, safeFileName, sheetDate, sheetTime } = await import('../src/staff/documents.ts');
+  assert.equal(sheetDate('2026-11-17'), '17 NOVEMBER 2026 (TUESDAY)');
+  assert.equal(sheetTime('17:30'), '5.30PM');
+  assert.equal(sheetTime('00:05'), '12.05AM');
+  assert.equal(sheetTime('12:00'), '12.00PM');
+  assert.equal(fileDate('2026-11-17'), '17.11.2026');
+  for (const outlet of ['warung-theater', 'nifayyi-warung']) {
+    const list = priceList(outlet);
+    assert.ok(list.length > 50, outlet);
+    assert.equal(new Set(list.map(item => item.name)).size, list.length, 'each name once, so the lookup is exact');
+    assert.ok(list.every(item => Number.isInteger(item.priceSen) && item.priceSen > 0));
+  }
+  assert.deepEqual([75281, 75283, 75285, 75287, 75280].map(roundingSen), [-1, 2, 0, -2, 0]);
+  assert.equal(safeFileName('PREORDER 1 A/B: C? 17.11.2026.xlsx'), 'PREORDER 1 AB C 17.11.2026.xlsx');
+  // every order line lands in exactly one station, and none is lost
+  for (const p of samples) {
+    const groups = linesByCategory(p);
+    assert.equal(groups.reduce((sum, group) => sum + group.lines.length, 0), p.items.length, p.reference);
+    assert.ok(groups.every(group => group.category === group.category.toUpperCase() && group.lines.length > 0));
+  }
+});
+
+test('staff add dishes at today\'s menu price, change seating and section; the outlet never changes (FE-280)', async () => {
+  const { addableMenu, priceAdded, theaterSections } = await import('../src/staff/edit-request.ts');
+  const { evaluateChoices, initialChoices } = await import('../src/options.ts');
+  const before = samples.find(p => p.outletId === 'warung-theater' && p.roomId === 'theater-main-dining' && canEdit(p));
+  assert.ok(before, 'a Theater main dining sample that can be edited');
+  // a plain dish, and a dish with choices filled the way the customer site fills them
+  const menu = addableMenu('warung-theater');
+  const plain = menu.find(item => item.groups.length === 0);
+  const withChoices = menu.find(item => item.groups.some(group => group.minimum > 0) && !evaluateChoices(item.groups, initialChoices(item.groups, '', true)).errors.length);
+  const choices = initialChoices(withChoices.groups, '', true);
+  const draft = { ...draftOf(before), section: theaterSections[2],
+    added: [{ itemId: plain.id, choices: {}, note: 'No ice', quantity: '2' }, { itemId: withChoices.id, choices, note: '', quantity: '1' }] };
+  assert.deepEqual(editErrors(before, draft), {});
+  const after = applyEdit(before, draft, 'Tester', editAt);
+  const addedPlain = after.items.at(-2), addedSet = after.items.at(-1);
+  assert.equal(addedPlain.unitPriceSen, plain.priceSen);
+  assert.equal(addedPlain.lineTotalSen, plain.priceSen * 2);
+  assert.equal(addedSet.unitPriceSen, priceAdded('warung-theater', draft.added[1]).unitPriceSen);
+  assert.equal(after.section, 'Section S');
+  assert.equal(after.outletId, before.outletId);
+  assert.equal(after.subtotalSen, after.items.reduce((sum, line) => sum + line.lineTotalSen, 0));
+  const log = after.changes.at(-1).details.join('\n');
+  assert.ok(log.includes(`Added 2 × ${plain.name} at RM`), log);
+  assert.match(log, /^Section: Not set to Section S$/m);
+  assert.doesNotMatch(log, /No ice/, 'notes never go into the log');
+  // a missing required choice is refused, as on the website
+  assert.ok(editErrors(before, { ...draftOf(before), added: [{ itemId: withChoices.id, choices: {}, note: '', quantity: '1' }] })['added-0']);
+  // moving to the Private Room brings its terms; equipment from the main dining area stays only if the room offers it
+  const moved = applyEdit(before, { ...draftOf(before), roomId: 'theater-private-room' }, 'Tester', editAt);
+  assert.equal(moved.roomId, 'theater-private-room');
+  assert.equal(moved.roomName, 'Private Room');
+  assert.ok(moved.minSpendSen > 0 && moved.depositSen > 0);
+  assert.match(moved.changes.at(-1).details.join('\n'), /^Seating: Main dining area to Private Room$/m);
+  assert.ok(editErrors(before, { ...draftOf(before), roomId: 'kafe-main-dining' }).roomId, 'another outlet\'s area is refused');
+});

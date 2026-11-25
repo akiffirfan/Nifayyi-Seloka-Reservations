@@ -101,7 +101,7 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Weekend rates apply on Saturday and Sunday only (confirms the earlier assumption; no public-holiday or Friday rate).
 - Warung Kafe: no deposit (not sure, so none for now; the site shows none).
 - Extras (equipment, extra hours) do not count toward the minimum spend; only the menu subtotal does (as the site already works).
-- Confirmation (user's supervisor, 20 Nov 2026): main dining area bookings are confirmed at once (all times are open); Private Room and Dining Hall bookings stay pending for staff to decide (unchanged).
+- Confirmation (user's supervisor, 20 Nov 2026; *superseded 25 Nov 2026, see "Decided rules (user, 24 Nov 2026)"*): main dining area bookings are confirmed at once (all times are open); Private Room and Dining Hall bookings stay pending for staff to decide (unchanged).
 - Sections are not recorded (user's supervisor, 20 Nov 2026): staff choose where to seat main dining area groups themselves, at both outlets; the system has no section names or section field. Supersedes the proposed staff "section field".
 - Success screen wording (FE-222/FE-225): main dining area "Booking confirmed", "Your reference is NF-XXXX.", "To change or cancel, WhatsApp us with this reference."; event rooms "Request sent", the same reference line, "Our staff will WhatsApp you to confirm the room. To change or cancel, WhatsApp us with this reference."
 
@@ -115,11 +115,22 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 
 ## Decided rules (user, 23 Nov 2026, later)
 
-- Main dining area bookings are stored in the backend with no room (no room record, no section, no equipment from the customer; staff add equipment). Confirmed at once; the Warung Theater RM300 deposit is not shown to the customer and whether it is stored per booking is undecided (BACKEND.md BE-020).
+- Main dining area bookings are stored in the backend with no room (no room record, no section, no equipment from the customer; staff add equipment). (Confirmed at once until 25 Nov 2026; now pending until staff give the section.) The Warung Theater RM300 deposit is not shown to the customer and whether it is stored per booking is undecided (BACKEND.md BE-020).
 - Dining Hall 40 guests stays website wording only (not a stored value for now); the user may change this later (BACKEND.md Q28).
 - An empty basket cannot be submitted (website and backend refuse it).
 - Backend testing and first deploy use the user's own hosted dev project (personal account), not the company's live account; company accounts, plan, retention and production origins remain open (BACKEND.md Q9, Q17, Q18).
 - Website look (FE-240 to FE-263): dishes open in place instead of a pop-up; a set priced by its main choice shows that choice's price without "+"; every basket and review line has Edit (blue); no "x1" or "-" before choices, no add-on price beside choices; sharing glasses start at 0 and must be chosen; forced scrolling only when the next part is off-screen. Details: DESIGN.md.
+
+## Decided rules (user, 24 Nov 2026)
+
+- Booking limits (Q16): 20 submissions per connection per 10 minutes and 10 bookings per phone per day, raised so a customer who makes a mistake can send again.
+- Staff sign in with a username and password; the account decides the outlet (a Cathay account opens Warung Theater @ Cathay, a Fair Park account opens Nifayyi Warung Kafe), with no outlet choice at sign-in. One admin account (the user) sees both outlets and switches between them. This narrows the 23 Nov "one outlet per account" rule: staff accounts stay one outlet; the admin is the exception. How sign-in is linked to real accounts is still Q10.
+- Staff can change everything on a request except its outlet: date, arrival time, guests, customer name and phone, seating (room or area), section, dish quantities, notes, equipment and room terms, and they can add dishes from the outlet's menu with their choices. Added dishes are priced at the menu price on the day they are added; existing lines keep the price they were ordered at (16 Nov rule). Staff choose the section (Warung Theater main dining: Section A, C or S; elsewhere free text such as tables). A new room or area brings its own minimum spend, deposit and rate, and drops extras it does not offer.
+- Main dining area bookings arrive **pending** (user, 25 Nov 2026; replaces "confirmed at once" of 20 and 23 Nov): staff give the group its section (Warung Theater: Section A, C or S; Fair Park: tables or area) and then confirm. The staff view asks for the section when confirming. The customer sees "Request sent" and is told staff will WhatsApp to confirm the table. Event rooms are unchanged (pending until staff confirm).
+- Staff set any number of guests when editing (user, 25 Nov 2026: ignore the limit); the website's 15-guest minimum and room capacities do not limit staff. Staff edits keep the customer form's name capitals and phone format. No printed order sheet: the kitchen Excel is the one document.
+- Staff view colours work for colour-blind staff (user, 24 Nov 2026): no red against green; confirmed is blue, and every status also has its own icon and word.
+- Staff view look: a standard admin layout (sidebar, top bar, cards, tables), the real Nifayyi logo, one system font, no green as a brand colour (green is Seloka's).
+- Documents: staff generate the kitchen and bar PRE ORDER Excel file from a request, in the restaurant's own two-sheet layout (Sheet1 the order with VLOOKUP prices, Sheet2 the outlet's price list as Table1). No quotation: the restaurant's quotation is for buffets only (user, 24 Nov 2026). The original sheet's grand total left out the rounding adjustment; the generated sheet rounds the total to 5 sen and counts it.
 
 ## Implemented frontend (unchanged)
 

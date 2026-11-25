@@ -1,11 +1,15 @@
 // FE-228, FE-230, FE-232: the edit dialog. The rules and sums are in edit-request.ts.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent, InputHTMLAttributes, RefObject } from 'react';
 import { money } from '../menu.ts';
-import { findRoom } from '../rooms.ts';
+import { findRoom, roomsFor } from '../rooms.ts';
 import { minSpendStatus } from './staff-logic.ts';
 import type { StaffPreorder } from './staff-logic.ts';
-import { canAddEquipment, canAdjustTerms, draftOf, editErrors, equipmentOptions, maxNotesLength, previewEdit } from './edit-request.ts';
+import { canAddEquipment, canAdjustTerms, draftOf, editErrors, equipmentOptions, maxNotesLength, previewEdit, priceAdded, theaterSections } from './edit-request.ts';
+import AddDish from './AddDish';
+import Stepper from './Stepper';
+import { formatPhoneComplete, formatPhoneInput } from '../phone.ts';
+import { lineParts, partLabel } from './order-lines.ts';
 import type { EditDraft } from './edit-request.ts';
 
 type Props = { preorder: StaffPreorder; leaveGuard: RefObject<(() => void) | null>; onSave: (draft: EditDraft) => void; onClose: () => void };
@@ -31,6 +35,13 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
   const [draft, setDraft] = useState(original);
   const [tried, setTried] = useState(false);
   const [discarding, setDiscarding] = useState(false);
+  const notesBox = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const box = notesBox.current;
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+  }, [draft.notes]);
 
   // No close() on cleanup: it would fire onClose during React's development double mount.
   useEffect(() => {
@@ -45,15 +56,18 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
   const touched = JSON.stringify(draft) !== JSON.stringify(original);
   // CR-10: before Save, a field shows its error once that field has been changed.
   const changed = (key: string) => key.startsWith('quantity-')
-    ? draft.quantities.join() !== original.quantities.join()
+    ? draft.quantities.join() !== original.quantities.join() || draft.added.length > 0
+    : key.startsWith('added-') ? true
     : String(draft[key as keyof EditDraft]) !== String(original[key as keyof EditDraft]);
   const shown: Record<string, string> = tried ? errors : Object.fromEntries(Object.entries(errors).filter(([key]) => changed(key)));
   useEffect(() => {
     leaveGuard.current = touched ? () => setDiscarding(true) : null;
     return () => { leaveGuard.current = null; };
   }, [touched, leaveGuard]);
-  const room = preorder.roomId ? findRoom(preorder.outletId, preorder.roomId) : undefined;
-  const crowded = room && room.capacity !== null && Number(draft.guests) > room.capacity;
+  // FE-280: the seating as chosen in the editor (it may differ from the stored one)
+  const room = findRoom(preorder.outletId, draft.roomId);
+  const roomUnchanged = draft.roomId === original.roomId;
+  const sectionChoices = preorder.outletId === 'warung-theater' && room?.kind === 'main' ? theaterSections : null;
   const spend = preview && minSpendStatus(preview.next);
 
   const set = (change: Partial<EditDraft>) => { setDraft(current => ({ ...current, ...change })); setDiscarding(false); setAlert(current => ({ ...current, text: '' })); };
@@ -98,9 +112,47 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
         <h2 id="edit-title" ref={title} tabIndex={-1}>Edit {preorder.reference}</h2>
         <p className="edit-help">The customer is not told automatically. Let them know on WhatsApp.</p>
 
-        <Field id="edit-guests" label="Guests" inputMode="numeric" value={draft.guests} error={shown.guests}
-          help={crowded ? `More than the usual ${room.capacity} for the ${room.name}. Check that the group fits.` : undefined}
-          onChange={event => set({ guests: event.target.value })} />
+        {/* FE-273 (user, 24 Nov 2026): everything can be changed except the outlet. */}
+        <div className="edit-terms">
+          <Field id="edit-date" label="Date" type="date" value={draft.date} error={shown.date} onChange={event => set({ date: event.target.value })} />
+          <Field id="edit-time" label="Arrival time" type="time" value={draft.time} error={shown.time} onChange={event => set({ time: event.target.value })} />
+          {/* FE-282 (user, 25 Nov 2026): staff set any number of guests; no room capacity or group-size rule here */}
+          <div className="edit-field"><label htmlFor="edit-guests">Guests</label>
+            <Stepper id="edit-guests" label="guest" min={1} value={draft.guests} invalid={!!shown.guests} describedBy={shown.guests ? 'edit-guests-error' : undefined}
+              onChange={value => set({ guests: value })} />
+            {shown.guests && <p id="edit-guests-error" className="field-error">{shown.guests}</p>}</div>
+        </div>
+        <div className="edit-terms">
+          {/* FE-282: the name and phone are typed the way the customer form types them (FE-264 capitals; phone spacing) */}
+          <Field id="edit-name" label="Customer name" value={draft.name} maxLength={120} error={shown.name} autoCapitalize="words"
+            onChange={event => set({ name: event.target.value.replace(/(^|\s)(\p{Ll})/gu, (_, space: string, letter: string) => space + letter.toUpperCase()) })} />
+          <Field id="edit-phone" label="Phone" type="tel" inputMode="tel" value={draft.phone} maxLength={30} error={shown.phone} placeholder="012-345 6789"
+            onChange={event => {
+              const value = event.target.value;
+              if (!/^[+\d\s().-]*$/.test(value)) return;
+              const deleting = (event.nativeEvent as InputEvent).inputType?.startsWith('delete');
+              const atEnd = event.target.selectionStart === value.length;
+              set({ phone: !deleting && atEnd ? formatPhoneInput(value) : value });
+            }}
+            onBlur={() => set({ phone: formatPhoneComplete(draft.phone) })} />
+        </div>
+
+        {/* FE-280 (user, 24 Nov 2026): staff choose where the group sits and the section; the outlet cannot change. */}
+        <div className="edit-terms">
+          <div className="edit-field"><label htmlFor="edit-roomId">Seating</label>
+            <select id="edit-roomId" value={draft.roomId} onChange={event => set({ roomId: event.target.value, section: '' })}>
+              {roomsFor(preorder.outletId).map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+            </select>
+            {!roomUnchanged && <p className="edit-help">Minimum spend, deposit and extras follow the new seating.</p>}</div>
+          {sectionChoices
+            ? <div className="edit-field"><label htmlFor="edit-section">Section</label>
+                <select id="edit-section" value={draft.section} onChange={event => set({ section: event.target.value })}>
+                  <option value="">Not chosen yet</option>
+                  {sectionChoices.map(name => <option key={name} value={name}>{name}</option>)}
+                </select></div>
+            : <Field id="edit-section" label="Section or tables" value={draft.section} maxLength={60} placeholder="For example C3-C5" error={shown.section}
+                onChange={event => set({ section: event.target.value })} />}
+        </div>
 
         <fieldset>
           <legend>Quantities</legend>
@@ -112,19 +164,39 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
             const described = ['edit-quantities-help', removed && `${id}-removed`, error && `${id}-error`].filter(Boolean).join(' ');
             return <div key={index} className="edit-line">
               <label htmlFor={id}>{line.itemName}
-                {line.selectionSummary.length > 0 && <span className="edit-help">{line.selectionSummary.map(choice => choice.trim()).join(', ')}</span>}
-                {line.note && <span className="edit-help">Note: {line.note}</span>}
+                {lineParts(preorder.outletId, line).length > 0 && <span className="edit-help">{lineParts(preorder.outletId, line).map(partLabel).join(', ')}</span>}
+                {line.note && <span className="edit-help">Note : {line.note}</span>}
                 <span className="edit-help">{money(line.unitPriceSen)} each</span></label>
-              <input id={id} inputMode="numeric" autoComplete="off" value={draft.quantities[index]}
-                aria-invalid={error ? true : undefined} aria-describedby={described}
-                onChange={event => setQuantity(index, event.target.value)} />
+              <Stepper id={id} label={line.itemName} value={draft.quantities[index]} invalid={!!error} describedBy={described}
+                onChange={value => setQuantity(index, value)} />
               {removed && <p id={`${id}-removed`} className="line-removed">Will be removed</p>}
               {error && <p id={`${id}-error`} className="field-error">{error}</p>}
             </div>;
           })}
+          {/* FE-280: dishes added here, then the search to add more */}
+          {draft.added.map((line, index) => {
+            const priced = priceAdded(preorder.outletId, line);
+            const id = `edit-added-${index}`;
+            const error = shown[`added-${index}`];
+            return <div key={index} className="edit-line added-line">
+              <label htmlFor={id}><span className="added-tag">New</span> {priced?.item.name ?? 'Dish not on the menu'}
+                {priced && priced.evaluated.parts.length > 0 && <span className="edit-help">{priced.evaluated.parts.map(partLabel).join(', ')}</span>}
+                {line.note && <span className="edit-help">Note : {line.note}</span>}
+                {priced && <span className="edit-help">{money(priced.unitPriceSen)} each, today's menu price</span>}</label>
+              <Stepper id={id} label={priced?.item.name ?? 'dish'} min={1} value={line.quantity} invalid={!!error}
+                onChange={value => set({ added: draft.added.map((old, i) => i === index ? { ...old, quantity: value } : old) })} />
+              <button type="button" className="text-button" onClick={() => set({ added: draft.added.filter((_, i) => i !== index) })}>Remove</button>
+              {error && <p className="field-error">{error}</p>}
+            </div>;
+          })}
         </fieldset>
 
-        {canAddEquipment(preorder) && <fieldset>
+        <fieldset>
+          <legend>Add a dish</legend>
+          <AddDish outletId={preorder.outletId} onAdd={line => set({ added: [...draft.added, line] })} />
+        </fieldset>
+
+        {roomUnchanged && canAddEquipment(preorder) && <fieldset>
           <legend>Equipment</legend>
           <p className="edit-help">Only Section S has equipment. Add it when you give the group Section S or the customer asks for it.</p>
           <label className="edit-check">
@@ -140,7 +212,7 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
           })}
         </fieldset>}
 
-        {canAdjustTerms(preorder) && <fieldset className="edit-terms">
+        {roomUnchanged && canAdjustTerms(preorder) && <fieldset className="edit-terms">
           <legend>Room terms</legend>
           <Field id="edit-minSpend" label="Minimum spend (RM)" inputMode="decimal" value={draft.minSpend} error={shown.minSpend}
             onChange={event => set({ minSpend: event.target.value })} />
@@ -150,7 +222,8 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
 
         <div className="edit-field">
           <label htmlFor="edit-notes">Notes</label>
-          <textarea id="edit-notes" rows={4} maxLength={maxNotesLength} value={draft.notes} aria-invalid={shown.notes ? true : undefined}
+          {/* FE-281 (user, 24 Nov 2026): the notes box grows with its text, no dragging */}
+          <textarea id="edit-notes" ref={notesBox} rows={2} maxLength={maxNotesLength} value={draft.notes} aria-invalid={shown.notes ? true : undefined}
             aria-describedby={shown.notes ? 'edit-notes-error' : undefined} onChange={event => set({ notes: event.target.value })} />
           {shown.notes && <p id="edit-notes-error" className="field-error">{shown.notes}</p>}
         </div>

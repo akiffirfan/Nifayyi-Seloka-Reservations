@@ -1,14 +1,18 @@
 # Coordinator - current session handoff
 
-Updated: 24 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 25 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
 
-24 Nov 2026, session 15 closed (CO-075). **Master** has FE-240 to FE-263 committed locally (not pushed; pushing deploys the customer site). **Backend** `feat/backend-step-1b` has BE-018 to BE-024 (QA-024, QA-026, QA-027 approved) and master merged (1d5e299), with test fixes committed at close. The user's own hosted dev project "NifayyiReservation" (personal account, not the company's) is linked; only the step 0 migration is applied; the user switched the Data API off in the dashboard (their word, not yet probed). Not started: `db push`, secrets, function deploy, live tests, Submit connection (BE-026, BE-027). Docker Desktop is running.
+25 Nov 2026, session 16 closed (CO-076). **Pushed:** master 110c7fb (backend merged into master; CSP fix BE-028); Vercel preview branch `preview/backend-step-1e` books into the user's dev Supabase project (migrations 1-7 and seed applied, function deployed, `CLIENT_IP_SOURCE=cf-connecting-ip`, limits 20 per IP per 10 min and 10 per phone per day). **Not committed on master:** staff view FE-264 to FE-283 (admin layout, sign-in mapped to outlet, calendar, kitchen Excel with Sheet2, full editor, colour-blind statuses, section before confirm) and BE-029 (website bookings arrive pending; local tests pass, not pushed to the dev project). The backend worktree is gone; everything is in the main folder.
 
 ## Next assignment
 
-Resume BE-026: probe that the hosted Data API is off, then `db push` + seed, set `app_submitter` password and function secrets, deploy `submit-preorder-nifayyi`, smoke-test, S10 IP test, connect `VITE_RESERVATION_API_URL` in `.env.local`, one real test booking through the page ([backend.md](backend.md)). Then the supervisor questions (session 14 list) and the push decision.
+Ask the user to review the staff view (http://127.0.0.1:5180, `npx vite --config vite.staff.config.ts --port 5180`, cathay / fairpark / admin demo logins) and commit when asked. With the user's OK, `db push` BE-029 to the dev project. Then backend step 2 (staff view on real data) after the Q10 sign-in decision.
+
+## Session 16 - 24 and 25 November 2026
+
+CO-076, primary agent (main session; two subagents: one anti-AI-look design review, read-only). Backend: BE-026 to BE-029 (dev project deployed and tested from PC, phone and Vercel preview; S10 IP test; Q16 limits decided; website bookings now pending). Customer site: FE-264 to FE-266 (name capitals, Submit grey until ready, standalone success screen). Staff view: FE-267 to FE-283 (see frontend.md); user decisions recorded in PRODUCT.md "Decided rules (user, 24 Nov 2026)". Test bookings in the dev project were deleted after each round. Trackers shortened at close: FE-240 to FE-263, BE-008 to BE-024 and QA-019 to QA-023 moved to history/.
 
 ## Session 15 - 23 November 2026
 

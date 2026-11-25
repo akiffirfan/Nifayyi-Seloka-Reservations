@@ -3,35 +3,52 @@
 import { useRef, useState } from 'react';
 import type { FormEvent, RefObject } from 'react';
 import { money } from '../menu.ts';
-import { findRoom } from '../rooms.ts';
+import { findRoom, roomsFor } from '../rooms.ts';
 import { formatVisitTime, guestRange } from '../visit.ts';
-import { canTransition, hidePhone, itemCount, maxReasonLength, minSpendStatus, visitLabel, waLink } from './staff-logic.ts';
+import { canTransition, itemCount, maxReasonLength, minSpendStatus, visitLabel, waLink } from './staff-logic.ts';
 import type { StaffAction, StaffPreorder } from './staff-logic.ts';
-import { endTime, outletName, phoneDisplay, receivedTime, shortDate } from './format.ts';
-import { canAddEquipment, canEdit } from './edit-request.ts';
+import { endTime, phoneDisplay, receivedTime, dayLabel } from './format.ts';
+import { canAddEquipment, canEdit, draftOf, theaterSections } from './edit-request.ts';
 import type { EditDraft } from './edit-request.ts';
 import { StatusBadge } from './RequestList';
 import EditRequest from './EditRequest';
+import { lineParts, partLabel } from './order-lines.ts';
+import DocumentsDialog, { initialDetails } from './DocumentsDialog';
 
 type Props = {
   headingRef: RefObject<HTMLHeadingElement | null>; preorder: StaffPreorder; today: string;
   leaveGuard: RefObject<(() => void) | null>;
   onChange: (reference: string, to: StaffAction, reason?: string) => void;
   onEdit: (reference: string, draft: EditDraft) => void;
+  staffName: string; // FE-276: "Prepared by" on the documents
 };
 
+const nextStep: Record<StaffPreorder['status'], string> = {
+  pending: 'Waiting for you to confirm.',
+  confirmed: 'Going ahead. Mark it completed after the event.',
+  completed: 'The event is over.',
+  cancelled: 'Will not go ahead.',
+};
 const actionText = { submitted: 'Request received', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed', edited: 'Edited' } as const;
-const sheetStatus = { confirmed: 'CONFIRMED', pending: 'PENDING: not yet confirmed', cancelled: 'CANCELLED: do not prepare', completed: 'COMPLETED: event is over' } as const;
 
-function Lines({ preorder }: { preorder: StaffPreorder }) {
+/** FE-280: one row per choice, indented inside a set, "2 × NAME" only when more than one, then "Note : …". */
+export function ChoiceRows({ outletId, line }: { outletId: string; line: StaffPreorder['items'][number] }) {
+  const parts = lineParts(outletId, line);
+  return <>
+    {parts.length > 0 && <ul className="choice-rows">{parts.map((part, i) => <li key={i} style={{ paddingLeft: `${(part.depth - 1) * 14}px` }}>{partLabel(part)}</li>)}</ul>}
+    {line.note && <p className="item-note">Note : <strong>{line.note}</strong></p>}
+  </>;
+}
+
+export function Lines({ preorder }: { preorder: StaffPreorder }) {
   return <table className="lines">
     <thead><tr><th scope="col" className="num">Qty</th><th scope="col">Item</th><th scope="col" className="num">Each</th><th scope="col" className="num">Total</th></tr></thead>
     <tbody>{preorder.items.map((line, index) => <tr key={index}>
       <td className="num qty">{line.quantity}</td>
       <td><span className="item-name">{line.itemName}</span>
         {line.zeoniqCode && <span className="code">{line.zeoniqCode}</span>}
-        {line.selectionSummary.length > 0 && <ul className="choices">{line.selectionSummary.map((choice, i) => <li key={i} className={choice.startsWith('  ') ? 'nested' : undefined}>{choice.trim()}</li>)}</ul>}
-        {line.note && <p className="item-note"><strong>Note:</strong> {line.note}</p>}</td>
+        {/* FE-280: the choices and note exactly as the customer saw them on the website */}
+        <ChoiceRows outletId={preorder.outletId} line={line} /></td>
       <td className="num nowrap">{money(line.unitPriceSen)}</td>
       <td className="num nowrap">{money(line.lineTotalSen)}</td>
     </tr>)}</tbody>
@@ -48,42 +65,8 @@ function Totals({ preorder }: { preorder: StaffPreorder }) {
   </dl>;
 }
 
-function KitchenSheet({ preorder }: { preorder: StaffPreorder }) {
-  const room = preorder.roomId ? findRoom(preorder.outletId, preorder.roomId) : undefined;
-  const extraHours = preorder.extras.find(extra => extra.extraId === 'extra-hour')?.quantity ?? 0;
-  const printable = (text: string) => hidePhone(text, preorder.contactPhone);
-  return <section className="kitchen-sheet" aria-hidden="true">
-    <p className="sheet-flag">Prototype with sample data. Nothing is saved.</p>
-    <header>
-      <h2>Order sheet · {preorder.reference}</h2>
-      <p className={`sheet-status sheet-${preorder.status}`}>{sheetStatus[preorder.status]}</p>
-    </header>
-    <dl className="sheet-facts">
-      <div><dt>Outlet</dt><dd>{outletName(preorder.outletId)}</dd></div>
-      <div><dt>Date</dt><dd>{shortDate(preorder.visitDate)}</dd></div>
-      <div><dt>Arrival</dt><dd>{formatVisitTime(preorder.arrivalTime)}</dd></div>
-      <div><dt>Guests</dt><dd>{preorder.guestCount}</dd></div>
-      <div><dt>Customer</dt><dd>{printable(preorder.contactName)}</dd></div>
-      {room && <div><dt>{room.kind === 'main' ? 'Seating' : 'Room'}</dt><dd>{room.name}{room.hours === null ? ', no time limit' : `, until ${endTime(preorder.arrivalTime, room.hours + extraHours)}`}</dd></div>}
-      {preorder.extras.length > 0 && <div><dt>Setup</dt><dd>{preorder.extras.map(extra => extra.extraId === 'extra-hour' ? `${extra.quantity} extra hour${extra.quantity === 1 ? '' : 's'}` : extra.extraName).join(', ')}</dd></div>}
-    </dl>
-    <table className="sheet-lines">
-      <thead><tr><th scope="col" className="num">Qty</th><th scope="col">Item and choices</th><th scope="col">Note</th><th scope="col" className="num">Total</th></tr></thead>
-      <tbody>{preorder.items.map((line, index) => <tr key={index}>
-        <td className="num qty">{line.quantity}</td>
-        <td><strong>{line.itemName}</strong>{line.selectionSummary.length > 0 && <ul className="choices">{line.selectionSummary.map((choice, i) => <li key={i} className={choice.startsWith('  ') ? 'nested' : undefined}>{choice.trim()}</li>)}</ul>}</td>
-        <td className="sheet-text">{printable(line.note ?? '')}</td>
-        <td className="num">{money(line.lineTotalSen)}</td>
-      </tr>)}</tbody>
-      <tfoot><tr><th scope="row" className="num">{itemCount(preorder)}</th><td colSpan={3}>items in total</td></tr></tfoot>
-    </table>
-    {preorder.notes && <p className="sheet-notes sheet-text"><strong>Notes:</strong> {printable(preorder.notes)}</p>}
-    <Totals preorder={preorder} />
-    {!!preorder.depositSen && <p>Deposit {money(preorder.depositSen)} (paid separately; not tracked here).</p>}
-  </section>;
-}
 
-export default function RequestDetail({ headingRef, preorder, today, leaveGuard, onChange, onEdit }: Props) {
+export default function RequestDetail({ headingRef, preorder, today, leaveGuard, onChange, onEdit, staffName }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const completeDialog = useRef<HTMLDialogElement>(null);
   const completeButton = useRef<HTMLButtonElement>(null);
@@ -93,16 +76,41 @@ export default function RequestDetail({ headingRef, preorder, today, leaveGuard,
   const [reasonError, setReasonError] = useState('');
   const [message, setMessage] = useState('');
   const [editing, setEditing] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false); // FE-276
+  const [docDetails, setDocDetails] = useState(() => initialDetails(preorder, staffName));
   const editOpener = useRef<HTMLButtonElement>(null); // the button that opened the editor gets focus back
   const room = preorder.roomId ? findRoom(preorder.outletId, preorder.roomId) : undefined;
   const extraHours = preorder.extras.find(extra => extra.extraId === 'extra-hour')?.quantity ?? 0;
   const minSpend = minSpendStatus(preorder);
   const label = visitLabel(preorder.visitDate, today);
 
-  const confirm = () => {
+  // FE-283 (user, 25 Nov 2026): a group in a main dining area is given its section before the booking is confirmed.
+  // Rooms need none: the room is the place. A booking stored with no room sat in the main dining area.
+  const seating = room ?? roomsFor(preorder.outletId).find(option => option.kind === 'main');
+  const needsSection = seating?.kind === 'main';
+  const sectionChoices = preorder.outletId === 'warung-theater' ? theaterSections : null;
+  const sectionDialog = useRef<HTMLDialogElement>(null);
+  const [sectionMode, setSectionMode] = useState<'confirm' | 'save'>('confirm');
+  const [sectionDraft, setSectionDraft] = useState('');
+  const [sectionError, setSectionError] = useState('');
+  const doConfirm = () => {
     onChange(preorder.reference, 'confirmed');
     setMessage('Request confirmed. The customer is not told automatically: let them know on WhatsApp. Prototype: not saved.');
     requestAnimationFrame(() => headingRef.current?.focus()); // the button is gone now
+  };
+  const openSection = (mode: 'confirm' | 'save') => {
+    setSectionMode(mode); setSectionDraft(preorder.section ?? ''); setSectionError('');
+    sectionDialog.current?.showModal();
+  };
+  const confirm = () => { if (needsSection && !preorder.section) openSection('confirm'); else doConfirm(); };
+  const submitSection = (event: FormEvent) => {
+    event.preventDefault();
+    const section = sectionDraft.trim();
+    if (!section) { setSectionError(sectionChoices ? 'Choose a section.' : 'Enter the section or tables.'); return; }
+    if (section !== (preorder.section ?? '')) onEdit(preorder.reference, { ...draftOf(preorder), section });
+    sectionDialog.current?.close();
+    if (sectionMode === 'confirm') doConfirm();
+    else setMessage(`Section set to ${section}. Prototype: not saved.`);
   };
   // Proposal (BACKEND.md 4.2, not yet a user rule): an event can be marked completed only once its date has come.
   const canComplete = canTransition(preorder.status, 'completed') && preorder.visitDate <= today;
@@ -135,22 +143,25 @@ export default function RequestDetail({ headingRef, preorder, today, leaveGuard,
   };
 
   return <section className="staff-page detail" aria-labelledby="detail-title">
-    <p className="back"><a href="#/requests">← All requests</a></p>
-    <div className="detail-head">
-      <div>
-        <h1 id="detail-title" ref={headingRef} tabIndex={-1}>{preorder.reference}</h1>
-        <p className="detail-sub">{outletName(preorder.outletId)}{preorder.roomName ? ` · ${preorder.roomName}` : ''}</p>
+    {/* FE-272: a breadcrumb, as on any admin site, instead of an arrow link */}
+    <nav className="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#/requests">Requests</a></li><li aria-current="page">{preorder.reference}</li></ol></nav>
+    {/* FE-279 (anti-AI-look review, user, 24 Nov 2026): one main action at a time; Edit is a text button by the title;
+        Print and the Excel sit under "More actions"; one grey hint line replaces the coloured banner. */}
+    <div className="detail-top">
+      <div className="detail-head">
+        <div className="detail-title-row"><h1 id="detail-title" ref={headingRef} tabIndex={-1}>{preorder.reference}</h1>
+          <StatusBadge status={preorder.status} />
+          {canEdit(preorder) && <button type="button" className="text-button" onClick={event => openEdit(event.currentTarget)}>Edit</button>}</div>
+        <p className="detail-sub">{preorder.roomName ?? 'Main dining area'}. {nextStep[preorder.status]}</p>
       </div>
-      <StatusBadge status={preorder.status} />
-    </div>
-
-    {/* RC-12: the buttons move after Confirm, so the second click of a double-click must not press the next one. */}
-    <div className="actions" role="group" aria-label="Request actions" onClickCapture={event => { if (event.detail > 1) event.stopPropagation(); }}>
-      {canTransition(preorder.status, 'confirmed') && <button type="button" className="primary-button" onClick={confirm}>Confirm request</button>}
-      {canTransition(preorder.status, 'cancelled') && <button type="button" ref={cancelButton} className="danger-button" onClick={openCancel}>Cancel request</button>}
-      {canComplete && <button type="button" ref={completeButton} className="primary-button" onClick={() => completeDialog.current?.showModal()}>Mark completed</button>}
-      <button type="button" className="secondary-button" onClick={() => window.print()}>Print order sheet</button>
-      {canEdit(preorder) && <button type="button" className="secondary-button" onClick={event => openEdit(event.currentTarget)}>Edit request</button>}
+      {/* RC-12: the buttons move after Confirm, so the second click of a double-click must not press the next one. */}
+      <div className="actions" role="group" aria-label="Request actions" onClickCapture={event => { if (event.detail > 1) event.stopPropagation(); }}>
+        {canTransition(preorder.status, 'confirmed') && <button type="button" className="primary-button" onClick={confirm}>Confirm request</button>}
+        {canComplete && <button type="button" ref={completeButton} className="primary-button" onClick={() => completeDialog.current?.showModal()}>Mark completed</button>}
+        {canTransition(preorder.status, 'cancelled') && <button type="button" ref={cancelButton} className="danger-button" onClick={openCancel}>Cancel request</button>}
+        {/* FE-282 (user, 25 Nov 2026): no printed order sheet; the kitchen Excel is the one document */}
+        <button type="button" className="secondary-button" onClick={() => setDocsOpen(true)}>Download kitchen Excel</button>
+      </div>
     </div>
     <p className="action-message" role="status">{message}</p>
 
@@ -158,64 +169,63 @@ export default function RequestDetail({ headingRef, preorder, today, leaveGuard,
       <div className="detail-main">
         <section className="panel" aria-labelledby="order-title">
           <h2 id="order-title">Order <span className="muted">({itemCount(preorder)} items)</span></h2>
+          {preorder.notes && <p className="customer-note"><strong>Customer note:</strong> {preorder.notes}</p>}
           <Lines preorder={preorder} />
           <Totals preorder={preorder} />
           <p className="fine">SST 6% and service charge 6%, each on the menu subtotal plus extras.</p>
         </section>
-        <section className="panel" aria-labelledby="notes-title">
-          <h2 id="notes-title">Notes</h2>
-          <p className="notes">{preorder.notes || <span className="muted">No notes.</span>}</p>
-        </section>
       </div>
 
       <div className="detail-side">
-        <section className="panel" aria-labelledby="visit-title">
-          <h2 id="visit-title">Visit</h2>
+        <section className="panel details-card" aria-labelledby="details-title">
+          <h2 id="details-title">Details</h2>
+          <h3>Visit</h3>
           <dl className="facts">
-            <div><dt>Date</dt><dd>{shortDate(preorder.visitDate)}{label && <span className={`when when-${label === 'Past' ? 'past' : 'soon'}`}>{label}</span>}</dd></div>
+            <div><dt>Date</dt><dd>{dayLabel(preorder.visitDate)}{label && <span className={`when when-${label === 'Past' ? 'past' : 'soon'}`}>{label}</span>}</dd></div>
             <div><dt>Arrival</dt><dd>{formatVisitTime(preorder.arrivalTime)}</dd></div>
             <div><dt>Guests</dt><dd>{preorder.guestCount}</dd></div>
-            <div><dt>Outlet</dt><dd>{outletName(preorder.outletId)}</dd></div>
+            <div><dt>Seating</dt><dd>{preorder.roomName ?? 'Not recorded'}</dd></div>
+            <div><dt>Section</dt><dd>{preorder.section
+              || (needsSection
+                ? <><span className="section-missing">Not chosen yet</span>{canEdit(preorder) && <button type="button" className="text-button" onClick={() => openSection('save')}>Choose section</button>}</>
+                : <span className="muted">Not needed for a room</span>)}</dd></div>
             <div><dt>Received</dt><dd>{receivedTime(preorder.createdAt)}</dd></div>
           </dl>
           <p className="day-link"><a href={`#/days/${preorder.visitDate}`}>See all bookings on this day</a></p>
-        </section>
 
-        <section className="panel" aria-labelledby="contact-title">
-          <h2 id="contact-title">Customer</h2>
+          <h3>Customer</h3>
           <p className="contact-name">{preorder.contactName}</p>
           <p className="contact-links">
             <a href={`tel:${preorder.contactPhone}`}>Call {phoneDisplay(preorder.contactPhone)}</a>
             <a href={waLink(preorder.contactPhone)} target="_blank" rel="noopener noreferrer">WhatsApp<span className="visually-hidden"> (opens in a new tab)</span></a>
           </p>
-        </section>
 
-        {room && <section className="panel" aria-labelledby="room-title">
-          <h2 id="room-title">{room.kind === 'main' ? room.name : `Room: ${room.name}`}</h2>
-          <dl className="facts">
-            {/* FE-159: main dining area sections have no fixed time and no maximum group */}
-            <div><dt>Time</dt><dd>{room.hours === null ? <>From {formatVisitTime(preorder.arrivalTime)} <span className="muted">(no time limit)</span></> : <>{formatVisitTime(preorder.arrivalTime)} to {endTime(preorder.arrivalTime, room.hours + extraHours)} <span className="muted">({room.hours} h{extraHours ? ` + ${extraHours} extra` : ''})</span></>}</dd></div>
-            <div><dt>Capacity</dt><dd>{guestRange(room)}</dd></div>
-            {room.kind !== 'main' && <div><dt>Rate</dt><dd>{preorder.isWeekendRate ? 'Weekend' : 'Weekday'}</dd></div>}
-            <div><dt>Minimum spend</dt><dd>{preorder.minSpendSen ? money(preorder.minSpendSen) : 'None'}</dd></div>
-            <div><dt>Deposit</dt><dd>{preorder.depositSen ? <>{money(preorder.depositSen)} <span className="muted">(paid separately, not tracked)</span></> : 'None'}</dd></div>
-          </dl>
-          {minSpend && (minSpend.met
-            ? <p className="min-spend met">Minimum spend met by the menu subtotal.</p>
-            : <p className="min-spend short"><strong>{money(minSpend.shortSen)} below minimum spend.</strong> Guidance only: staff may accept the shortfall.</p>)}
-          <h3>Extras</h3>
-          {preorder.extras.length
-            ? <ul className="extras">{preorder.extras.map(extra => <li key={extra.extraId}><span>{extra.quantity > 1 ? `${extra.quantity} × ` : ''}{extra.extraName}</span><span>{money(extra.lineTotalSen)}</span></li>)}</ul>
-            : <p className="muted">No extras.</p>}
-          {canEdit(preorder) && canAddEquipment(preorder) && <button type="button" className="secondary-button equipment-button" onClick={event => openEdit(event.currentTarget)}>
-            {preorder.extras.length ? 'Change equipment' : 'Add equipment'}</button>}
-          {room.kind !== 'main' && <p className="fine">Allow 3 hours between events in the same room.</p>}
-        </section>}
+          {room && <>
+            <h3>{room.kind === 'main' ? room.name : `Room: ${room.name}`}</h3>
+            <dl className="facts">
+              {/* FE-159: main dining area sections have no fixed time and no maximum group */}
+              <div><dt>Time</dt><dd>{room.hours === null ? <>From {formatVisitTime(preorder.arrivalTime)} <span className="muted">(no time limit)</span></> : <>{formatVisitTime(preorder.arrivalTime)} to {endTime(preorder.arrivalTime, room.hours + extraHours)} <span className="muted">({room.hours} h{extraHours ? ` + ${extraHours} extra` : ''})</span></>}</dd></div>
+              <div><dt>Capacity</dt><dd>{guestRange(room)}</dd></div>
+              {room.kind !== 'main' && <div><dt>Rate</dt><dd>{preorder.isWeekendRate ? 'Weekend' : 'Weekday'}</dd></div>}
+              <div><dt>Minimum spend</dt><dd>{preorder.minSpendSen ? money(preorder.minSpendSen) : 'None'}</dd></div>
+              <div><dt>Deposit</dt><dd>{preorder.depositSen ? <>{money(preorder.depositSen)} <span className="muted">(paid separately, not tracked)</span></> : 'None'}</dd></div>
+              <div><dt>Extras</dt><dd>{preorder.extras.length
+                ? <ul className="extras">{preorder.extras.map(extra => <li key={extra.extraId}><span>{extra.quantity > 1 ? `${extra.quantity} × ` : ''}{extra.extraName}</span><span>{money(extra.lineTotalSen)}</span></li>)}</ul>
+                : 'None'}</dd></div>
+            </dl>
+            {minSpend && (minSpend.met
+              ? <p className="min-spend met">Minimum spend met by the menu subtotal.</p>
+              : <p className="min-spend short"><strong>{money(minSpend.shortSen)} below minimum spend.</strong> Guidance only: staff may accept the shortfall.</p>)}
+            {canEdit(preorder) && canAddEquipment(preorder) && <button type="button" className="secondary-button equipment-button" onClick={event => openEdit(event.currentTarget)}>
+              {preorder.extras.length ? 'Change equipment' : 'Add equipment'}</button>}
+            {room.kind !== 'main' && <p className="fine">Allow 3 hours between events in the same room.</p>}
+          </>}
+        </section>
 
         <section className="panel" aria-labelledby="log-title">
           <h2 id="log-title">Activity log</h2>
           <ol className="log">{[...preorder.changes].reverse().map((change, index) => <li key={index}>
-            <p><strong>{actionText[change.action]}</strong> · {change.actor}</p>
+            <p><strong>{actionText[change.action]}</strong> by {change.actor}</p>
             <p className="muted"><time dateTime={change.at}>{receivedTime(change.at)}</time></p>
             {change.reason && <p>Reason: {change.reason}</p>}
             {change.details && <ul className="log-details">{change.details.map((detail, i) => <li key={i}>{detail}</li>)}</ul>}
@@ -239,6 +249,24 @@ export default function RequestDetail({ headingRef, preorder, today, leaveGuard,
       </form>
     </dialog>
 
+    {/* FE-283: the section is chosen before confirming a main dining booking (or set later from Details) */}
+    <dialog ref={sectionDialog} className="cancel-dialog" aria-labelledby="section-title" onClose={() => requestAnimationFrame(() => headingRef.current?.focus())}>
+      <form onSubmit={submitSection} noValidate>
+        <h2 id="section-title">{sectionMode === 'confirm' ? `Confirm ${preorder.reference}` : 'Choose a section'}</h2>
+        <p>{sectionMode === 'confirm' ? `Give the group a section in the ${seating?.name ?? 'main dining area'} before confirming.` : `Where the group sits in the ${seating?.name ?? 'main dining area'}.`}</p>
+        {sectionChoices
+          ? <div className="section-options" role="radiogroup" aria-label="Section">{sectionChoices.map(name => <label key={name} className="edit-check">
+              <input type="radio" name="confirm-section" checked={sectionDraft === name} onChange={() => { setSectionDraft(name); setSectionError(''); }} /><span>{name}</span></label>)}</div>
+          : <label className="filter"><span>Section or tables</span>
+              <input value={sectionDraft} maxLength={60} placeholder="For example C3-C5" onChange={event => { setSectionDraft(event.target.value); setSectionError(''); }} /></label>}
+        {sectionError && <p className="field-error" role="alert">{sectionError}</p>}
+        <div className="dialog-actions">
+          <button type="button" className="secondary-button" onClick={() => sectionDialog.current?.close()}>Not now</button>
+          <button type="submit" className="primary-button">{sectionMode === 'confirm' ? 'Confirm request' : 'Save section'}</button>
+        </div>
+      </form>
+    </dialog>
+
     {/* RC-06: completing is final, so ask first. */}
     <dialog ref={completeDialog} className="cancel-dialog" aria-labelledby="complete-title"
       onClose={() => requestAnimationFrame(() => (completeButton.current ?? headingRef.current)?.focus())}>
@@ -253,6 +281,6 @@ export default function RequestDetail({ headingRef, preorder, today, leaveGuard,
     </dialog>
 
     {editing && <EditRequest preorder={preorder} leaveGuard={leaveGuard} onSave={saveEdit} onClose={closeEdit} />}
-    <KitchenSheet preorder={preorder} />
+    {docsOpen && <DocumentsDialog preorder={preorder} details={docDetails} onDetails={setDocDetails} onClose={() => setDocsOpen(false)} />}
   </section>;
 }

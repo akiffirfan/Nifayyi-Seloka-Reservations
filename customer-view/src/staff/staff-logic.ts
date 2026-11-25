@@ -21,6 +21,8 @@ export type PreorderChange = { at: string; actor: string; action: 'submitted' | 
 export type StaffPreorder = {
   reference: string; brand: 'nifayyi'; outletId: string;
   roomId: string | null; roomName: string | null;
+  /** FE-280: the section or tables staff give the group (Theater main dining: Section A, C or S). Staff choose it. */
+  section?: string | null;
   visitDate: string; arrivalTime: string; guestCount: number;
   contactName: string; contactPhone: string; notes: string;
   status: PreorderStatus;

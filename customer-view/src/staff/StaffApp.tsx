@@ -1,8 +1,9 @@
 // Staff view PROTOTYPE shell: banner, header, simple hash routes and in-memory state.
 // Routes: #/ (sign-in mock), #/requests (list), #/requests/NF-XXXXXXXX (detail),
-// #/days and #/days/YYYY-MM-DD (busy days, FE-227).
+// #/days and #/days/YYYY-MM-DD (calendar, FE-268), #/overview (FE-272).
 // Everything lives in React state, so a reload starts again from the sample data.
 import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { kualaLumpurNow } from '../visit.ts';
 import { buildSamplePreorders } from './sample-data.ts';
 import { applyTransition, isDayDate, noFilters, rollFilters } from './staff-logic.ts';
@@ -11,9 +12,11 @@ import { applyEdit } from './edit-request.ts';
 import type { EditDraft } from './edit-request.ts';
 import SignIn from './SignIn';
 import RequestList from './RequestList';
-import BusyDays from './BusyDays';
+import Calendar from './Calendar';
+import Overview from './Overview';
 import RequestDetail from './RequestDetail';
-import { outletName } from './format.ts';
+import { outletLogos } from './outlet-logos.ts';
+import { outletName, outlets } from './format.ts';
 import type { StaffAccount } from './format.ts';
 
 function readRoute() {
@@ -21,6 +24,7 @@ function readRoute() {
   const detail = /^\/requests\/([A-Z0-9-]{1,20})$/.exec(hash);
   if (detail) return { name: 'detail' as const, reference: detail[1] };
   if (hash === '/requests') return { name: 'list' as const };
+  if (hash === '/overview') return { name: 'overview' as const };
   const days = /^\/days(?:\/(.*))?$/.exec(hash); // CR-11: a bad date opens today, not the sign-in page
   if (days) return { name: 'days' as const, date: days[1] && isDayDate(days[1]) ? days[1] : undefined };
   return { name: 'sign-in' as const };
@@ -31,10 +35,14 @@ export default function StaffApp() {
   const [preorders, setPreorders] = useState<StaffPreorder[]>(() => buildSamplePreorders(today, new Date()));
   const [filters, setFilters] = useState<StaffFilters>({ ...noFilters, from: today });
   const [account, setAccount] = useState<StaffAccount | null>(null);
+  // FE-273: a staff account is fixed to its outlet; the admin (outletId null) picks one in the top bar.
+  const [outletChoice, setOutletChoice] = useState(outlets[0].id);
+  const activeOutlet = account?.outletId ?? outletChoice;
   const signedIn = account !== null;
   const actor = account?.name ?? ''; // a real name will come from the staff sign-in (BACKEND.md step 2)
   const [route, setRoute] = useState(readRoute);
   const [lastDay, setLastDay] = useState(today);
+  const [menuOpen, setMenuOpen] = useState(false); // FE-272: the sidebar as a drawer on phones
   const heading = useRef<HTMLHeadingElement>(null);
   const main = useRef<HTMLElement>(null);
   const leaveGuard = useRef<(() => void) | null>(null); // set by the editor while it has unsaved changes
@@ -79,12 +87,20 @@ export default function StaffApp() {
   // Move focus to the new page heading so keyboard and screen-reader users start at the top.
   // Changing the day stays on the same page, so it does not count as a new page.
   const page = route.name === 'detail' ? route.reference : route.name;
-  useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, [page, signedIn]);
+  useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); setMenuOpen(false); }, [page, signedIn]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
   useEffect(() => { if (route.name === 'days' && route.date) setLastDay(route.date); }, [route]);
 
   const go = (hash: string) => { window.location.hash = hash; };
   // FE-238: a new account starts with fresh filters, so nothing carries over from another outlet's view.
-  const signIn = (chosen: StaffAccount) => { setAccount(chosen); setFilters({ ...noFilters, from: today }); setLastDay(today); go('/requests'); };
+  const signIn = (chosen: StaffAccount) => { setAccount(chosen); setOutletChoice(outlets[0].id); setFilters({ ...noFilters, from: today }); setLastDay(today); go('/overview'); };
+  // FE-272: the overview's summary cards open the matching list or day.
+  const openList = (next: StaffFilters) => { setFilters(next); go('/requests'); };
   const signOut = () => { setAccount(null); go('/'); };
   const change = (reference: string, to: StaffAction, reason?: string) =>
     setPreorders(list => list.map(item => item.reference === reference ? applyTransition(item, to, actor, new Date(), reason) : item));
@@ -95,30 +111,58 @@ export default function StaffApp() {
 
   const showSignIn = !signedIn || route.name === 'sign-in';
   // FE-238: everything below works on the signed-in account's outlet only (list, search, busy days, detail).
-  const mine = account ? preorders.filter(item => item.outletId === account.outletId) : [];
+  const mine = account ? preorders.filter(item => item.outletId === activeOutlet) : [];
   const selected = route.name === 'detail' ? mine.find(item => item.reference === route.reference) : undefined;
 
-  return <div className="staff">
+  // FE-272 (user, 24 Nov 2026: "a generic design that looks like an actual admin website, easy to learn"): a standard
+  // admin shell. Desktop: a dark sidebar with the pages and a top bar with the signed-in staff member. Phones: the
+  // sidebar slides in from the menu button.
+  const nav = [
+    { href: '#/overview', label: 'Overview', icon: LayoutDashboard, current: route.name === 'overview' },
+    { href: '#/requests', label: 'Requests', icon: ClipboardList, current: route.name === 'list' || route.name === 'detail' },
+    { href: `#/days/${lastDay}`, label: 'Calendar', icon: CalendarDays, current: route.name === 'days' },
+  ];
+  return <div className={`staff${showSignIn ? '' : ' signed-in'}${menuOpen ? ' menu-open' : ''}`}>
     {/* FE-231: the address hash is the router, so this link must not change it. */}
     <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Skip to content</a>
-    <p className="prototype-banner" role="note"><strong>Prototype with sample data.</strong> Nothing is saved.</p>
-    <header className="staff-header">
-      <p className="staff-brand"><span>Nifayyi</span> {account ? outletName(account.outletId) : 'Staff requests'}</p>
-      {!showSignIn && <nav aria-label="Staff">
-        <a href="#/requests" aria-current={route.name === 'list' ? 'page' : undefined}>Requests</a>
-        <a href={`#/days/${lastDay}`} aria-current={route.name === 'days' ? 'page' : undefined}>Busy days</a>
+    {!showSignIn && <aside className="sidebar" id="staff-sidebar" aria-label="Staff menu">
+      {/* FE-279 (anti-AI-look review): a light sidebar with the logo straight on it, and the outlet named once here.
+          The admin picks the outlet here too. */}
+      <div className="staff-brand"><img className="brand-logo" src={outletLogos[activeOutlet].src} alt={outletName(activeOutlet)} width={outletLogos[activeOutlet].width} height={outletLogos[activeOutlet].height} />
+        {account!.outletId
+          ? <p className="brand-outlet">{outletName(activeOutlet)}</p>
+          : <label className="outlet-switch"><span className="brand-outlet">Outlet (admin)</span>
+          <select value={outletChoice} onChange={event => { setOutletChoice(event.target.value); if (route.name === 'detail') go('/requests'); }}>
+            {outlets.map(outlet => <option key={outlet.id} value={outlet.id}>{outlet.shortName}</option>)}
+          </select></label>}</div>
+      <button type="button" className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} aria-hidden="true" /></button>
+      <nav className="side-nav" aria-label="Staff">
+        {nav.map(item => <a key={item.label} href={item.href} aria-current={item.current ? 'page' : undefined}>
+          <item.icon size={19} strokeWidth={1.9} aria-hidden="true" />{item.label}</a>)}
+      </nav>
+    </aside>}
+    {menuOpen && <div className="sidebar-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />}
+    <div className="app-main">
+    {!showSignIn && <header className="topbar">
+      <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="staff-sidebar" onClick={() => setMenuOpen(true)}><Menu size={22} aria-hidden="true" /><span className="visually-hidden">Open menu</span></button>
+      {/* On phones the sidebar is hidden, so the outlet is named here instead (hidden on wider screens). */}
+      <p className="topbar-outlet">{outletName(activeOutlet)}</p>
+      <div className="staff-account">
         <span className="staff-user">{actor}</span>
-        <button type="button" className="link-button" onClick={signOut}>Sign out</button>
-      </nav>}
-    </header>
+        <button type="button" className="sign-out" onClick={signOut}><LogOut size={18} strokeWidth={1.9} aria-hidden="true" /><span>Sign out</span></button>
+      </div>
+    </header>}
     <main id="main" ref={main} tabIndex={-1}>
       {showSignIn ? <SignIn headingRef={heading} onSignIn={signIn} />
+        : route.name === 'overview'
+          ? <Overview headingRef={heading} preorders={mine} today={today} onOpenList={openList} />
         : route.name === 'days'
-          ? <BusyDays headingRef={heading} preorders={mine} today={today} date={route.date ?? today} outletId={account!.outletId} />
+          ? <Calendar headingRef={heading} preorders={mine} today={today} date={route.date ?? today} />
         : route.name === 'detail'
-          ? (selected ? <RequestDetail key={selected.reference} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onEdit={edit} />
-            : <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request not found</h1><p>There is no request {route.reference} at {outletName(account!.outletId)}.</p><p><a href="#/requests">Back to requests</a></p></section>)
+          ? (selected ? <RequestDetail key={selected.reference} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onEdit={edit} staffName={actor} />
+            : <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request not found</h1><p>There is no request {route.reference} at {outletName(activeOutlet)}.</p><p><a href="#/requests">Back to requests</a></p></section>)
           : <RequestList headingRef={heading} preorders={mine} today={today} filters={filters} onFilters={setFilters} />}
     </main>
+    </div>
   </div>;
 }
