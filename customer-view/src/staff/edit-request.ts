@@ -42,8 +42,6 @@ export type EditDraft = {
 };
 
 export type AddedLine = { itemId: string; choices: Choices; note: string; quantity: string };
-/** FE-280: Warung Theater's main dining sections (PRODUCT.md, 17 and 20 Nov 2026); other areas take free text. */
-export const theaterSections = ['Section A', 'Section C', 'Section S'];
 /** Dishes staff can add: on this outlet's menu, available, checked and priced. */
 export const addableMenu = (outletId: string) => getMenu(outletId).filter(item => item.available && item.verified && item.priceSen !== null);
 /** Prices and describes an added dish exactly as the customer site would. */

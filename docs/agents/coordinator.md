@@ -4,11 +4,11 @@ Updated: 25 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-25 Nov 2026, session 17 (CO-077, user request). Staff view FE-264 to FE-283 committed as 763b4dd, BE-029 as 04aabcb (master, not pushed to GitHub). Before commit: both builds, typecheck and 75 tests pass; `npm audit` reports 2 moderate (uuid via exceljs, staff Excel only). BE-029 pushed to the dev project; the user made two real main dining bookings (PC and phone), both stored `pending` with no room and confirmed_at null; then deleted with their keys and all rate-limit counters (dev DB holds reference data only). This PC's DNS timed out for the Supabase host (1.1.1.1 resolves it). Staff view still runs on demo data. Later the same session: FE-284 to FE-288 (waiting count in menu and tab title, phone Overview rows, "Mark as completed" reminder, back button to the page it came from) committed.
+25 Nov 2026, session 17 (CO-077). Committed and pushed to GitHub (master): staff view FE-264 to FE-283, BE-029 (applied to the dev project; two real bookings arrived `pending`, then deleted), and staff view polish FE-284 to FE-310 (waiting count, completion reminder, back to origin page, filters and header sorting, layout clean-up, Seloka outlets and logo, free-text section, customer block, phone check timing, auto-growing boxes). Checks before the last commit: both builds, typecheck, 76 tests; pages checked in headless Chrome during the session, not on the real phone. Sign-in decided (PRODUCT.md 25 Nov: hand-made accounts, username and password, stay signed in; leavers later). This PC's DNS times out for the Supabase host (1.1.1.1 works).
 
 ## Next assignment
 
-User's hands-on staff view review, then backend step 2 (staff view on real data). Q10 sign-in is mostly decided (own accounts, 19 Nov); still to settle: who creates accounts, password/MFA, leaver removal; update BACKEND.md S15 to match.
+Backend step 2 (staff view on real data): write a short plan for the user's approval (staff tables, Supabase Auth with username and password, per-outlet access, confirm/cancel/complete/edit saved, tests), then build on a branch with a security review before merging.
 
 ## Session 16 - 24 and 25 November 2026
 

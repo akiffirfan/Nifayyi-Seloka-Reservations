@@ -3,7 +3,7 @@
 // keeps its route (#/days/YYYY-MM-DD) and its rule: cancelled bookings are listed but never counted.
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, SquarePen } from 'lucide-react';
 import { money } from '../menu.ts';
 import { formatVisitTime } from '../visit.ts';
 import { loadOf } from './busy-days.ts';
@@ -112,6 +112,9 @@ export default function Calendar({ headingRef, preorders, today, date }: Props) 
                 {item.notes && <p className="event-notes"><strong>Notes:</strong> {item.notes}</p>}
                 <p className="event-total">{dishes(itemCount(item))}, estimated total <strong>{money(item.totalSen)}</strong></p>
               </>}
+            {/* FE-309 (user, 25 Nov 2026): a clear button to open the request (to confirm, edit or complete it) */}
+            <a className="small-button event-open" href={`#/requests/${item.reference}`} aria-label={`Open request ${item.reference}`}>
+              <SquarePen size={15} aria-hidden="true" />Open request</a>
           </div>
         </li>)}</ol>
       </section>

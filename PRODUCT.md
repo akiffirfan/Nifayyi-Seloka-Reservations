@@ -67,7 +67,7 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
   - No minimum spend. Deposit RM300.
   - Minimum group: 15 guests.
   - *Superseded 20 Nov 2026 (see "Decided rules (user, 20 Nov 2026)"):* customers pick a section: Section A, Section C or Section S (user, 17 Nov 2026).
-  - Only section S may add equipment: 2x microphone RM50, projector and white screen RM100, projector, white screen and microphone RM150 (same prices as the rooms, with SST and service charge). Sections A and C have no extras (customers there normally do not use them).
+  - Only section S may add equipment: 2x microphone RM50, projector and white screen RM100, projector, white screen and microphone RM150 (same prices as the rooms, with SST and service charge). Sections B and C have no extras (customers there normally do not use them; A renamed B, user 25 Nov 2026).
   - No fixed time for any section, including S, so sections have no extra hours (user chose this on 17 Nov 2026, replacing the earlier "section S can use extra hour"). Guests leave when they like.
   - No maximum group: staff choose the tables when they check the booking; section S can hold large groups (size not known). The 15-guest minimum applies.
   - Deposit RM300 for every section, weekdays and weekends alike.
@@ -131,6 +131,14 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Staff view colours work for colour-blind staff (user, 24 Nov 2026): no red against green; confirmed is blue, and every status also has its own icon and word.
 - Staff view look: a standard admin layout (sidebar, top bar, cards, tables), the real Nifayyi logo, one system font, no green as a brand colour (green is Seloka's).
 - Documents: staff generate the kitchen and bar PRE ORDER Excel file from a request, in the restaurant's own two-sheet layout (Sheet1 the order with VLOOKUP prices, Sheet2 the outlet's price list as Table1). No quotation: the restaurant's quotation is for buffets only (user, 24 Nov 2026). The original sheet's grand total left out the rounding adjustment; the generated sheet rounds the total to 5 sen and counts it.
+
+## Decided rules (user, 25 Nov 2026: staff sign-in, Q10)
+
+- Staff accounts are created by hand by the user (no sign-up page, no link to the attendance app for now; it may be integrated later).
+- Sign-in is username and password only (no second step). Accepted by the user knowing it is weaker than password plus code.
+- Staff stay signed in between visits (no constant sign-out/sign-in), with security controls kept: the session expires and renews safely, sign-in attempts are limited, and a switched-off account stops working.
+- Main dining area section, every outlet (user, 25 Nov 2026): staff type the section or tables in a text box when confirming (any value, e.g. B or C3-C5); not limited to fixed sections. Replaces the A, C, S choice of 17 Nov (briefly B, C, S the same day).
+- Leavers: not handled for now (user, 25 Nov 2026: keep it a simple login and logout). Later item.
 
 ## Implemented frontend (unchanged)
 

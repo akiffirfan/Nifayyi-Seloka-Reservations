@@ -15,7 +15,7 @@ import RequestList from './RequestList';
 import Calendar from './Calendar';
 import Overview from './Overview';
 import RequestDetail from './RequestDetail';
-import { outletLogos } from './outlet-logos.ts';
+import OutletMark from './OutletMark';
 import { outletName, outlets } from './format.ts';
 import type { StaffAccount } from './format.ts';
 
@@ -143,7 +143,7 @@ export default function StaffApp() {
     {!showSignIn && <aside className="sidebar" id="staff-sidebar" aria-label="Staff menu">
       {/* FE-279 (anti-AI-look review): a light sidebar with the logo straight on it, and the outlet named once here.
           The admin picks the outlet here too. */}
-      <div className="staff-brand"><img className="brand-logo" src={outletLogos[activeOutlet].src} alt={outletName(activeOutlet)} width={outletLogos[activeOutlet].width} height={outletLogos[activeOutlet].height} />
+      <div className="staff-brand"><OutletMark className="brand-logo" outletId={activeOutlet} />
         {account!.outletId
           ? <p className="brand-outlet">{outletName(activeOutlet)}</p>
           : <label className="outlet-switch"><span className="brand-outlet">Outlet (admin)</span>

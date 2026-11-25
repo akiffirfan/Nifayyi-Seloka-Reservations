@@ -1,11 +1,12 @@
 // FE-228, FE-230, FE-232: the edit dialog. The rules and sums are in edit-request.ts.
+import { dishName } from './format.ts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent, InputHTMLAttributes, RefObject } from 'react';
 import { money } from '../menu.ts';
-import { findRoom, roomsFor } from '../rooms.ts';
+import { roomsFor } from '../rooms.ts';
 import { minSpendStatus } from './staff-logic.ts';
 import type { StaffPreorder } from './staff-logic.ts';
-import { canAddEquipment, canAdjustTerms, draftOf, editErrors, equipmentOptions, maxNotesLength, previewEdit, priceAdded, theaterSections } from './edit-request.ts';
+import { canAddEquipment, canAdjustTerms, draftOf, editErrors, equipmentOptions, maxNotesLength, previewEdit, priceAdded } from './edit-request.ts';
 import AddDish from './AddDish';
 import Stepper from './Stepper';
 import { formatPhoneComplete, formatPhoneInput } from '../phone.ts';
@@ -59,15 +60,17 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
     ? draft.quantities.join() !== original.quantities.join() || draft.added.length > 0
     : key.startsWith('added-') ? true
     : String(draft[key as keyof EditDraft]) !== String(original[key as keyof EditDraft]);
-  const shown: Record<string, string> = tried ? errors : Object.fromEntries(Object.entries(errors).filter(([key]) => changed(key)));
+  // FE-303 (user, 25 Nov 2026): like the customer form, the phone error waits until staff leave the box (or press Save),
+  // so a number is not marked wrong while it is still being typed. Fixing it clears the error at once.
+  const [phoneLeft, setPhoneLeft] = useState(false);
+  const shown: Record<string, string> = tried ? errors : Object.fromEntries(Object.entries(errors)
+    .filter(([key]) => changed(key) && (key !== 'phone' || phoneLeft)));
   useEffect(() => {
     leaveGuard.current = touched ? () => setDiscarding(true) : null;
     return () => { leaveGuard.current = null; };
   }, [touched, leaveGuard]);
   // FE-280: the seating as chosen in the editor (it may differ from the stored one)
-  const room = findRoom(preorder.outletId, draft.roomId);
   const roomUnchanged = draft.roomId === original.roomId;
-  const sectionChoices = preorder.outletId === 'warung-theater' && room?.kind === 'main' ? theaterSections : null;
   const spend = preview && minSpendStatus(preview.next);
 
   const set = (change: Partial<EditDraft>) => { setDraft(current => ({ ...current, ...change })); setDiscarding(false); setAlert(current => ({ ...current, text: '' })); };
@@ -134,7 +137,7 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
               const atEnd = event.target.selectionStart === value.length;
               set({ phone: !deleting && atEnd ? formatPhoneInput(value) : value });
             }}
-            onBlur={() => set({ phone: formatPhoneComplete(draft.phone) })} />
+            onBlur={() => { set({ phone: formatPhoneComplete(draft.phone) }); setPhoneLeft(true); }} />
         </div>
 
         {/* FE-280 (user, 24 Nov 2026): staff choose where the group sits and the section; the outlet cannot change. */}
@@ -144,14 +147,9 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
               {roomsFor(preorder.outletId).map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
             </select>
             {!roomUnchanged && <p className="edit-help">Minimum spend, deposit and extras follow the new seating.</p>}</div>
-          {sectionChoices
-            ? <div className="edit-field"><label htmlFor="edit-section">Section</label>
-                <select id="edit-section" value={draft.section} onChange={event => set({ section: event.target.value })}>
-                  <option value="">Not chosen yet</option>
-                  {sectionChoices.map(name => <option key={name} value={name}>{name}</option>)}
-                </select></div>
-            : <Field id="edit-section" label="Section or tables" value={draft.section} maxLength={60} placeholder="For example C3-C5" error={shown.section}
-                onChange={event => set({ section: event.target.value })} />}
+          {/* FE-300: the section is free text at every outlet */}
+          <Field id="edit-section" label="Section or tables" value={draft.section} maxLength={60} placeholder="For example B, or C3-C5" error={shown.section}
+                onChange={event => set({ section: event.target.value })} />
         </div>
 
         <fieldset>
@@ -163,11 +161,11 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
             const removed = /^0+$/.test(draft.quantities[index]);
             const described = ['edit-quantities-help', removed && `${id}-removed`, error && `${id}-error`].filter(Boolean).join(' ');
             return <div key={index} className="edit-line">
-              <label htmlFor={id}>{line.itemName}
+              <label htmlFor={id}>{dishName(line.itemName)}
                 {lineParts(preorder.outletId, line).length > 0 && <span className="edit-help">{lineParts(preorder.outletId, line).map(partLabel).join(', ')}</span>}
                 {line.note && <span className="edit-help">Note : {line.note}</span>}
                 <span className="edit-help">{money(line.unitPriceSen)} each</span></label>
-              <Stepper id={id} label={line.itemName} value={draft.quantities[index]} invalid={!!error} describedBy={described}
+              <Stepper id={id} label={dishName(line.itemName)} value={draft.quantities[index]} invalid={!!error} describedBy={described}
                 onChange={value => setQuantity(index, value)} />
               {removed && <p id={`${id}-removed`} className="line-removed">Will be removed</p>}
               {error && <p id={`${id}-error`} className="field-error">{error}</p>}
@@ -192,7 +190,7 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
         </fieldset>
 
         <fieldset>
-          <legend>Add a dish</legend>
+          <legend>Add a dish <span className="optional">(optional)</span></legend>
           <AddDish outletId={preorder.outletId} onAdd={line => set({ added: [...draft.added, line] })} />
         </fieldset>
 
@@ -221,7 +219,7 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
         </fieldset>}
 
         <div className="edit-field">
-          <label htmlFor="edit-notes">Notes</label>
+          <label htmlFor="edit-notes">Notes <span className="optional">(optional)</span></label>
           {/* FE-281 (user, 24 Nov 2026): the notes box grows with its text, no dragging */}
           <textarea id="edit-notes" ref={notesBox} rows={2} maxLength={maxNotesLength} value={draft.notes} aria-invalid={shown.notes ? true : undefined}
             aria-describedby={shown.notes ? 'edit-notes-error' : undefined} onChange={event => set({ notes: event.target.value })} />

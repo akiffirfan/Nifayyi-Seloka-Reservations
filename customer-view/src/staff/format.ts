@@ -3,7 +3,13 @@ import { nifayyiSite } from '../nifayyi-site.ts';
 import { formatPhoneComplete } from '../phone.ts';
 import { kualaLumpurNow } from '../visit.ts';
 
-export const outlets = nifayyiSite.outlets.map(outlet => ({ id: outlet.id, name: outlet.name, shortName: outlet.shortName ?? outlet.name }));
+// FE-293 (user, 25 Nov 2026; PRODUCT.md 19 Nov: one staff site for both brands): Seloka's two outlets are in the staff
+// site too. Seloka's customer site is not built yet, so they have no bookings and no rooms here.
+export const outlets = [
+  ...nifayyiSite.outlets.map(outlet => ({ id: outlet.id, name: outlet.name, shortName: outlet.shortName ?? outlet.name, brand: 'nifayyi' as const })),
+  { id: 'seloka-station-18', name: 'Seloka Station 18', shortName: 'Seloka Station 18', brand: 'seloka' as const },
+  { id: 'seloka-meru', name: 'Seloka Meru', shortName: 'Seloka Meru', brand: 'seloka' as const },
+];
 export const outletName = (id: string) => outlets.find(outlet => outlet.id === id)?.name ?? id;
 
 /** FE-273 (user, 24 Nov 2026): username and password sign-in. A staff account belongs to one outlet and opens it
@@ -15,6 +21,8 @@ export type StaffAccount = { username: string; name: string; outletId: string | 
 const demoLogins: (StaffAccount & { password: string })[] = [
   { username: 'cathay', password: 'cathay123', name: 'Cathay staff', outletId: 'warung-theater' },
   { username: 'fairpark', password: 'fairpark123', name: 'Fair Park staff', outletId: 'nifayyi-warung' },
+  { username: 'station18', password: 'station18123', name: 'Station 18 staff', outletId: 'seloka-station-18' },
+  { username: 'meru', password: 'meru123', name: 'Meru staff', outletId: 'seloka-meru' },
   { username: 'admin', password: 'admin123', name: 'Admin', outletId: null },
 ];
 /** The account for this username and password, or null. The username ignores case and outer spaces. */
@@ -45,4 +53,11 @@ export function endTime(time: string, hours: number) {
   const minutes = (Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + hours * 60) % (24 * 60);
   const hour = Math.floor(minutes / 60);
   return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}`;
+}
+
+/** FE-290: menu names arrive in capitals from the restaurant's system; the staff screens show them in normal case
+ *  (the kitchen Excel keeps the original). Words with digits (4PAX, 10") stay as they are. */
+export function dishName(name: string) {
+  return name.toLowerCase().replace(/(^|[\s(/])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase())
+    .replace(/\b\w*\d\w*\b/g, word => word.toUpperCase());
 }

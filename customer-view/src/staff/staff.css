@@ -47,12 +47,15 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 main:focus { outline: none; }
 
 /* ---- Shell: sidebar, top bar ------------------------------------------------------------- */
-.staff.signed-in { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
-.sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 18px; padding: 18px 12px; background: var(--side); color: var(--side-ink); border-right: 1px solid var(--side-line); }
-.staff-brand { display: grid; gap: 10px; min-width: 0; padding: 0 8px 16px; border-bottom: 1px solid var(--side-line); }
-.brand-logo { display: block; width: auto; height: auto; max-width: 150px; max-height: 70px; }
+.staff.signed-in { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh;
+  /* FE-290: the sidebar colour runs the full page height, even on long pages and full-page screenshots */
+  background: linear-gradient(to right, var(--side) calc(var(--sidebar) - 1px), var(--side-line) calc(var(--sidebar) - 1px), var(--side-line) var(--sidebar), transparent var(--sidebar)); }
+.sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 20px; padding: 20px 14px; background: var(--side); color: var(--side-ink); border-right: 1px solid var(--side-line); }
+.staff-brand { display: grid; gap: 20px; min-width: 0; padding: 10px 10px 22px; border-bottom: 1px solid var(--side-line); } /* FE-296: more room, user said too tight */
+/* FE-295: one rule for the sidebar logo: at most 48 px tall and 140 px wide, left edge in line with the menu text */
+.staff-brand .brand-logo { display: block; justify-self: center; width: auto; height: 44px; max-width: 124px; object-fit: contain; object-position: center; }
 .brand-outlet { font-size: .88rem; font-weight: 600; color: var(--ink); }
-.outlet-switch { display: grid; gap: 4px; min-width: 0; }
+.outlet-switch { display: grid; gap: 6px; min-width: 0; }
 .outlet-switch .brand-outlet { font-weight: 500; color: var(--muted); font-size: .8rem; }
 .side-nav { display: grid; gap: 2px; }
 .side-nav a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border-radius: 6px; color: var(--side-ink); text-decoration: none; font-weight: 500; }
@@ -74,7 +77,7 @@ main:focus { outline: none; }
 .sidebar-scrim { display: none; }
 
 /* ---- Page ----------------------------------------------------------------------------------- */
-.staff-page { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px 28px 48px; }
+.staff-page { width: 100%; max-width: 1440px; margin: 0; padding: 24px 32px 48px; } /* FE-290: starts right after the sidebar, no empty gap */
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
 .page-sub { margin-top: 4px; color: var(--muted); font-size: .92rem; }
 .back-button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: 0 0 14px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; }
@@ -171,6 +174,7 @@ a.ref:hover { text-decoration: underline; }
 .req-table th, .req-table td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
 .req-table thead th { background: #F8F9FA; font-size: .85rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .req-table th.num, .req-table td.num { text-align: right; white-space: nowrap; }
+.req-table th.guests, .req-table td.guests { text-align: center; width: 80px; } /* FE-289: number sits under its heading */
 .req-table tbody tr:last-child > * { border-bottom: 0; }
 .req-table tbody tr { cursor: pointer; }
 .req-table tbody th { font-weight: 600; }
@@ -186,6 +190,11 @@ a.ref:hover { text-decoration: underline; }
 .req-table tbody tr:hover > * { filter: brightness(.96); }
 .ref-cell .ref { font-weight: 500; }
 .req-table tr.row-cancelled .cust, .req-table tr.row-cancelled td:not(:first-child):not(.open-cell) { color: var(--muted); }
+.sort-head { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; margin: -4px -6px; border: 0; border-radius: 4px; background: none; font: inherit; color: inherit; cursor: pointer; }
+.sort-head:hover { background: var(--hover); color: var(--ink); }
+.sort-head svg { color: var(--faint); }
+.sort-head.is-active svg { color: var(--ink); }
+.sort-phone { display: none; } /* FE-292: wide screens sort by the table headings */
 .req-cards { display: none; list-style: none; margin: 0; padding: 0; gap: 8px; }
 .req-card { position: relative; display: grid; gap: 2px; padding: 12px 14px; }
 .req-card.row-pending { background: var(--pending-tint); }
@@ -212,7 +221,7 @@ a.ref:hover { text-decoration: underline; }
 .menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 230px; display: grid; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / 10%); }
 .menu-list button { min-height: 40px; padding: 8px 12px; border: 0; border-radius: 6px; background: none; text-align: left; font-weight: 500; }
 .menu-list button:hover { background: var(--hover); }
-.customer-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; background: #F1F4F8; overflow-wrap: anywhere; }
+.customer-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: #F1F4F8; overflow-wrap: anywhere; }
 .details-card h3 { margin: 18px 0 8px; font-size: .95rem; }
 .details-card h2 + h3 { margin-top: 0; }
 
@@ -250,9 +259,9 @@ a.ref:hover { text-decoration: underline; }
 .facts div { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; }
-.contact-name { font-weight: 600; margin-bottom: 8px; }
-.contact-links { display: flex; flex-wrap: wrap; gap: 8px; }
-.contact-links a { display: inline-flex; align-items: center; min-height: var(--control); padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 6px; text-decoration: none; font-weight: 500; }
+.contact-name { font-weight: 600; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.contact-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 3px 8px; font-size: .85rem; border: 1px solid var(--line-strong); border-radius: 6px; text-decoration: none; font-weight: 500; }
 .contact-links a:hover { background: var(--hover); }
 .min-spend { margin-top: 10px; padding: 8px 10px; border-radius: 6px; font-size: .9rem; }
 .min-spend.met { background: var(--confirmed-bg); color: var(--confirmed-ink); }
@@ -263,7 +272,8 @@ a.ref:hover { text-decoration: underline; }
 .log > li { border-left: 2px solid var(--line-strong); padding-left: 10px; display: grid; gap: 2px; font-size: .9rem; }
 .log-details { margin: 0; padding-left: 18px; }
 .equipment-button { margin-top: 10px; }
-.next-day, .day-link a { display: inline-flex; align-items: center; min-height: 40px; color: var(--primary); }
+.next-day, .day-link a { display: inline-flex; align-items: center; min-height: 40px; color: var(--primary); font-weight: 600; text-decoration: none; } /* FE-290: same link style as Edit and Choose section */
+.day-link a:hover { text-decoration: underline; }
 
 /* ---- Calendar ------------------------------------------------------------------------------- */
 .calendar-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr); gap: 16px; align-items: start; }
@@ -316,6 +326,8 @@ a.ref:hover { text-decoration: underline; }
 .event-total strong { color: var(--ink); }
 
 /* ---- Sign-in -------------------------------------------------------------------------------- */
+.text-mark { display: inline-block; font-size: 1.05rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.staff-page.sign-in { max-width: none; margin: 0 auto; } /* FE-293: the sign-in card stays centred */
 .sign-in { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 24px 16px; }
 .sign-in-card { width: min(100%, 420px); padding: 28px; display: grid; gap: 16px; }
 .sign-in-card .staff-brand { margin-bottom: 4px; }
@@ -325,29 +337,32 @@ a.ref:hover { text-decoration: underline; }
 
 /* FE-274: each outlet's own logo. In the sidebar it sits on a white tile, since the Theater logo is green and
    charcoal and must keep its colours; for the admin it follows the outlet switcher. */
-.sidebar .staff-brand { display: grid; gap: 8px; justify-items: start; }
-.brand-logo { display: grid; place-items: center; width: 100%; height: 76px; padding: 8px 12px; border-radius: var(--radius); background: #fff; }
-.brand-logo img { display: block; max-width: 100%; max-height: 60px; width: auto; height: auto; object-fit: contain; }
+.sidebar .staff-brand { display: grid; gap: 24px; justify-items: stretch; } /* FE-298: this later rule set the gap; logo centred, room before the picker */
+.staff-brand > .brand-outlet { text-align: center; } /* FE-298: a staff account's outlet name sits under the centred logo */
 .brand-outlet { font-size: .85rem; color: var(--side-ink); }
-.sign-in-logos { display: flex; align-items: center; justify-content: center; gap: 24px; margin-bottom: 4px; }
-.sign-in-logos img { display: block; width: auto; height: auto; max-width: 130px; max-height: 64px; }
+.sign-in-logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 14px; margin-bottom: 4px; } /* FE-294: three marks fit inside the card */
+.sign-in-logos img { display: block; width: auto; height: auto; max-width: 100%; max-height: 56px; }
 .sign-in-card h1 { font-size: 1.25rem; }
 .sign-in-card .primary-button { width: 100%; margin-top: 4px; }
 .sign-in-card .field-error { margin: -4px 0 0; }
-.outlet-switch select { min-height: 36px; padding: 4px 30px 4px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-weight: 500; width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.outlet-switch select { min-height: 38px; padding: 6px 28px 6px 10px; font-size: .9rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-weight: 500; width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 
 /* ---- Widths --------------------------------------------------------------------------------- */
 @media (max-width: 1180px) {
   .staff-page .table-wrap { display: none; }
+  .sort-phone { display: grid; }
   .staff-page .req-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
   .detail-grid, .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+  /* FE-290: in one column the activity log goes last, after Details */
+  .detail-main, .detail-side { display: contents; }
+  .detail-grid .log-panel { order: 3; }
   .day-sheet { position: static; max-height: none; }
   .list-tools { grid-template-columns: 1fr 1fr; }
   .list-tools .filter-search { grid-column: 1 / -1; }
 }
 /* Phones and small tablets: the sidebar slides in from the menu button */
 @media (max-width: 900px) {
-  .staff.signed-in { display: block; }
+  .staff.signed-in { display: block; background: none; }
   .sidebar { position: fixed; z-index: 30; left: 0; top: 0; width: min(280px, 85vw); transform: translateX(-100%); visibility: hidden; transition: transform 180ms ease, visibility 0s linear 180ms; }
   .menu-open .sidebar { transform: none; visibility: visible; transition: transform 180ms ease; }
   .sidebar-scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgb(15 18 22 / 45%); }
@@ -369,7 +384,10 @@ a.ref:hover { text-decoration: underline; }
   .list-tools { grid-template-columns: 1fr 1fr; }
   .list-tools .filter-search { grid-column: 1 / -1; }
   .date-range { grid-template-columns: 1fr 1fr; }
-  .actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; } /* FE-308 (user): both buttons the same height on phones */
+  .actions > button, .actions > a { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+  .actions { grid-auto-rows: 1fr; } /* FE-308: every row the same height */
+  .actions > :last-child:nth-child(odd) { grid-column: 1 / -1; } /* an odd last button (e.g. the third) takes the full row */
   .actions .more-menu { grid-column: 1 / -1; }
   .actions .more-menu > summary { width: 100%; }
   .menu-list { left: 0; right: 0; }
@@ -400,7 +418,7 @@ a.ref:hover { text-decoration: underline; }
 .cancel-dialog { width: min(calc(100% - 32px), 460px); border: 0; border-radius: 16px; padding: 22px; box-shadow: 0 20px 60px rgb(0 0 0 / 25%); }
 .cancel-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 .cancel-dialog form { display: grid; gap: 10px; }
-.cancel-dialog textarea { resize: vertical; }
+.cancel-dialog textarea { resize: none; overflow: hidden; } /* FE-310: grows with its text */
 .field-error { color: var(--danger); font-weight: 600; font-size: .9rem; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
@@ -502,4 +520,12 @@ a.ref:hover { text-decoration: underline; }
 
 /* FE-283: a main dining booking without its section */
 .section-missing { color: var(--pending-ink); font-weight: 600; margin-right: 8px; }
-.section-options { display: grid; gap: 2px; }
+.details-card dd:has(.section-missing) { display: flex; flex-wrap: wrap; } /* FE-290: text and link on one line */
+.details-card dd:has(.section-missing) { gap: 8px; align-items: center; }
+/* FE-301 (user): Choose section looks like a button: outlined, with an icon */
+.small-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.small-button:hover { background: var(--hover); border-color: var(--ink); }
+.small-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.optional { font-weight: 400; color: var(--muted); } /* FE-302: marks a part staff may skip */
+.req-table th.num + th, .req-table td.num + .ref-cell { padding-left: 32px; } /* FE-307 (user): more room between Estimated total and Reference */
+.event-open { width: fit-content; justify-self: start; margin-top: 10px; text-decoration: none; } /* FE-309 */

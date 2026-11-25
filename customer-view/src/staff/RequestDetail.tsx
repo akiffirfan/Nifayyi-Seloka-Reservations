@@ -2,14 +2,14 @@
 // and a kitchen order sheet that appears only when printing (replaces the Excel sheet).
 import { useRef, useState } from 'react';
 import type { FormEvent, RefObject } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MessageCircle, PencilLine, Phone } from 'lucide-react';
 import { money } from '../menu.ts';
 import { findRoom, roomsFor } from '../rooms.ts';
 import { formatVisitTime, guestRange } from '../visit.ts';
 import { canTransition, itemCount, maxReasonLength, minSpendStatus, visitLabel, waLink } from './staff-logic.ts';
 import type { StaffAction, StaffPreorder } from './staff-logic.ts';
-import { endTime, phoneDisplay, receivedTime, dayLabel } from './format.ts';
-import { canAddEquipment, canEdit, draftOf, theaterSections } from './edit-request.ts';
+import { dishName, endTime, phoneDisplay, receivedTime, dayLabel } from './format.ts';
+import { canAddEquipment, canEdit, draftOf } from './edit-request.ts';
 import type { EditDraft } from './edit-request.ts';
 import { StatusBadge } from './RequestList';
 import EditRequest from './EditRequest';
@@ -37,7 +37,7 @@ const actionText = { submitted: 'Request received', confirmed: 'Confirmed', canc
 export function ChoiceRows({ outletId, line }: { outletId: string; line: StaffPreorder['items'][number] }) {
   const parts = lineParts(outletId, line);
   return <>
-    {parts.length > 0 && <ul className="choice-rows">{parts.map((part, i) => <li key={i} style={{ paddingLeft: `${(part.depth - 1) * 14}px` }}>{partLabel(part)}</li>)}</ul>}
+    {parts.length > 0 && <ul className="choice-rows">{parts.map((part, i) => <li key={i} style={{ paddingLeft: `${(part.depth - 1) * 14}px` }}>{dishName(partLabel(part))}</li>)}</ul>}
     {line.note && <p className="item-note">Note : <strong>{line.note}</strong></p>}
   </>;
 }
@@ -47,7 +47,7 @@ export function Lines({ preorder }: { preorder: StaffPreorder }) {
     <thead><tr><th scope="col" className="num">Qty</th><th scope="col">Item</th><th scope="col" className="num">Each</th><th scope="col" className="num">Total</th></tr></thead>
     <tbody>{preorder.items.map((line, index) => <tr key={index}>
       <td className="num qty">{line.quantity}</td>
-      <td><span className="item-name">{line.itemName}</span>
+      <td><span className="item-name">{dishName(line.itemName)}</span>
         {line.zeoniqCode && <span className="code">{line.zeoniqCode}</span>}
         {/* FE-280: the choices and note exactly as the customer saw them on the website */}
         <ChoiceRows outletId={preorder.outletId} line={line} /></td>
@@ -75,6 +75,12 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
   const cancelButton = useRef<HTMLButtonElement>(null);
   const reasonBox = useRef<HTMLTextAreaElement>(null);
   const [reason, setReason] = useState('');
+  // FE-310 (user, 25 Nov 2026): the reason box grows with its text (like the editor's Notes), no drag handle.
+  // Measured while typing only: the dialog is hidden until opened, and a hidden box measures 0.
+  const growReason = (box: HTMLTextAreaElement) => {
+    box.style.height = 'auto';
+    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+  };
   const [reasonError, setReasonError] = useState('');
   const [message, setMessage] = useState('');
   const [editing, setEditing] = useState(false);
@@ -90,7 +96,6 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
   // Rooms need none: the room is the place. A booking stored with no room sat in the main dining area.
   const seating = room ?? roomsFor(preorder.outletId).find(option => option.kind === 'main');
   const needsSection = seating?.kind === 'main';
-  const sectionChoices = preorder.outletId === 'warung-theater' ? theaterSections : null;
   const sectionDialog = useRef<HTMLDialogElement>(null);
   const [sectionMode, setSectionMode] = useState<'confirm' | 'save'>('confirm');
   const [sectionDraft, setSectionDraft] = useState('');
@@ -108,7 +113,7 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
   const submitSection = (event: FormEvent) => {
     event.preventDefault();
     const section = sectionDraft.trim();
-    if (!section) { setSectionError(sectionChoices ? 'Choose a section.' : 'Enter the section or tables.'); return; }
+    if (!section) { setSectionError('Enter the section or tables.'); return; }
     if (section !== (preorder.section ?? '')) onEdit(preorder.reference, { ...draftOf(preorder), section });
     sectionDialog.current?.close();
     if (sectionMode === 'confirm') doConfirm();
@@ -128,7 +133,7 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
     onEdit(preorder.reference, draft);
     setMessage('Changes added to the request and the activity log. Prototype: not saved.');
   };
-  const openCancel = () => { setReason(''); setReasonError(''); dialog.current?.showModal(); };
+  const openCancel = () => { setReason(''); setReasonError(''); if (reasonBox.current) reasonBox.current.style.height = ''; dialog.current?.showModal(); };
   const closeCancel = () => dialog.current?.close();
   // After the dialog closes, return focus to Cancel; if the request is now cancelled that button is gone, so use the heading.
   const restoreFocus = () => requestAnimationFrame(() => (cancelButton.current ?? headingRef.current)?.focus());
@@ -171,10 +176,19 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
       <div className="detail-main">
         <section className="panel" aria-labelledby="order-title">
           <h2 id="order-title">Order <span className="muted">({itemCount(preorder)} items)</span></h2>
-          {preorder.notes && <p className="customer-note"><strong>Customer note:</strong> {preorder.notes}</p>}
           <Lines preorder={preorder} />
           <Totals preorder={preorder} />
           <p className="fine">SST 6% and service charge 6%, each on the menu subtotal plus extras.</p>
+        </section>
+        {/* FE-290: the activity log sits under the order, so the left column is not left short and empty */}
+        <section className="panel log-panel" aria-labelledby="log-title">
+          <h2 id="log-title">Activity log</h2>
+          <ol className="log">{[...preorder.changes].reverse().map((change, index) => <li key={index}>
+            <p><strong>{actionText[change.action]}</strong> by {change.actor}</p>
+            <p className="muted"><time dateTime={change.at}>{receivedTime(change.at)}</time></p>
+            {change.reason && <p>Reason: {change.reason}</p>}
+            {change.details && <ul className="log-details">{change.details.map((detail, i) => <li key={i}>{detail}</li>)}</ul>}
+          </li>)}</ol>
         </section>
       </div>
 
@@ -189,24 +203,29 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
             <div><dt>Seating</dt><dd>{preorder.roomName ?? 'Not recorded'}</dd></div>
             <div><dt>Section</dt><dd>{preorder.section
               || (needsSection
-                ? <><span className="section-missing">Not chosen yet</span>{canEdit(preorder) && <button type="button" className="text-button" onClick={() => openSection('save')}>Choose section</button>}</>
+                ? <><span className="section-missing">Not chosen yet</span>{canEdit(preorder) && <button type="button" className="small-button" onClick={() => openSection('save')}><PencilLine size={15} aria-hidden="true" />Choose section</button>}</>
                 : <span className="muted">Not needed for a room</span>)}</dd></div>
             <div><dt>Received</dt><dd>{receivedTime(preorder.createdAt)}</dd></div>
           </dl>
           <p className="day-link"><a href={`#/days/${preorder.visitDate}`}>See all bookings on this day</a></p>
 
           <h3>Customer</h3>
-          <p className="contact-name">{preorder.contactName}</p>
-          <p className="contact-links">
-            <a href={`tel:${preorder.contactPhone}`}>Call {phoneDisplay(preorder.contactPhone)}</a>
-            <a href={waLink(preorder.contactPhone)} target="_blank" rel="noopener noreferrer">WhatsApp<span className="visually-hidden"> (opens in a new tab)</span></a>
-          </p>
+          {/* FE-304 (user, 25 Nov 2026): labelled rows like Visit, so the name and phone are clear */}
+          <dl className="facts">
+            <div><dt>Name</dt><dd className="contact-name">{preorder.contactName}</dd></div>
+            <div><dt>Phone</dt><dd>{phoneDisplay(preorder.contactPhone)}</dd></div>
+          </dl>
+          {/* FE-305 (user): Call and WhatsApp under the phone number */}
+          <p className="contact-links"><a href={`tel:${preorder.contactPhone}`}><Phone size={14} aria-hidden="true" />Call</a>
+                <a href={waLink(preorder.contactPhone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} aria-hidden="true" />WhatsApp<span className="visually-hidden"> (opens in a new tab)</span></a></p>
+          {/* FE-306 (user, 25 Nov 2026): the customer's note sits with the customer details, under Call and WhatsApp */}
+          {preorder.notes && <p className="customer-note"><strong>Customer note:</strong> {preorder.notes}</p>}
 
           {room && <>
             <h3>{room.kind === 'main' ? room.name : `Room: ${room.name}`}</h3>
             <dl className="facts">
               {/* FE-159: main dining area sections have no fixed time and no maximum group */}
-              <div><dt>Time</dt><dd>{room.hours === null ? <>From {formatVisitTime(preorder.arrivalTime)} <span className="muted">(no time limit)</span></> : <>{formatVisitTime(preorder.arrivalTime)} to {endTime(preorder.arrivalTime, room.hours + extraHours)} <span className="muted">({room.hours} h{extraHours ? ` + ${extraHours} extra` : ''})</span></>}</dd></div>
+              <div><dt>Time</dt><dd>{room.hours === null ? <>From {formatVisitTime(preorder.arrivalTime)}</> : <>{formatVisitTime(preorder.arrivalTime)} to {endTime(preorder.arrivalTime, room.hours + extraHours)} <span className="muted">({room.hours} h{extraHours ? ` + ${extraHours} extra` : ''})</span></>}</dd></div>
               <div><dt>Capacity</dt><dd>{guestRange(room)}</dd></div>
               {room.kind !== 'main' && <div><dt>Rate</dt><dd>{preorder.isWeekendRate ? 'Weekend' : 'Weekday'}</dd></div>}
               <div><dt>Minimum spend</dt><dd>{preorder.minSpendSen ? money(preorder.minSpendSen) : 'None'}</dd></div>
@@ -220,19 +239,9 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
               : <p className="min-spend short"><strong>{money(minSpend.shortSen)} below minimum spend.</strong> Guidance only: staff may accept the shortfall.</p>)}
             {canEdit(preorder) && canAddEquipment(preorder) && <button type="button" className="secondary-button equipment-button" onClick={event => openEdit(event.currentTarget)}>
               {preorder.extras.length ? 'Change equipment' : 'Add equipment'}</button>}
-            {room.kind !== 'main' && <p className="fine">Allow 3 hours between events in the same room.</p>}
           </>}
         </section>
 
-        <section className="panel" aria-labelledby="log-title">
-          <h2 id="log-title">Activity log</h2>
-          <ol className="log">{[...preorder.changes].reverse().map((change, index) => <li key={index}>
-            <p><strong>{actionText[change.action]}</strong> by {change.actor}</p>
-            <p className="muted"><time dateTime={change.at}>{receivedTime(change.at)}</time></p>
-            {change.reason && <p>Reason: {change.reason}</p>}
-            {change.details && <ul className="log-details">{change.details.map((detail, i) => <li key={i}>{detail}</li>)}</ul>}
-          </li>)}</ol>
-        </section>
       </div>
     </div>
 
@@ -241,8 +250,8 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
         <h2 id="cancel-title">Cancel {preorder.reference}?</h2>
         <p>The customer is not told automatically. Let them know on WhatsApp.</p>
         <label className="filter" htmlFor="cancel-reason"><span>Reason (required)</span></label>
-        <textarea ref={reasonBox} id="cancel-reason" rows={3} maxLength={maxReasonLength} value={reason} aria-invalid={reasonError ? true : undefined}
-          aria-describedby={reasonError ? 'cancel-error' : undefined} onChange={event => { setReason(event.target.value); setReasonError(''); }} />
+        <textarea ref={reasonBox} id="cancel-reason" rows={2} maxLength={maxReasonLength} value={reason} aria-invalid={reasonError ? true : undefined}
+          aria-describedby={reasonError ? 'cancel-error' : undefined} onChange={event => { setReason(event.target.value); setReasonError(''); growReason(event.target); }} />
         {reasonError && <p id="cancel-error" className="field-error" role="alert">{reasonError}</p>}
         <div className="dialog-actions">
           <button type="button" className="secondary-button" onClick={closeCancel}>Keep request</button>
@@ -256,11 +265,9 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
       <form onSubmit={submitSection} noValidate>
         <h2 id="section-title">{sectionMode === 'confirm' ? `Confirm ${preorder.reference}` : 'Choose a section'}</h2>
         <p>{sectionMode === 'confirm' ? `Give the group a section in the ${seating?.name ?? 'main dining area'} before confirming.` : `Where the group sits in the ${seating?.name ?? 'main dining area'}.`}</p>
-        {sectionChoices
-          ? <div className="section-options" role="radiogroup" aria-label="Section">{sectionChoices.map(name => <label key={name} className="edit-check">
-              <input type="radio" name="confirm-section" checked={sectionDraft === name} onChange={() => { setSectionDraft(name); setSectionError(''); }} /><span>{name}</span></label>)}</div>
-          : <label className="filter"><span>Section or tables</span>
-              <input value={sectionDraft} maxLength={60} placeholder="For example C3-C5" onChange={event => { setSectionDraft(event.target.value); setSectionError(''); }} /></label>}
+        {/* FE-300 (user, 25 Nov 2026): any section, typed in, at every outlet (not limited to fixed choices) */}
+        <label className="filter"><span>Section or tables</span>
+              <input value={sectionDraft} maxLength={60} placeholder="For example B, or C3-C5" onChange={event => { setSectionDraft(event.target.value); setSectionError(''); }} /></label>
         {sectionError && <p className="field-error" role="alert">{sectionError}</p>}
         <div className="dialog-actions">
           <button type="button" className="secondary-button" onClick={() => sectionDialog.current?.close()}>Not now</button>

@@ -4,7 +4,7 @@
 // first, the full reference, and an Open button on every row. Phones get one coloured card per request.
 import { useState } from 'react';
 import type { RefObject } from 'react';
-import { CheckCheck, CircleCheck, Clock, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, CheckCheck, CircleCheck, Clock, Search, X } from 'lucide-react';
 import { money } from '../menu.ts';
 import { formatVisitTime } from '../visit.ts';
 import { addDays, filterPreorders, sortByVisit, statusLabels, visitLabel } from './staff-logic.ts';
@@ -32,20 +32,28 @@ const tabs: { status: StaffFilters['status']; label: string; help: string }[] = 
   { status: 'cancelled', label: 'Cancelled', help: 'These will not go ahead. They stay here for the record.' },
 ];
 
-type DateChoice = 'upcoming' | 'today' | 'week' | 'past' | 'all' | 'custom';
+// FE-289 (user, 25 Nov 2026): fewer choices, plain words. "Chosen dates" only shows when another page opened the
+// list with its own range; the Calendar is the place to look at a particular day.
+type DateChoice = 'upcoming' | 'today' | 'past' | 'all' | 'custom';
 const dateChoices: { value: DateChoice; label: string }[] = [
-  { value: 'upcoming', label: 'Upcoming (from today)' }, { value: 'today', label: 'Today only' },
-  { value: 'week', label: 'Next 7 days' }, { value: 'past', label: 'Past visits' },
-  { value: 'all', label: 'All dates' }, { value: 'custom', label: 'Pick dates…' },
+  { value: 'upcoming', label: 'Upcoming' }, { value: 'today', label: 'Today' },
+  { value: 'past', label: 'Past' }, { value: 'all', label: 'All dates' },
 ];
 function rangeOf(choice: DateChoice, today: string) {
   switch (choice) {
     case 'upcoming': return { from: today, to: '' };
     case 'today': return { from: today, to: today };
-    case 'week': return { from: today, to: addDays(today, 6) };
     case 'past': return { from: '', to: addDays(today, -1) };
     default: return { from: '', to: '' };
   }
+}
+type SortKey = 'date' | 'seating';
+function sortRows(list: StaffPreorder[], key: SortKey, direction: 'asc' | 'desc') {
+  const byDate = sortByVisit(list, 'asc');
+  if (key === 'date') return direction === 'asc' ? byDate : sortByVisit(list, 'desc');
+  // Seating A to Z (or Z to A); bookings without seating go last; same seating keeps the nearest date first.
+  const sign = direction === 'asc' ? 1 : -1;
+  return [...byDate].sort((a, b) => !a.roomName ? (b.roomName ? 1 : 0) : !b.roomName ? -1 : sign * a.roomName.localeCompare(b.roomName));
 }
 function choiceOf(filters: StaffFilters, today: string): DateChoice {
   const match = dateChoices.find(choice => choice.value !== 'custom' && choice.value !== 'all'
@@ -54,12 +62,21 @@ function choiceOf(filters: StaffFilters, today: string): DateChoice {
   return !filters.from && !filters.to ? 'all' : 'custom';
 }
 
+function SortButton({ label, active, direction, onClick }: { label: string; active: boolean; direction: 'asc' | 'desc'; onClick: () => void }) {
+  const Icon = !active ? ArrowUpDown : direction === 'asc' ? ArrowUp : ArrowDown;
+  return <button type="button" className={`sort-head${active ? ' is-active' : ''}`} onClick={onClick}>
+    {label}<Icon size={15} aria-hidden="true" /></button>;
+}
+
 export default function RequestList({ headingRef, preorders, today, filters, onFilters }: Props) {
-  const [direction, setDirection] = useState<'asc' | 'desc'>('asc');
-  const [picking, setPicking] = useState(false);
-  const choice = picking ? 'custom' : choiceOf(filters, today);
+  const choice = choiceOf(filters, today);
+  // FE-292 (user, 25 Nov 2026): sort by clicking the Visit or Seating heading (click again to flip). Phones show cards
+  // without headings, so they keep a Sort box.
+  const [sort, setSort] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'date', direction: 'asc' });
+  const direction = sort.direction;
+  const sortBy = (key: SortKey) => setSort(current => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }));
   const activeTab = filters.status === 'not-cancelled' ? 'all' : filters.status;
-  const rows = sortByVisit(filterPreorders(preorders, filters), direction);
+  const rows = sortRows(filterPreorders(preorders, filters), sort.key, sort.direction);
   const countFor = (status: StaffFilters['status']) => filterPreorders(preorders, { ...filters, status }).length;
   const set = <K extends keyof StaffFilters>(key: K, value: StaffFilters[K]) => onFilters({ ...filters, [key]: value });
   const open = (reference: string) => { window.location.hash = `/requests/${reference}`; };
@@ -83,19 +100,15 @@ export default function RequestList({ headingRef, preorders, today, filters, onF
       <label className="filter"><span>Show visits</span>
         <select value={choice} onChange={event => {
           const value = event.target.value as DateChoice;
-          setPicking(value === 'custom');
           if (value !== 'custom') onFilters({ ...filters, ...rangeOf(value, today) });
-        }}>{dateChoices.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-      <label className="filter"><span>Order</span>
-        <select value={direction} onChange={event => setDirection(event.target.value as 'asc' | 'desc')}>
-          <option value="asc">Soonest visit first</option><option value="desc">Latest visit first</option>
+        }}>{dateChoices.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {choice === 'custom' && <option value="custom">Chosen dates</option>}</select></label>
+      {/* FE-291 (user, 25 Nov 2026): short arrows instead of words. Date ↑ = nearest visit first. */}
+      <label className="filter sort-phone"><span>Sort</span>
+        <select value={`${sort.key}-${sort.direction}`} onChange={event => { const [key, dir] = event.target.value.split('-'); setSort({ key: key as SortKey, direction: dir as 'asc' | 'desc' }); }}>
+          <option value="date-asc">Date ↑</option><option value="date-desc">Date ↓</option>
+          <option value="seating-asc">Seating A–Z</option><option value="seating-desc">Seating Z–A</option>
         </select></label>
-      {choice === 'custom' && <div className="date-range">
-        <label className="filter"><span>From</span>
-          <input type="date" value={filters.from} max={filters.to || undefined} onChange={event => set('from', event.target.value)} /></label>
-        <label className="filter"><span>To</span>
-          <input type="date" value={filters.to} min={filters.from || undefined} onChange={event => set('to', event.target.value)} /></label>
-      </div>}
     </form>
 
     <p className="list-count" role="status">{rows.length === 1 ? '1 request' : `${rows.length} requests`}</p>
@@ -103,11 +116,14 @@ export default function RequestList({ headingRef, preorders, today, filters, onF
     {rows.length === 0 ? <p className="empty">No requests here. Try another status tab or choose "All dates".</p> : <>
       <div className="table-wrap">
         <table className="req-table">
-          <caption className="visually-hidden">Requests, {direction === 'asc' ? 'soonest' : 'latest'} visit first</caption>
+          <caption className="visually-hidden">Requests, sorted by {sort.key === 'date' ? 'visit date' : 'seating'}. Click the Visit or Seating heading to sort.</caption>
           <thead><tr>
             <th scope="col">Status</th>
-            <th scope="col" aria-sort={direction === 'asc' ? 'ascending' : 'descending'}>Visit</th>
-            <th scope="col">Customer</th><th scope="col" className="num">Guests</th><th scope="col">Seating</th>
+            <th scope="col" aria-sort={sort.key === 'date' ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}>
+              <SortButton label="Visit" active={sort.key === 'date'} direction={direction} onClick={() => sortBy('date')} /></th>
+            <th scope="col">Customer</th><th scope="col" className="guests">Guests</th>
+            <th scope="col" aria-sort={sort.key === 'seating' ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}>
+              <SortButton label="Seating" active={sort.key === 'seating'} direction={direction} onClick={() => sortBy('seating')} /></th>
             <th scope="col" className="num">Estimated total</th><th scope="col">Reference</th>
           </tr></thead>
           <tbody>{rows.map(item => {
@@ -118,7 +134,7 @@ export default function RequestList({ headingRef, preorders, today, filters, onF
               <td><span className="visit-date">{dayLabel(item.visitDate)}</span><span className="visit-time">{formatVisitTime(item.arrivalTime)}
                 {label && <span className={`when when-${label === 'Past' ? 'past' : 'soon'}`}>{label}</span>}</span></td>
               <th scope="row" className="cust">{item.contactName}<span className="sub">Received {receivedTime(item.createdAt)}</span></th>
-              <td className="num">{item.guestCount}</td>
+              <td className="guests">{item.guestCount}</td>
               <td>{item.roomName ?? <span className="muted">Not recorded</span>}</td>
               <td className="num">{money(item.totalSen)}</td>
               <td className="nowrap ref-cell"><a href={`#/requests/${item.reference}`} className="ref">{item.reference}</a></td>

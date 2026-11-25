@@ -375,7 +375,7 @@ test('the PRE ORDER file uses the restaurant\'s own wording; Sheet2 lists each n
 });
 
 test('staff add dishes at today\'s menu price, change seating and section; the outlet never changes (FE-280)', async () => {
-  const { addableMenu, priceAdded, theaterSections } = await import('../src/staff/edit-request.ts');
+  const { addableMenu, priceAdded } = await import('../src/staff/edit-request.ts');
   const { evaluateChoices, initialChoices } = await import('../src/options.ts');
   const before = samples.find(p => p.outletId === 'warung-theater' && p.roomId === 'theater-main-dining' && canEdit(p));
   assert.ok(before, 'a Theater main dining sample that can be edited');
@@ -384,7 +384,7 @@ test('staff add dishes at today\'s menu price, change seating and section; the o
   const plain = menu.find(item => item.groups.length === 0);
   const withChoices = menu.find(item => item.groups.some(group => group.minimum > 0) && !evaluateChoices(item.groups, initialChoices(item.groups, '', true)).errors.length);
   const choices = initialChoices(withChoices.groups, '', true);
-  const draft = { ...draftOf(before), section: theaterSections[2],
+  const draft = { ...draftOf(before), section: 'Section S',
     added: [{ itemId: plain.id, choices: {}, note: 'No ice', quantity: '2' }, { itemId: withChoices.id, choices, note: '', quantity: '1' }] };
   assert.deepEqual(editErrors(before, draft), {});
   const after = applyEdit(before, draft, 'Tester', editAt);
