@@ -235,9 +235,9 @@ select results_eq(
   $$select status, starts_at, guest_count, subtotal_sen, extras_sen, sst_sen, service_charge_sen, total_sen,
            sst_rate_bp, service_charge_rate_bp, room_id is null, notes
       from app.preorders where reference = 'NF-00000001'$$,
-  $$values ('confirmed'::text, timestamptz '2026-12-24 19:30+08', 20, 2000, 0, 120, 120, 2240, 600, 600, true,
+  $$values ('pending'::text, timestamptz '2026-12-24 19:30+08', 20, 2000, 0, 120, 120, 2240, 600, 600, true,
             'Test note'::text)$$,
-  'stored preorder: confirmed (no room), Malaysia start time, totals recalculated');
+  'stored preorder: pending (no room; BE-029), Malaysia start time, totals recalculated');
 select results_eq(
   $$select i.item_name, i.zeoniq_code, i.quantity, i.unit_price_sen, i.line_total_sen, i.selection_summary
       from app.preorder_items as i join app.preorders as p on p.id = i.preorder_id

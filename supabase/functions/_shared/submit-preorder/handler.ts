@@ -51,7 +51,7 @@ const TRANSIENT_DRIVER = new Set([
 ]);
 // The main dining area is not a room (user, 23 Nov 2026; BACKEND.md 4.1): the website sends one of
 // these ids as `room.id` for every main dining booking, and the booking is stored with no room, so
-// it is confirmed at once (4.2). Each id is accepted only at its own outlet of its own brand: the map
+// it arrives pending until staff give it a section and confirm it (BE-029, user 25 Nov 2026; was confirmed at once). Each id is accepted only at its own outlet of its own brand: the map
 // is keyed by brand, then outlet, so another brand's function never inherits these ids (QA-026-I1).
 // The values repeat the website's rooms.ts (which the function must not import, 5.1).
 export const MAIN_DINING_ROOM_IDS: Readonly<Record<SubmitConfig['brand'], Readonly<Record<string, string>>>> = {

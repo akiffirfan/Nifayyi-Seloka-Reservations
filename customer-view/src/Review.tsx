@@ -75,7 +75,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
   const charges = chargesOn(subtotalSen + extrasSen);
   const totalSen = subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen;
-  // FE-222/FE-225 (user, 20 Nov 2026): plain wording, no booking link. Main dining area bookings are confirmed at once;
+  // FE-222/FE-225 (user, 20 Nov 2026): plain wording, no booking link. (BE-029, 25 Nov 2026: main dining area bookings now also wait for staff, who give the section);
   // event rooms wait for staff to decide. FE-226 (user, 20 Nov 2026): a summary of what was sent, so the customer can
   // check their booking and order again (not a receipt: no payment is taken).
   if (reference) { const isEventRoom = room?.kind !== 'main';
@@ -89,8 +89,10 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
     // and visit strip), with the reference in its own block and the summary in two plain cards.
     return <section className="request-received">
       <div className="received-head"><span className="received-icon" aria-hidden="true"><Check size={22} strokeWidth={2.5} /></span>
-        <h1 ref={successRef} tabIndex={-1}>{isEventRoom ? 'Request sent' : 'Booking confirmed'}</h1>
-        {isEventRoom && <p>Our staff will WhatsApp you to confirm the room.</p>}</div>
+        {/* BE-029 (user, 25 Nov 2026): every booking waits for staff (a section for the main dining area, the room
+            for an event room), so the customer is never told it is confirmed here. */}
+        <h1 ref={successRef} tabIndex={-1}>Request sent</h1>
+        <p>{isEventRoom ? 'Our staff will WhatsApp you to confirm the room.' : 'Our staff will WhatsApp you to confirm your table.'}</p></div>
       <div className="received-reference"><span>Your reference</span><strong>{reference}</strong><p>To change or cancel, WhatsApp us with this reference.</p></div>
       <section className="received-card" aria-labelledby="received-booking"><h2 id="received-booking">Your booking</h2>
         <dl className="received-facts">{facts.filter(([, value]) => value).map(([label, value]) => <div key={label} className={label === 'Notes' || label === 'Outlet' ? 'wide' : undefined}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>

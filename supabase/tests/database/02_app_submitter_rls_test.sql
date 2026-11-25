@@ -74,21 +74,22 @@ values ('nifayyi', '00000000-0000-4000-8000-0000000000aa', repeat('c', 64), now(
 
 set local role app_submitter;
 
--- 1. S5 insert policy: the only allowed starting states (Q21) -----------------------------------
-select lives_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'confirmed'),
-  'no room + confirmed: accepted');
+-- 1. S5 insert policy: the only allowed starting state. BE-029 (user, 25 Nov 2026): every website booking arrives
+-- 'pending', with or without a room (no room was 'confirmed' on submission until then).
+select lives_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'pending'),
+  'no room + pending: accepted');
 select lives_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', 'test-nifayyi-room', 'pending'),
   'room + pending: accepted');
-select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'pending'), '42501', null,
-  'no room + pending: refused by RLS');
+select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'confirmed'), '42501', null,
+  'no room + confirmed: refused by RLS');
 select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', 'test-nifayyi-room', 'confirmed'), '42501', null,
   'room + confirmed: refused by RLS');
-select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'confirmed', ', confirmed_at', ', now()'),
+select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'pending', ', confirmed_at', ', now()'),
   '42501', null, 'confirmed_at set at insert: refused by RLS');
 select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'cancelled',
   ', cancelled_at, cancelled_by', ', now(), ''customer'''), '42501', null,
   'insert as cancelled: refused by RLS');
-select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'confirmed',
+select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-nifayyi', null, 'pending',
   ', created_at', ', now() - interval ''1 day'''), '42501', null,
   'preorder with a past created_at: refused by RLS');
 
@@ -134,11 +135,11 @@ select throws_ok(
 -- 5. Brand and outlet separation (S16), both directions --------------------------------------------
 -- Since BE-015 the insert policies refuse these first (42501). The same statements then run as the
 -- table owner, which RLS does not apply to, to prove the foreign keys still refuse them (23503).
-select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-seloka', null, 'confirmed'), '42501', null,
+select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-seloka', null, 'pending'), '42501', null,
   'nifayyi preorder at a seloka outlet: refused by RLS (BE-015 insert policy)');
-select throws_ok(pg_temp.preorder_sql('seloka', 'test-nifayyi', null, 'confirmed'), '42501', null,
+select throws_ok(pg_temp.preorder_sql('seloka', 'test-nifayyi', null, 'pending'), '42501', null,
   'seloka preorder at a nifayyi outlet: refused by RLS (BE-015 insert policy)');
-select lives_ok(pg_temp.preorder_sql('seloka', 'test-seloka', null, 'confirmed'),
+select lives_ok(pg_temp.preorder_sql('seloka', 'test-seloka', null, 'pending'),
   'seloka preorder at its own outlet: accepted (to test the reverse dish case)');
 select throws_ok(
   $$insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, quantity, unit_price_sen, line_total_sen)
@@ -162,9 +163,9 @@ select throws_ok(
       from app.preorders as p where p.room_id is not null and p.created_at = now()$$,
   '42501', null, 'extra from another outlet: refused by RLS (BE-015 insert policy)');
 reset role;
-select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-seloka', null, 'confirmed'), '23503', null,
+select throws_ok(pg_temp.preorder_sql('nifayyi', 'test-seloka', null, 'pending'), '23503', null,
   'nifayyi preorder at a seloka outlet: refused by foreign key (as owner, without RLS)');
-select throws_ok(pg_temp.preorder_sql('seloka', 'test-nifayyi', null, 'confirmed'), '23503', null,
+select throws_ok(pg_temp.preorder_sql('seloka', 'test-nifayyi', null, 'pending'), '23503', null,
   'seloka preorder at a nifayyi outlet: refused by foreign key (as owner, without RLS)');
 select throws_ok(
   $$insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, quantity, unit_price_sen, line_total_sen)
