@@ -3,7 +3,7 @@ import type { Room } from './rooms.ts';
 
 export const arrivalHours = { opens: '12:00', closes: '23:00' } as const;
 /** Preorders must be made at least this many days before the visit (no same-day bookings). */
-export const minDaysAhead = 3;
+export const minDaysAhead = 2; // user, 25 Nov 2026 (was 3, 11 Nov)
 /** FE-163: bookings are for groups of 15 or more at both Nifayyi outlets; smaller groups just walk in (user, 17 Nov 2026). */
 export const minGroupSize = 15;
 

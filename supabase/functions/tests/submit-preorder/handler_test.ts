@@ -139,7 +139,7 @@ Deno.test('handler: replay after a lead-time rollover (date now too early) still
   const payload = realPayload({ date: '2026-11-08' });
   const key = crypto.randomUUID();
   const first = await (await handle(post(payload, { key }))).json();
-  now = new Date('2026-11-06T00:00:00Z'); // 8 Nov is now only 2 days ahead
+  now = new Date('2026-11-07T00:00:00Z'); // 8 Nov is now only 1 day ahead (the minimum is 2)
   const again = await handle(post(payload, { key }));
   assert.equal(again.status, 200);
   assert.equal((await again.json()).reference, first.reference);

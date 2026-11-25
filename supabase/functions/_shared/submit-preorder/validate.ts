@@ -12,7 +12,7 @@ import { normalisePhone } from '@frontend/phone.ts';
 // Rules that mirror the frontend (visit.ts, request.ts). The function must not import visit.ts,
 // because it imports rooms.ts with prices (5.1), so the values are repeated here and a unit test
 // compares them with the frontend's own constants.
-export const MIN_DAYS_AHEAD = 3;
+export const MIN_DAYS_AHEAD = 2; // user, 25 Nov 2026 (was 3); same as the website (customer-view/src/visit.ts)
 export const MIN_GUESTS = 15;
 export const ARRIVAL_OPENS = '12:00';
 export const ARRIVAL_CLOSES = '23:00';

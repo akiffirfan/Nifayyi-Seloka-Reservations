@@ -168,7 +168,7 @@ Deno.test('validate: refusals named in BACKEND.md section 7 row 1d', () => {
     ['orderType (removed, FE-116)', p => { p.orderType = 'dine-in'; }, 'body:unknown_field'],
     ['unknown nested field', p => { p.visit.extra = 1; }, 'visit:unknown_field'],
     ['email in contact (S14)', p => { p.contact.email = 'a@b.c'; }, 'contact:unknown_field'],
-    ['fewer than 3 days ahead', p => { p.visit.date = '2026-11-07'; }, 'visit.date:too_early'],
+    ['fewer than 2 days ahead', p => { p.visit.date = '2026-11-06'; }, 'visit.date:too_early'],
     ['not a real date', p => { p.visit.date = '2026-02-30'; }, 'visit.date:invalid'],
     ['11:10 PM', p => { p.visit.time = '23:10'; }, 'visit.time:out_of_range'],
     ['11:59 AM', p => { p.visit.time = '11:59'; }, 'visit.time:out_of_range'],

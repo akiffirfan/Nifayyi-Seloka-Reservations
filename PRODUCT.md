@@ -19,7 +19,7 @@ Confirmed by the user: customers arrange events through WhatsApp; staff manually
 ## Decided rules (user, 10 Nov 2026)
 
 - Order types: dine-in only at every outlet. **Takeaway is removed from scope for both brands** (user, 16 Nov 2026: "no need for reservation involving take away"; superseding the 10 Nov dine-in-or-takeaway rule). Private events with room booking, minimum spend, deposit and extras exist only at Warung Theater @ Cathay; Warung Kafe, Seloka Station 18 and Seloka Meru are preorder only, with no rooms (organisation staff, 11 Nov 2026).
-- Lead time: bookings/preorders at least 3 days before the visit date; no same-day (user decision 11 Nov 2026).
+- Lead time: bookings/preorders at least **2 days** before the visit date; no same-day (user, 25 Nov 2026; was 3 days, 11 Nov 2026).
 - Charges: 6% SST + 6% service charge. Extras are charged SST and service charge the same way as the package (user, 16 Nov 2026).
 - Warung Theater packages (source: user's Desktop "Nifayyi Common Package" images): Private Room max 25 pax, Dining Hall max 60 pax, 3 hours each, PA system included, a la carte (Dining Hall buffet excluded from this project). Minimum spend weekday/weekend: Private Room RM500/RM1,000, Dining Hall RM1,200/RM3,000. Deposit weekday/weekend: Private Room RM300/RM500, Dining Hall RM600/RM1,500. Extras: extra hour RM100/hour, 2x microphone RM50, projector and white screen RM100, projector, white screen and microphone RM150.
 - Minimum spend is shown as guidance, not a hard block; staff may tolerate shortfalls (especially weekdays) and adjust minimum spend and deposit amounts in the admin view. It is checked against the amount **before** SST and service charge (user, 16 Nov 2026).

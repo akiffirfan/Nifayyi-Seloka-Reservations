@@ -5,7 +5,7 @@ import { lockPageScroll } from './scroll-lock';
 
 /**
  * FE-153: our own calendar for the visit date. iPhone Safari ignores the `min` of a native date input, so its
- * picker offered today and earlier days although bookings open 3 days ahead. Here days before `min` are greyed
+ * picker offered today and earlier days although bookings open 2 days ahead (3 before 25 Nov 2026). Here days before `min` are greyed
  * out and cannot be chosen, the same on every phone and computer. A bottom sheet on phones, a card on desktop.
  * Keyboard: arrow keys move by day/week, Page Up/Down by month, Enter chooses, Escape closes.
  * Dates are plain "YYYY-MM-DD" strings, worked out in UTC so the device's time zone cannot shift a day.

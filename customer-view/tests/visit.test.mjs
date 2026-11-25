@@ -9,10 +9,10 @@ test('Malaysia date crosses UTC midnight independently of host timezone', () => 
   assert.deepEqual(kualaLumpurNow(now), { date: '2026-11-05', time: '00:30' });
   assert.deepEqual(validateVisit(valid, ids, now), {});
 });
-test('bookings must be at least 3 days ahead in Malaysia time', () => {
-  assert.equal(earliestBookingDate(now), '2026-11-08');
-  for (const date of ['2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'])
-    assert.match(validateVisit({ ...valid, date }, ids, now).date, /at least 3 days ahead/, date);
+test('bookings must be at least 2 days ahead in Malaysia time', () => {
+  assert.equal(earliestBookingDate(now), '2026-11-07');
+  for (const date of ['2026-11-04', '2026-11-05', '2026-11-06'])
+    assert.match(validateVisit({ ...valid, date }, ids, now).date, /at least 2 days ahead/, date);
   assert.deepEqual(validateVisit({ ...valid, date: '2026-11-09' }, ids, now), {});
 });
 test('malformed and impossible calendar dates and times rejected', () => {
@@ -32,8 +32,8 @@ test('required valid outlet and positive safe whole guests without business maxi
   assert.deepEqual(validateVisit({ ...valid, guests: '15' }, ids, now), {});
 });
 test('validation rechecks a visit when the clock crosses midnight', () => {
-  const visit = { ...valid, date: '2026-11-08', time: '23:00' };
-  assert.deepEqual(validateVisit(visit, ids, new Date('2026-11-04T15:59:00Z')), {});
+  const visit = { ...valid, date: '2026-11-07', time: '23:00' };
+  assert.deepEqual(validateVisit(visit, ids, new Date('2026-11-05T15:59:00Z')), {});
   assert.ok(validateVisit(visit, ids, new Date('2026-11-05T16:00:00Z')).date);
 });
 
