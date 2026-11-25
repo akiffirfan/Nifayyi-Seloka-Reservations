@@ -30,7 +30,7 @@ export type Room = {
 export const rooms: Room[] = [
   // FE-166 (user, 18 Nov 2026): 15 guests minimum; best kept at 25; 30 only when asked for (crowded). Minimum spend still applies.
   { id: 'theater-private-room', outletId: 'warung-theater', name: 'Private Room', kind: 'private', capacity: 25, maxOnRequest: 30, hours: 3, equipment: true,
-    features: ['PA system included', 'à la carte menu'], // FE-169: shown as one comma list, first letter capitalised
+    features: ['PA system included'], // FE-169: shown as one comma list, first letter capitalised
     minSpendSen: { weekday: 50000, weekend: 100000 }, depositSen: { weekday: 30000, weekend: 50000 }, image: '/rooms/private-room.jpg',
     gallery: [
       { src: '/rooms/private-room-1.jpg', caption: 'Long table and mural' },
@@ -41,7 +41,7 @@ export const rooms: Room[] = [
   // FE-166 (user, 18 Nov 2026): Dining Hall usually 40 guests. FE-235 (user, 23 Nov 2026): a recommendation, not a block;
   // smaller groups may book but the minimum spend still applies.
   { id: 'theater-dining-hall', outletId: 'warung-theater', name: 'Dining Hall', kind: 'hall', capacity: 60, minGuests: 40, hours: 3, equipment: true,
-    features: ['PA system included', 'à la carte menu'],
+    features: ['PA system included'],
     minSpendSen: { weekday: 120000, weekend: 300000 }, depositSen: { weekday: 60000, weekend: 150000 }, image: '/rooms/dining-hall-cover.jpg',
     gallery: [
       { src: '/rooms/dining-hall-1.jpg', caption: 'Window seating' },
@@ -58,7 +58,7 @@ export const rooms: Room[] = [
   { id: 'theater-main-dining', outletId: 'warung-theater', name: 'Main dining area', kind: 'main',
     note: 'Staff will choose a section for you.',
     capacity: null, minGuests: 15, hours: null, equipment: false,
-    features: ['à la carte menu'],
+    features: [], // FE-312 (user, 25 Nov 2026): "à la carte menu" removed, customers know it already
     minSpendSen: { weekday: 0, weekend: 0 }, depositSen: { weekday: 30000, weekend: 30000 },
     // FE-220 (user, 20 Nov 2026): no photo. The Section S photos could make customers think they chose Section S;
     // the files stay in public/rooms (FE-160, ASSET_SOURCES.md) for possible later use.
@@ -68,7 +68,7 @@ export const rooms: Room[] = [
   { id: 'kafe-main-dining', outletId: 'nifayyi-warung', name: 'Main dining area', kind: 'main',
     note: 'Staff will choose a section for you.',
     capacity: null, minGuests: 15, hours: null, equipment: false,
-    features: ['à la carte menu'],
+    features: [], // FE-312
     minSpendSen: { weekday: 0, weekend: 0 }, depositSen: { weekday: 0, weekend: 0 }, gallery: [] },
 ];
 

@@ -374,6 +374,15 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 .received-reference { display: grid; justify-items: center; gap: 4px; padding: 20px 16px; border-radius: 16px; background: var(--tint); text-align: center; }
 .received-reference span { color: var(--muted); font-size: 13px; }
 .received-reference strong { font-size: 26px; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.copy-reference { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; min-height: 36px; padding: 6px 14px; border: 1px solid var(--line, #d6d3cd); border-radius: 999px; background: #fff; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } /* FE-311 */
+.recent-requests { margin: 0 0 20px; padding: 16px; border-radius: 16px; background: var(--tint); }
+.recent-requests h2 { margin: 0 0 8px; font-size: 16px; }
+.recent-requests ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.recent-requests li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.recent-requests .recent-ref { font-weight: 700; letter-spacing: 0.06em; }
+.recent-requests .recent-when { color: var(--muted); font-size: 14px; }
+.recent-requests .copy-reference { margin: 0 0 0 auto; min-height: 32px; padding: 4px 12px; }
+.recent-requests p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .received-reference p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .received-card { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .received-card h2 { margin: 0; font-size: 17px; font-weight: 600; }

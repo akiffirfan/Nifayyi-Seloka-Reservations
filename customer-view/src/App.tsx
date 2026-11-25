@@ -1,7 +1,7 @@
 import { DoorClosed, Images, Maximize2, Pencil, Store, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { bookingTimes, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead, minGroupSize, overCapacity, overCapacityNote, guestRange } from './visit';
+import { bookingTimes, kualaLumpurNow, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead, minGroupSize, overCapacity, overCapacityNote, guestRange } from './visit';
 import type { Visit, VisitErrors } from './visit';
 import type { BrandSite } from './site';
 import { getOutletIdentity } from './site';
@@ -19,6 +19,8 @@ import RoomGallery from './RoomGallery';
 import { revealField } from './reveal';
 import ConfirmDialog from './ConfirmDialog';
 import DatePicker from './DatePicker';
+import CopyReference from './CopyReference';
+import { recentRequests } from './recent-requests';
 
 // FE-169: room prices use money() like the rest of the site (RM 1,000.00); forward buttons have no arrow.
 
@@ -217,6 +219,18 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
           <li className={step === 3 ? 'current' : ''} aria-current={step === 3 ? 'step' : undefined}><span aria-hidden="true">3</span>Review and submit</li>
         </ol>}
         <div className="step-content" key={step}>
+        {/* FE-311 (user, 25 Nov 2026): a request sent from this device stays visible after a refresh or a later visit */}
+        {step === 1 && !submitted && (() => {
+          const recent = recentRequests(visit.outlet, kualaLumpurNow().date);
+          return recent.length > 0 && <section className="recent-requests" aria-labelledby="recent-title">
+            <h2 id="recent-title">{recent.length === 1 ? 'Your request' : 'Your requests'}</h2>
+            <ul>{recent.map(item => <li key={item.reference}>
+              <span className="recent-ref">{item.reference}</span>
+              <span className="recent-when">{formatVisitDate(item.date)}, {formatVisitTime(item.time)}</span>
+              <CopyReference reference={item.reference} /></li>)}</ul>
+            <p>To change or cancel, WhatsApp us with the reference.</p>
+          </section>;
+        })()}
         {!submitted && <div className="reservation-intro">
           <h1 id="reservation-heading" ref={headingRef} tabIndex={-1}>{step === 3 ? 'Review your request' : step === 2 ? 'Preorder' : identity.heading}</h1>
           {step !== 2 && <p>{step === 3 ? 'Check your dishes and add your contact details.' : identity.description}</p>}
@@ -259,7 +273,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
               <label className="room-body" onPointerDown={() => { roomTapped.current = true; }}>
               <input className="outlet-radio" type="radio" name="room" value={room.id} checked={visit.room === room.id} onChange={() => chooseRoom(room.id)} onKeyDown={() => { roomTapped.current = false; }} aria-invalid={Boolean(errors.room)} />
                 <span className="room-title"><span className="room-radio" aria-hidden="true" /><strong>{room.name}</strong><span className="room-capacity">{guestRange(room)}</span></span>
-                <span className="room-features">{(text => text.charAt(0).toUpperCase() + text.slice(1))(room.features.join(', '))}</span>
+                {room.features.length > 0 && <span className="room-features">{(text => text.charAt(0).toUpperCase() + text.slice(1))(room.features.join(', '))}</span>}
                 {room.note && <span className="room-note">{room.note}</span>}
                 {/* FE-161: main dining area cards show no price box (user, 17 Nov 2026); a deposit shows on the review step */}
                 {room.kind === 'main' ? null

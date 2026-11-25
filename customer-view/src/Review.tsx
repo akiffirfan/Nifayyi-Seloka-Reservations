@@ -12,6 +12,9 @@ import type { Contact, ContactErrors } from './request';
 import { chargesOn, formatVisitDate, formatVisitTime, guestRange, overCapacityNote } from './visit';
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
+import CopyReference from './CopyReference';
+import { rememberRequest } from './recent-requests';
+import { kualaLumpurNow } from './visit';
 
 export default function Review({ visit, outletName, outletIds, menu, basket, contact, onContact, onEditPreorder, onEditLine, extras, onExtras, onSubmitted }: {
   visit: Visit; outletName: string; outletIds: string[]; menu: MenuItem[]; basket: Basket; contact: Contact;
@@ -60,6 +63,8 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
       setPending(true);
       const received = await sendRequest(endpoint, payload, attempt.current.key);
       setReference(received);
+      // FE-311: remembered on this device (reference, outlet, date and time only) for a refresh or a later visit
+      rememberRequest({ reference: received, outletId: visit.outlet, date: visit.date, time: visit.time }, kualaLumpurNow().date);
       onSubmitted?.();
       // Start the success screen at its top: on a phone the form was scrolled far down
       requestAnimationFrame(() => { successRef.current?.scrollIntoView({ block: 'start' }); successRef.current?.focus({ preventScroll: true }); });
@@ -93,7 +98,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
             for an event room), so the customer is never told it is confirmed here. */}
         <h1 ref={successRef} tabIndex={-1}>Request sent</h1>
         <p>{isEventRoom ? 'Our staff will WhatsApp you to confirm the room.' : 'Our staff will WhatsApp you to confirm your table.'}</p></div>
-      <div className="received-reference"><span>Your reference</span><strong>{reference}</strong><p>To change or cancel, WhatsApp us with this reference.</p></div>
+      <div className="received-reference"><span>Your reference</span><strong>{reference}</strong><CopyReference reference={reference} /><p>To change or cancel, WhatsApp us with this reference. This page also remembers it on this device.</p></div>
       <section className="received-card" aria-labelledby="received-booking"><h2 id="received-booking">Your booking</h2>
         <dl className="received-facts">{facts.filter(([, value]) => value).map(([label, value]) => <div key={label} className={label === 'Notes' || label === 'Outlet' ? 'wide' : undefined}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
       <section className="received-card" aria-labelledby="received-preorder"><h2 id="received-preorder">Your preorder</h2>
