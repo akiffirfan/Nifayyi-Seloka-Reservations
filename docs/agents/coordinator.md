@@ -4,11 +4,11 @@ Updated: 25 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-25 Nov 2026, session 16 closed (CO-076). **Pushed:** master 110c7fb (backend merged into master; CSP fix BE-028); Vercel preview branch `preview/backend-step-1e` books into the user's dev Supabase project (migrations 1-7 and seed applied, function deployed, `CLIENT_IP_SOURCE=cf-connecting-ip`, limits 20 per IP per 10 min and 10 per phone per day). **Not committed on master:** staff view FE-264 to FE-283 (admin layout, sign-in mapped to outlet, calendar, kitchen Excel with Sheet2, full editor, colour-blind statuses, section before confirm) and BE-029 (website bookings arrive pending; local tests pass, not pushed to the dev project). The backend worktree is gone; everything is in the main folder.
+25 Nov 2026, session 17 (CO-077, user request). Staff view FE-264 to FE-283 committed as 763b4dd, BE-029 as 04aabcb (master, not pushed to GitHub). Before commit: both builds, typecheck and 75 tests pass; `npm audit` reports 2 moderate (uuid via exceljs, staff Excel only). BE-029 pushed to the dev project; the user made two real main dining bookings (PC and phone), both stored `pending` with no room and confirmed_at null; then deleted with their keys and all rate-limit counters (dev DB holds reference data only). This PC's DNS timed out for the Supabase host (1.1.1.1 resolves it). Staff view still runs on demo data. Later the same session: FE-284 to FE-288 (waiting count in menu and tab title, phone Overview rows, "Mark as completed" reminder, back button to the page it came from) committed.
 
 ## Next assignment
 
-Ask the user to review the staff view (http://127.0.0.1:5180, `npx vite --config vite.staff.config.ts --port 5180`, cathay / fairpark / admin demo logins) and commit when asked. With the user's OK, `db push` BE-029 to the dev project. Then backend step 2 (staff view on real data) after the Q10 sign-in decision.
+User's hands-on staff view review, then backend step 2 (staff view on real data). Q10 sign-in is mostly decided (own accounts, 19 Nov); still to settle: who creates accounts, password/MFA, leaver removal; update BACKEND.md S15 to match.
 
 ## Session 16 - 24 and 25 November 2026
 

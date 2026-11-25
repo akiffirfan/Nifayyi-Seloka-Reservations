@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSamplePreorders } from '../src/staff/sample-data.ts';
-import { addDays, applyTransition, canTransition, filterPreorders, hidePhone, isDayDate, minSpendStatus, noFilters, rollFilters, sortByVisit, statusLabels } from '../src/staff/staff-logic.ts';
+import { addDays, applyTransition, canTransition, countWaiting, filterPreorders, needsCompleting, hidePhone, isDayDate, minSpendStatus, noFilters, rollFilters, sortByVisit, statusLabels } from '../src/staff/staff-logic.ts';
 import { basketLines, changeQuantity } from '../src/menu.ts';
 import { getMenu } from '../src/nifayyi-menu.ts';
 import { chargesOn } from '../src/visit.ts';
@@ -408,4 +408,20 @@ test('staff add dishes at today\'s menu price, change seating and section; the o
   assert.ok(moved.minSpendSen > 0 && moved.depositSen > 0);
   assert.match(moved.changes.at(-1).details.join('\n'), /^Seating: Main dining area to Private Room$/m);
   assert.ok(editErrors(before, { ...draftOf(before), roomId: 'kafe-main-dining' }).roomId, 'another outlet\'s area is refused');
+});
+
+test('FE-286: confirmed bookings whose time has passed wait to be marked completed; FE-284 counts waiting requests', () => {
+  const row = (reference, status, visitDate, arrivalTime) => ({ reference, status, visitDate, arrivalTime });
+  const list = [
+    row('A', 'confirmed', '2026-11-24', '19:00:00'), // yesterday
+    row('B', 'confirmed', '2026-11-25', '12:00:00'), // today, started
+    row('C', 'confirmed', '2026-11-25', '20:00:00'), // today, not yet
+    row('D', 'completed', '2026-11-20', '19:00:00'),
+    row('E', 'pending', '2026-11-20', '19:00:00'),
+    row('F', 'cancelled', '2026-11-24', '19:00:00'),
+  ];
+  assert.deepEqual(needsCompleting(list, { date: '2026-11-25', time: '13:30' }).map(item => item.reference), ['A', 'B']);
+  assert.deepEqual(needsCompleting(list, { date: '2026-11-25', time: '20:00' }).map(item => item.reference), ['A', 'B', 'C']);
+  const sample = buildSamplePreorders('2026-11-25', new Date('2026-11-25T03:00:00Z'));
+  assert.equal(countWaiting(sample, '2026-11-25'), filterPreorders(sample, { ...noFilters, status: 'pending', from: '2026-11-25' }).length);
 });

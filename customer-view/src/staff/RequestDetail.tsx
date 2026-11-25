@@ -2,6 +2,7 @@
 // and a kitchen order sheet that appears only when printing (replaces the Excel sheet).
 import { useRef, useState } from 'react';
 import type { FormEvent, RefObject } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { money } from '../menu.ts';
 import { findRoom, roomsFor } from '../rooms.ts';
 import { formatVisitTime, guestRange } from '../visit.ts';
@@ -16,6 +17,7 @@ import { lineParts, partLabel } from './order-lines.ts';
 import DocumentsDialog, { initialDetails } from './DocumentsDialog';
 
 type Props = {
+  back: { href: string; label: string };
   headingRef: RefObject<HTMLHeadingElement | null>; preorder: StaffPreorder; today: string;
   leaveGuard: RefObject<(() => void) | null>;
   onChange: (reference: string, to: StaffAction, reason?: string) => void;
@@ -66,7 +68,7 @@ function Totals({ preorder }: { preorder: StaffPreorder }) {
 }
 
 
-export default function RequestDetail({ headingRef, preorder, today, leaveGuard, onChange, onEdit, staffName }: Props) {
+export default function RequestDetail({ back, headingRef, preorder, today, leaveGuard, onChange, onEdit, staffName }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const completeDialog = useRef<HTMLDialogElement>(null);
   const completeButton = useRef<HTMLButtonElement>(null);
@@ -143,8 +145,8 @@ export default function RequestDetail({ headingRef, preorder, today, leaveGuard,
   };
 
   return <section className="staff-page detail" aria-labelledby="detail-title">
-    {/* FE-272: a breadcrumb, as on any admin site, instead of an arrow link */}
-    <nav className="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#/requests">Requests</a></li><li aria-current="page">{preorder.reference}</li></ol></nav>
+    {/* FE-287 (user, 25 Nov 2026): the breadcrumb was too easy to miss, so a plain outlined back button instead. */}
+    <a className="back-button" href={back.href} aria-label={`Back to ${back.label.toLowerCase()}`}><ArrowLeft size={18} aria-hidden="true" />{back.label}</a>
     {/* FE-279 (anti-AI-look review, user, 24 Nov 2026): one main action at a time; Edit is a text button by the title;
         Print and the Excel sit under "More actions"; one grey hint line replaces the coloured banner. */}
     <div className="detail-top">

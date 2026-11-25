@@ -78,6 +78,19 @@ export function filterPreorders(list: StaffPreorder[], filters: StaffFilters) {
 }
 
 /** Sorts by visit date and arrival time (dates are YYYY-MM-DD and times HH:MM, so text order is time order). */
+// FE-284: requests still waiting for staff, from today on (same rule as the Overview "Needs your confirmation" list).
+export const waitingFilter = (today: string): StaffFilters => ({ ...noFilters, status: 'pending', from: today });
+export function countWaiting(list: StaffPreorder[], today: string) {
+  return filterPreorders(list, waitingFilter(today)).length;
+}
+
+// FE-286: confirmed bookings whose arrival time has passed and that nobody has marked completed yet, so the
+// Overview can remind staff on the day and keep reminding on later days. `now` is Malaysia date and time.
+export function needsCompleting(list: StaffPreorder[], now: { date: string; time: string }) {
+  return list.filter(item => item.status === 'confirmed'
+    && (item.visitDate < now.date || (item.visitDate === now.date && item.arrivalTime.slice(0, 5) <= now.time)));
+}
+
 export function sortByVisit(list: StaffPreorder[], direction: 'asc' | 'desc' = 'asc') {
   const sign = direction === 'asc' ? 1 : -1;
   return [...list].sort((a, b) => sign * `${a.visitDate} ${a.arrivalTime}`.localeCompare(`${b.visitDate} ${b.arrivalTime}`) || a.reference.localeCompare(b.reference));

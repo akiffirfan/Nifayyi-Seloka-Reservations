@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { kualaLumpurNow } from '../visit.ts';
 import { buildSamplePreorders } from './sample-data.ts';
-import { applyTransition, isDayDate, noFilters, rollFilters } from './staff-logic.ts';
+import { applyTransition, countWaiting, isDayDate, noFilters, rollFilters } from './staff-logic.ts';
 import type { StaffAction, StaffFilters, StaffPreorder } from './staff-logic.ts';
 import { applyEdit } from './edit-request.ts';
 import type { EditDraft } from './edit-request.ts';
@@ -41,6 +41,14 @@ export default function StaffApp() {
   const signedIn = account !== null;
   const actor = account?.name ?? ''; // a real name will come from the staff sign-in (BACKEND.md step 2)
   const [route, setRoute] = useState(readRoute);
+  // FE-288 (user, 25 Nov 2026): a request's back button returns to the page it was opened from (Overview, Requests or
+  // Calendar), so staff are not dropped somewhere unexpected. Opened directly, it goes to Requests.
+  const [backTo, setBackTo] = useState({ href: '#/requests', label: 'Requests' });
+  useEffect(() => {
+    if (route.name === 'overview') setBackTo({ href: '#/overview', label: 'Overview' });
+    else if (route.name === 'list') setBackTo({ href: '#/requests', label: 'Requests' });
+    else if (route.name === 'days') setBackTo({ href: window.location.hash, label: 'Calendar' });
+  }, [route]);
   const [lastDay, setLastDay] = useState(today);
   const [menuOpen, setMenuOpen] = useState(false); // FE-272: the sidebar as a drawer on phones
   const heading = useRef<HTMLHeadingElement>(null);
@@ -112,6 +120,13 @@ export default function StaffApp() {
   const showSignIn = !signedIn || route.name === 'sign-in';
   // FE-238: everything below works on the signed-in account's outlet only (list, search, busy days, detail).
   const mine = account ? preorders.filter(item => item.outletId === activeOutlet) : [];
+  // FE-284: the waiting count shows beside Requests in the menu, on the phone menu button and in the tab title,
+  // so staff see new requests from any page or with the tab in the background. Numbers and words, not colour only.
+  const waitingCount = countWaiting(mine, today);
+  useEffect(() => {
+    const base = account ? `Staff · ${outletName(activeOutlet)}` : 'Staff requests (prototype) | Nifayyi';
+    document.title = account && waitingCount > 0 ? `(${waitingCount}) ${base}` : base;
+  }, [account, activeOutlet, waitingCount]);
   const selected = route.name === 'detail' ? mine.find(item => item.reference === route.reference) : undefined;
 
   // FE-272 (user, 24 Nov 2026: "a generic design that looks like an actual admin website, easy to learn"): a standard
@@ -119,7 +134,7 @@ export default function StaffApp() {
   // sidebar slides in from the menu button.
   const nav = [
     { href: '#/overview', label: 'Overview', icon: LayoutDashboard, current: route.name === 'overview' },
-    { href: '#/requests', label: 'Requests', icon: ClipboardList, current: route.name === 'list' || route.name === 'detail' },
+    { href: '#/requests', label: 'Requests', icon: ClipboardList, count: waitingCount, current: route.name === 'list' || route.name === 'detail' },
     { href: `#/days/${lastDay}`, label: 'Calendar', icon: CalendarDays, current: route.name === 'days' },
   ];
   return <div className={`staff${showSignIn ? '' : ' signed-in'}${menuOpen ? ' menu-open' : ''}`}>
@@ -138,13 +153,15 @@ export default function StaffApp() {
       <button type="button" className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} aria-hidden="true" /></button>
       <nav className="side-nav" aria-label="Staff">
         {nav.map(item => <a key={item.label} href={item.href} aria-current={item.current ? 'page' : undefined}>
-          <item.icon size={19} strokeWidth={1.9} aria-hidden="true" />{item.label}</a>)}
+          <item.icon size={19} strokeWidth={1.9} aria-hidden="true" />{item.label}
+          {'count' in item && item.count ? <span className="nav-count">{item.count}<span className="visually-hidden"> waiting</span></span> : null}</a>)}
       </nav>
     </aside>}
     {menuOpen && <div className="sidebar-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />}
     <div className="app-main">
     {!showSignIn && <header className="topbar">
-      <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="staff-sidebar" onClick={() => setMenuOpen(true)}><Menu size={22} aria-hidden="true" /><span className="visually-hidden">Open menu</span></button>
+      <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="staff-sidebar" onClick={() => setMenuOpen(true)}><Menu size={22} aria-hidden="true" /><span className="visually-hidden">Open menu</span>
+        {waitingCount > 0 && <span className="menu-count">{waitingCount}<span className="visually-hidden"> requests waiting</span></span>}</button>
       {/* On phones the sidebar is hidden, so the outlet is named here instead (hidden on wider screens). */}
       <p className="topbar-outlet">{outletName(activeOutlet)}</p>
       <div className="staff-account">
@@ -159,7 +176,7 @@ export default function StaffApp() {
         : route.name === 'days'
           ? <Calendar headingRef={heading} preorders={mine} today={today} date={route.date ?? today} />
         : route.name === 'detail'
-          ? (selected ? <RequestDetail key={selected.reference} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onEdit={edit} staffName={actor} />
+          ? (selected ? <RequestDetail key={selected.reference} back={backTo} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onEdit={edit} staffName={actor} />
             : <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request not found</h1><p>There is no request {route.reference} at {outletName(activeOutlet)}.</p><p><a href="#/requests">Back to requests</a></p></section>)
           : <RequestList headingRef={heading} preorders={mine} today={today} filters={filters} onFilters={setFilters} />}
     </main>
