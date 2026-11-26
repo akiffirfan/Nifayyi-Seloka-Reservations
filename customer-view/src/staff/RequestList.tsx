@@ -93,9 +93,9 @@ export default function RequestList({ headingRef, preorders, today, filters, onF
     </div>
 
     <form className="list-tools" role="search" aria-label="Find requests" onSubmit={event => event.preventDefault()}>
-      <label className="filter filter-search"><span className="visually-hidden">Search</span>
+      <label className="filter filter-search"><span className="visually-hidden">Search by name, phone or reference</span>
         <Search size={18} aria-hidden="true" className="search-icon" />
-        <input type="search" value={filters.search} placeholder="Search customer name or reference" maxLength={60}
+        <input type="search" value={filters.search} placeholder="Search" maxLength={60}
           onChange={event => set('search', event.target.value)} /></label>
       <label className="filter"><span>Show visits</span>
         <select value={choice} onChange={event => {

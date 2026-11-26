@@ -198,7 +198,7 @@ export default function StaffApp() {
   // so staff see new requests from any page or with the tab in the background. Numbers and words, not colour only.
   const waitingCount = countWaiting(mine, today);
   useEffect(() => {
-    const base = account ? `Staff · ${outletName(activeOutlet)}` : 'Staff requests (prototype) | Nifayyi';
+    const base = account ? `Staff · ${outletName(activeOutlet)}` : 'Staff requests | Nifayyi';
     document.title = account && waitingCount > 0 ? `(${waitingCount}) ${base}` : base;
   }, [account, activeOutlet, waitingCount]);
   const selected = route.name === 'detail' ? mine.find(item => item.reference === route.reference) : undefined;

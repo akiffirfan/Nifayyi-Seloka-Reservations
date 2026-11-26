@@ -73,7 +73,8 @@ export async function downloadPreorderSheet(preorder: StaffPreorder, details: Do
       // a set priced by its choices keeps the booked price, so the totals always match the request.
       const listed = prices.get(line.itemName);
       put(`E${row}`, listed === line.unitPriceSen
-        ? { formula: `VLOOKUP(B${row},Table1,2,FALSE)`, result: line.unitPriceSen / 100 }
+        // Points at Sheet2's cells, not the name "Table1": Excel showed #NAME? for that name in files made here.
+        ? { formula: `VLOOKUP(B${row},Sheet2!$B$11:$C$${10 + priceList(preorder.outletId).length},2,FALSE)`, result: line.unitPriceSen / 100 }
         : line.unitPriceSen / 100, { border: true, align: 'center', fmt: RM });
       put(`F${row}`, { formula: `D${row}*E${row}`, result: line.lineTotalSen / 100 }, { border: true, align: 'center', fmt: RM });
       height(row, 30 + extra.length * 28);
@@ -97,23 +98,27 @@ export async function downloadPreorderSheet(preorder: StaffPreorder, details: Do
   const service = ++row;
   put(`D${service}`, 'Service', { bold: true, border: true });
   put(`E${service}`, 0.06, { bold: true, border: true, fmt: '0%' });
-  put(`F${service}`, { formula: `F${sub}*E${service}`, result: preorder.serviceChargeSen / 100 }, { border: true, align: 'center', fmt: RM });
+  put(`F${service}`, { formula: `ROUND(F${sub}*E${service},2)`, result: preorder.serviceChargeSen / 100 }, { border: true, align: 'center', fmt: RM });
   const sst = ++row;
   put(`D${sst}`, 'SST', { bold: true, border: true });
   put(`E${sst}`, 0.06, { bold: true, border: true, fmt: '0%' });
-  put(`F${sst}`, { formula: `F${sub}*E${sst}`, result: preorder.sstSen / 100 }, { border: true, align: 'center', fmt: RM });
+  put(`F${sst}`, { formula: `ROUND(F${sub}*E${sst},2)`, result: preorder.sstSen / 100 }, { border: true, align: 'center', fmt: RM });
   const total = ++row;
   put(`E${total}`, 'Total', { bold: true, border: true, align: 'right' });
   put(`F${total}`, { formula: `F${sub}+F${service}+F${sst}`, result: preorder.totalSen / 100 }, { border: true, align: 'center', fmt: RM });
   // The original rounded the subtotal and left it out of the grand total; here the total is rounded and counted.
+  // Every formula also carries its worked-out number: Excel's Protected View (downloaded files),
+  // phone viewers and previews show that saved number without recalculating, so a formula
+  // without one shows as a blank cell. Rounding is to the nearest 5 sen, like the formula.
+  const grandSen = Math.round(preorder.totalSen / 5) * 5;
   const rounding = ++row;
   put(`D${rounding}`, 'Rounding Adj.', { bold: true, border: true, align: 'right' });
   ws.mergeCells(`D${rounding}:E${rounding}`);
-  put(`F${rounding}`, { formula: `ROUND(F${total}*20,0)/20-F${total}` }, { border: true, align: 'center', fmt: RM });
+  put(`F${rounding}`, { formula: `ROUND(F${total}*20,0)/20-F${total}`, result: (grandSen - preorder.totalSen) / 100 }, { border: true, align: 'center', fmt: RM });
   const grand = ++row;
   put(`D${grand}`, 'GRAND TOTAL', { bold: true, border: true, align: 'right' });
   ws.mergeCells(`D${grand}:E${grand}`);
-  put(`F${grand}`, { formula: `F${total}+F${rounding}` }, { bold: true, border: true, align: 'center', fmt: RM });
+  put(`F${grand}`, { formula: `F${total}+F${rounding}`, result: grandSen / 100 }, { bold: true, border: true, align: 'center', fmt: RM });
   for (let r = sub; r <= grand; r++) height(r, 30);
 
   if (preorder.notes.trim()) {

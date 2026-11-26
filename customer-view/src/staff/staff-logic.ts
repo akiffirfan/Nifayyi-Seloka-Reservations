@@ -64,17 +64,31 @@ export function applyTransition(preorder: StaffPreorder, to: StaffAction, actor:
 export type StaffFilters = { status: PreorderStatus | 'all' | 'not-cancelled'; outletId: string | 'all'; from: string; to: string; search: string };
 export const noFilters: StaffFilters = { status: 'all', outletId: 'all', from: '', to: '', search: '' };
 
+// Phone numbers compared by digits only, with Malaysia's +60 read as a leading 0,
+// so "012-348 1912", "0123481912" and "+60 12-348 1912" all match each other.
+function phoneDigits(value: string) {
+  const digits = value.replace(/\D/g, '');
+  return digits.startsWith('60') ? `0${digits.slice(2)}` : digits;
+}
+
+// A search that is only digits, spaces, dashes and "+" is treated as a phone number.
+const looksLikePhone = (query: string) => /^[\d\s+-]+$/.test(query) && query.replace(/\D/g, '').length >= 3;
+
 export function filterPreorders(list: StaffPreorder[], filters: StaffFilters) {
   const query = filters.search.trim().toLowerCase();
-  // RC-04: customers quote their reference to change or cancel, so a full reference is found whatever the filters say.
-  const exact = query ? list.filter(preorder => preorder.reference.toLowerCase() === query) : [];
+  const phoneQuery = looksLikePhone(query) ? phoneDigits(query) : '';
+  const phoneMatches = (preorder: StaffPreorder) => phoneQuery !== '' && phoneDigits(preorder.contactPhone).includes(phoneQuery);
+  // RC-04: customers WhatsApp staff to change or cancel, so a full reference or a full phone number
+  // (9 digits or more) finds their bookings whatever the other filters say.
+  const exact = query ? list.filter(preorder => preorder.reference.toLowerCase() === query
+    || (phoneQuery.length >= 9 && phoneDigits(preorder.contactPhone) === phoneQuery)) : [];
   if (exact.length) return exact;
   return list.filter(preorder =>
     (filters.status === 'all' || (filters.status === 'not-cancelled' ? preorder.status !== 'cancelled' : preorder.status === filters.status))
     && (filters.outletId === 'all' || preorder.outletId === filters.outletId)
     && (!filters.from || preorder.visitDate >= filters.from)
     && (!filters.to || preorder.visitDate <= filters.to)
-    && (!query || preorder.reference.toLowerCase().includes(query) || preorder.contactName.toLowerCase().includes(query)));
+    && (!query || preorder.reference.toLowerCase().includes(query) || preorder.contactName.toLowerCase().includes(query) || phoneMatches(preorder)));
 }
 
 /** Sorts by visit date and arrival time (dates are YYYY-MM-DD and times HH:MM, so text order is time order). */

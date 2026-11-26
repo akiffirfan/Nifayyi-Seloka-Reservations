@@ -67,6 +67,12 @@ test('filters by status, outlet, date range and search by reference or name', ()
   assert.deepEqual(filterPreorders(samples, { ...noFilters, search: 'samp0003' }).map(p => p.reference), ['NF-SAMP0003']);
   assert.deepEqual(filterPreorders(samples, { ...noFilters, search: 'sample customer 12' }).map(p => p.reference), ['NF-SAMP0012']);
   assert.equal(filterPreorders(samples, { ...noFilters, search: 'nobody' }).length, 0);
+  // Phone search: any common way of writing the same number finds it, even outside the other filters.
+  const phoned = [{ ...samples[0], reference: 'NF-PHONE001', contactPhone: '012-348 1912', status: 'cancelled' }, ...samples.slice(1)];
+  for (const search of ['012-348 1912', '0123481912', '+60 12-348 1912', '60123481912']) {
+    assert.deepEqual(filterPreorders(phoned, { ...noFilters, status: 'pending', search }).map(p => p.reference), ['NF-PHONE001'], search);
+  }
+  assert.ok(filterPreorders(phoned, { ...noFilters, search: '3481' }).some(p => p.reference === 'NF-PHONE001'));
 });
 
 test('sorts by visit date then arrival time, both directions', () => {
