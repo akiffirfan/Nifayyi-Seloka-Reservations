@@ -433,17 +433,30 @@ test('step 2a: database rows become the staff screens\' bookings (main dining ha
     visit_date: '2026-11-28', arrival_time: '19:00:00', guest_count: 15, contact_name: 'Test', contact_phone: '+60123456789',
     notes: '', status: 'cancelled', confirmed_at: null, completed_at: null, cancelled_at: '2026-11-26T01:00:00Z',
     cancelled_by: 'staff', cancel_reason: 'Moved', is_weekend_rate: null, min_spend_sen: null, deposit_sen: null,
-    subtotal_sen: 1000, extras_sen: 0, sst_sen: 60, service_charge_sen: 60, total_sen: 1120, created_at: '2026-11-25T01:00:00Z' };
+    subtotal_sen: 1000, extras_sen: 0, sst_sen: 60, service_charge_sen: 60, total_sen: 1120, created_at: '2026-11-25T01:00:00Z',
+    seating_section: 'C3-C5' };
   const items = [
     { reference: 'NF-CATHAY01', line_id: 9, menu_item_slug: 'b', item_name: 'Second', zeoniq_code: null, quantity: 1, choices: {}, selection_summary: [], note: null, unit_price_sen: 500, line_total_sen: 500 },
     { reference: 'NF-CATHAY01', line_id: 3, menu_item_slug: 'a', item_name: 'First', zeoniq_code: 'X1', quantity: 1, choices: {}, selection_summary: [], note: null, unit_price_sen: 500, line_total_sen: 500 },
     { reference: 'NF-OTHER001', line_id: 1, menu_item_slug: 'z', item_name: 'Other booking', zeoniq_code: null, quantity: 1, choices: {}, selection_summary: [], note: null, unit_price_sen: 1, line_total_sen: 1 },
   ];
-  const [booking] = toStaffPreorders([row], items, []);
+  // Step 2b: the activity log comes from the saved change rows, oldest first, own booking only.
+  const log = [
+    { reference: 'NF-CATHAY01', change_id: 8, action: 'cancel', from_status: 'confirmed', to_status: 'cancelled',
+      details: { reason: 'Moved' }, changed_by_username: 'cathay', created_at: '2026-11-26T01:00:00Z' },
+    { reference: 'NF-CATHAY01', change_id: 2, action: 'confirm', from_status: 'pending', to_status: 'confirmed',
+      details: { section: 'C3-C5' }, changed_by_username: 'cathay', created_at: '2026-11-25T02:00:00Z' },
+    { reference: 'NF-OTHER001', change_id: 5, action: 'complete', from_status: 'confirmed', to_status: 'completed',
+      details: {}, changed_by_username: 'admin', created_at: '2026-11-25T03:00:00Z' },
+  ];
+  const [booking] = toStaffPreorders([row], items, [], log);
+  assert.equal(booking.section, 'C3-C5');
   assert.equal(booking.roomId, 'theater-main-dining');
   assert.equal(booking.roomName, 'Main dining area');
   assert.equal(booking.arrivalTime, '19:00');
   assert.deepEqual(booking.items.map(item => item.itemName), ['First', 'Second'], 'basket order, own lines only');
-  assert.deepEqual(booking.changes.map(change => change.action), ['submitted', 'cancelled']);
-  assert.equal(booking.changes[1].reason, 'Moved');
+  assert.deepEqual(booking.changes.map(change => change.action), ['submitted', 'confirmed', 'cancelled']);
+  assert.deepEqual(booking.changes[1].details, ['Section: C3-C5']);
+  assert.equal(booking.changes[2].reason, 'Moved');
+  assert.equal(booking.changes[2].actor, 'cathay');
 });

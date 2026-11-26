@@ -9,18 +9,24 @@ import { formatVisitTime, guestRange } from '../visit.ts';
 import { canTransition, itemCount, maxReasonLength, minSpendStatus, visitLabel, waLink } from './staff-logic.ts';
 import type { StaffAction, StaffPreorder } from './staff-logic.ts';
 import { dishName, endTime, phoneDisplay, receivedTime, dayLabel } from './format.ts';
-import { canAddEquipment, canEdit, draftOf } from './edit-request.ts';
+import { canAddEquipment, canEdit } from './edit-request.ts';
 import type { EditDraft } from './edit-request.ts';
 import { StatusBadge } from './RequestList';
 import EditRequest from './EditRequest';
 import { lineParts, partLabel } from './order-lines.ts';
 import DocumentsDialog, { initialDetails } from './DocumentsDialog';
+import { isLive } from './staff-api.ts';
+
+// The demo site (not connected to Supabase) changes only this screen, and says so.
+const notSaved = isLive ? '' : ' Prototype: not saved.';
 
 type Props = {
   back: { href: string; label: string };
   headingRef: RefObject<HTMLHeadingElement | null>; preorder: StaffPreorder; today: string;
   leaveGuard: RefObject<(() => void) | null>;
-  onChange: (reference: string, to: StaffAction, reason?: string) => void;
+  // Step 2b: resolves to null once the server saved the change, or to a message saying why it did not.
+  onChange: (reference: string, to: StaffAction, extra?: { reason?: string; section?: string }) => Promise<string | null>;
+  onSetSection: (reference: string, section: string) => Promise<string | null>;
   onEdit: (reference: string, draft: EditDraft) => void;
   staffName: string; // FE-276: "Prepared by" on the documents
 };
@@ -68,7 +74,7 @@ function Totals({ preorder }: { preorder: StaffPreorder }) {
 }
 
 
-export default function RequestDetail({ back, headingRef, preorder, today, leaveGuard, onChange, onEdit, staffName }: Props) {
+export default function RequestDetail({ back, headingRef, preorder, today, leaveGuard, onChange, onSetSection, onEdit, staffName }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const completeDialog = useRef<HTMLDialogElement>(null);
   const completeButton = useRef<HTMLButtonElement>(null);
@@ -83,6 +89,18 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
   };
   const [reasonError, setReasonError] = useState('');
   const [message, setMessage] = useState('');
+  // Step 2b: a refusal from the server, shown beside the buttons (and in the open dialog) until the next try.
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false); // one save at a time; the buttons wait for the server
+  const run = async (save: () => Promise<string | null>, done: string): Promise<boolean> => {
+    if (busy) return false;
+    setBusy(true); setProblem(''); setMessage('');
+    const refusal = await save();
+    setBusy(false);
+    if (refusal) { setProblem(refusal); return false; }
+    setMessage(done + notSaved);
+    return true;
+  };
   const [editing, setEditing] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false); // FE-276
   const [docDetails, setDocDetails] = useState(() => initialDetails(preorder, staffName));
@@ -100,32 +118,33 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
   const [sectionMode, setSectionMode] = useState<'confirm' | 'save'>('confirm');
   const [sectionDraft, setSectionDraft] = useState('');
   const [sectionError, setSectionError] = useState('');
-  const doConfirm = () => {
-    onChange(preorder.reference, 'confirmed');
-    setMessage('Request confirmed. The customer is not told automatically: let them know on WhatsApp. Prototype: not saved.');
-    requestAnimationFrame(() => headingRef.current?.focus()); // the button is gone now
+  const doConfirm = async (section?: string) => {
+    const ok = await run(() => onChange(preorder.reference, 'confirmed', section ? { section } : {}),
+      'Request confirmed. The customer is not told automatically: let them know on WhatsApp.');
+    if (ok) requestAnimationFrame(() => headingRef.current?.focus()); // the button is gone now
+    return ok;
   };
   const openSection = (mode: 'confirm' | 'save') => {
-    setSectionMode(mode); setSectionDraft(preorder.section ?? ''); setSectionError('');
+    setProblem(''); setSectionMode(mode); setSectionDraft(preorder.section ?? ''); setSectionError('');
     sectionDialog.current?.showModal();
   };
-  const confirm = () => { if (needsSection && !preorder.section) openSection('confirm'); else doConfirm(); };
-  const submitSection = (event: FormEvent) => {
+  const confirm = () => { if (needsSection && !preorder.section) openSection('confirm'); else void doConfirm(); };
+  const submitSection = async (event: FormEvent) => {
     event.preventDefault();
     const section = sectionDraft.trim();
     if (!section) { setSectionError('Enter the section or tables.'); return; }
-    if (section !== (preorder.section ?? '')) onEdit(preorder.reference, { ...draftOf(preorder), section });
-    sectionDialog.current?.close();
-    if (sectionMode === 'confirm') doConfirm();
-    else setMessage(`Section set to ${section}. Prototype: not saved.`);
+    // Confirming saves the section in the same server call; "Save section" saves only the section.
+    const ok = sectionMode === 'confirm' ? await doConfirm(section)
+      : section === (preorder.section ?? '') ? true
+      : await run(() => onSetSection(preorder.reference, section), `Section set to ${section}.`);
+    if (ok) sectionDialog.current?.close();
   };
   // Proposal (BACKEND.md 4.2, not yet a user rule): an event can be marked completed only once its date has come.
   const canComplete = canTransition(preorder.status, 'completed') && preorder.visitDate <= today;
-  const complete = (event: FormEvent) => {
+  const complete = async (event: FormEvent) => {
     event.preventDefault();
-    onChange(preorder.reference, 'completed');
-    completeDialog.current?.close();
-    setMessage('Request marked completed and added to the activity log. Prototype: not saved.');
+    const ok = await run(() => onChange(preorder.reference, 'completed'), 'Request marked completed and added to the activity log.');
+    if (ok) completeDialog.current?.close();
   };
   const openEdit = (button: HTMLButtonElement) => { editOpener.current = button; setMessage(''); setEditing(true); };
   const closeEdit = () => { setEditing(false); requestAnimationFrame(() => editOpener.current?.focus()); };
@@ -133,20 +152,19 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
     onEdit(preorder.reference, draft);
     setMessage('Changes added to the request and the activity log. Prototype: not saved.');
   };
-  const openCancel = () => { setReason(''); setReasonError(''); if (reasonBox.current) reasonBox.current.style.height = ''; dialog.current?.showModal(); };
+  const openCancel = () => { setProblem(''); setReason(''); setReasonError(''); if (reasonBox.current) reasonBox.current.style.height = ''; dialog.current?.showModal(); };
   const closeCancel = () => dialog.current?.close();
   // After the dialog closes, return focus to Cancel; if the request is now cancelled that button is gone, so use the heading.
   const restoreFocus = () => requestAnimationFrame(() => (cancelButton.current ?? headingRef.current)?.focus());
-  const submitCancel = (event: FormEvent) => {
+  const submitCancel = async (event: FormEvent) => {
     event.preventDefault();
     if (!reason.trim()) {
       setReasonError('Enter a reason for cancelling.');
       requestAnimationFrame(() => reasonBox.current?.focus()); // A11Y-05: after the error is there to be read out
       return;
     }
-    onChange(preorder.reference, 'cancelled', reason);
-    dialog.current?.close();
-    setMessage('Request cancelled and added to the activity log. Prototype: not saved.');
+    const ok = await run(() => onChange(preorder.reference, 'cancelled', { reason }), 'Request cancelled and added to the activity log.');
+    if (ok) dialog.current?.close();
   };
 
   return <section className="staff-page detail" aria-labelledby="detail-title">
@@ -163,14 +181,15 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
       </div>
       {/* RC-12: the buttons move after Confirm, so the second click of a double-click must not press the next one. */}
       <div className="actions" role="group" aria-label="Request actions" onClickCapture={event => { if (event.detail > 1) event.stopPropagation(); }}>
-        {canTransition(preorder.status, 'confirmed') && <button type="button" className="primary-button" onClick={confirm}>Confirm request</button>}
-        {canComplete && <button type="button" ref={completeButton} className="primary-button" onClick={() => completeDialog.current?.showModal()}>Mark completed</button>}
+        {canTransition(preorder.status, 'confirmed') && <button type="button" className="primary-button" onClick={confirm} disabled={busy}>Confirm request</button>}
+        {canComplete && <button type="button" ref={completeButton} className="primary-button" onClick={() => { setProblem(''); completeDialog.current?.showModal(); }}>Mark completed</button>}
         {canTransition(preorder.status, 'cancelled') && <button type="button" ref={cancelButton} className="danger-button" onClick={openCancel}>Cancel request</button>}
         {/* FE-282 (user, 25 Nov 2026): no printed order sheet; the kitchen Excel is the one document */}
         <button type="button" className="secondary-button" onClick={() => setDocsOpen(true)}>Download kitchen Excel</button>
       </div>
     </div>
     <p className="action-message" role="status">{message}</p>
+    {problem && <p className="field-error" role="alert">Not saved. {problem}</p>}
 
     <div className="detail-grid">
       <div className="detail-main">
@@ -253,9 +272,10 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
         <textarea ref={reasonBox} id="cancel-reason" rows={2} maxLength={maxReasonLength} value={reason} aria-invalid={reasonError ? true : undefined}
           aria-describedby={reasonError ? 'cancel-error' : undefined} onChange={event => { setReason(event.target.value); setReasonError(''); growReason(event.target); }} />
         {reasonError && <p id="cancel-error" className="field-error" role="alert">{reasonError}</p>}
+        {problem && <p className="field-error" role="alert">Not saved. {problem}</p>}
         <div className="dialog-actions">
           <button type="button" className="secondary-button" onClick={closeCancel}>Keep request</button>
-          <button type="submit" className="danger-button">Cancel request</button>
+          <button type="submit" className="danger-button" disabled={busy}>Cancel request</button>
         </div>
       </form>
     </dialog>
@@ -269,9 +289,10 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
         <label className="filter"><span>Section or tables</span>
               <input value={sectionDraft} maxLength={60} placeholder="For example B, or C3-C5" onChange={event => { setSectionDraft(event.target.value); setSectionError(''); }} /></label>
         {sectionError && <p className="field-error" role="alert">{sectionError}</p>}
+        {problem && <p className="field-error" role="alert">Not saved. {problem}</p>}
         <div className="dialog-actions">
           <button type="button" className="secondary-button" onClick={() => sectionDialog.current?.close()}>Not now</button>
-          <button type="submit" className="primary-button">{sectionMode === 'confirm' ? 'Confirm request' : 'Save section'}</button>
+          <button type="submit" className="primary-button" disabled={busy}>{sectionMode === 'confirm' ? 'Confirm request' : 'Save section'}</button>
         </div>
       </form>
     </dialog>
@@ -282,9 +303,10 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
       <form onSubmit={complete}>
         <h2 id="complete-title">Mark {preorder.reference} completed?</h2>
         <p>Do this after the event is over. A completed request cannot be edited, cancelled or reopened.</p>
+        {problem && <p className="field-error" role="alert">Not saved. {problem}</p>}
         <div className="dialog-actions">
           <button type="button" className="secondary-button" onClick={() => completeDialog.current?.close()}>Not yet</button>
-          <button type="submit" className="primary-button">Mark completed</button>
+          <button type="submit" className="primary-button" disabled={busy}>Mark completed</button>
         </div>
       </form>
     </dialog>

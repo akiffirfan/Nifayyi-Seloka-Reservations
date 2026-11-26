@@ -12,12 +12,14 @@ select set_eq(
   $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'app' and c.relkind = 'r'$$,
   array['outlets', 'rooms', 'extras', 'menu_imports', 'menu_items',
-        'preorders', 'preorder_items', 'preorder_extras', 'idempotency_keys', 'rate_limit_counters', 'staff_members'],
-  'app holds exactly the step 1a tables and staff_members');
+        'preorders', 'preorder_items', 'preorder_extras', 'idempotency_keys', 'rate_limit_counters', 'staff_members',
+        'preorder_changes'],
+  'app holds exactly the step 1a tables, staff_members and preorder_changes (step 2b)');
 select set_eq($$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
                  where n.nspname = 'api'$$,
-              array['staff_me', 'staff_outlets', 'staff_preorders', 'staff_preorder_items', 'staff_preorder_extras'],
-              'api holds only the step 2a staff views');
+              array['staff_me', 'staff_outlets', 'staff_preorders', 'staff_preorder_items', 'staff_preorder_extras',
+                    'staff_preorder_changes'],
+              'api holds only the staff views (2a, 2b)');
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
             where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'f', 'p')), 0, 'nothing in public');
 
