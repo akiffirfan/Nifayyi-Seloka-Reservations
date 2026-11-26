@@ -15,7 +15,9 @@ from unnest(array['anon', 'authenticated', 'service_role']) as r,
      unnest(array['app', 'private', 'api']) as s,
      unnest(array['usage', 'create']) as p
 -- Step 2a (BE-031): authenticated (staff) may use schemas app and api, nothing more; checked in section 1b.
-where not (r = 'authenticated' and p = 'usage' and s in ('app', 'api'));
+where not (r = 'authenticated' and p = 'usage' and s in ('app', 'api'))
+  -- Step 2c (BE-034): usage on private, only to run private.evaluate_choices inside the edit function.
+  and not (r = 'authenticated' and p = 'usage' and s = 'private');
 
 select ok(not has_table_privilege(r, c.oid, p), format('%s has no %s on app.%s', r, p, c.relname))
 from pg_class as c
@@ -26,7 +28,9 @@ join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.rel
 -- Step 2b (BE-033) adds select on preorder_changes; its column grants (update, insert) are checked in 1b.
 where not (r = 'authenticated' and p = 'select' and c.relname in
            ('staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras',
-            'preorder_changes'));
+            'preorder_changes'))
+  -- Step 2c (BE-034): the edit adds, changes and removes dish lines and equipment (column grants checked in 1b).
+  and not (r = 'authenticated' and p = 'delete' and c.relname in ('preorder_items', 'preorder_extras'));
 
 -- A stray column grant (e.g. select (contact_phone) to authenticated) fails here.
 select ok(not has_any_column_privilege(r, c.oid, p), format('%s has no column %s on app.%s', r, p, c.relname))
@@ -39,7 +43,10 @@ where not (r = 'authenticated' and p = 'select' and c.relname in
             'preorder_changes'))
   -- Step 2b (BE-033): column update on preorders and column insert on preorder_changes, listed exactly in 1b.
   and not (r = 'authenticated' and p = 'update' and c.relname = 'preorders')
-  and not (r = 'authenticated' and p = 'insert' and c.relname = 'preorder_changes');
+  and not (r = 'authenticated' and p = 'insert' and c.relname = 'preorder_changes')
+  -- Step 2c (BE-034): column insert on preorder_items and preorder_extras, column update on preorder_items (1b).
+  and not (r = 'authenticated' and p = 'insert' and c.relname in ('preorder_items', 'preorder_extras'))
+  and not (r = 'authenticated' and p = 'update' and c.relname = 'preorder_items');
 
 -- 1b. Step 2a (BE-031): exactly what authenticated (signed-in staff) holds. RLS then limits rows (06_*).
 select ok(has_schema_privilege('authenticated', s, 'usage'), format('authenticated has usage on schema %s', s))
@@ -54,8 +61,30 @@ select set_eq($$select a.attname::text from pg_attribute as a
                  where a.attrelid = 'app.preorders'::regclass and a.attnum > 0 and not a.attisdropped
                    and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update')$$,
               array['status', 'confirmed_at', 'completed_at', 'cancelled_at', 'cancelled_by', 'cancel_reason',
-                    'seating_section'],
-              'authenticated may update only the status columns and the section of app.preorders');
+                    'seating_section',
+                    -- Step 2c (BE-034): the edit's columns.
+                    'visit_date', 'arrival_time', 'starts_at', 'guest_count', 'contact_name', 'contact_phone', 'notes',
+                    'subtotal_sen', 'extras_sen', 'sst_sen', 'service_charge_sen', 'total_sen'],
+              'authenticated may update only the status, section and edit columns of app.preorders');
+-- Step 2c (BE-034): exactly these columns for the edit's dish lines and equipment.
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.preorder_items'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update')$$,
+              array['quantity', 'line_total_sen'],
+              'authenticated may update only the quantity and line total of a dish line (never its price)');
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.preorder_items'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'insert')$$,
+              array['preorder_id', 'outlet_id', 'menu_item_id', 'item_name', 'zeoniq_code', 'quantity', 'choices',
+                    'selection_summary', 'note', 'unit_price_sen', 'line_total_sen'],
+              'authenticated may insert only these columns of app.preorder_items (not id)');
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.preorder_extras'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'insert')$$,
+              array['preorder_id', 'outlet_id', 'extra_id', 'extra_name', 'quantity', 'unit_price_sen', 'line_total_sen'],
+              'authenticated may insert only these columns of app.preorder_extras (not id)');
+select ok(not has_any_column_privilege('authenticated', 'app.preorder_extras', 'update'),
+          'authenticated cannot update equipment rows (only add or remove them)');
 select set_eq($$select a.attname::text from pg_attribute as a
                  where a.attrelid = 'app.preorder_changes'::regclass and a.attnum > 0 and not a.attisdropped
                    and has_column_privilege('authenticated', a.attrelid, a.attnum, 'insert')$$,
@@ -87,7 +116,9 @@ join pg_namespace as n on n.oid = p.pronamespace and n.nspname in ('private', 'a
 where not (r = 'authenticated'
            and p.oid::regprocedure::text in (
              'api.staff_confirm_preorder(text,text)', 'api.staff_cancel_preorder(text,text)',
-             'api.staff_complete_preorder(text)', 'api.staff_set_section(text,text)'))
+             'api.staff_complete_preorder(text)', 'api.staff_set_section(text,text)',
+             -- Step 2c (BE-034), tested in 08_*.
+             'api.staff_edit_preorder(text,text)', 'private.evaluate_choices(jsonb,jsonb,text)'))
 -- Step 1c (BE-015): app_submitter may execute exactly its four S6 functions, tested in 05_*.
   and not (r = 'app_submitter'
            and p.oid::regprocedure::text in (

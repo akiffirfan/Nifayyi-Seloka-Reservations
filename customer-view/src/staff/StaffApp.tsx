@@ -183,12 +183,18 @@ export default function StaffApp() {
   const saveSection = async (reference: string, section: string): Promise<string | null> => {
     if (staffApi.isLive) return saveLive(() => staffApi.setSection(reference, section));
     const item = preorders.find(candidate => candidate.reference === reference);
-    if (item) edit(reference, { ...draftOf(item), section });
+    if (item) void edit(reference, { ...draftOf(item), section });
     return null;
   };
-  const edit = (reference: string, draft: EditDraft) => {
+  // Step 2c (BE-034): the real site saves the edit on the server first, then reads the bookings again.
+  const edit = async (reference: string, draft: EditDraft): Promise<string | null> => {
+    if (staffApi.isLive) {
+      const item = preorders.find(candidate => candidate.reference === reference);
+      return item ? saveLive(() => staffApi.editPreorder(item, draft)) : 'This request was not found. Reload the page.';
+    }
     const at = new Date();
     setPreorders(list => list.map(item => item.reference === reference ? applyEdit(item, draft, actor, at) : item));
+    return null;
   };
 
   const showSignIn = !signedIn || route.name === 'sign-in';

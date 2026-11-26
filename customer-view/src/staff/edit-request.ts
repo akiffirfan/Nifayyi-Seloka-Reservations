@@ -1,7 +1,8 @@
 // FE-228, FE-230, FE-232: staff edits to a request. No React, so tests can import it directly.
 // The rules come from PRODUCT.md: lines keep their original prices (16 Nov 2026), staff add equipment
 // for Warung Theater's main dining area (20 Nov 2026) and may adjust an event room's minimum spend and deposit.
-// Adding or swapping dishes is not here: the price of an added dish is still an open question (BACKEND.md Q6).
+// Step 2c (BE-034): on the real site the edit is saved by api.staff_edit_preorder, which reprices everything itself;
+// editChanges() below builds what is sent. The sums here are only the preview staff see before saving.
 import { money } from '../menu.ts';
 import { normalisePhone } from '../phone.ts';
 import { avOptions, findRoom, roomTerms, roomsFor } from '../rooms.ts';
@@ -18,6 +19,7 @@ import type { PreorderExtra, StaffPreorder } from './staff-logic.ts';
 
 export const equipmentOptions = avOptions.filter(option => option.id !== 'none');
 export const maxCount = 9999; // technical limit only (BACKEND.md guest cap), not a restaurant rule
+export const maxQuantity = 999; // technical limit of a dish line in the database (preorder_items.quantity)
 export const maxNotesLength = 2000; // same as the customer form
 
 /** What staff type. Kept as text until checked, so an empty field is not read as zero. */
@@ -103,7 +105,7 @@ export function editErrors(preorder: StaffPreorder, draft: EditDraft) {
   // FE-239 (user, 23 Nov 2026): staff are admins, so no guest minimum or maximum applies here; 9999 only stops typos.
 
   draft.quantities.forEach((value, index) => {
-    if (!/^\d+$/.test(value) || Number(value) > maxCount) errors[`quantity-${index}`] = `Enter a whole number from 0 to ${maxCount}.`;
+    if (!/^\d+$/.test(value) || Number(value) > maxQuantity) errors[`quantity-${index}`] = `Enter a whole number from 0 to ${maxQuantity}.`;
   });
   if (draft.quantities.every(value => /^0+$/.test(value)) && !draft.added.length) errors['quantity-0'] = 'Keep at least one item. To drop the whole order, cancel the request.';
 
@@ -113,7 +115,7 @@ export function editErrors(preorder: StaffPreorder, draft: EditDraft) {
     const priced = priceAdded(preorder.outletId, line);
     if (!priced) errors[`added-${index}`] = 'This dish is no longer on the menu. Remove it.';
     else if (priced.evaluated.errors.length) errors[`added-${index}`] = priced.evaluated.errors[0];
-    else if (!/^\d+$/.test(line.quantity) || Number(line.quantity) < 1 || Number(line.quantity) > maxCount) errors[`added-${index}`] = `Enter a whole number from 1 to ${maxCount}.`;
+    else if (!/^\d+$/.test(line.quantity) || Number(line.quantity) < 1 || Number(line.quantity) > maxQuantity) errors[`added-${index}`] = `Enter a whole number from 1 to ${maxQuantity}.`;
     else if (line.note.length > 200) errors[`added-${index}`] = 'Keep the note to 200 characters.';
   });
 
@@ -239,3 +241,29 @@ export function applyEdit(preorder: StaffPreorder, draft: EditDraft, actor: stri
   return { ...next, changes: [...preorder.changes, { at: at.toISOString(), actor, action: 'edited', details }] };
 }
 
+
+/** What the staff site sends to api.staff_edit_preorder: the whole edited booking, with no prices (the server works
+ * them out from the database). Returns a plain reason instead when the edit includes something the server cannot
+ * save yet. Call it only when editErrors finds nothing. */
+export function editChanges(preorder: StaffPreorder, draft: EditDraft): { changes: Record<string, unknown> } | { refusal: string } {
+  const original = draftOf(preorder);
+  // Rooms stay closed until step 3 (BACKEND.md S24), so the seating and room terms cannot be saved yet.
+  if (draft.roomId !== original.roomId) return { refusal: 'Moving the group to another room or area cannot be saved yet. Put the seating back.' };
+  if (canAdjustTerms(preorder) && (draft.minSpend !== original.minSpend || draft.deposit !== original.deposit))
+    return { refusal: 'Room minimum spend and deposit cannot be changed yet. Put them back.' };
+  if (preorder.version === undefined || preorder.items.some(line => line.lineId === undefined)) return { refusal: 'The order has changed. Reload the page.' };
+  const room = roomOf(preorder);
+  return { changes: {
+    version: preorder.version,
+    visit_date: draft.date, arrival_time: draft.time, guest_count: Number(draft.guests),
+    contact_name: draft.name.trim(), contact_phone: normalisePhone(draft.phone) ?? draft.phone,
+    notes: draft.notes, seating_section: draft.section.trim() || null,
+    // A main dining booking is stored with no room (BE-021).
+    room_slug: room && room.kind !== 'main' ? room.id : null,
+    lines: preorder.items.map((line, index) => ({ line_id: line.lineId, quantity: Number(draft.quantities[index]) })),
+    added: draft.added.map(line => ({
+      menu_item_slug: line.itemId, quantity: Number(line.quantity),
+      choices: priceAdded(preorder.outletId, line)?.evaluated.canonical ?? line.choices, note: line.note.trim() || null })),
+    equipment_slug: draft.equipment[0] ?? null,
+  } };
+}

@@ -69,8 +69,9 @@ select throws_ok($$update api.staff_preorders set status = 'confirmed' where ref
                  '55000', null, 'staff cannot update through the view (the joined view is not writable)');
 select throws_ok($$delete from api.staff_preorders where reference = 'NF-AAAAAAAA'$$,
                  '55000', null, 'staff cannot delete through the view (the joined view is not writable)');
--- Step 2b (BE-033) lets staff update only the status columns and the section, checked in 07_*; money stays closed.
-select throws_ok($$update app.preorders set total_sen = 1 where reference = 'NF-AAAAAAAA'$$,
+-- Step 2b (BE-033) lets staff update the status columns and the section (07_*); step 2c (BE-034) the edit's columns,
+-- totals included, used only by staff_edit_preorder (08_*). The rest stays closed, for example the charge rates.
+select throws_ok($$update app.preorders set sst_rate_bp = 0 where reference = 'NF-AAAAAAAA'$$,
                  '42501', null, 'staff cannot update the bookings table''s other columns');
 select throws_ok($$insert into app.staff_members (user_id, username, display_name, role)
                    values ('00000000-0000-0000-0000-00000000000f', 'sneaky', 'Sneaky', 'admin')$$,

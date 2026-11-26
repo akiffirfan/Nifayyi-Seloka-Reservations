@@ -466,3 +466,34 @@ test('step 2a: database rows become the staff screens\' bookings (main dining ha
   assert.equal(booking.changes[2].reason, 'Moved');
   assert.equal(booking.changes[2].actor, 'cathay');
 });
+
+test('step 2c: an edit is sent without prices, refused locally for a seating change, and its log reads in words', async () => {
+  const { toStaffPreorders } = await import('../src/staff/staff-api.ts');
+  const { editChanges } = await import('../src/staff/edit-request.ts');
+  const row = { reference: 'NF-CATHAY02', brand: 'nifayyi', outlet_slug: 'warung-theater', room_slug: null, room_name: null,
+    visit_date: '2026-11-28', arrival_time: '19:00:00', guest_count: 15, contact_name: 'Test', contact_phone: '+60123456789',
+    notes: '', status: 'pending', confirmed_at: null, completed_at: null, cancelled_at: null, cancelled_by: null,
+    cancel_reason: null, is_weekend_rate: null, min_spend_sen: null, deposit_sen: null, subtotal_sen: 1000, extras_sen: 0,
+    sst_sen: 60, service_charge_sen: 60, total_sen: 1120, created_at: '2026-11-25T01:00:00Z', seating_section: null, version: 4 };
+  const items = [{ reference: 'NF-CATHAY02', line_id: 7, menu_item_slug: 'a', item_name: 'First', zeoniq_code: null, quantity: 2,
+    choices: {}, selection_summary: [], note: null, unit_price_sen: 500, line_total_sen: 1000 }];
+  const log = [{ reference: 'NF-CATHAY02', change_id: 4, action: 'edit', from_status: 'pending', to_status: 'pending',
+    changed_by_username: 'cathay', created_at: '2026-11-26T01:00:00Z', details: { changes: [
+      { field: 'guest_count', from: 15, to: 3 }, { field: 'contact_phone' },
+      { field: 'line_quantity', line: 1, item_name: 'First', choices: '', from: 2, to: 3 },
+      { field: 'line_added', item_name: 'Set', choices: 'Nasi lemak', quantity: 2, unit_price_sen: 1550 },
+      { field: 'equipment', from: null, to: '2 microphones', unit_price_sen: 5000 },
+      { field: 'total_sen', from: 1120, to: 12096 }] } }];
+  const [booking] = toStaffPreorders([row], items, [], log);
+  assert.equal(booking.items[0].lineId, 7);
+  assert.deepEqual(booking.changes[1].details, ['Guests: 15 to 3', 'Phone number changed', 'Line 1, First: 2 to 3',
+    'Added 2 × Set (Nasi lemak) at RM 15.50 each', 'Added 2 microphones (RM 50.00)', 'Estimated total: RM 11.20 to RM 120.96']);
+
+  const draft = { ...draftOf(booking), guests: '3', phone: '019-876 5432', quantities: ['3'], section: ' B ' };
+  const built = editChanges(booking, draft);
+  assert.deepEqual(built.changes, { version: 4, visit_date: '2026-11-28', arrival_time: '19:00', guest_count: 3, contact_name: 'Test',
+    contact_phone: '+60198765432', notes: '', seating_section: 'B', room_slug: null, lines: [{ line_id: 7, quantity: 3 }],
+    added: [], equipment_slug: null });
+  assert.ok(!JSON.stringify(built).includes('price'), 'no price is sent: the server works them out');
+  assert.match(editChanges(booking, { ...draft, roomId: 'theater-private-room' }).refusal, /cannot be saved yet/);
+});
