@@ -3,7 +3,7 @@
 -- Statements under test run as the real role (`set local role authenticated` with JWT claims, or anon).
 -- All rows are invented and rolled back.
 begin;
-select plan(59);
+select plan(62);
 
 -- Test data, as postgres -----------------------------------------------------------------------------------------
 insert into app.outlets (slug, brand, name, accepts_preorders)
@@ -34,6 +34,13 @@ select v.ref, 'nifayyi', o.id, r.id, case when v.room then false end, case when 
   left join app.rooms as r on v.room and r.outlet_id = o.id
  cross join test_dates as d;
 
+-- Step 3 (BE-036): a room booking always has its room row (inactive while pending), as the website function writes it.
+insert into app.room_bookings (preorder_id, room_id, blocked_during, is_active)
+select p.id, p.room_id, tstzrange(p.starts_at, p.starts_at + interval '7 hours', '[)'), p.status in ('confirmed', 'completed')
+  from app.preorders as p
+ where p.room_id is not null
+   and not exists (select 1 from app.room_bookings as b where b.preorder_id = p.id);
+
 insert into auth.users (id, email, aud, role)
 values ('00000000-0000-0000-0000-00000000020a', 'status-a@staff.test.invalid', 'authenticated', 'authenticated'),
        ('00000000-0000-0000-0000-0000000002ad', 'status-admin@staff.test.invalid', 'authenticated', 'authenticated'),
@@ -45,6 +52,10 @@ union all
 select '00000000-0000-0000-0000-0000000002a0'::uuid, 'status-old', 'Status old', 'staff', id, false from app.outlets where slug = 'status-test-a'
 union all
 select '00000000-0000-0000-0000-0000000002ad'::uuid, 'status-admin', 'Status admin', 'admin', null, true;
+-- Run the end-of-transaction checks for the test data now, as postgres, so they do not fire later under a staff
+-- account that cannot see every test row (BE-036).
+set constraints all immediate;
+set constraints all deferred;
 
 -- Privileges (S22) ---------------------------------------------------------------------------------------------------
 select ok(not has_function_privilege('anon', f, 'execute') and has_function_privilege('authenticated', f, 'execute'),
@@ -147,13 +158,19 @@ select throws_ok($$select * from api.staff_cancel_preorder('NF-33333333', 'late'
 select throws_ok($$select * from api.staff_complete_preorder('NF-33333333')$$, 'P0001', 'status_not_allowed',
                  'completed -> completed is refused');
 
--- Room booking: rooms stay closed (S24), so it cannot be confirmed and has no section; it can be cancelled.
-select throws_ok($$select * from api.staff_confirm_preorder('NF-44444444', 'B')$$, 'P0001', 'room_confirm_not_open',
-                 'a room booking cannot be confirmed until step 3');
+-- Room booking (step 3, BE-036): it takes no section; confirming holds the room, cancelling frees it.
+select throws_ok($$select * from api.staff_confirm_preorder('NF-44444444', 'B')$$, 'P0001', 'section_not_for_rooms',
+                 'a room booking cannot be given a section when confirmed');
 select throws_ok($$select * from api.staff_set_section('NF-44444444', 'B')$$, 'P0001', 'section_not_for_rooms',
                  'a room booking has no section');
+select results_eq($$select status, seating_section from api.staff_confirm_preorder('NF-44444444')$$,
+                  $$values ('confirmed'::text, null::text)$$, 'a pending room booking can be confirmed without a section');
+select is((select b.is_active from app.room_bookings as b join app.preorders as p on p.id = b.preorder_id
+            where p.reference = 'NF-44444444'), true, 'confirming holds the room');
 select results_eq($$select status, seating_section from api.staff_cancel_preorder('NF-44444444', 'Room closed')$$,
-                  $$values ('cancelled'::text, null::text)$$, 'a pending room booking can be cancelled');
+                  $$values ('cancelled'::text, null::text)$$, 'a confirmed room booking can be cancelled');
+select is((select b.is_active from app.room_bookings as b join app.preorders as p on p.id = b.preorder_id
+            where p.reference = 'NF-44444444'), false, 'cancelling frees the room');
 
 -- Another outlet's booking, and an unknown reference, look the same: not found.
 select throws_ok($$select * from api.staff_confirm_preorder('NF-55555555', 'B')$$, 'P0001', 'not_found',
@@ -175,8 +192,8 @@ select results_eq(
   'NF-11111111 has one log row per change (refused calls and the unchanged section write none)');
 select results_eq($$select action from api.staff_preorder_changes where reference = 'NF-33333333' order by change_id$$,
                   $$values ('set_section'::text), ('confirm'), ('complete')$$, 'NF-33333333 log rows');
-select is((select count(*)::int from api.staff_preorder_changes where reference in ('NF-22222222', 'NF-44444444')), 2,
-          'each cancel of a pending booking writes a log row');
+select is((select count(*)::int from api.staff_preorder_changes where reference in ('NF-22222222', 'NF-44444444')), 3,
+          'each confirm and cancel writes a log row (NF-2 cancelled; NF-4 confirmed then cancelled)');
 select is((select count(*)::int from app.preorder_changes as c join app.preorders as p on p.id = c.preorder_id
             where p.reference = 'NF-55555555'), 0, 'nothing was written for outlet B''s booking');
 

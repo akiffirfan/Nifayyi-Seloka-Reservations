@@ -75,6 +75,13 @@ select v.ref, 'nifayyi', o.id, r.id, case when v.room then false end, case when 
   left join app.rooms as r on v.room and r.outlet_id = o.id
  cross join test_dates as d;
 
+-- Step 3 (BE-036): a room booking always has its room row (inactive while pending), as the website function writes it.
+insert into app.room_bookings (preorder_id, room_id, blocked_during, is_active)
+select p.id, p.room_id, tstzrange(p.starts_at, p.starts_at + interval '7 hours', '[)'), p.status in ('confirmed', 'completed')
+  from app.preorders as p
+ where p.room_id is not null
+   and not exists (select 1 from app.room_bookings as b where b.preorder_id = p.id);
+
 -- Lines. ED1 was ordered when the plain dish cost RM9 and the set RM12: those stored prices must stay.
 insert into app.preorder_items (preorder_id, outlet_id, menu_item_id, item_name, zeoniq_code, quantity, choices,
                                 selection_summary, note, unit_price_sen, line_total_sen)
@@ -103,6 +110,10 @@ union all
 select '00000000-0000-0000-0000-0000000008a0'::uuid, 'edit-old', 'Edit old', 'staff', id, false from app.outlets where slug = 'edit-test-a'
 union all
 select '00000000-0000-0000-0000-0000000008ad'::uuid, 'edit-admin', 'Edit admin', 'admin', null, true;
+-- Run the end-of-transaction checks for the test data now, as postgres, so they do not fire later under a staff
+-- account that cannot see every test row (BE-036).
+set constraints all immediate;
+set constraints all deferred;
 
 -- The booking as it is now, in the shape the staff site sends. Tests change one or more keys with ||.
 -- Security invoker: under authenticated it reads only what RLS lets the caller see.

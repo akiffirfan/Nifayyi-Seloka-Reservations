@@ -46,7 +46,9 @@ where not (r = 'authenticated' and p = 'select' and c.relname in
   and not (r = 'authenticated' and p = 'insert' and c.relname = 'preorder_changes')
   -- Step 2c (BE-034): column insert on preorder_items and preorder_extras, column update on preorder_items (1b).
   and not (r = 'authenticated' and p = 'insert' and c.relname in ('preorder_items', 'preorder_extras'))
-  and not (r = 'authenticated' and p = 'update' and c.relname = 'preorder_items');
+  and not (r = 'authenticated' and p = 'update' and c.relname = 'preorder_items')
+  -- Step 3 (BE-036): column select and update on room_bookings, listed exactly in 1b.
+  and not (r = 'authenticated' and p in ('select', 'update') and c.relname = 'room_bookings');
 
 -- 1b. Step 2a (BE-031): exactly what authenticated (signed-in staff) holds. RLS then limits rows (06_*).
 select ok(has_schema_privilege('authenticated', s, 'usage'), format('authenticated has usage on schema %s', s))
@@ -93,6 +95,19 @@ select set_eq($$select a.attname::text from pg_attribute as a
               'authenticated may insert only these columns of app.preorder_changes (not id or created_at)');
 select ok(not has_table_privilege('authenticated', 'app.preorder_changes', 'update, delete'),
           'authenticated cannot update or delete log rows');
+-- Step 3 (BE-036): staff read room rows and may only hold, free or move them (never insert, delete or change the room).
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.room_bookings'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'select')$$,
+              array['preorder_id', 'room_id', 'is_active', 'blocked_during'],
+              'authenticated may select only these columns of app.room_bookings');
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.room_bookings'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update')$$,
+              array['is_active', 'blocked_during'],
+              'authenticated may update only is_active and blocked_during of app.room_bookings');
+select ok(not has_any_column_privilege('authenticated', 'app.room_bookings', 'insert'),
+          'authenticated cannot insert room rows');
 select ok(not has_table_privilege(r, c.oid, p), format('%s has no %s on api.%s', r, p, c.relname))
 from pg_class as c
 join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'api' and c.relkind = 'v',
@@ -125,7 +140,9 @@ where not (r = 'authenticated'
              'private.find_idempotent_reference(text,uuid,text)',
              'private.hit_rate_limits(text[],integer[],integer)',
              'private.pricing_snapshot(text,text,text[],text)',
-             'private.submit_preorder(text,uuid,text,bigint,text,text,integer,integer,integer,text)'));
+             'private.submit_preorder(text,uuid,text,bigint,text,text,integer,integer,integer,text)',
+             -- Step 3 (BE-036): the held-time helper used by submit_preorder.
+             'private.room_block(timestamp with time zone,integer,integer,integer)'));
 
 -- PUBLIC (every role) has no ACL entry on any object in app, private or api (grantee 0 = PUBLIC).
 select is(
@@ -185,7 +202,14 @@ union all
 select 'idempotency_keys', 'preorder_id', 'update'
 union all
 -- BE-015 (security review L2): counters change only through hit_count, by +1 (trigger).
-select 'rate_limit_counters', 'hit_count', 'update';
+select 'rate_limit_counters', 'hit_count', 'update'
+union all
+-- Step 3 (BE-036): starts_at for the room-row check; room rows inserted inactive (is_active has its default).
+select 'preorders', 'starts_at', 'select'
+union all
+select 'room_bookings', col, 'select' from unnest(array['preorder_id', 'room_id', 'is_active', 'blocked_during']) as col
+union all
+select 'room_bookings', col, 'insert' from unnest(array['preorder_id', 'room_id', 'blocked_during']) as col;
 
 select is(
   has_table_privilege('app_submitter', c.oid, p),
@@ -215,7 +239,7 @@ from unnest(array['contact_name', 'contact_phone', 'notes']) as col;
 -- Sequences: usage only on the identity sequences of the tables it inserts into.
 select is(
   has_sequence_privilege('app_submitter', c.oid, 'usage'),
-  c.relname in ('preorders_id_seq', 'preorder_items_id_seq', 'preorder_extras_id_seq'),
+  c.relname in ('preorders_id_seq', 'preorder_items_id_seq', 'preorder_extras_id_seq', 'room_bookings_id_seq'),
   format('app_submitter usage on sequence app.%s matches the matrix', c.relname))
 from pg_class as c
 join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'S';

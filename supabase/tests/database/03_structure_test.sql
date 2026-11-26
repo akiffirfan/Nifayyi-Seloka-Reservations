@@ -13,8 +13,8 @@ select set_eq(
      where n.nspname = 'app' and c.relkind = 'r'$$,
   array['outlets', 'rooms', 'extras', 'menu_imports', 'menu_items',
         'preorders', 'preorder_items', 'preorder_extras', 'idempotency_keys', 'rate_limit_counters', 'staff_members',
-        'preorder_changes'],
-  'app holds exactly the step 1a tables, staff_members and preorder_changes (step 2b)');
+        'preorder_changes', 'room_bookings'],
+  'app holds exactly the step 1a tables, staff_members, preorder_changes (step 2b) and room_bookings (step 3)');
 select set_eq($$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
                  where n.nspname = 'api'$$,
               array['staff_me', 'staff_outlets', 'staff_preorders', 'staff_preorder_items', 'staff_preorder_extras',

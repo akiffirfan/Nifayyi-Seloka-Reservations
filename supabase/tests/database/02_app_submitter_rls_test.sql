@@ -32,6 +32,9 @@ select id, slug || '-room', 'Test Room', 'private', 25, 15, 3, true, 0, 0
 insert into app.extras (outlet_id, slug, name, kind, unit_price_sen, max_quantity)
 select id, slug || '-mic', 'Test Mic', 'equipment', 5000, 1
   from app.outlets where slug in ('test-nifayyi', 'test-nifayyi-2');
+-- BE-036: an extra that is not equipment, for the foreign-key test below.
+insert into app.extras (outlet_id, slug, name, kind, unit_price_sen, max_quantity)
+select id, slug || '-hour', 'Test Hour', 'extra_hour', 10000, 6 from app.outlets where slug = 'test-nifayyi-2';
 insert into app.menu_items (outlet_id, slug, name, category, price_sen, is_available, is_verified, menu_import_id)
 select o.id, o.slug || '-dish', 'Test Dish', 'Test', 1000, true, true, m.id
   from app.outlets as o join app.menu_imports as m on m.brand = o.brand and m.source_label = 'pgTAP test'
@@ -185,7 +188,7 @@ select throws_ok(
   '23503', null, 'line claiming another outlet than its preorder: refused by foreign key (as owner, without RLS)');
 select throws_ok(
   $$insert into app.preorder_extras (preorder_id, outlet_id, extra_id, extra_name, quantity, unit_price_sen, line_total_sen)
-    select p.id, p.outlet_id, (select id from app.extras where slug = 'test-nifayyi-2-mic'), 'Test Mic', 1, 5000, 5000
+    select p.id, p.outlet_id, (select id from app.extras where slug = 'test-nifayyi-2-hour'), 'Test Hour', 1, 10000, 10000
       from app.preorders as p where p.room_id is not null and p.created_at = now()$$,
   '23503', null, 'extra from another outlet: refused by foreign key (as owner, without RLS)');
 set local role app_submitter;

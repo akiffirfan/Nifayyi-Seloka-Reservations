@@ -7,6 +7,7 @@ import type { MenuItem } from '@frontend/menu.ts';
 import { getMenu } from '@frontend/nifayyi-menu.ts';
 import { evaluateChoices, initialChoices } from '@frontend/options.ts';
 import { rooms } from '@frontend/rooms.ts';
+import type { Extras } from '@frontend/rooms.ts';
 import type { Snapshot } from '../../_shared/submit-preorder/reprice.ts';
 
 // Fixed clock: 5 Nov 2026 08:00 in Malaysia. Earliest bookable date is 8 Nov 2026.
@@ -23,7 +24,7 @@ export const dishWithOptions = warungMenu.find(item => item.verified && item.pri
 /** A verified, priced dish without options. */
 export const plainDish = warungMenu.find(item => item.verified && item.priceSen !== null && item.groups.length === 0)!;
 
-export function realPayload(options: { outlet?: string; room?: string; date?: string; items?: MenuItem[] } = {}) {
+export function realPayload(options: { outlet?: string; room?: string; date?: string; items?: MenuItem[]; extras?: Extras } = {}) {
   let basket = {};
   for (const item of options.items ?? [dishWithOptions, plainDish]) {
     basket = changeQuantity(basket, item, 2, initialChoices(item.groups, '', true));
@@ -33,7 +34,7 @@ export function realPayload(options: { outlet?: string; room?: string; date?: st
   return prepareRequest(
     // Every outlet now has a main dining area card (FE-218), so the website always sends a room; default to it.
     { outlet, room: options.room ?? rooms.find(room => room.outletId === outlet && room.kind === 'main')?.id ?? '', date: options.date ?? '2026-11-10', time: '19:30', guests: '20' },
-    [outlet], menu, basket, CONTACT, NOW,
+    [outlet], menu, basket, CONTACT, NOW, options.extras,
   );
 }
 
@@ -49,3 +50,28 @@ export function snapshotFor(items: MenuItem[] = warungMenu, hasRooms = false): S
 }
 
 export const encoder = new TextEncoder();
+
+// Step 3 (BE-036): Warung Theater with its event rooms, as the seed sets them (supabase/seeds/nifayyi.sql).
+export const theaterMenu = getMenu('warung-theater');
+/** A verified, priced dish without options on the Warung Theater menu. */
+export const theaterDish = theaterMenu.find(item => item.verified && item.priceSen !== null && item.groups.length === 0)!;
+export const THEATER_EXTRAS: Snapshot['extras'] = [
+  { slug: 'extra-hour', name: 'Extra hour', kind: 'extra_hour', unit_price_sen: 10000, max_quantity: 6 },
+  { slug: 'microphones', name: '2 microphones', kind: 'equipment', unit_price_sen: 5000, max_quantity: 1 },
+  { slug: 'projector', name: 'Projector & white screen', kind: 'equipment', unit_price_sen: 10000, max_quantity: 1 },
+  { slug: 'projector-microphone', name: 'Projector, white screen & microphone', kind: 'equipment', unit_price_sen: 15000, max_quantity: 1 },
+];
+/** The snapshot for a Warung Theater event room (Private Room or Dining Hall: 3 hours, equipment, 3-hour gap). */
+export function theaterRoomSnapshot(roomSlug: string, turnaroundMinutes: number | null = 180): Snapshot {
+  const snapshot = snapshotFor(theaterMenu, true);
+  return {
+    ...snapshot,
+    outlet: { ...snapshot.outlet, slug: 'warung-theater', name: 'Warung Theater @ Cathay' },
+    room: { slug: roomSlug, included_hours: 3, accepts_equipment: true, turnaround_minutes: turnaroundMinutes },
+    extras: THEATER_EXTRAS,
+  };
+}
+/** A real website payload for a Warung Theater event room with the given extras. */
+export function theaterRoomPayload(room: string, extras: Extras = { av: 'none', extraHours: 0 }) {
+  return realPayload({ outlet: 'warung-theater', room, items: [theaterDish], extras });
+}

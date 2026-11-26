@@ -17,7 +17,7 @@ import { DbError } from './db.ts';
 import type { SubmitDb } from './db.ts';
 import { clientIp, corsHeaders, idempotencyKey, isJsonContentType, json, readCappedBody, UNKNOWN_CLIENT_IP } from './http.ts';
 import type { LogEntry, Logger } from './log.ts';
-import { reprice } from './reprice.ts';
+import { priceExtras, reprice } from './reprice.ts';
 import { Throttle } from './throttle.ts';
 import { validateRequest } from './validate.ts';
 import type { FieldError } from './validate.ts';
@@ -181,25 +181,33 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       const order = checked.value;
       outlet = order.outletSlug;
 
-      // The main dining area id of this outlet means "no room" (BE-021). Any other room id (the
-      // Private Room, the Dining Hall, or another outlet's main dining id) stays closed until step 3
-      // and the S24 gates (5.5).
+      // The main dining area id of this outlet means "no room" (BE-021). Any other id is an event
+      // room (Private Room, Dining Hall), checked against the database below (step 3, BE-036).
       const isMainDining = order.roomSlug !== null && MAIN_DINING_ROOM_IDS[brand][order.outletSlug] === order.roomSlug;
-      if (order.roomSlug !== null && !isMainDining) {
-        return answer(409, { error: 'room_booking_not_open' }, { code: 'room_booking_not_open', outlet });
-      }
+      const eventRoomSlug = order.roomSlug !== null && !isMainDining ? order.roomSlug : null;
       // Customers cannot add equipment or extra hours in the main dining area (4.1, 5.2 `extras[]`).
       if (isMainDining && order.extras.length > 0) return invalid([{ path: 'extras', code: 'not_allowed' }], outlet);
 
       // ---- 5. Trusted data ------------------------------------------------------------------
       const itemSlugs = [...new Set(order.items.map(line => line.itemSlug))];
-      const snapshot = await db.pricingSnapshot(brand, order.outletSlug, itemSlugs, null);
+      const snapshot = await db.pricingSnapshot(brand, order.outletSlug, itemSlugs, eventRoomSlug);
       if (!snapshot) return invalid([{ path: 'outletId', code: 'outlet_unavailable' }], outlet);
-      // At an outlet with rooms (Warung Theater) the request must name a room or the main dining area (5.2).
-      if (snapshot.outlet.is_room_required && !isMainDining) return invalid([{ path: 'room', code: 'required' }], outlet);
+      if (eventRoomSlug !== null) {
+        // Not an active room of this outlet (this also covers another outlet's main dining id).
+        if (!snapshot.room) return invalid([{ path: 'room.id', code: 'room_unavailable' }], outlet);
+        // No cleanup gap set: the room stays closed rather than guessing (S24, Q1).
+        if (snapshot.room.turnaround_minutes === null) {
+          return answer(409, { error: 'room_booking_not_open' }, { code: 'room_booking_not_open', outlet });
+        }
+      } else if (snapshot.outlet.is_room_required && !isMainDining) {
+        // At an outlet with rooms (Warung Theater) the request must name a room or the main dining area (5.2).
+        return invalid([{ path: 'room', code: 'required' }], outlet);
+      }
 
       // ---- 6-7. Reprice and compare -----------------------------------------------------------
-      const priced = reprice(order.items, snapshot, config);
+      const extras = priceExtras(eventRoomSlug !== null ? order.extras : [], snapshot);
+      if (!extras.ok) return invalid(extras.fields, outlet);
+      const priced = reprice(order.items, snapshot, config, extras.value);
       if (!priced.ok) return invalid(priced.fields, outlet);
       if (priced.value.totalSen !== order.clientTotalSen) {
         return answer(409, { error: 'price_changed' }, { code: 'price_changed', outlet });
@@ -208,7 +216,7 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
       // ---- 8. Write -----------------------------------------------------------------------------
       const preorder = {
         outlet_slug: order.outletSlug,
-        room_slug: null, // main dining area: no room (BE-021); event rooms were refused above
+        room_slug: eventRoomSlug, // null for the main dining area (BE-021)
         visit_date: order.visitDate,
         arrival_time: order.arrivalTime,
         guest_count: order.guestCount,
@@ -216,7 +224,7 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
         contact_phone: order.contactPhone,
         notes: order.notes,
         items: priced.value.lines,
-        extras: [],
+        extras: priced.value.extras,
         total_sen: priced.value.totalSen,
       };
       const phoneBucket = await bucket('phone_day', order.contactPhone);

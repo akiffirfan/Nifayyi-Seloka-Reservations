@@ -7,7 +7,7 @@ import { DbError } from '../../_shared/submit-preorder/db.ts';
 import type { SubmitArgs, SubmitDb } from '../../_shared/submit-preorder/db.ts';
 import { createHandler, MAIN_DINING_ROOM_IDS } from '../../_shared/submit-preorder/handler.ts';
 import type { LogEntry } from '../../_shared/submit-preorder/log.ts';
-import { CONTACT, NOW, realPayload, snapshotFor } from './fixtures.ts';
+import { CONTACT, NOW, realPayload, snapshotFor, theaterRoomPayload, theaterRoomSnapshot } from './fixtures.ts';
 import { rooms as frontendRooms } from '@frontend/rooms.ts';
 
 const ORIGIN = 'https://nifayyi.example';
@@ -56,9 +56,13 @@ class FakeDb implements SubmitDb {
     if (row.hash !== hash) return Promise.reject(new DbError('idempotency_key_reused', 'P0001', null));
     return Promise.resolve({ reference: row.reference });
   }
-  pricingSnapshot(_brand: string, outletSlug: string) {
+  roomSlugs: (string | null)[] = [];
+  pricingSnapshot(_brand: string, outletSlug: string, _items: string[], roomSlug: string | null) {
     this.calls++;
-    return Promise.resolve(outletSlug === this.snapshot.outlet.slug ? this.snapshot : null);
+    this.roomSlugs.push(roomSlug);
+    if (outletSlug !== this.snapshot.outlet.slug) return Promise.resolve(null);
+    // Like the database: the room comes back only when its slug was asked for.
+    return Promise.resolve({ ...this.snapshot, room: this.snapshot.room?.slug === roomSlug ? this.snapshot.room : null });
   }
   submitPreorder(args: SubmitArgs) {
     this.calls++;
@@ -331,15 +335,15 @@ Deno.test('handler: a main dining area booking is stored with no room at its own
   assert.equal((await kafe.handle(post({ ...realPayload(), room: null }))).status, 200);
 });
 
-Deno.test('handler: main dining ids only at their own outlet, never with extras; event rooms stay closed (BE-021)', async () => {
+Deno.test('handler: main dining ids only at their own outlet, never with extras (BE-021)', async () => {
   const { db, handle } = setup();
-  // Another outlet's main dining id is not this outlet's main dining area: refused like any room.
+  // Another outlet's main dining id is not this outlet's main dining area: refused like an unknown room.
   const wrongOutlet = await handle(post({ ...realPayload(), room: mainDining('theater-main-dining') }));
-  assert.equal(wrongOutlet.status, 409);
-  assert.deepEqual(await wrongOutlet.json(), { error: 'room_booking_not_open' });
+  assert.equal(wrongOutlet.status, 422);
+  assert.deepEqual(await wrongOutlet.json(), { error: 'validation_failed', fields: [{ path: 'room.id', code: 'room_unavailable' }] });
   db.snapshot = theaterSnapshot();
   const kafeIdAtTheater = await handle(post({ ...realPayload(), outletId: 'warung-theater', room: mainDining('kafe-main-dining') }));
-  assert.equal(kafeIdAtTheater.status, 409);
+  assert.equal(kafeIdAtTheater.status, 422);
   await kafeIdAtTheater.body?.cancel();
   // Extras (equipment or extra hours) are refused with the main dining area.
   for (const extra of [{ id: 'extra-hour', quantity: 1 }, { id: 'microphones', quantity: 1 }]) {
@@ -347,13 +351,60 @@ Deno.test('handler: main dining ids only at their own outlet, never with extras;
     assert.equal(withExtras.status, 422);
     assert.deepEqual(await withExtras.json(), { error: 'validation_failed', fields: [{ path: 'extras', code: 'not_allowed' }] });
   }
-  // The event rooms stay closed until step 3.
-  for (const id of ['theater-private-room', 'theater-dining-hall']) {
-    const room = await handle(post({ ...realPayload(), outletId: 'warung-theater', room: { id, name: id, weekend: false, minSpendSen: 0, depositSen: 0 } }));
-    assert.equal(room.status, 409);
-    assert.deepEqual(await room.json(), { error: 'room_booking_not_open' });
-  }
   assert.equal(db.submits.length, 0, 'nothing refused here reaches submit_preorder');
+});
+
+Deno.test('handler: an event room request with equipment and extra hours is priced and sent with its room (BE-036)', async () => {
+  for (const room of ['theater-private-room', 'theater-dining-hall']) {
+    const { db, handle } = setup();
+    db.snapshot = theaterRoomSnapshot(room);
+    // The website's own payload: microphones RM50 and 2 extra hours RM200, charges on food + extras.
+    const payload = theaterRoomPayload(room, { av: 'microphones', extraHours: 2 });
+    assert.equal(payload.extrasSen, 25000);
+    const response = await handle(post(payload));
+    assert.equal(response.status, 200, room);
+    await response.body?.cancel();
+    assert.deepEqual(db.roomSlugs, [room], 'the snapshot was asked for that room');
+    const saved = db.submits[0].preorder as any;
+    assert.equal(saved.room_slug, room);
+    assert.deepEqual(saved.extras, [{ extra_slug: 'microphones', quantity: 1 }, { extra_slug: 'extra-hour', quantity: 2 }]);
+    assert.equal(saved.total_sen, payload.totalSen, 'the server total matches the website total');
+  }
+});
+
+Deno.test('handler: event room extras follow the room rules (BE-036)', async () => {
+  const { db, handle } = setup();
+  db.snapshot = theaterRoomSnapshot('theater-private-room');
+  const base = theaterRoomPayload('theater-private-room');
+  const cases: [unknown[], { path: string; code: string }][] = [
+    [[{ id: 'microphones', quantity: 1 }, { id: 'projector', quantity: 1 }], { path: 'extras', code: 'one_equipment_only' }],
+    [[{ id: 'extra-hour', quantity: 1 }, { id: 'extra-hour', quantity: 1 }], { path: 'extras[1].id', code: 'duplicate' }],
+    [[{ id: 'extra-hour', quantity: 7 }], { path: 'extras[0].quantity', code: 'out_of_range' }],
+    [[{ id: 'smoke-machine', quantity: 1 }], { path: 'extras[0].id', code: 'extra_unavailable' }],
+  ];
+  for (const [extras, field] of cases) {
+    const response = await handle(post({ ...base, extras }));
+    assert.equal(response.status, 422, JSON.stringify(extras));
+    assert.deepEqual(await response.json(), { error: 'validation_failed', fields: [field] });
+  }
+  // Extras left out of the total: the server prices them, so the totals no longer match.
+  const unpaid = await handle(post({ ...base, extras: [{ id: 'microphones', quantity: 1 }] }));
+  assert.equal(unpaid.status, 409);
+  assert.deepEqual(await unpaid.json(), { error: 'price_changed' });
+  assert.equal(db.submits.length, 0);
+});
+
+Deno.test('handler: a room with no cleanup gap stays closed (409), an unknown room is refused (422) (BE-036)', async () => {
+  const { db, handle } = setup();
+  db.snapshot = theaterRoomSnapshot('theater-private-room', null);
+  const closed = await handle(post(theaterRoomPayload('theater-private-room')));
+  assert.equal(closed.status, 409);
+  assert.deepEqual(await closed.json(), { error: 'room_booking_not_open' });
+  db.snapshot = theaterRoomSnapshot('theater-private-room');
+  const unknown = await handle(post({ ...theaterRoomPayload('theater-private-room'), room: { id: 'theater-rooftop' } }));
+  assert.equal(unknown.status, 422);
+  assert.deepEqual(await unknown.json(), { error: 'validation_failed', fields: [{ path: 'room.id', code: 'room_unavailable' }] });
+  assert.equal(db.submits.length, 0);
 });
 
 Deno.test('handler: main dining ids are keyed by brand, so another brand inherits none (QA-026-I1)', () => {
@@ -375,12 +426,8 @@ Deno.test('handler: an empty basket is refused before the database write (BE-022
   assert.equal(db.submits.length, 0);
 });
 
-Deno.test('handler: rooms closed (409), room required at an outlet with rooms (422), unknown outlet (422)', async () => {
+Deno.test('handler: room required at an outlet with rooms (422), unknown outlet (422)', async () => {
   const { db, handle } = setup();
-  const withRoom = { ...realPayload(), room: { id: 'theater-private-room', name: 'Private Room', weekend: false, minSpendSen: 0, depositSen: 0 } };
-  const room = await handle(post(withRoom));
-  assert.equal(room.status, 409);
-  assert.deepEqual(await room.json(), { error: 'room_booking_not_open' });
   db.snapshot = snapshotFor(undefined, true);
   const noRoom = await handle(post({ ...realPayload(), room: null }));
   assert.deepEqual(await noRoom.json(), { error: 'validation_failed', fields: [{ path: 'room', code: 'required' }] });

@@ -1,18 +1,20 @@
 # Coordinator - current session handoff
 
-Updated: 25 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
+Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinator.
 
 ## Where work stopped
 
-25 Nov 2026, session 17 closed (CO-077). Master (pushed, e029db0): staff view polish FE-284 to FE-312, BE-029 and BE-030 (2-day lead time; function deployed). Branch `feat/step-2a-staff-sign-in` (pushed, ed1f550, not merged): step 2a staff sign-in (BE-031) and the Vercel build-skip fix (FE-313). Dev project: 2a migration applied, Seloka outlets seeded, five shared accounts created (passwords given to the user in chat only), Data API exposes only `api`, sign-up off; checked by probes and a local staff site pointed at it. Uncommitted on the branch: BE-032 and PRODUCT.md test-site notes.
+26 Nov 2026, session 18 closed (CO-078). **Step 2 is done and live** on the user's own test setup: customer https://nifayyi-reservations.vercel.app and staff https://nifayyi-staff-reservation.vercel.app (open without a Vercel login), both on the dev Supabase project. Staff sign in (2a), confirm/cancel/complete/section (2b) and edit bookings (2c), all saved and logged; each step independently reviewed and tested live (see [backend.md](backend.md) BE-033 to BE-035, [frontend.md](frontend.md) FE-314 to FE-317). Master pushed at 397b044; these session-close notes are not committed yet. Dev project: all test bookings deleted; demo passwords in use (test data only).
 
-**Open problem:** https://nifayyi-reservation-beta.vercel.app (customer Production, user's own Vercel; test site for user and supervisor) still cannot submit. The booking server accepts that origin (preflight 204, BE-032), but the live build has no `VITE_RESERVATION_API_URL` (page says "Online requests are not available yet"); the variable now covers Production and Preview (updated after the last build), so a Production redeploy without build cache has not happened yet.
+Known open: the customer site still offers Private Room and Dining Hall, which the server refuses until step 3, with a misleading "Please try again" (FE-314 entry, proposed fix waiting for the user). The user to confirm the old dev secret key was deleted.
 
 ## Next assignment
 
-1. Customer project in Vercel: Deployments → latest Production → Redeploy (no build cache); then check the live JS contains `submit-preorder-nifayyi` and make one test booking (Pending, visible to the outlet account).
-2. With the user's OK: commit the open notes, merge `feat/step-2a-staff-sign-in` into master, push.
-3. Step 2b (confirm, cancel, complete, section saved, with audit), BACKEND.md 7.1.
+1. Step 3 (rooms) is built on the local stack on branch `feat/backend-step-3`, not committed (BE-036 in [backend.md](backend.md)). Next: a security review against BACKEND.md section 6, then, with the user's OK, apply the migration to the dev project, deploy `submit-preorder-nifayyi`, and test a room booking end to end on the live sites (request, confirm, overlapping confirm refused, cancel frees it). Later: moving a booking between rooms and editing extra hours in the staff edit. Old dev secret key replaced (user, 26 Nov).
+
+## Session 18 - 26 November 2026
+
+CO-078, primary agent. Beta site fixed (Production redeploy without cache), then link renamed and allowed origins updated; step 2a merged; step 2b and 2c built by developer subagents, reviewed by reviewer subagents (QA-028; QA-029 approve with fixes, fixes by the developer, QA-030 approve), applied and merged; staff site moved to master Production with a public domain; fixes FE-314 to FE-317 (phone search, Excel #NAME?, Malaysian 015 numbers and layout, tab title). User tested live (part with another AI tool, checked against the database by the primary agent). Decisions in PRODUCT.md "Decided rules (user, 26 Nov 2026)".
 
 ## Session 17 - 25 November 2026
 
