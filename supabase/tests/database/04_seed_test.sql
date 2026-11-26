@@ -47,8 +47,9 @@ line three	tab'), '29b257caf2451898ac2cf06c1aebb885', 'hostile value 9: E'''' li
 select is(md5(E'emoji 🍛🍜 and é ñ 中   separator'), '16af8e34de7bf9a95b5fce8b017fbece', 'hostile value 10: E'''' literal round-trips with standard_conforming_strings off');
 set local standard_conforming_strings = on;
 
--- No Seloka data in the Nifayyi import (BACKEND.md 2.4, S16).
-select is((select count(*)::int from app.outlets where brand <> 'nifayyi'), 0, 'no Seloka outlet seeded');
+-- No Seloka data in the Nifayyi import (BACKEND.md 2.4, S16). Step 2a seeds Seloka's two outlets only, closed to
+-- bookings (seeds/seloka.sql); still no Seloka rooms or dishes.
+select is((select count(*)::int from app.outlets where brand = 'seloka' and accepts_preorders), 0, 'Seloka outlets are closed to bookings');
 select is((select count(*)::int from app.menu_items m join app.outlets o on o.id = m.outlet_id where o.brand <> 'nifayyi' or m.slug like 'seloka%'), 0, 'no Seloka dish seeded');
 
 -- Rooms and extras hold the PRODUCT.md values.

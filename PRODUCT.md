@@ -138,6 +138,8 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Sign-in is username and password only (no second step). Accepted by the user knowing it is weaker than password plus code.
 - Staff stay signed in between visits (no constant sign-out/sign-in), with security controls kept: the session expires and renews safely, sign-in attempts are limited, and a switched-off account stops working.
 - Main dining area section, every outlet (user, 25 Nov 2026): staff type the section or tables in a text box when confirming (any value, e.g. B or C3-C5); not limited to fixed sections. Replaces the A, C, S choice of 17 Nov (briefly B, C, S the same day).
+- Staff accounts: one shared account per outlet for now, plus an admin account that can see and change bookings at every outlet (user, 25 Nov 2026).
+- Test site (user, 25 Nov 2026): https://nifayyi-reservation-beta.vercel.app on the user's own Vercel books into the user's own dev Supabase, for the user and their supervisor only; the company setup later starts with a fresh database and no test bookings.
 - Leavers: not handled for now (user, 25 Nov 2026: keep it a simple login and logout). Later item.
 
 ## Implemented frontend (unchanged)

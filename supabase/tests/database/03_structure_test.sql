@@ -7,15 +7,17 @@ select ok(c.relrowsecurity, format('RLS enabled on app.%s', c.relname))
 from pg_class as c
 join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.relkind = 'r';
 
--- The ten step-1a tables exist, and nothing from later steps yet.
+-- The ten step-1a tables plus staff_members (step 2a, BE-031) exist, and nothing from later steps yet.
 select set_eq(
   $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'app' and c.relkind = 'r'$$,
   array['outlets', 'rooms', 'extras', 'menu_imports', 'menu_items',
-        'preorders', 'preorder_items', 'preorder_extras', 'idempotency_keys', 'rate_limit_counters'],
-  'app holds exactly the step 1a tables');
-select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
-            where n.nspname = 'api'), 0, 'api is empty in step 1');
+        'preorders', 'preorder_items', 'preorder_extras', 'idempotency_keys', 'rate_limit_counters', 'staff_members'],
+  'app holds exactly the step 1a tables and staff_members');
+select set_eq($$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = 'api'$$,
+              array['staff_me', 'staff_outlets', 'staff_preorders', 'staff_preorder_items', 'staff_preorder_extras'],
+              'api holds only the step 2a staff views');
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
             where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'f', 'p')), 0, 'nothing in public');
 

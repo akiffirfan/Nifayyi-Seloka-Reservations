@@ -19,6 +19,10 @@ Updated 25 Nov 2026 (session 16). Older task evidence (FE-001 to FE-226, session
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-313 - Vercel build-skip rule no longer fails on shallow clones (25 Nov 2026, done)
+
+User's staff preview redeploy failed: `ignoreCommand` ran `git diff` against `VERCEL_GIT_PREVIOUS_SHA` (e029db0), which Vercel's shallow clone lacks ("bad object", exit 128 = failed deploy). Both `customer-view/vercel.json` and `customer-view/staff/vercel.json` now use `if git diff --quiet ... 2>/dev/null; then exit 0; else exit 1; fi` (same paths), so any git error builds instead of failing. Checked in a `--depth 1` clone: plain `git diff` against a missing commit gives exit 128 with "bad object"; the new rule gives exit 1 (build).
+
 ## FE-311 - keep the reference: Copy button and remembered requests (25 Nov 2026, done; not committed)
 
 User request (session 17: customers must not lose the reference; no login; a refresh lost it). Primary agent. Success screen: a Copy button under the reference (`CopyReference.tsx`; "Copied" for 2 s; if the browser blocks the clipboard, a prompt shows the reference to copy) and the line "This page also remembers it on this device". `recent-requests.ts` keeps reference, outlet, date and time only (no name, phone or dishes) in localStorage, max 5, removed after the visit date; the outlet's step 1 shows "Your request" with the reference, date, time and Copy. Not done (user: later): a "Send to WhatsApp" button (outlet numbers needed; Seloka has none yet); staff search by phone (planned for step 2). Checks: typecheck, 78 tests (2 new); headless Chrome at 390 px: seeded storage shows the box after a reload and a past request is removed. Copy click not verified: headless Chrome blocks the clipboard, so the fallback prompt opened instead. FE-312 (user): "À la carte menu" removed from both main dining area cards (rooms.ts features empty; the line is skipped when empty); room cards then lost it too (user), so they show "PA system included" only.
