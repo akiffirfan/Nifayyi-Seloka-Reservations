@@ -4,11 +4,19 @@ Updated: 25 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-25 Nov 2026, session 17 (CO-077). Committed and pushed to GitHub (master): staff view FE-264 to FE-283, BE-029 (applied to the dev project; two real bookings arrived `pending`, then deleted), and staff view polish FE-284 to FE-310 (waiting count, completion reminder, back to origin page, filters and header sorting, layout clean-up, Seloka outlets and logo, free-text section, customer block, phone check timing, auto-growing boxes). Checks before the last commit: both builds, typecheck, 76 tests; pages checked in headless Chrome during the session, not on the real phone. Sign-in decided (PRODUCT.md 25 Nov: hand-made accounts, username and password, stay signed in; leavers later). This PC's DNS times out for the Supabase host (1.1.1.1 works).
+25 Nov 2026, session 17 closed (CO-077). Master (pushed, e029db0): staff view polish FE-284 to FE-312, BE-029 and BE-030 (2-day lead time; function deployed). Branch `feat/step-2a-staff-sign-in` (pushed, ed1f550, not merged): step 2a staff sign-in (BE-031) and the Vercel build-skip fix (FE-313). Dev project: 2a migration applied, Seloka outlets seeded, five shared accounts created (passwords given to the user in chat only), Data API exposes only `api`, sign-up off; checked by probes and a local staff site pointed at it. Uncommitted on the branch: BE-032 and PRODUCT.md test-site notes.
+
+**Open problem:** https://nifayyi-reservation-beta.vercel.app (customer Production, user's own Vercel; test site for user and supervisor) still cannot submit. The booking server accepts that origin (preflight 204, BE-032), but the live build has no `VITE_RESERVATION_API_URL` (page says "Online requests are not available yet"); the variable now covers Production and Preview (updated after the last build), so a Production redeploy without build cache has not happened yet.
 
 ## Next assignment
 
-Backend step 2 (staff view on real data): write a short plan for the user's approval (staff tables, Supabase Auth with username and password, per-outlet access, confirm/cancel/complete/edit saved, tests), then build on a branch with a security review before merging.
+1. Customer project in Vercel: Deployments → latest Production → Redeploy (no build cache); then check the live JS contains `submit-preorder-nifayyi` and make one test booking (Pending, visible to the outlet account).
+2. With the user's OK: commit the open notes, merge `feat/step-2a-staff-sign-in` into master, push.
+3. Step 2b (confirm, cancel, complete, section saved, with audit), BACKEND.md 7.1.
+
+## Session 17 - 25 November 2026
+
+CO-077, primary agent. Staff view committed and polished (FE-284 to FE-313), BE-029 to BE-032, step 2a built and set up on the dev project (BE-031), step 2 plan in BACKEND.md 7.1 with the user's answers (shared outlet accounts, admin full power, hand-made accounts, username and password, stay signed in, leavers later). One review subagent (security review of 2a, no findings at confidence 8 or above). Test bookings NF-S3CM62PG and NF-ECXV6A2B deleted; NF-MM69GFK2 (user's own test, real name) still in the dev project.
 
 ## Session 16 - 24 and 25 November 2026
 
