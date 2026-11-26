@@ -295,6 +295,8 @@ User decision (16 Nov 2026, Q21): "put on pending, then staff view it, confirm b
 - Room submissions still stay closed (`room_booking_not_open`) until the remaining S24 gates are met (gap length, staff screens, room rate limits).
 - Customer wording says the room request awaits restaurant confirmation (copy needs user approval).
 
+**Built 26 Nov 2026 (BE-036, local only; user rules of 26 Nov session 19 in PRODUCT.md):** rooms open with the 3-hour gap (`turnaround_minutes` 180). The S24 room-specific rate limit is dropped by the user's decision (customers get the link from staff; the S10 limits apply). Minimum spend counts food and drinks only and stays guidance (Q25 answered). The one-equipment rule is checked in `submit_preorder`, `priceExtras` and the staff edit, not by a separate database constraint (4.2 planned backstop not built). Staff confirm of a room needs no section; a clash returns `room_unavailable`; a date or time edit moves the held time (same length). Moving a booking between rooms and editing extra hours stay closed in the staff edit.
+
 ### 5.6 Checking and cancelling: WhatsApp and staff (user decision 20 Nov 2026; replaces the booking link)
 
 The 16 Nov 2026 plan gave each customer a secret booking link with a status page and a cancel button (role `app_booking_link`, Edge Functions `get-preorder-status-<brand>` and `cancel-preorder-<brand>`, rule S26). The user dropped it on 20 Nov 2026 after asking their supervisor, to avoid an extra page and its complexity (PRODUCT.md "Decided rules (user, 20 Nov 2026)"). What replaces it:

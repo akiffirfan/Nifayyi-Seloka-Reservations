@@ -183,7 +183,9 @@ const refusals: Record<string, string> = {
   reason_required: 'Enter a reason for cancelling.',
   reason_too_long: 'The reason is too long. Use 200 characters or fewer.',
   too_early_to_complete: 'It can be marked completed from the day of the visit.',
-  room_confirm_not_open: 'Room bookings cannot be confirmed in the system yet.',
+  // Step 3 (BE-036): a confirmed room is held for the event, any extra hours and the 3-hour cleanup gap.
+  room_unavailable: 'The room is already booked at that time (the event plus 3 hours to clean up). Contact the customer about another time.',
+  room_booking_mismatch: 'The room booking could not be saved. Reload the page and try again.',
   // Step 2c (BE-034): the edit.
   validation_failed: 'Something in the edit could not be read. Check the fields and try again.',
   order_changed: 'The order was changed somewhere else (for example on another device). Reload the page.',

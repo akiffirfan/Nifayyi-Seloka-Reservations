@@ -14,11 +14,28 @@ export const MAX_TOTAL_SEN = 100_000_000;
 const MAX_SUMMARY_LINES = 50;
 const MAX_CHOICES_BYTES = 4000;
 
-/** What private.pricing_snapshot returns (only the parts used in step 1d). */
+/** An event room as private.pricing_snapshot returns it (step 3, BE-036; only the fields used here). */
+export interface SnapshotRoom {
+  slug: string;
+  included_hours: number | null;
+  accepts_equipment: boolean;
+  /** Cleanup gap; null means the room stays closed (S24, Q1). */
+  turnaround_minutes: number | null;
+}
+
+export interface SnapshotExtra {
+  slug: string;
+  name: string;
+  kind: 'equipment' | 'extra_hour';
+  unit_price_sen: number;
+  max_quantity: number | null;
+}
+
+/** What private.pricing_snapshot returns. */
 export interface Snapshot {
   outlet: { slug: string; name: string; price_version: number; is_room_required: boolean };
-  room: unknown;
-  extras: unknown[];
+  room: SnapshotRoom | null;
+  extras: SnapshotExtra[];
   items: { slug: string; name: string; zeoniq_code: string | null; price_sen: number; option_groups: OptionGroup[] }[];
 }
 
@@ -33,8 +50,12 @@ export interface PricedLine {
   note: string | null;
 }
 
+/** Extras as the database function reads them: slug and quantity only; it prices them again itself. */
+export interface PricedExtra { extra_slug: string; quantity: number }
+
 export interface Priced {
   lines: PricedLine[];
+  extras: PricedExtra[];
   subtotalSen: number;
   extrasSen: number;
   sstSen: number;
@@ -51,6 +72,43 @@ export function chargeSen(baseSen: number, rateBp: number): number {
 }
 
 /**
+ * Prices a room booking's extras from the snapshot (step 3, BE-036; same rules as private.submit_preorder):
+ * each an active extra of the outlet, each at most once, at most one equipment option (user, 23 Nov 2026), equipment
+ * only in a room that accepts it, extra hours only in a room with fixed hours, quantity 1 to the extra's maximum.
+ * The browser's names and totals were already ignored by validation.
+ */
+export function priceExtras(
+  extras: { id: string; quantity: number }[],
+  snapshot: Snapshot,
+): { ok: true; value: { extras: PricedExtra[]; extrasSen: number } } | { ok: false; fields: FieldError[] } {
+  const fields: FieldError[] = [];
+  const bySlug = new Map(snapshot.extras.map(extra => [extra.slug, extra]));
+  const seen = new Set<string>();
+  let equipmentCount = 0;
+  let extrasSen = 0;
+  const priced: PricedExtra[] = [];
+  extras.forEach((sent, index) => {
+    const path = `extras[${index}]`;
+    const extra = bySlug.get(sent.id);
+    if (!extra || !snapshot.room) return fields.push({ path: `${path}.id`, code: 'extra_unavailable' });
+    if (seen.has(extra.slug)) return fields.push({ path: `${path}.id`, code: 'duplicate' });
+    seen.add(extra.slug);
+    if (extra.kind === 'equipment') {
+      if (!snapshot.room.accepts_equipment) return fields.push({ path: `${path}.id`, code: 'extra_unavailable' });
+      if (++equipmentCount > 1) return fields.push({ path: 'extras', code: 'one_equipment_only' });
+    }
+    if (extra.kind === 'extra_hour' && snapshot.room.included_hours === null) {
+      return fields.push({ path: `${path}.id`, code: 'extra_unavailable' });
+    }
+    if (sent.quantity > (extra.max_quantity ?? 0)) return fields.push({ path: `${path}.quantity`, code: 'out_of_range' });
+    extrasSen += extra.unit_price_sen * sent.quantity;
+    priced.push({ extra_slug: extra.slug, quantity: sent.quantity });
+  });
+  if (fields.length) return { ok: false, fields };
+  return { ok: true, value: { extras: priced, extrasSen } };
+}
+
+/**
  * Reprices validated lines from the snapshot. Returns field errors (422) for a dish that is not
  * orderable, choices that break the dish's rules, or a value beyond the technical caps (never a
  * database overflow, 5.1 step 6).
@@ -59,6 +117,7 @@ export function reprice(
   lines: ValidLine[],
   snapshot: Snapshot,
   rates: { sstRateBp: number; serviceChargeRateBp: number },
+  pricedExtras: { extras: PricedExtra[]; extrasSen: number } = { extras: [], extrasSen: 0 },
 ): { ok: true; value: Priced } | { ok: false; fields: FieldError[] } {
   const fields: FieldError[] = [];
   const bySlug = new Map(snapshot.items.map(item => [item.slug, item]));
@@ -100,9 +159,8 @@ export function reprice(
   });
   if (fields.length) return { ok: false, fields };
 
-  // Extras are always 0 until rooms open (step 3); the base is still written as subtotal + extras
-  // so the rule from PRODUCT.md (Q4) is visible here.
-  const extrasSen = 0;
+  // SST and service charge are both on menu subtotal + extras (Q4).
+  const extrasSen = pricedExtras.extrasSen;
   const baseSen = subtotalSen + extrasSen;
   if (baseSen > MAX_TOTAL_SEN) return { ok: false, fields: [{ path: 'totalSen', code: 'out_of_range' }] };
   const sstSen = chargeSen(baseSen, rates.sstRateBp);
@@ -110,5 +168,5 @@ export function reprice(
   const totalSen = baseSen + sstSen + serviceChargeSen;
   if (totalSen > MAX_TOTAL_SEN) return { ok: false, fields: [{ path: 'totalSen', code: 'out_of_range' }] };
 
-  return { ok: true, value: { lines: priced, subtotalSen, extrasSen, sstSen, serviceChargeSen, totalSen } };
+  return { ok: true, value: { lines: priced, extras: pricedExtras.extras, subtotalSen, extrasSen, sstSen, serviceChargeSen, totalSen } };
 }

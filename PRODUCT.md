@@ -139,8 +139,23 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Staff stay signed in between visits (no constant sign-out/sign-in), with security controls kept: the session expires and renews safely, sign-in attempts are limited, and a switched-off account stops working.
 - Main dining area section, every outlet (user, 25 Nov 2026): staff type the section or tables in a text box when confirming (any value, e.g. B or C3-C5); not limited to fixed sections. Replaces the A, C, S choice of 17 Nov (briefly B, C, S the same day).
 - Staff accounts: one shared account per outlet for now, plus an admin account that can see and change bookings at every outlet (user, 25 Nov 2026).
-- Test site (user, 25 Nov 2026): https://nifayyi-reservation-beta.vercel.app on the user's own Vercel books into the user's own dev Supabase, for the user and their supervisor only; the company setup later starts with a fresh database and no test bookings.
+- Test site (user, 25 Nov 2026; link renamed 26 Nov 2026): customer https://nifayyi-reservations.vercel.app and staff https://nifayyi-staff-reservation.vercel.app on the user's own Vercel books into the user's own dev Supabase, for the user and their supervisor only; the company setup later starts with a fresh database and no test bookings.
 - Leavers: not handled for now (user, 25 Nov 2026: keep it a simple login and logout). Later item.
+
+## Decided rules (user, 26 Nov 2026: staff changes and editing)
+
+- Guest minimum stays 15 at every outlet on the website; the "−" button stops at 15 (staff are not limited). The exact number per outlet is to be confirmed with the supervisor.
+- Staff status changes (step 2b): event rooms cannot be confirmed until step 3 (cancel is allowed); a section can be changed but not emptied; another outlet's booking shows as "not found"; sections up to 60 characters.
+- Staff editing (step 2c): no past dates (the 2-day notice does not bind staff); seating, room minimum spend and deposit not editable until rooms open (step 3); equipment can be added to any Warung Theater booking, including the main dining area; a save with no changes is refused.
+- Reference number stays as the booking's exact label, shown on the success screen with no extra wording; staff can also find bookings by phone number, so customers need not remember the reference.
+- Demo staff passwords are deliberately simple on the user's own dev project (test data only); the company project must use strong passwords.
+
+## Decided rules (user, 26 Nov 2026, session 19: room availability, step 3)
+
+- Keep the existing plan (BACKEND.md 5.5, Q1, Q21): customers can send room requests freely; a pending request blocks nobody. When staff confirm, the room is held for the event time plus a 3-hour gap, so a noon and a 7 PM event in the same room can both be confirmed. A confirm that clashes with a confirmed booking is refused; staff decide (human judgement). Cancelling frees the time. (A whole-day block was considered and dropped the same day.)
+- No availability calendar on the website for now.
+- A pending room request stays until staff confirm or cancel it by hand; no automatic release. No separate room request limit; the site-wide limits apply (customers get the link from staff).
+- Minimum spend counts food and drinks only, not equipment or extra hours. No extra hint about this on the website.
 
 ## Implemented frontend (unchanged)
 
