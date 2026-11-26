@@ -70,6 +70,7 @@ type PreorderRow = {
   cancelled_by: 'customer' | 'staff' | null; cancel_reason: string | null;
   is_weekend_rate: boolean | null; min_spend_sen: number | null; deposit_sen: number | null;
   subtotal_sen: number; extras_sen: number; sst_sen: number; service_charge_sen: number; total_sen: number; created_at: string;
+  seating_section: string | null;
 };
 type ItemRow = {
   reference: string; line_id: number; menu_item_slug: string; item_name: string; zeoniq_code: string | null; quantity: number;
@@ -77,25 +78,35 @@ type ItemRow = {
 };
 type ExtraRow = { reference: string; extra_slug: string; extra_name: string; quantity: number; unit_price_sen: number; line_total_sen: number };
 
-/** The activity log the database can tell so far (2b adds a full change history). */
-function changesOf(row: PreorderRow): PreorderChange[] {
+type ChangeRow = {
+  reference: string; change_id: number; action: 'confirm' | 'cancel' | 'complete' | 'set_section';
+  from_status: PreorderStatus; to_status: PreorderStatus; details: { section?: string; previous_section?: string; reason?: string };
+  changed_by_username: string; created_at: string;
+};
+
+/** The activity log: the website submission, then every staff change saved in app.preorder_changes (step 2b). */
+function changesOf(row: PreorderRow, logRows: ChangeRow[]): PreorderChange[] {
   const changes: PreorderChange[] = [{ at: row.created_at, actor: 'Customer (website)', action: 'submitted' }];
-  if (row.confirmed_at) changes.push({ at: row.confirmed_at, actor: 'Staff', action: 'confirmed' });
-  if (row.completed_at) changes.push({ at: row.completed_at, actor: 'Staff', action: 'completed' });
-  if (row.cancelled_at) changes.push({ at: row.cancelled_at, actor: row.cancelled_by === 'customer' ? 'Customer' : 'Staff',
-    action: 'cancelled', ...(row.cancel_reason ? { reason: row.cancel_reason } : {}) });
+  for (const log of logRows.filter(log => log.reference === row.reference).sort((a, b) => a.change_id - b.change_id)) {
+    const at = log.created_at, actor = log.changed_by_username;
+    if (log.action === 'confirm') changes.push({ at, actor, action: 'confirmed', ...(log.details.section ? { details: [`Section: ${log.details.section}`] } : {}) });
+    else if (log.action === 'complete') changes.push({ at, actor, action: 'completed' });
+    else if (log.action === 'cancel') changes.push({ at, actor, action: 'cancelled', ...(log.details.reason ? { reason: log.details.reason } : {}) });
+    else changes.push({ at, actor, action: 'edited', details: [log.details.previous_section
+      ? `Section: ${log.details.previous_section} to ${log.details.section ?? ''}` : `Section: ${log.details.section ?? ''}`] });
+  }
   return changes;
 }
 
 /** Turns database rows into the shape the staff screens already use. */
-export function toStaffPreorders(rows: PreorderRow[], items: ItemRow[], extras: ExtraRow[]): StaffPreorder[] {
+export function toStaffPreorders(rows: PreorderRow[], items: ItemRow[], extras: ExtraRow[], logRows: ChangeRow[] = []): StaffPreorder[] {
   return rows.map(row => {
     // A main dining booking is stored with no room (BE-021); the screens show the outlet's main dining area.
     const main = row.room_slug ? null : roomsFor(row.outlet_slug).find(room => room.kind === 'main') ?? null;
     const room = row.room_slug ? findRoom(row.outlet_slug, row.room_slug) : main;
     return {
       reference: row.reference, brand: row.brand as 'nifayyi', outletId: row.outlet_slug,
-      roomId: room?.id ?? row.room_slug, roomName: room?.name ?? row.room_name ?? null, section: null,
+      roomId: room?.id ?? row.room_slug, roomName: room?.name ?? row.room_name ?? null, section: row.seating_section ?? null,
       visitDate: row.visit_date, arrivalTime: row.arrival_time.slice(0, 5), guestCount: row.guest_count,
       contactName: row.contact_name, contactPhone: row.contact_phone, notes: row.notes, status: row.status,
       isWeekendRate: row.is_weekend_rate, minSpendSen: row.min_spend_sen, depositSen: row.deposit_sen,
@@ -107,7 +118,7 @@ export function toStaffPreorders(rows: PreorderRow[], items: ItemRow[], extras: 
         extraId: extra.extra_slug, extraName: extra.extra_name, quantity: extra.quantity,
         unitPriceSen: extra.unit_price_sen, lineTotalSen: extra.line_total_sen })),
       subtotalSen: row.subtotal_sen, sstSen: row.sst_sen, serviceChargeSen: row.service_charge_sen,
-      extrasSen: row.extras_sen, totalSen: row.total_sen, createdAt: row.created_at, changes: changesOf(row),
+      extrasSen: row.extras_sen, totalSen: row.total_sen, createdAt: row.created_at, changes: changesOf(row, logRows),
     };
   });
 }
@@ -115,11 +126,43 @@ export function toStaffPreorders(rows: PreorderRow[], items: ItemRow[], extras: 
 /** Every booking this account may see (the database limits it to the account's outlet, or all for admin). */
 export async function loadPreorders(): Promise<StaffPreorder[]> {
   const db = api();
-  const [preorders, items, extras] = await Promise.all([
+  const [preorders, items, extras, changes] = await Promise.all([
     db.from('staff_preorders').select('*').order('visit_date').order('arrival_time').returns<PreorderRow[]>(),
     db.from('staff_preorder_items').select('*').order('line_id').returns<ItemRow[]>(),
     db.from('staff_preorder_extras').select('*').returns<ExtraRow[]>(),
+    db.from('staff_preorder_changes').select('*').order('change_id').returns<ChangeRow[]>(),
   ]);
-  if (preorders.error || items.error || extras.error) throw new Error('Could not load the bookings.');
-  return toStaffPreorders(preorders.data ?? [], items.data ?? [], extras.data ?? []);
+  if (preorders.error || items.error || extras.error || changes.error) throw new Error('Could not load the bookings.');
+  return toStaffPreorders(preorders.data ?? [], items.data ?? [], extras.data ?? [], changes.data ?? []);
 }
+
+// Step 2b (BE-033): status changes and the section are saved by checked database functions. The database decides
+// whether a change is allowed; these messages only put its refusal into words for the screen.
+const refusals: Record<string, string> = {
+  not_staff: 'Your account cannot make changes. Sign out and sign in again.',
+  not_found: 'This request was not found for your outlet. Reload the page.',
+  status_not_allowed: 'This request has already changed (for example on another device). Reload the page.',
+  section_required: 'Enter the section or tables first.',
+  section_too_long: 'The section is too long. Use 60 characters or fewer.',
+  section_not_for_rooms: 'Rooms have no section.',
+  reason_required: 'Enter a reason for cancelling.',
+  reason_too_long: 'The reason is too long. Use 200 characters or fewer.',
+  too_early_to_complete: 'It can be marked completed from the day of the visit.',
+  room_confirm_not_open: 'Room bookings cannot be confirmed in the system yet.',
+};
+
+/** Calls one staff function; returns null when the server saved it, or a message saying why not. */
+async function callStaff(name: string, args: Record<string, string | null>): Promise<string | null> {
+  const { error } = await api().rpc(name, args);
+  if (!error) return null;
+  return refusals[error.message] ?? 'Could not save. Try again, and if it keeps failing, reload the page.';
+}
+
+export const confirmPreorder = (reference: string, section: string | null) =>
+  callStaff('staff_confirm_preorder', { p_reference: reference, p_section: section });
+export const cancelPreorder = (reference: string, reason: string) =>
+  callStaff('staff_cancel_preorder', { p_reference: reference, p_reason: reason });
+export const completePreorder = (reference: string) =>
+  callStaff('staff_complete_preorder', { p_reference: reference });
+export const setSection = (reference: string, section: string) =>
+  callStaff('staff_set_section', { p_reference: reference, p_section: section });

@@ -8,7 +8,7 @@ import { kualaLumpurNow } from '../visit.ts';
 import { buildSamplePreorders } from './sample-data.ts';
 import { applyTransition, countWaiting, isDayDate, noFilters, rollFilters } from './staff-logic.ts';
 import type { StaffAction, StaffFilters, StaffPreorder } from './staff-logic.ts';
-import { applyEdit } from './edit-request.ts';
+import { applyEdit, draftOf } from './edit-request.ts';
 import type { EditDraft } from './edit-request.ts';
 import SignIn from './SignIn';
 import RequestList from './RequestList';
@@ -161,8 +161,31 @@ export default function StaffApp() {
     if (staffApi.isLive) { void staffApi.signOut(); setPreorders([]); }
     setAccount(null); go('/');
   };
-  const change = (reference: string, to: StaffAction, reason?: string) =>
-    setPreorders(list => list.map(item => item.reference === reference ? applyTransition(item, to, actor, new Date(), reason) : item));
+  // Step 2b (BE-033): on the real site a change is saved by the server first; the screen shows it only after the
+  // server says OK, by reading the bookings again (so it is exactly what a reload would show). Returns an error
+  // message, or null. The demo site (not connected) still changes only this screen.
+  const saveLive = async (save: () => Promise<string | null>): Promise<string | null> => {
+    const problem = await save();
+    if (problem) return problem;
+    try { setPreorders(await staffApi.loadPreorders()); } catch { return 'Saved, but the list could not be refreshed. Reload the page.'; }
+    return null;
+  };
+  const change = async (reference: string, to: StaffAction, extra: { reason?: string; section?: string } = {}): Promise<string | null> => {
+    if (staffApi.isLive) {
+      return saveLive(() => to === 'confirmed' ? staffApi.confirmPreorder(reference, extra.section ?? null)
+        : to === 'cancelled' ? staffApi.cancelPreorder(reference, extra.reason ?? '')
+        : staffApi.completePreorder(reference));
+    }
+    setPreorders(list => list.map(item => item.reference !== reference ? item
+      : applyTransition(extra.section ? { ...item, section: extra.section } : item, to, actor, new Date(), extra.reason)));
+    return null;
+  };
+  const saveSection = async (reference: string, section: string): Promise<string | null> => {
+    if (staffApi.isLive) return saveLive(() => staffApi.setSection(reference, section));
+    const item = preorders.find(candidate => candidate.reference === reference);
+    if (item) edit(reference, { ...draftOf(item), section });
+    return null;
+  };
   const edit = (reference: string, draft: EditDraft) => {
     const at = new Date();
     setPreorders(list => list.map(item => item.reference === reference ? applyEdit(item, draft, actor, at) : item));
@@ -228,7 +251,7 @@ export default function StaffApp() {
         : route.name === 'days'
           ? <Calendar headingRef={heading} preorders={mine} today={today} date={route.date ?? today} />
         : route.name === 'detail'
-          ? (selected ? <RequestDetail key={selected.reference} back={backTo} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onEdit={edit} staffName={actor} />
+          ? (selected ? <RequestDetail key={selected.reference} back={backTo} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onSetSection={saveSection} onEdit={edit} staffName={actor} />
             : <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request not found</h1><p>There is no request {route.reference} at {outletName(activeOutlet)}.</p><p><a href="#/requests">Back to requests</a></p></section>)
           : <RequestList headingRef={heading} preorders={mine} today={today} filters={filters} onFilters={setFilters} />}
     </main>

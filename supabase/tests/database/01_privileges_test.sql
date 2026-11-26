@@ -23,8 +23,10 @@ join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.rel
      unnest(array['anon', 'authenticated', 'service_role']) as r,
      unnest(array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger']) as p
 -- Step 2a: authenticated may select the tables the staff views read (section 1b); every other privilege stays off.
+-- Step 2b (BE-033) adds select on preorder_changes; its column grants (update, insert) are checked in 1b.
 where not (r = 'authenticated' and p = 'select' and c.relname in
-           ('staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras'));
+           ('staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras',
+            'preorder_changes'));
 
 -- A stray column grant (e.g. select (contact_phone) to authenticated) fails here.
 select ok(not has_any_column_privilege(r, c.oid, p), format('%s has no column %s on app.%s', r, p, c.relname))
@@ -33,7 +35,11 @@ join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'app' and c.rel
      unnest(array['anon', 'authenticated', 'service_role']) as r,
      unnest(array['select', 'insert', 'update', 'references']) as p
 where not (r = 'authenticated' and p = 'select' and c.relname in
-           ('staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras'));
+           ('staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras',
+            'preorder_changes'))
+  -- Step 2b (BE-033): column update on preorders and column insert on preorder_changes, listed exactly in 1b.
+  and not (r = 'authenticated' and p = 'update' and c.relname = 'preorders')
+  and not (r = 'authenticated' and p = 'insert' and c.relname = 'preorder_changes');
 
 -- 1b. Step 2a (BE-031): exactly what authenticated (signed-in staff) holds. RLS then limits rows (06_*).
 select ok(has_schema_privilege('authenticated', s, 'usage'), format('authenticated has usage on schema %s', s))
@@ -41,7 +47,23 @@ from unnest(array['app', 'api']) as s;
 select ok(has_table_privilege('authenticated', format('app.%s', t), 'select'), format('authenticated may select app.%s', t))
 from unnest(array['staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras']) as t;
 select ok(has_table_privilege('authenticated', format('api.%s', v), 'select'), format('authenticated may select api.%s', v))
-from unnest(array['staff_me', 'staff_outlets', 'staff_preorders', 'staff_preorder_items', 'staff_preorder_extras']) as v;
+from unnest(array['staff_me', 'staff_outlets', 'staff_preorders', 'staff_preorder_items', 'staff_preorder_extras',
+                  'staff_preorder_changes']) as v;
+-- Step 2b (BE-033): exactly these update columns on preorders and insert columns on preorder_changes.
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.preorders'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update')$$,
+              array['status', 'confirmed_at', 'completed_at', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+                    'seating_section'],
+              'authenticated may update only the status columns and the section of app.preorders');
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.preorder_changes'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'insert')$$,
+              array['preorder_id', 'outlet_id', 'changed_by', 'changed_by_username', 'action', 'from_status',
+                    'to_status', 'details'],
+              'authenticated may insert only these columns of app.preorder_changes (not id or created_at)');
+select ok(not has_table_privilege('authenticated', 'app.preorder_changes', 'update, delete'),
+          'authenticated cannot update or delete log rows');
 select ok(not has_table_privilege(r, c.oid, p), format('%s has no %s on api.%s', r, p, c.relname))
 from pg_class as c
 join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'api' and c.relkind = 'v',
@@ -61,8 +83,13 @@ select ok(not has_function_privilege(r, p.oid, 'execute'), format('%s cannot exe
 from pg_proc as p
 join pg_namespace as n on n.oid = p.pronamespace and n.nspname in ('private', 'api'),
      unnest(array['anon', 'authenticated', 'service_role', 'app_submitter']) as r
+-- Step 2b (BE-033): authenticated may execute the four staff functions, tested in 07_*.
+where not (r = 'authenticated'
+           and p.oid::regprocedure::text in (
+             'api.staff_confirm_preorder(text,text)', 'api.staff_cancel_preorder(text,text)',
+             'api.staff_complete_preorder(text)', 'api.staff_set_section(text,text)'))
 -- Step 1c (BE-015): app_submitter may execute exactly its four S6 functions, tested in 05_*.
-where not (r = 'app_submitter'
+  and not (r = 'app_submitter'
            and p.oid::regprocedure::text in (
              'private.find_idempotent_reference(text,uuid,text)',
              'private.hit_rate_limits(text[],integer[],integer)',
