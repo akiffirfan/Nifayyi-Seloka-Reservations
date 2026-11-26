@@ -13,7 +13,7 @@ import { formatPhoneComplete, formatPhoneInput } from '../phone.ts';
 import { lineParts, partLabel } from './order-lines.ts';
 import type { EditDraft } from './edit-request.ts';
 
-type Props = { preorder: StaffPreorder; leaveGuard: RefObject<(() => void) | null>; onSave: (draft: EditDraft) => void; onClose: () => void };
+type Props = { preorder: StaffPreorder; leaveGuard: RefObject<(() => void) | null>; onSave: (draft: EditDraft) => Promise<string | null>; onClose: () => void };
 
 function Field({ id, label, error, help, ...input }: { id: string; label: string; error?: string; help?: string } & InputHTMLAttributes<HTMLInputElement>) {
   const described = [help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(' ');
@@ -36,6 +36,7 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
   const [draft, setDraft] = useState(original);
   const [tried, setTried] = useState(false);
   const [discarding, setDiscarding] = useState(false);
+  const [saving, setSaving] = useState(false); // step 2c: waiting for the server; Save cannot be pressed twice
   const notesBox = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const box = notesBox.current;
@@ -78,8 +79,9 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
   const chooseEquipment = (id: string) => set({ equipment: id ? [id] : [] });
 
   const leave = () => { if (touched) setDiscarding(true); else dialog.current?.close(); };
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (saving) return;
     setTried(true);
     if (!valid) {
       setAlert(current => ({ text: Object.values(errors)[0], attempt: current.attempt + 1 }));
@@ -93,8 +95,15 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
       setAlert(current => ({ text: 'Nothing has been changed yet.', attempt: current.attempt + 1 }));
       return;
     }
+    // Step 2c (BE-034): the dialog closes only once the server has saved the edit; a refusal is shown here in words.
+    setSaving(true);
+    const refusal = await onSave(draft);
+    setSaving(false);
+    if (refusal) {
+      setAlert(current => ({ text: `Not saved. ${refusal}`, attempt: current.attempt + 1 }));
+      return;
+    }
     leaveGuard.current = null;
-    onSave(draft);
     dialog.current?.close();
   };
 
@@ -239,7 +248,7 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
           </div>
           : <div key="actions" className="dialog-actions">
             <button type="button" className="secondary-button" onClick={leave}>Close</button>
-            <button type="submit" className="primary-button">Save changes</button>
+            <button type="submit" className="primary-button" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button>
           </div>}
       </div>
     </form>

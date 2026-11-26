@@ -27,7 +27,7 @@ type Props = {
   // Step 2b: resolves to null once the server saved the change, or to a message saying why it did not.
   onChange: (reference: string, to: StaffAction, extra?: { reason?: string; section?: string }) => Promise<string | null>;
   onSetSection: (reference: string, section: string) => Promise<string | null>;
-  onEdit: (reference: string, draft: EditDraft) => void;
+  onEdit: (reference: string, draft: EditDraft) => Promise<string | null>;
   staffName: string; // FE-276: "Prepared by" on the documents
 };
 
@@ -148,9 +148,11 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
   };
   const openEdit = (button: HTMLButtonElement) => { editOpener.current = button; setMessage(''); setEditing(true); };
   const closeEdit = () => { setEditing(false); requestAnimationFrame(() => editOpener.current?.focus()); };
-  const saveEdit = (draft: EditDraft) => {
-    onEdit(preorder.reference, draft);
-    setMessage('Changes added to the request and the activity log. Prototype: not saved.');
+  // Returns the server's refusal for the editor to show, or null once it is saved (then the editor closes).
+  const saveEdit = async (draft: EditDraft): Promise<string | null> => {
+    const refusal = await onEdit(preorder.reference, draft);
+    if (!refusal) setMessage('Changes saved and added to the activity log.' + notSaved);
+    return refusal;
   };
   const openCancel = () => { setProblem(''); setReason(''); setReasonError(''); if (reasonBox.current) reasonBox.current.style.height = ''; dialog.current?.showModal(); };
   const closeCancel = () => dialog.current?.close();

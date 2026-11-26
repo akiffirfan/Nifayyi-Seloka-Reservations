@@ -188,8 +188,9 @@ select throws_ok($$insert into app.preorder_changes (preorder_id, outlet_id, cha
                  '42501', null, 'staff cannot write a log row in another account''s name');
 select throws_ok($$update app.preorders set status = 'pending' where reference = 'NF-11111111'$$,
                  'P0001', 'status_not_allowed', 'the table itself refuses cancelled -> pending');
-select throws_ok($$update app.preorders set total_sen = 1 where reference = 'NF-11111111'$$,
-                 '42501', null, 'staff cannot change money columns');
+-- Step 2c (BE-034) opens the totals to staff_edit_preorder; the charge rates and price version stay closed.
+select throws_ok($$update app.preorders set sst_rate_bp = 0, price_version = 1 where reference = 'NF-11111111'$$,
+                 '42501', null, 'staff cannot change the charge rates or price version');
 select throws_ok($$delete from app.preorder_changes$$, '42501', null, 'staff cannot delete log rows');
 -- The table's trigger keeps the confirm rule too, even without the functions.
 select throws_ok($$update app.preorders set status = 'confirmed', confirmed_at = now() where reference = 'NF-66666666'$$,

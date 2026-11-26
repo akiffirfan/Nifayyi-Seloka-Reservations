@@ -9,6 +9,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { findRoom, roomsFor } from '../rooms.ts';
 import type { Choices } from '../options.ts';
 import type { StaffAccount } from './format.ts';
+import { shortDate } from './format.ts';
+import { money } from '../menu.ts';
+import { formatVisitTime } from '../visit.ts';
+import { editChanges } from './edit-request.ts';
+import type { EditDraft } from './edit-request.ts';
 import type { PreorderChange, PreorderStatus, StaffPreorder } from './staff-logic.ts';
 
 // `import.meta.env` is filled in by Vite; under plain Node (the tests) it is missing, so the site counts as not connected.
@@ -70,7 +75,7 @@ type PreorderRow = {
   cancelled_by: 'customer' | 'staff' | null; cancel_reason: string | null;
   is_weekend_rate: boolean | null; min_spend_sen: number | null; deposit_sen: number | null;
   subtotal_sen: number; extras_sen: number; sst_sen: number; service_charge_sen: number; total_sen: number; created_at: string;
-  seating_section: string | null;
+  seating_section: string | null; version?: number;
 };
 type ItemRow = {
   reference: string; line_id: number; menu_item_slug: string; item_name: string; zeoniq_code: string | null; quantity: number;
@@ -78,11 +83,40 @@ type ItemRow = {
 };
 type ExtraRow = { reference: string; extra_slug: string; extra_name: string; quantity: number; unit_price_sen: number; line_total_sen: number };
 
+/** One entry of an edit's log row (step 2c). Name, phone and notes say only that they changed. */
+type EditEntry = {
+  field: string; from?: string | number | null; to?: string | number | null; line?: number; item_name?: string;
+  choices?: string; quantity?: number; unit_price_sen?: number | null;
+};
 type ChangeRow = {
-  reference: string; change_id: number; action: 'confirm' | 'cancel' | 'complete' | 'set_section';
-  from_status: PreorderStatus; to_status: PreorderStatus; details: { section?: string; previous_section?: string; reason?: string };
+  reference: string; change_id: number; action: 'confirm' | 'cancel' | 'complete' | 'set_section' | 'edit';
+  from_status: PreorderStatus; to_status: PreorderStatus;
+  details: { section?: string; previous_section?: string; reason?: string; changes?: EditEntry[] };
   changed_by_username: string; created_at: string;
 };
+
+/** An edit's log entry in the same words the editor's preview uses. */
+function editLine(entry: EditEntry): string {
+  const dish = `${entry.item_name ?? 'Dish'}${entry.choices ? ` (${entry.choices})` : ''}`;
+  const sen = (value: unknown) => money(Number(value ?? 0));
+  switch (entry.field) {
+    case 'visit_date': return `Date: ${shortDate(String(entry.from))} to ${shortDate(String(entry.to))}`;
+    case 'arrival_time': return `Arrival: ${formatVisitTime(String(entry.from))} to ${formatVisitTime(String(entry.to))}`;
+    case 'guest_count': return `Guests: ${entry.from} to ${entry.to}`;
+    case 'contact_name': return 'Customer name changed';
+    case 'contact_phone': return 'Phone number changed';
+    case 'notes': return 'Notes changed';
+    case 'section': return `Section: ${entry.from || 'Not set'} to ${entry.to || 'Not set'}`;
+    case 'line_quantity': return `Line ${entry.line}, ${dish}: ${entry.from} to ${entry.to}`;
+    case 'line_removed': return `Removed Line ${entry.line}, ${dish}: was ${entry.quantity}`;
+    case 'line_added': return `Added ${entry.quantity} × ${dish} at ${sen(entry.unit_price_sen)} each`;
+    case 'equipment': return entry.to
+      ? `${entry.from ? `Equipment: ${entry.from} to ` : 'Added '}${entry.to} (${sen(entry.unit_price_sen)})`
+      : `Removed ${entry.from}`;
+    case 'total_sen': return `Estimated total: ${sen(entry.from)} to ${sen(entry.to)}`;
+    default: return 'Other change';
+  }
+}
 
 /** The activity log: the website submission, then every staff change saved in app.preorder_changes (step 2b). */
 function changesOf(row: PreorderRow, logRows: ChangeRow[]): PreorderChange[] {
@@ -92,6 +126,7 @@ function changesOf(row: PreorderRow, logRows: ChangeRow[]): PreorderChange[] {
     if (log.action === 'confirm') changes.push({ at, actor, action: 'confirmed', ...(log.details.section ? { details: [`Section: ${log.details.section}`] } : {}) });
     else if (log.action === 'complete') changes.push({ at, actor, action: 'completed' });
     else if (log.action === 'cancel') changes.push({ at, actor, action: 'cancelled', ...(log.details.reason ? { reason: log.details.reason } : {}) });
+    else if (log.action === 'edit') changes.push({ at, actor, action: 'edited', details: (log.details.changes ?? []).map(editLine) });
     else changes.push({ at, actor, action: 'edited', details: [log.details.previous_section
       ? `Section: ${log.details.previous_section} to ${log.details.section ?? ''}` : `Section: ${log.details.section ?? ''}`] });
   }
@@ -111,14 +146,14 @@ export function toStaffPreorders(rows: PreorderRow[], items: ItemRow[], extras: 
       contactName: row.contact_name, contactPhone: row.contact_phone, notes: row.notes, status: row.status,
       isWeekendRate: row.is_weekend_rate, minSpendSen: row.min_spend_sen, depositSen: row.deposit_sen,
       items: items.filter(item => item.reference === row.reference).sort((a, b) => a.line_id - b.line_id).map(item => ({
-        itemId: item.menu_item_slug, itemName: item.item_name, zeoniqCode: item.zeoniq_code, quantity: item.quantity,
+        lineId: item.line_id, itemId: item.menu_item_slug, itemName: item.item_name, zeoniqCode: item.zeoniq_code, quantity: item.quantity,
         choices: item.choices ?? {}, selectionSummary: item.selection_summary ?? [], note: item.note,
         unitPriceSen: item.unit_price_sen, lineTotalSen: item.line_total_sen })),
       extras: extras.filter(extra => extra.reference === row.reference).map(extra => ({
         extraId: extra.extra_slug, extraName: extra.extra_name, quantity: extra.quantity,
         unitPriceSen: extra.unit_price_sen, lineTotalSen: extra.line_total_sen })),
       subtotalSen: row.subtotal_sen, sstSen: row.sst_sen, serviceChargeSen: row.service_charge_sen,
-      extrasSen: row.extras_sen, totalSen: row.total_sen, createdAt: row.created_at, changes: changesOf(row, logRows),
+      extrasSen: row.extras_sen, totalSen: row.total_sen, createdAt: row.created_at, changes: changesOf(row, logRows), version: row.version,
     };
   });
 }
@@ -149,10 +184,33 @@ const refusals: Record<string, string> = {
   reason_too_long: 'The reason is too long. Use 200 characters or fewer.',
   too_early_to_complete: 'It can be marked completed from the day of the visit.',
   room_confirm_not_open: 'Room bookings cannot be confirmed in the system yet.',
+  // Step 2c (BE-034): the edit.
+  validation_failed: 'Something in the edit could not be read. Check the fields and try again.',
+  order_changed: 'The order was changed somewhere else (for example on another device). Reload the page.',
+  date_invalid: 'Choose a valid date.',
+  date_in_past: 'The new date is in the past. Choose today or a later date.',
+  time_invalid: 'Choose an arrival time from 12:00 PM to 11:00 PM.',
+  guests_invalid: 'Enter the number of guests as a whole number from 1 to 9999.',
+  name_invalid: 'Enter the customer’s name (120 characters or fewer).',
+  phone_invalid: 'Enter a valid phone number, for example 012-345 6789.',
+  notes_too_long: 'The notes are too long. Use 2,000 characters or fewer.',
+  seating_change_not_open: 'Moving the group to another room or area cannot be saved yet.',
+  quantity_invalid: 'Each quantity must be a whole number from 0 to 999 (an added dish needs at least 1).',
+  item_unavailable: 'An added dish is no longer on the menu. Remove it.',
+  choice_invalid: 'The choices of an added dish no longer match the menu. Remove it and add it again.',
+  order_empty: 'Keep at least one item. To drop the whole order, cancel the request.',
+  too_many_lines: 'An order can have at most 100 lines.',
+  extra_unavailable: 'That equipment cannot be added to this booking.',
+  total_too_large: 'The total is too large to save. Check the quantities.',
+  no_changes: 'Nothing has been changed yet.',
+  booking_changed: 'Someone else changed this booking. Reload to see their change.',
+  changes_too_large: 'The edit is too large to save. Remove some added dishes and try again.',
+  totals_mismatch: 'The totals did not match the order. Reload the page and try again.',
 };
 
 /** Calls one staff function; returns null when the server saved it, or a message saying why not. */
 async function callStaff(name: string, args: Record<string, string | null>): Promise<string | null> {
+  if (!url || !publishableKey) return 'The staff site is not connected.';
   const { error } = await api().rpc(name, args);
   if (!error) return null;
   return refusals[error.message] ?? 'Could not save. Try again, and if it keeps failing, reload the page.';
@@ -166,3 +224,10 @@ export const completePreorder = (reference: string) =>
   callStaff('staff_complete_preorder', { p_reference: reference });
 export const setSection = (reference: string, section: string) =>
   callStaff('staff_set_section', { p_reference: reference, p_section: section });
+
+/** Step 2c (BE-034): saves an edit. The server checks it and works out every price and total itself. */
+export function editPreorder(preorder: StaffPreorder, draft: EditDraft): Promise<string | null> {
+  const built = editChanges(preorder, draft);
+  if ('refusal' in built) return Promise.resolve(built.refusal);
+  return callStaff('staff_edit_preorder', { p_reference: preorder.reference, p_changes: JSON.stringify(built.changes) });
+}

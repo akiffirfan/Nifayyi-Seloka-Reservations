@@ -9,6 +9,8 @@ import type { Choices } from '../options.ts';
 export type PreorderStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
 
 export type PreorderItem = {
+  /** The line's database id (real site only); the edit names lines by it. */
+  lineId?: number;
   itemId: string; itemName: string; zeoniqCode: string | null; quantity: number;
   choices: Choices; selectionSummary: string[]; note: string | null;
   unitPriceSen: number; lineTotalSen: number;
@@ -32,6 +34,8 @@ export type StaffPreorder = {
   subtotalSen: number; sstSen: number; serviceChargeSen: number; extrasSen: number; totalSen: number;
   createdAt: string; // when the request was received (ISO, UTC)
   changes: PreorderChange[];
+  /** The database's version number (real site only); an edit sends it so a change made elsewhere is not overwritten. */
+  version?: number;
 };
 
 // ---- Status changes -------------------------------------------------------------------
