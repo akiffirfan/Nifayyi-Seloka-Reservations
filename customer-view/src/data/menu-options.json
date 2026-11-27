@@ -1375,13 +1375,6 @@
     "priceSen": 890,
     "groups": []
   },
-  "nifayyi-warung-77": {
-    "verified": true,
-    "sourceCode": "FB17",
-    "sourceName": "SODA ESPRESSO",
-    "priceSen": 990,
-    "groups": []
-  },
   "nifayyi-warung-78": {
     "verified": true,
     "sourceCode": "FBB04",
@@ -1493,7 +1486,7 @@
             "code": "BV06B",
             "name": "NIFAYYI KOPI O (COLD)",
             "description": "Iced cold signature black coffee which is bold and rich with a smooth finish, perfect for coffee lovers",
-            "priceSen": 540,
+            "priceSen": 550,
             "available": true,
             "maximum": 1,
             "image": "https://cdn.evoloper.com/01491/images/ProdItemImage/01491_BV06B1.jpg",
@@ -2627,7 +2620,7 @@
     "verified": true,
     "sourceCode": "CK01",
     "sourceName": "CALLEBAUT CHOCOLATE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2664,7 +2657,7 @@
     "verified": true,
     "sourceCode": "CK011",
     "sourceName": "CHOCOLATE GANACHE / DEVIL CAKE",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2701,7 +2694,7 @@
     "verified": true,
     "sourceCode": "CK06",
     "sourceName": "MARSHMALLOW RAINBOW CAKE",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2738,7 +2731,7 @@
     "verified": true,
     "sourceCode": "CK09",
     "sourceName": "NUTELLA CHEESE CAKE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2775,7 +2768,7 @@
     "verified": true,
     "sourceCode": "CK24",
     "sourceName": "RED VELVET",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2812,7 +2805,7 @@
     "verified": true,
     "sourceCode": "CK26",
     "sourceName": "BURNT CHEESE CAKE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2849,7 +2842,7 @@
     "verified": true,
     "sourceCode": "CK31",
     "sourceName": "HAZELNUT  TORTE",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2886,7 +2879,7 @@
     "verified": true,
     "sourceCode": "CK32",
     "sourceName": "SALTED CARAMEL CHEESE CAKE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2923,7 +2916,7 @@
     "verified": true,
     "sourceCode": "CK44",
     "sourceName": "PEACH LYCHEE DOUBLE CHEESE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -2960,7 +2953,7 @@
     "verified": true,
     "sourceCode": "CK45",
     "sourceName": "PISTACHIO PRALINE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": [
       {
         "title": "DESSERT OPTION",
@@ -7119,13 +7112,6 @@
     "priceSen": 2890,
     "groups": []
   },
-  "theater-source-14": {
-    "verified": true,
-    "sourceCode": "SA017",
-    "sourceName": "KEPAK AYAM GORENG WITH SAMBAL 3PCS",
-    "priceSen": 1390,
-    "groups": []
-  },
   "theater-source-15": {
     "verified": true,
     "sourceCode": "NO01",
@@ -7498,13 +7484,6 @@
     "verified": true,
     "sourceCode": "SA009",
     "sourceName": "KEPAK AYAM GORENG 3PCS",
-    "priceSen": 1390,
-    "groups": []
-  },
-  "theater-source-36": {
-    "verified": true,
-    "sourceCode": "SA017",
-    "sourceName": "KEPAK AYAM GORENG WITH SAMBAL 3PCS",
     "priceSen": 1390,
     "groups": []
   },
@@ -13911,84 +13890,84 @@
     "verified": true,
     "sourceCode": "CK01",
     "sourceName": "RAINBOW CAKE MASHMALLOW",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": []
   },
   "theater-source-92": {
     "verified": true,
     "sourceCode": "CK03",
     "sourceName": "RED VELVET CAKE",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": []
   },
   "theater-source-93": {
     "verified": true,
     "sourceCode": "CK04",
     "sourceName": "CALLEBAUT CHOCOLATE CAKE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": []
   },
   "theater-source-94": {
     "verified": true,
     "sourceCode": "CK05",
     "sourceName": "SALTED CARAMEL CHEESE CAKE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": []
   },
   "theater-source-95": {
     "verified": true,
     "sourceCode": "CK06",
     "sourceName": "BURNT CHEESE CAKE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": []
   },
   "theater-source-96": {
     "verified": true,
     "sourceCode": "CK07",
     "sourceName": "HAZELNUT TORTE",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": []
   },
   "theater-source-97": {
     "verified": true,
     "sourceCode": "CK08",
     "sourceName": "ALMOND TIRAMISU CAKE",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": []
   },
   "theater-source-98": {
     "verified": true,
     "sourceCode": "CK18",
     "sourceName": "NUTELLA CHEESE CAKE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": []
   },
   "theater-source-99": {
     "verified": true,
     "sourceCode": "CK19",
     "sourceName": "CHOCOLATE GANACHE",
-    "priceSen": 1590,
+    "priceSen": 1690,
     "groups": []
   },
   "theater-source-100": {
     "verified": true,
     "sourceCode": "CK24",
     "sourceName": "STRAWBERRY FROMAGE",
-    "priceSen": 1790,
+    "priceSen": 1890,
     "groups": []
   },
   "theater-source-101": {
     "verified": true,
     "sourceCode": "CK33",
     "sourceName": "PEACH LYCHEE DOUBLE CHEESE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": []
   },
   "theater-source-102": {
     "verified": true,
     "sourceCode": "CK34",
     "sourceName": "PISTACHIO PRALINE",
-    "priceSen": 1690,
+    "priceSen": 1790,
     "groups": []
   },
   "theater-source-103": {
@@ -16203,5 +16182,47 @@
         ]
       }
     ]
+  },
+  "nifayyi-warung-mc01": {
+    "verified": true,
+    "sourceCode": "MC01",
+    "sourceName": "MATCHA GULA MELAKA",
+    "priceSen": 990,
+    "groups": []
+  },
+  "nifayyi-warung-mc02": {
+    "verified": true,
+    "sourceCode": "MC02",
+    "sourceName": "DIRTY MATCHA",
+    "priceSen": 990,
+    "groups": []
+  },
+  "nifayyi-warung-mc03": {
+    "verified": true,
+    "sourceCode": "MC03",
+    "sourceName": "MATCHA ESPRESSO",
+    "priceSen": 1090,
+    "groups": []
+  },
+  "theater-source-mc01": {
+    "verified": true,
+    "sourceCode": "MC01",
+    "sourceName": "MATCHA GULA MELAKA",
+    "priceSen": 990,
+    "groups": []
+  },
+  "theater-source-mc02": {
+    "verified": true,
+    "sourceCode": "MC02",
+    "sourceName": "DIRTY MATCHA",
+    "priceSen": 990,
+    "groups": []
+  },
+  "theater-source-mc03": {
+    "verified": true,
+    "sourceCode": "MC03",
+    "sourceName": "MATCHA ESPRESSO",
+    "priceSen": 1090,
+    "groups": []
   }
 }

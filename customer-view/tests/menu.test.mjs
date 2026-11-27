@@ -6,9 +6,9 @@ import { getMenu } from '../src/nifayyi-menu.ts';
 import { getSelokaMenu } from '../src/seloka-menu.ts';
 
 test('imported outlet menus are distinct and every photo exists', () => {
-  // FE-109: SET JIMAT WESTERN (2 pax) replaced by the two current free-drink sets
-  assert.equal(getMenu('nifayyi-warung').length, 142);
-  assert.equal(getMenu('warung-theater').length, 183);
+  // FE-109: SET JIMAT WESTERN (2 pax) replaced by the two current free-drink sets; 27 Nov 2026: three Matcha drinks added, SODA ESPRESSO (Kafe) and KEPAK AYAM GORENG WITH SAMBAL (Theater, two listings) dropped
+  assert.equal(getMenu('nifayyi-warung').length, 144);
+  assert.equal(getMenu('warung-theater').length, 184);
   assert.equal(getSelokaMenu('seloka-meru').length, 104);
   // Station 18 uses the same preorder items as Meru (user decision, 16 Nov 2026)
   assert.deepEqual(getSelokaMenu('seloka-station-18'), getSelokaMenu('seloka-meru'));

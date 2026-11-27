@@ -21,7 +21,7 @@ export default function AddDish({ outletId, onAdd }: { outletId: string; onAdd: 
   const [tried, setTried] = useState(false);
   const menu = addableMenu(outletId);
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const results = words.length ? menu.filter(item => words.every(word => item.name.toLowerCase().includes(word) || (item.code ?? '').toLowerCase().includes(word))).slice(0, 8) : [];
+  const results = words.length ? menu.filter(item => words.every(word => `${item.name} ${item.category} ${item.code ?? ''}`.toLowerCase().includes(word))).slice(0, 30) : [];
   const picked = menu.find(item => item.id === pickedId);
   const evaluated = picked ? evaluateChoices(picked.groups, choices) : null;
   const count = Number(quantity);
@@ -40,14 +40,14 @@ export default function AddDish({ outletId, onAdd }: { outletId: string; onAdd: 
 
   return <div className="add-dish">
     {!picked && <>
-      <label className="filter filter-search add-search"><span>Find a dish to add</span>
+      <label className="filter filter-search add-search"><span>Search the menu</span>
         <Search size={18} aria-hidden="true" className="search-icon" />
-        <input type="search" value={query} placeholder="Dish name or code" onChange={event => setQuery(event.target.value)} autoComplete="off"
+        <input type="search" value={query} placeholder="Search by dish, category or code" onChange={event => setQuery(event.target.value)} autoComplete="off"
           onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (results.length === 1) pick(results[0].id); } }} /></label>
       {words.length > 0 && (results.length
         ? <ul className="add-results">{results.map(item => <li key={item.id}>
-            <button type="button" onClick={() => pick(item.id)}><span>{item.name}</span><span className="muted nowrap">{money(item.priceSen ?? 0)}{item.groups.length ? ', with choices' : ''}</span></button></li>)}</ul>
-        : <p className="edit-help">No dish on this outlet's menu matches "{query.trim()}".</p>)}
+            <button type="button" onClick={() => pick(item.id)}><span>{item.name}<span className="edit-help">{item.category.toLowerCase().replace(/(^|[\s(])\w/g, c => c.toUpperCase())}</span></span><span className="muted nowrap">{money(item.priceSen ?? 0)}{item.groups.length ? ', with choices' : ''}</span></button></li>)}</ul>
+        : <p className="edit-help">Nothing on this outlet's menu matches "{query.trim()}".</p>)}
     </>}
     {picked && evaluated && <div className="add-panel">
       <p className="add-title"><strong>{picked.name}</strong> <span className="muted">{money((picked.priceSen ?? 0) + evaluated.priceSen)} each, today's menu price</span></p>
