@@ -188,7 +188,7 @@ const refusals: Record<string, string> = {
   reason_too_long: 'The reason is too long. Use 200 characters or fewer.',
   too_early_to_complete: 'It can be marked completed from the day of the visit.',
   // Step 3 (BE-036): a confirmed room is held for the event, any extra hours and the 3-hour cleanup gap.
-  room_unavailable: 'The room is already booked at that time (the event plus 3 hours to clean up). Contact the customer about another time.',
+  room_unavailable: 'Another confirmed booking has the room for part of this time. A booking blocks the room for the event, its extra hours and 3 hours of cleanup. Pick another time or room.',
   room_booking_mismatch: 'The room booking could not be saved. Reload the page and try again.',
   // Step 2c (BE-034): the edit.
   validation_failed: 'Something in the edit could not be read. Check the fields and try again.',

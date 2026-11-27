@@ -6,7 +6,7 @@ import { money } from '../menu.ts';
 import { extraHourSen, findRoom, maxExtraHours, roomsFor } from '../rooms.ts';
 import { minSpendStatus } from './staff-logic.ts';
 import type { StaffPreorder } from './staff-logic.ts';
-import { canAddEquipment, canAdjustTerms, draftOf, takesExtraHours, editErrors, equipmentOptions, maxNotesLength, previewEdit, priceAdded } from './edit-request.ts';
+import { canChooseEquipment, takesSection, canAdjustTerms, draftOf, takesExtraHours, editErrors, equipmentOptions, maxNotesLength, previewEdit, priceAdded } from './edit-request.ts';
 import AddDish from './AddDish';
 import Stepper from './Stepper';
 import { formatPhoneComplete, formatPhoneInput } from '../phone.ts';
@@ -157,8 +157,8 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
             </select>
             {!roomUnchanged && <p className="edit-help">Minimum spend, deposit and extras follow the new seating.</p>}</div>
           {/* FE-300: the section is free text at every outlet */}
-          <Field id="edit-section" label="Section or tables" value={draft.section} maxLength={60} placeholder="For example B, or C3-C5" error={shown.section}
-                onChange={event => set({ section: event.target.value })} />
+          {takesSection(preorder.outletId, draft.roomId) && <Field id="edit-section" label="Section or tables" value={draft.section} maxLength={60}
+                placeholder="For example B, or C3-C5" error={shown.section} onChange={event => set({ section: event.target.value })} />}
         </div>
 
         <fieldset>
@@ -203,9 +203,10 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
           <AddDish outletId={preorder.outletId} onAdd={line => set({ added: [...draft.added, line] })} />
         </fieldset>
 
-        {roomUnchanged && canAddEquipment(preorder) && <fieldset>
+        {canChooseEquipment(preorder.outletId, draft.roomId) && <fieldset>
           <legend>Equipment</legend>
-          <p className="edit-help">Only Section S has equipment. Add it when you give the group Section S or the customer asks for it.</p>
+          {takesSection(preorder.outletId, draft.roomId)
+            && <p className="edit-help">In the main dining area only Section S has equipment. Add it when you give the group Section S or the customer asks for it.</p>}
           <label className="edit-check">
             <input type="radio" name="edit-equipment" checked={draft.equipment.length === 0} onChange={() => chooseEquipment('')} />
             <span>No equipment</span>

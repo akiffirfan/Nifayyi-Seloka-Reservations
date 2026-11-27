@@ -164,6 +164,11 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Moving a room booking between a weekday and a weekend switches it to that day's minimum spend and deposit.
 - Moving a booking into a room clears its section; equipment stays on the booking when it moves.
 
+## Decided rules (user, 27 Nov 2026: staff edit of room bookings, FE-319)
+
+- Staff can add, change or remove equipment on Private Room and Dining Hall bookings (one option, as on the website); Theater main dining keeps equipment for Section S.
+- A room booking has no section or tables; the box shows only for the main dining area.
+
 ## Implemented frontend (unchanged)
 
 1. Visit details: Nifayyi outlets only; outlet/date/arrival/guests. Malaysia timezone, noon–11 PM inclusive, any minute (user, 18 Nov 2026, FE-177; was 15-minute choices), AM/PM, positive whole guests. Dine-in or takeaway choice added (FE-061), takeaway since removed (FE-116, 16 Nov 2026); Theater room choice with capacity limit (FE-063); no availability yet.
