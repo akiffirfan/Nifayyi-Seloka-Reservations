@@ -42,7 +42,7 @@ Prompt to use:
 | [Application guide](../../customer-view/README.md) | Commands, architecture and API/runtime boundaries | Technical usage changes |
 | [Menu data guide](../../customer-view/src/data/README.md) | Import/mapping rules and data provenance | Menu data/process changes |
 | [Asset sources](../../customer-view/ASSET_SOURCES.md) | Asset provenance | Assets/sources change |
-| [History](history/) | Older task evidence moved out of the live trackers (frontend FE-001 to FE-226, coordinator sessions 1-10, QA-001 to QA-018, backend BE-001 to BE-007) | Only to answer a specific historical question; append when shortening a tracker |
+| [History](history/) | Older task evidence moved out of the live trackers (frontend FE-001 to FE-226, coordinator sessions 1-10, QA-001 to QA-018, backend BE-001 to BE-030) | Only to answer a specific historical question; append when shortening a tracker |
 
 ## Tracking protocol
 

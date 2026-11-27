@@ -4,16 +4,16 @@ Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-27 Nov 2026, session 20 (CO-080). Live and merged today: BE-037 staff edit of seating and extra hours; FE-319 room equipment and section fixes; FE-320 Odaring menu update (seed applied to the dev project); FE-321 kitchen Excel (one sheet, the restaurant file's layout); FE-323 customer type scale with Gelasio only on headings and the tagline (master dfa8d02). Details in [frontend.md](frontend.md) and [backend.md](backend.md). Not done: a live booking submission after the menu change; a phone check of the new type.
+27 Nov 2026, session 20 closed (CO-080). Live and merged (master dfa8d02, docs after): BE-037 staff edit of seating and extra hours; FE-319 room equipment, no section for rooms, clash wording; FE-320 Odaring menu of 27 Nov (seed applied to the dev project) and staff search by category; FE-321 kitchen Excel in the restaurant file's layout; FE-323 customer type scale, Gelasio only on headings and the tagline. User's live Theater test booking took the new prices; no live Kafe test since the menu change. Test bookings deleted (local all; dev project four); NF-ZWNXBN1S "Azren" (confirmed) kept until the user says. Details in [frontend.md](frontend.md) and [backend.md](backend.md).
 
 ## Next assignment
 
-1. Make one live test booking on each outlet (a cake and a Matcha drink) to confirm the server accepts the new prices, check it in the staff site and its kitchen Excel, then delete the test bookings.
-2. Then the full rule-traced test plan and the company go-live checklist (owed, user 26 Nov), then Seloka site and step 5 handover.
+1. Seloka customer site (user, 27 Nov): plan what is copied from Nifayyi and what changes (theme, menus, outlets, `submit-preorder-seloka`, SL- references, staff scope), refresh the Meru menu from Odaring first; ask the supervisor for Seloka logo, colours and photos, outlet details, Station 18 menu and prices, rooms or not, and the web address.
+2. Still owed: the full rule-traced test plan and the company go-live checklist (user, 26 Nov).
 
 ## Session 20 - 27 November 2026
 
-CO-080, primary agent. BE-037 tested in the browser locally (Playwright, the user's tester out of tokens), applied to the dev project, merged and pushed. Then FE-319 to FE-323 at the user's requests, with subagents for a typography review and a three-agent group discussion on fonts (read-only); all merged and live (dfa8d02).
+CO-080, primary agent. BE-037 tested in the browser locally (Playwright, the user's tester out of tokens), applied to the dev project, merged and pushed. Then FE-319 to FE-323 at the user's requests, with subagents for a typography review and a three-agent group discussion on fonts (read-only); all merged and live (dfa8d02). Closed at the user's request; backend.md shortened (BE-025 to BE-030 moved to history).
 
 ## Session 19 - 26 November 2026
 
