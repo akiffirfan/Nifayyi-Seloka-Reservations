@@ -1,8 +1,10 @@
-// FE-276: builds the kitchen and bar "PRE ORDER" sheet as a real .xlsx in the restaurant's own layout (Calibri 22,
-// orange station rows, bordered table, RM amounts, the sign-off block, fitted to one portrait page). Amounts are
+// FE-276: builds the kitchen and bar "PRE ORDER" sheet as a real .xlsx in the restaurant's own layout (orange
+// station rows, bordered table, RM amounts, the sign-off block, fitted to one portrait page): Calibri 20, table header
+// Calibri 22 bold, the reference file's column widths and row heights. FE-321 (Ms Azren,
+// 27 Nov 2026: tidy it up, remove Sheet2): one sheet only, prices written in (no lookup), no text squeezed. Amounts are
 // written as formulas, like the original, so staff can still change a quantity in Excel and the totals follow.
 // exceljs is loaded only when someone downloads, so the staff page stays light.
-import { sheetDate, sheetTime, linesByCategory, fileDate, priceList, safeFileName } from './documents.ts';
+import { sheetDate, sheetTime, linesByCategory, fileDate, safeFileName } from './documents.ts';
 import type { DocumentDetails } from './documents.ts';
 import type { StaffPreorder } from './staff-logic.ts';
 import { phoneDisplay } from './format.ts';
@@ -12,19 +14,18 @@ const ORANGE = 'FFFFC000';
 
 export async function downloadPreorderSheet(preorder: StaffPreorder, details: DocumentDetails) {
   const { default: ExcelJS } = await import('exceljs');
-  const prices = new Map(priceList(preorder.outletId).map(item => [item.name, item.priceSen]));
   const book = new ExcelJS.Workbook();
   const ws = book.addWorksheet('Sheet1', {
     pageSetup: { orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
-  ws.columns = [8.8, 62.2, 65.8, 15.5, 26.2, 26.2, 8.8].map(width => ({ width }));
-  const font = (bold = false, italic = false) => ({ name: 'Calibri', size: 22, bold, italic });
+  ws.columns = [8.8, 62.2, 65.8, 15.5, 26.2, 26.2, 8.8].map(width => ({ width })); // the reference file's widths
+  const font = (bold = false, italic = false, size = 20) => ({ name: 'Calibri', size, bold, italic });
   const thin = { style: 'thin' as const };
   const box = { left: thin, right: thin, top: thin, bottom: thin };
-  const put = (ref: string, value: unknown, opts: { bold?: boolean; italic?: boolean; align?: 'left' | 'center' | 'right'; border?: boolean; fmt?: string; fill?: string } = {}) => {
+  const put = (ref: string, value: unknown, opts: { bold?: boolean; italic?: boolean; size?: number; align?: 'left' | 'center' | 'right'; border?: boolean; fmt?: string; fill?: string } = {}) => {
     const cell = ws.getCell(ref);
     cell.value = value as never;
-    cell.font = font(opts.bold, opts.italic);
+    cell.font = font(opts.bold, opts.italic, opts.size);
     cell.alignment = { horizontal: opts.align ?? 'left', vertical: 'middle', wrapText: true };
     if (opts.border) cell.border = box;
     if (opts.fmt) cell.numFmt = opts.fmt;
@@ -33,7 +34,7 @@ export async function downloadPreorderSheet(preorder: StaffPreorder, details: Do
   const height = (row: number, h: number) => { ws.getRow(row).height = h; };
 
   // Header lines (rows 2 to 9), as in the restaurant's sheet
-  put('B2', 'PRE ORDER', { bold: true });
+  put('B2', 'PRE ORDER', { bold: true, size: 20 });
   put('B3', `Name: ${preorder.contactName.toUpperCase()}`);
   put('B4', `PIC: ${preorder.contactName.toUpperCase()}`);
   put('B5', `Date: ${sheetDate(preorder.visitDate)}`);
@@ -43,15 +44,19 @@ export async function downloadPreorderSheet(preorder: StaffPreorder, details: Do
   put('B9', `Venue : ${details.venue}`);
   put('E9', `Pro No: ${details.preorderNo}`, { align: 'right' });
   ws.mergeCells('E9:F9');
-  for (let row = 2; row <= 9; row++) height(row, 28.5);
+  // FE-321: each header line spans the row, so a long date or venue stays on one line at the normal size.
+  for (let r = 2; r <= 8; r++) ws.mergeCells(`B${r}:F${r}`);
+  ws.mergeCells('B9:D9');
+  height(2, 30);
+  for (let row = 3; row <= 9; row++) height(row, 30);
 
   // Table header
   let row = 11;
-  put(`B${row}`, 'Menu', { bold: true, border: true });
+  put(`B${row}`, 'Menu', { bold: true, size: 22, border: true });
   ws.mergeCells(`B${row}:C${row}`);
-  put(`D${row}`, 'Pax', { bold: true, border: true, align: 'center' });
-  put(`E${row}`, 'Price', { bold: true, border: true, align: 'center' });
-  put(`F${row}`, 'Subtotal', { bold: true, border: true, align: 'center' });
+  put(`D${row}`, 'Pax', { bold: true, size: 22, border: true, align: 'center' });
+  put(`E${row}`, 'Price', { bold: true, size: 22, border: true, align: 'center' });
+  put(`F${row}`, 'Subtotal', { bold: true, size: 22, border: true, align: 'center' });
   height(row, 42.5);
   const first = row + 1;
 
@@ -63,21 +68,19 @@ export async function downloadPreorderSheet(preorder: StaffPreorder, details: Do
     height(row, 30);
     for (const line of group.lines) {
       row++;
-      // FE-278: the dish name alone in B, so Sheet1 can look its price up in Sheet2 by name like the original;
-      // choices and the line's note go in C beside it, so the kitchen still sees them on the same line.
+      // FE-278: a dish with choices or a note keeps them in C beside its name, so the kitchen sees them on one line
+      // (sets such as Kongsi Jimat Bersama). FE-321 (user): any other dish spans B:C, as in the reference file.
       const extra = [...line.selectionSummary.map(choice => `- ${choice.trim()}`), ...(line.note ? [`Note: ${line.note}`] : [])];
       put(`B${row}`, line.itemName, { border: true });
-      put(`C${row}`, extra.join('\n') || null, { border: true });
+      if (extra.length) put(`C${row}`, extra.join('\n'), { border: true });
+      else { put(`C${row}`, null, { border: true }); ws.mergeCells(`B${row}:C${row}`); }
       put(`D${row}`, line.quantity, { border: true, align: 'center' });
-      // The original looks every price up (VLOOKUP into Table1). That is kept when the list price is the booked price;
-      // a set priced by its choices keeps the booked price, so the totals always match the request.
-      const listed = prices.get(line.itemName);
-      put(`E${row}`, listed === line.unitPriceSen
-        // Points at Sheet2's cells, not the name "Table1": Excel showed #NAME? for that name in files made here.
-        ? { formula: `VLOOKUP(B${row},Sheet2!$B$11:$C$${10 + priceList(preorder.outletId).length},2,FALSE)`, result: line.unitPriceSen / 100 }
-        : line.unitPriceSen / 100, { border: true, align: 'center', fmt: RM });
+      // The booked unit price, written in (FE-321: no lookup sheet), so the totals always match the request.
+      put(`E${row}`, line.unitPriceSen / 100, { border: true, align: 'center', fmt: RM });
       put(`F${row}`, { formula: `D${row}*E${row}`, result: line.lineTotalSen / 100 }, { border: true, align: 'center', fmt: RM });
-      height(row, 30 + extra.length * 28);
+      // Enough height for every wrapped line: at Calibri 20, column B holds about 34 characters, C about 36.
+      const lines = Math.max(Math.ceil(line.itemName.length / (extra.length ? 34 : 70)), extra.reduce((sum, text) => sum + Math.max(1, Math.ceil(text.length / 36)), 0));
+      height(row, Math.max(30, lines * 27 + 4));
     }
   }
   for (const extraLine of preorder.extras) {
@@ -125,50 +128,39 @@ export async function downloadPreorderSheet(preorder: StaffPreorder, details: Do
     row += 2;
     put(`B${row}`, `Notes: ${preorder.notes.trim()}`);
     ws.mergeCells(`B${row}:F${row}`);
-    height(row, Math.max(30, Math.ceil(preorder.notes.length / 90) * 28));
+    height(row, Math.max(30, Math.ceil(preorder.notes.length / 90) * 27));
   }
 
-  // Sign-off block, as on the restaurant's sheet
+  // Sign-off block laid out as the reference file (FE-321, user: always the same size): "Prepared by" over two rows,
+  // one signature box per department over three rows, the Bar boxes span D:F, then NAME, Position and Date. Every
+  // row has the same fixed height and nothing wraps; a long name or position shrinks to fit its box instead.
   const sign = row + 4;
-  put(`B${sign}`, 'Prepared by :', { border: true });
-  put(`C${sign}`, 'Receive by :', { border: true });
+  const cellIn = (ref: string, value: unknown, bold = false) => {
+    put(ref, value, { bold, border: true });
+    ws.getCell(ref).alignment = { horizontal: 'left', vertical: 'middle', wrapText: false, shrinkToFit: true };
+  };
+  for (let r = sign; r <= sign + 7; r++) {
+    for (const col of ['B', 'C', 'D', 'E', 'F']) cellIn(`${col}${r}`, null);
+    height(r, 30);
+  }
+  cellIn(`B${sign}`, 'Prepared by :');
+  ws.mergeCells(`B${sign}:B${sign + 1}`);
+  cellIn(`C${sign}`, 'Receive by :');
   ws.mergeCells(`C${sign}:F${sign}`);
-  put(`C${sign + 1}`, 'Kitchen Department', { bold: true, border: true });
-  put(`D${sign + 1}`, 'Bar Department', { bold: true, border: true });
+  cellIn(`C${sign + 1}`, 'Kitchen Department', true);
+  cellIn(`D${sign + 1}`, 'Bar Department', true);
   ws.mergeCells(`D${sign + 1}:F${sign + 1}`);
-  put(`B${sign + 1}`, null, { border: true });
+  ws.mergeCells(`B${sign + 2}:B${sign + 4}`);
+  ws.mergeCells(`C${sign + 2}:C${sign + 4}`);
+  ws.mergeCells(`D${sign + 2}:F${sign + 4}`);
   for (const [offset, label, value] of [[5, 'NAME    : ', details.preparedBy.toUpperCase()], [6, 'Position : ', details.position], [7, 'Date       : ', '']] as const) {
     const r = sign + offset;
-    put(`B${r}`, `${label}${value}`, { bold: true, border: true });
-    put(`C${r}`, label, { bold: true, border: true });
-    put(`D${r}`, label, { bold: true, border: true });
+    cellIn(`B${r}`, `${label}${value}`, true);
+    cellIn(`C${r}`, label, true);
+    cellIn(`D${r}`, label, true);
     ws.mergeCells(`D${r}:F${r}`);
   }
-  for (let r = sign + 2; r <= sign + 4; r++) for (const col of ['B', 'C', 'D', 'E', 'F']) ws.getCell(`${col}${r}`).border = { left: thin, right: thin };
   ws.pageSetup.printArea = `A1:F${sign + 8}`;
-
-  // Sheet2: the outlet's price list as the Excel table "Table1" (B10 header, Calibri 20; rows Calibri 16), which
-  // Sheet1's Price column looks up, as in the restaurant's own file.
-  const list = book.addWorksheet('Sheet2');
-  list.getColumn(2).width = 82.8;
-  list.getColumn(3).width = 20.8;
-  const listRows = priceList(preorder.outletId);
-  list.addTable({
-    name: 'Table1', ref: 'B10', headerRow: true, style: { theme: 'TableStyleMedium2', showRowStripes: true },
-    columns: [{ name: 'MENU' }, { name: 'PRICE' }],
-    rows: listRows.map(item => [item.name, item.priceSen / 100]),
-  });
-  for (const col of ['B', 'C']) {
-    const header = list.getCell(`${col}10`);
-    header.font = { name: 'Calibri', size: 20 };
-    header.alignment = { horizontal: 'center' };
-  }
-  listRows.forEach((_, index) => {
-    list.getCell(`B${11 + index}`).font = { name: 'Calibri', size: 16 };
-    const price = list.getCell(`C${11 + index}`);
-    price.font = { name: 'Calibri', size: 16 };
-    price.numFmt = RM;
-  });
 
   const buffer = await book.xlsx.writeBuffer();
   const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

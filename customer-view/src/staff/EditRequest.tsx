@@ -199,7 +199,7 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
         </fieldset>
 
         <fieldset>
-          <legend>Add a dish <span className="optional">(optional)</span></legend>
+          <legend>Add from the menu <span className="optional">(optional)</span></legend>
           <AddDish outletId={preorder.outletId} onAdd={line => set({ added: [...draft.added, line] })} />
         </fieldset>
 
