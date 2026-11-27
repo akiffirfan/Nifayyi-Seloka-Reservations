@@ -13,7 +13,7 @@ export default function OutletChooser({ site }: { site: BrandSite }) {
   return <div className={`brand-site ${site.id} front-page`}>
     <a className="skip-link" href="#outlets">Skip to restaurants</a>
     <header className="brand-header">
-      <span className="brand-home"><img className="wordmark" src="/wordmark.png" alt={site.name} /></span>
+      <span className="brand-home"><img className="wordmark" src={site.wordmark} alt={site.name} /></span>
     </header>
     <main className="outlet-home" id="outlets">
       <div className="reservation-intro">
@@ -26,7 +26,8 @@ export default function OutletChooser({ site }: { site: BrandSite }) {
           <a className="outlet-home-card" href={outlet.path}>
             <span className="outlet-home-media"><img src={image} srcSet={image.endsWith('-1600.jpg') ? `${image.replace('-1600.jpg', '-800.jpg')} 800w, ${image} 1600w` : undefined} sizes="(max-width: 760px) 100vw, 50vw" alt="" fetchPriority="high" /></span>
             <span className="outlet-home-body">
-              <span className="outlet-home-logo"><img className={`outlet-logo ${outlet.id}`} src={outlet.logo} alt="" /></span>
+              {/* Seloka's outlets share the brand logo already in the header, so their cards leave it out */}
+              {outlet.logo !== site.wordmark && <span className="outlet-home-logo"><img className={`outlet-logo ${outlet.id}`} src={outlet.logo} alt="" /></span>}
               <strong className="outlet-home-name">{outlet.name}</strong>
               <span className="outlet-home-area">{outlet.detail}, Ipoh</span>
               <span className="outlet-home-summary">{outlet.summary}</span>

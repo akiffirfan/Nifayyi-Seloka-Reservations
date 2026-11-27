@@ -9,7 +9,6 @@ import Preorder from './Preorder';
 import ArrivalTime from './ArrivalTime';
 import Review from './Review';
 import { basketLines, changeQuantity, money, replaceLine, wholeMoney } from './menu';
-import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
 import type { Choices } from './options';
 import type { Contact } from './request';
@@ -26,6 +25,7 @@ import { recentRequests } from './recent-requests';
 
 // FE-146: each outlet has its own page, so the outlet is fixed by the address and there is no outlet chooser.
 export default function App({ site, outletId }: { site: BrandSite; outletId: string }) {
+  const getMenu = site.menu; // this brand's menus only
   // FE-174: starts at the 15-guest minimum (user). FE-218: an outlet with only one card (Warung Kafe, later Seloka)
   // has its main dining area chosen on load.
   const [visit, setVisit] = useState<Visit>(() => { const only = roomsFor(outletId); return { outlet: outletId, room: only.length === 1 ? only[0].id : '', date: '', time: '', guests: String(minGroupSize) }; });
@@ -48,7 +48,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   const panelRef = useRef<HTMLElement>(null);
   const selected = site.outlets.find((outlet) => outlet.id === visit.outlet);
   const identity = getOutletIdentity(site, visit.outlet);
-  const times = bookingTimes(visit.date);
+  const times = bookingTimes(visit.date, undefined, visit.outlet);
   // FE-144: the app decides where each step starts. Without this, closing the phone basket screen (which goes one
   // history entry back) let the browser restore the old menu scroll position, so Review opened at its bottom.
   useEffect(() => { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }, []);
@@ -124,7 +124,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
     setBasket(current => changeQuantity(current, item, delta, choices, note));
   }
   function update(field: Exclude<keyof Visit, 'outlet'>, value: string) {
-    setVisit((current) => ({ ...current, [field]: value, ...(field === 'date' && !bookingTimes(value).includes(current.time) ? { time: '' } : {}) }));
+    setVisit((current) => ({ ...current, [field]: value, ...(field === 'date' && !bookingTimes(value, undefined, current.outlet).includes(current.time) ? { time: '' } : {}) }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
   // FE-215 (user, 19 Nov 2026: less confusing on phones): after a room or section is tapped, bring the "Date and
@@ -208,7 +208,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
         <img key={identity.image} className="scene-photo" src={identity.image} srcSet={identity.image.endsWith('-1600.jpg') ? `${identity.image.replace('-1600.jpg', '-800.jpg')} 800w, ${identity.image} 1600w` : undefined} sizes="(max-width: 760px) 100vw, 1300px" alt={identity.imageAlt} fetchPriority="high" />
         {/* FE-169: the photo caption shows only where the outlet is. FE-172: the tagline on the photo is back (user: plain without it). */}
         <div className="scene-caption"><span>{selected?.detail ? `${selected.detail}, Ipoh, Perak` : 'Ipoh, Perak'}</span></div>
-        <div className="scene-title"><p>{identity.welcome}</p></div>
+        {identity.welcome && <div className="scene-title"><p>{identity.welcome}</p></div>}
         <button type="button" className="scene-open" onClick={() => setSceneOpen(true)} aria-label={`View photo of ${identity.caption} full size`}><span className="scene-open-icon" aria-hidden="true"><Maximize2 size={18} strokeWidth={1.8} /></span></button>
       </section>
       {sceneOpen && <RoomGallery title={identity.caption} photos={[{ src: identity.image, caption: 'Ipoh, Perak' }]} onClose={() => setSceneOpen(false)} />}
@@ -236,7 +236,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
           {step !== 2 && <p>{step === 3 ? 'Check your dishes and add your contact details.' : identity.description}</p>}
         </div>}
         {step > 1 && !submitted && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2, false); }} onSubmitted={() => setSubmitted(true)} /> : step === 2 ? <><Preorder key={visit.outlet} editKey={editKey} onEditOpened={() => setEditKey(null)} outlet={visit.outlet} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => replaceLine(current, item, from, to))} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
+        {step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2, false); }} onSubmitted={() => setSubmitted(true)} /> : step === 2 ? <><Preorder key={visit.outlet} menu={getMenu(visit.outlet)} editKey={editKey} onEditOpened={() => setEditKey(null)} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => replaceLine(current, item, from, to))} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
             one button: count, "View your preorder", total. Continue to Review is on the basket screen. FE-255: no bar
             until there is a dish (an empty basket cannot be submitted). Hidden on desktop, where the basket panel is always shown. */}
         {orderCount > 0 && <div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="primary-button order-bar-button" onClick={() => setBasketOpen(true)} aria-label={`View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}`}><span className="order-bar-count" aria-hidden="true">{orderCount}</span><span className="order-bar-label" aria-hidden="true">View your preorder</span><span className="order-bar-total" aria-hidden="true">{money(orderSubtotal)}</span></button></div>}</> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>

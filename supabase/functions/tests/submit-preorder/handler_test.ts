@@ -409,13 +409,18 @@ Deno.test('handler: a room with no cleanup gap stays closed (409), an unknown ro
 
 Deno.test('handler: main dining ids are keyed by brand, so another brand inherits none (QA-026-I1)', () => {
   assert.deepEqual(MAIN_DINING_ROOM_IDS.nifayyi, { 'warung-theater': 'theater-main-dining', 'nifayyi-warung': 'kafe-main-dining' });
-  assert.deepEqual(MAIN_DINING_ROOM_IDS.seloka, {});
+  // Session 21: Seloka has its own ids at its own outlets only; no outlet or id is shared between brands.
+  assert.deepEqual(MAIN_DINING_ROOM_IDS.seloka, { 'seloka-meru': 'seloka-meru-main-dining', 'seloka-station-18': 'seloka-station-18-main-dining' });
+  const nifayyi = Object.entries(MAIN_DINING_ROOM_IDS.nifayyi).flat();
+  for (const value of Object.entries(MAIN_DINING_ROOM_IDS.seloka).flat()) assert.ok(!nifayyi.includes(value), value);
 });
 
 Deno.test('handler: main dining ids match the website room list (BE-025)', () => {
   // Every 'main' card on the website must map to no room at its own outlet, and nothing else may.
   const fromWebsite = Object.fromEntries(frontendRooms.filter((r) => r.kind === 'main').map((r) => [r.outletId, r.id]));
-  assert.deepEqual(MAIN_DINING_ROOM_IDS.nifayyi, fromWebsite);
+  assert.deepEqual({ ...MAIN_DINING_ROOM_IDS.nifayyi, ...MAIN_DINING_ROOM_IDS.seloka }, fromWebsite);
+  for (const outlet of Object.keys(MAIN_DINING_ROOM_IDS.seloka)) assert.ok(outlet.startsWith('seloka-'), outlet);
+  for (const outlet of Object.keys(MAIN_DINING_ROOM_IDS.nifayyi)) assert.ok(!outlet.startsWith('seloka-'), outlet);
 });
 
 Deno.test('handler: an empty basket is refused before the database write (BE-022, QA-023-M1)', async () => {

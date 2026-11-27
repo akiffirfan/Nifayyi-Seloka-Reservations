@@ -2,7 +2,7 @@
   "seloka-meru-a1": {
     "verified": true,
     "sourceCode": "A1",
-    "sourceName": "NASI LEMAK AYAM CRISPY",
+    "sourceName": "NASI LEMAK AYAM CRISPY PREMIUM (WHOLE LEG CHICKEN)",
     "priceSen": 1690,
     "groups": [
       {
@@ -267,32 +267,6 @@
       }
     ]
   },
-  "seloka-meru-s19": {
-    "verified": true,
-    "sourceCode": "S19",
-    "sourceName": "NEW SATAY SELOKA (DAGING TENDERLOIN) 6PCS",
-    "priceSen": 1590,
-    "groups": [
-      {
-        "title": "SATAY OPTION",
-        "minimum": 0,
-        "maximum": 10,
-        "options": [
-          {
-            "code": "MDF03",
-            "name": "NASI HIMPIT",
-            "description": "",
-            "priceSen": 100,
-            "available": true,
-            "units": 1,
-            "maximum": 10,
-            "image": null,
-            "groups": []
-          }
-        ]
-      }
-    ]
-  },
   "seloka-meru-s22": {
     "verified": true,
     "sourceCode": "S22",
@@ -310,7 +284,7 @@
   "seloka-meru-a2": {
     "verified": true,
     "sourceCode": "A2",
-    "sourceName": "NASI LEMAK AYAM GEPREK",
+    "sourceName": "NASI LEMAK AYAM GEPUK PREMIUM (WHOLE LEG CHICKEN)",
     "priceSen": 1690,
     "groups": [
       {
@@ -629,7 +603,7 @@
   "seloka-meru-s35": {
     "verified": true,
     "sourceCode": "S35",
-    "sourceName": "ROTI BAKOR TELUR KAMPUNG GOYANG",
+    "sourceName": "ROTI BENGALI KAYA BUTTER TOAST GOYANG",
     "priceSen": 750,
     "groups": []
   },
@@ -660,732 +634,6 @@
     "sourceName": "SELOKA SARAPAN BESAR",
     "priceSen": 1890,
     "groups": []
-  },
-  "seloka-meru-a4": {
-    "verified": true,
-    "sourceCode": "A4",
-    "sourceName": "NASI LEMAK SAMBAL SOTONG",
-    "priceSen": 1490,
-    "groups": [
-      {
-        "title": "Nak different feel?",
-        "minimum": 0,
-        "maximum": 2,
-        "options": [
-          {
-            "code": "MDF01",
-            "name": "Nak! Extra pedas plss",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "MDF02",
-            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      },
-      {
-        "title": "Lagi Syok Bila Ada",
-        "minimum": 0,
-        "maximum": 0,
-        "options": [
-          {
-            "code": "S11.0",
-            "name": "SAMBAL SOTONG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S12.0",
-            "name": "GULAI IKAN TONGKOL",
-            "description": "",
-            "priceSen": 650,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S13.0",
-            "name": "DAGING DENDENG",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S14.0",
-            "name": "SAMBAL UDANG PETAI (4PCS)",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S3.0",
-            "name": "TELUR REBUS",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S4.0",
-            "name": "TELUR MATA",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S8.0",
-            "name": "RENDANG KERANG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      }
-    ]
-  },
-  "seloka-meru-a5": {
-    "verified": true,
-    "sourceCode": "A5",
-    "sourceName": "NASI LEMAK DAGING DENDENG",
-    "priceSen": 1950,
-    "groups": [
-      {
-        "title": "Nak different feel?",
-        "minimum": 0,
-        "maximum": 2,
-        "options": [
-          {
-            "code": "MDF01",
-            "name": "Nak! Extra pedas plss",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "MDF02",
-            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      },
-      {
-        "title": "Lagi Syok Bila Ada",
-        "minimum": 0,
-        "maximum": 0,
-        "options": [
-          {
-            "code": "S11.0",
-            "name": "SAMBAL SOTONG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S12.0",
-            "name": "GULAI IKAN TONGKOL",
-            "description": "",
-            "priceSen": 650,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S13.0",
-            "name": "DAGING DENDENG",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S14.0",
-            "name": "SAMBAL UDANG PETAI (4PCS)",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S3.0",
-            "name": "TELUR REBUS",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S4.0",
-            "name": "TELUR MATA",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S8.0",
-            "name": "RENDANG KERANG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      }
-    ]
-  },
-  "seloka-meru-a6": {
-    "verified": true,
-    "sourceCode": "A6",
-    "sourceName": "NASI LEMAK SAMBAL UDANG PETAI (4PCS)",
-    "priceSen": 1490,
-    "groups": [
-      {
-        "title": "Nak different feel?",
-        "minimum": 0,
-        "maximum": 2,
-        "options": [
-          {
-            "code": "MDF01",
-            "name": "Nak! Extra pedas plss",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "MDF02",
-            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      },
-      {
-        "title": "Lagi Syok Bila Ada",
-        "minimum": 0,
-        "maximum": 0,
-        "options": [
-          {
-            "code": "S11.0",
-            "name": "SAMBAL SOTONG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S12.0",
-            "name": "GULAI IKAN TONGKOL",
-            "description": "",
-            "priceSen": 650,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S13.0",
-            "name": "DAGING DENDENG",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S14.0",
-            "name": "SAMBAL UDANG PETAI (4PCS)",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S3.0",
-            "name": "TELUR REBUS",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S4.0",
-            "name": "TELUR MATA",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S8.0",
-            "name": "RENDANG KERANG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      }
-    ]
-  },
-  "seloka-meru-a0": {
-    "verified": true,
-    "sourceCode": "A0",
-    "sourceName": "NASI LEMAK CLASSIC",
-    "priceSen": 790,
-    "groups": [
-      {
-        "title": "Nak different feel?",
-        "minimum": 0,
-        "maximum": 2,
-        "options": [
-          {
-            "code": "MDF01",
-            "name": "Nak! Extra pedas plss",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "MDF02",
-            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      },
-      {
-        "title": "Lagi Syok Bila Ada",
-        "minimum": 0,
-        "maximum": 0,
-        "options": [
-          {
-            "code": "S11.0",
-            "name": "SAMBAL SOTONG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S12.0",
-            "name": "GULAI IKAN TONGKOL",
-            "description": "",
-            "priceSen": 650,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S13.0",
-            "name": "DAGING DENDENG",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S14.0",
-            "name": "SAMBAL UDANG PETAI (4PCS)",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S3.0",
-            "name": "TELUR REBUS",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S4.0",
-            "name": "TELUR MATA",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S8.0",
-            "name": "RENDANG KERANG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      }
-    ]
-  },
-  "seloka-meru-a9": {
-    "verified": true,
-    "sourceCode": "A9",
-    "sourceName": "NASI LEMAK AYAM GEPUK (CUT CHICKEN)",
-    "priceSen": 1390,
-    "groups": [
-      {
-        "title": "Nak different feel?",
-        "minimum": 0,
-        "maximum": 2,
-        "options": [
-          {
-            "code": "MDF01",
-            "name": "Nak! Extra pedas plss",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "MDF02",
-            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      },
-      {
-        "title": "Lagi Syok Bila Ada",
-        "minimum": 0,
-        "maximum": 0,
-        "options": [
-          {
-            "code": "S11.0",
-            "name": "SAMBAL SOTONG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S12.0",
-            "name": "GULAI IKAN TONGKOL",
-            "description": "",
-            "priceSen": 650,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S13.0",
-            "name": "DAGING DENDENG",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S14.0",
-            "name": "SAMBAL UDANG PETAI (4PCS)",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S3.0",
-            "name": "TELUR REBUS",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S4.0",
-            "name": "TELUR MATA",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S8.0",
-            "name": "RENDANG KERANG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      }
-    ]
-  },
-  "seloka-meru-a10": {
-    "verified": true,
-    "sourceCode": "A10",
-    "sourceName": "NASI LEMAK CRISPY CHICKEN CHOP",
-    "priceSen": 1690,
-    "groups": [
-      {
-        "title": "Nak different feel?",
-        "minimum": 0,
-        "maximum": 2,
-        "options": [
-          {
-            "code": "MDF01",
-            "name": "Nak! Extra pedas plss",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "MDF02",
-            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
-            "description": "",
-            "priceSen": 0,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      },
-      {
-        "title": "Lagi Syok Bila Ada",
-        "minimum": 0,
-        "maximum": 0,
-        "options": [
-          {
-            "code": "S11.0",
-            "name": "SAMBAL SOTONG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S12.0",
-            "name": "GULAI IKAN TONGKOL",
-            "description": "",
-            "priceSen": 650,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S13.0",
-            "name": "DAGING DENDENG",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S14.0",
-            "name": "SAMBAL UDANG PETAI (4PCS)",
-            "description": "",
-            "priceSen": 1390,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S3.0",
-            "name": "TELUR REBUS",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S4.0",
-            "name": "TELUR MATA",
-            "description": "",
-            "priceSen": 200,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          },
-          {
-            "code": "S8.0",
-            "name": "RENDANG KERANG",
-            "description": "",
-            "priceSen": 750,
-            "available": true,
-            "units": 1,
-            "maximum": 0,
-            "image": null,
-            "groups": []
-          }
-        ]
-      }
-    ]
   },
   "seloka-meru-a12": {
     "verified": true,
@@ -1871,6 +1119,732 @@
       }
     ]
   },
+  "seloka-meru-a4": {
+    "verified": true,
+    "sourceCode": "A4",
+    "sourceName": "NASI LEMAK SAMBAL SOTONG",
+    "priceSen": 1490,
+    "groups": [
+      {
+        "title": "Nak different feel?",
+        "minimum": 0,
+        "maximum": 2,
+        "options": [
+          {
+            "code": "MDF01",
+            "name": "Nak! Extra pedas plss",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "MDF02",
+            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      },
+      {
+        "title": "Lagi Syok Bila Ada",
+        "minimum": 0,
+        "maximum": 0,
+        "options": [
+          {
+            "code": "S11.0",
+            "name": "SAMBAL SOTONG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S12.0",
+            "name": "GULAI IKAN TONGKOL",
+            "description": "",
+            "priceSen": 650,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S13.0",
+            "name": "DAGING DENDENG",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S14.0",
+            "name": "SAMBAL UDANG PETAI (4PCS)",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S3.0",
+            "name": "TELUR REBUS",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S4.0",
+            "name": "TELUR MATA",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S8.0",
+            "name": "RENDANG KERANG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      }
+    ]
+  },
+  "seloka-meru-a5": {
+    "verified": true,
+    "sourceCode": "A5",
+    "sourceName": "NASI LEMAK DAGING DENDENG",
+    "priceSen": 1950,
+    "groups": [
+      {
+        "title": "Nak different feel?",
+        "minimum": 0,
+        "maximum": 2,
+        "options": [
+          {
+            "code": "MDF01",
+            "name": "Nak! Extra pedas plss",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "MDF02",
+            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      },
+      {
+        "title": "Lagi Syok Bila Ada",
+        "minimum": 0,
+        "maximum": 0,
+        "options": [
+          {
+            "code": "S11.0",
+            "name": "SAMBAL SOTONG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S12.0",
+            "name": "GULAI IKAN TONGKOL",
+            "description": "",
+            "priceSen": 650,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S13.0",
+            "name": "DAGING DENDENG",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S14.0",
+            "name": "SAMBAL UDANG PETAI (4PCS)",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S3.0",
+            "name": "TELUR REBUS",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S4.0",
+            "name": "TELUR MATA",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S8.0",
+            "name": "RENDANG KERANG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      }
+    ]
+  },
+  "seloka-meru-a6": {
+    "verified": true,
+    "sourceCode": "A6",
+    "sourceName": "NASI LEMAK SAMBAL UDANG PETAI (4PCS)",
+    "priceSen": 1490,
+    "groups": [
+      {
+        "title": "Nak different feel?",
+        "minimum": 0,
+        "maximum": 2,
+        "options": [
+          {
+            "code": "MDF01",
+            "name": "Nak! Extra pedas plss",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "MDF02",
+            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      },
+      {
+        "title": "Lagi Syok Bila Ada",
+        "minimum": 0,
+        "maximum": 0,
+        "options": [
+          {
+            "code": "S11.0",
+            "name": "SAMBAL SOTONG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S12.0",
+            "name": "GULAI IKAN TONGKOL",
+            "description": "",
+            "priceSen": 650,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S13.0",
+            "name": "DAGING DENDENG",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S14.0",
+            "name": "SAMBAL UDANG PETAI (4PCS)",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S3.0",
+            "name": "TELUR REBUS",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S4.0",
+            "name": "TELUR MATA",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S8.0",
+            "name": "RENDANG KERANG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      }
+    ]
+  },
+  "seloka-meru-a0": {
+    "verified": true,
+    "sourceCode": "A0",
+    "sourceName": "NASI LEMAK CLASSIC",
+    "priceSen": 790,
+    "groups": [
+      {
+        "title": "Nak different feel?",
+        "minimum": 0,
+        "maximum": 2,
+        "options": [
+          {
+            "code": "MDF01",
+            "name": "Nak! Extra pedas plss",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "MDF02",
+            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      },
+      {
+        "title": "Lagi Syok Bila Ada",
+        "minimum": 0,
+        "maximum": 0,
+        "options": [
+          {
+            "code": "S4.0",
+            "name": "TELUR MATA",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S8.0",
+            "name": "RENDANG KERANG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S11.0",
+            "name": "SAMBAL SOTONG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S12.0",
+            "name": "GULAI IKAN TONGKOL",
+            "description": "",
+            "priceSen": 650,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S13.0",
+            "name": "DAGING DENDENG",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S14.0",
+            "name": "SAMBAL UDANG PETAI (4PCS)",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S3.0",
+            "name": "TELUR REBUS",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      }
+    ]
+  },
+  "seloka-meru-a9": {
+    "verified": true,
+    "sourceCode": "A9",
+    "sourceName": "NASI LEMAK AYAM GEPUK (CUT CHICKEN)",
+    "priceSen": 1390,
+    "groups": [
+      {
+        "title": "Nak different feel?",
+        "minimum": 0,
+        "maximum": 2,
+        "options": [
+          {
+            "code": "MDF01",
+            "name": "Nak! Extra pedas plss",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "MDF02",
+            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      },
+      {
+        "title": "Lagi Syok Bila Ada",
+        "minimum": 0,
+        "maximum": 0,
+        "options": [
+          {
+            "code": "S11.0",
+            "name": "SAMBAL SOTONG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S12.0",
+            "name": "GULAI IKAN TONGKOL",
+            "description": "",
+            "priceSen": 650,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S13.0",
+            "name": "DAGING DENDENG",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S14.0",
+            "name": "SAMBAL UDANG PETAI (4PCS)",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S3.0",
+            "name": "TELUR REBUS",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S4.0",
+            "name": "TELUR MATA",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S8.0",
+            "name": "RENDANG KERANG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      }
+    ]
+  },
+  "seloka-meru-a10": {
+    "verified": true,
+    "sourceCode": "A10",
+    "sourceName": "NASI LEMAK CRISPY CHICKEN CHOP",
+    "priceSen": 1690,
+    "groups": [
+      {
+        "title": "Nak different feel?",
+        "minimum": 0,
+        "maximum": 2,
+        "options": [
+          {
+            "code": "MDF01",
+            "name": "Nak! Extra pedas plss",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "MDF02",
+            "name": "Yes! 1/2 Bihun, 1/2 Nasi",
+            "description": "",
+            "priceSen": 0,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      },
+      {
+        "title": "Lagi Syok Bila Ada",
+        "minimum": 0,
+        "maximum": 0,
+        "options": [
+          {
+            "code": "S11.0",
+            "name": "SAMBAL SOTONG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S12.0",
+            "name": "GULAI IKAN TONGKOL",
+            "description": "",
+            "priceSen": 650,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S13.0",
+            "name": "DAGING DENDENG",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S14.0",
+            "name": "SAMBAL UDANG PETAI (4PCS)",
+            "description": "",
+            "priceSen": 1390,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S3.0",
+            "name": "TELUR REBUS",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S4.0",
+            "name": "TELUR MATA",
+            "description": "",
+            "priceSen": 200,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          },
+          {
+            "code": "S8.0",
+            "name": "RENDANG KERANG",
+            "description": "",
+            "priceSen": 750,
+            "available": true,
+            "units": 1,
+            "maximum": 0,
+            "image": null,
+            "groups": []
+          }
+        ]
+      }
+    ]
+  },
   "seloka-meru-b1": {
     "verified": true,
     "sourceCode": "B1",
@@ -1937,7 +1911,7 @@
   "seloka-meru-s34": {
     "verified": true,
     "sourceCode": "S34",
-    "sourceName": "ROTI BAKOR KAYA GULA MELAKA",
+    "sourceName": "ROTI BENGALI KAYA BUTTER TOAST",
     "priceSen": 400,
     "groups": []
   },
@@ -1988,13 +1962,6 @@
     "sourceCode": "S45",
     "sourceName": "WONTON NOODLE DRY",
     "priceSen": 1090,
-    "groups": []
-  },
-  "seloka-meru-s46": {
-    "verified": true,
-    "sourceCode": "S46",
-    "sourceName": "ROTI BENGALI KAYA BUTTER TOAST",
-    "priceSen": 490,
     "groups": []
   },
   "seloka-meru-s47": {
@@ -2319,6 +2286,20 @@
     "priceSen": 590,
     "groups": []
   },
+  "seloka-meru-mc01": {
+    "verified": true,
+    "sourceCode": "MC01",
+    "sourceName": "MATCHA GULA MELAKA",
+    "priceSen": 990,
+    "groups": []
+  },
+  "seloka-meru-mc02": {
+    "verified": true,
+    "sourceCode": "MC02",
+    "sourceName": "DIRTY MATCHA",
+    "priceSen": 990,
+    "groups": []
+  },
   "seloka-meru-y1": {
     "verified": true,
     "sourceCode": "Y1",
@@ -2480,34 +2461,6 @@
     "priceSen": 1490,
     "groups": []
   },
-  "seloka-station-18-ads01": {
-    "verified": false,
-    "sourceCode": "ADS01",
-    "sourceName": "Breakfast Set",
-    "priceSen": 990,
-    "groups": []
-  },
-  "seloka-station-18-ads02": {
-    "verified": false,
-    "sourceCode": "ADS02",
-    "sourceName": "Seloka Classic Nasi Lemak",
-    "priceSen": 1190,
-    "groups": []
-  },
-  "seloka-station-18-ads03": {
-    "verified": false,
-    "sourceCode": "ADS03",
-    "sourceName": "Seloka Classic Noodles Fix",
-    "priceSen": 1390,
-    "groups": []
-  },
-  "seloka-station-18-ads04": {
-    "verified": false,
-    "sourceCode": "ADS04",
-    "sourceName": "Seloka Rangup",
-    "priceSen": 1490,
-    "groups": []
-  },
   "seloka-station-18-b1": {
     "verified": true,
     "sourceCode": "B1",
@@ -2536,48 +2489,6 @@
     "priceSen": 2650,
     "groups": []
   },
-  "seloka-station-18-c01": {
-    "verified": true,
-    "sourceCode": "C01",
-    "sourceName": "1-pc Crispy Chicken",
-    "priceSen": 650,
-    "groups": []
-  },
-  "seloka-station-18-c02": {
-    "verified": true,
-    "sourceCode": "C02",
-    "sourceName": "Ayam Berempah",
-    "priceSen": 650,
-    "groups": []
-  },
-  "seloka-station-18-c03": {
-    "verified": true,
-    "sourceCode": "C03",
-    "sourceName": "Salted Egg Chicken",
-    "priceSen": 800,
-    "groups": []
-  },
-  "seloka-station-18-c04": {
-    "verified": true,
-    "sourceCode": "C04",
-    "sourceName": "Ayam Masak Merah",
-    "priceSen": 800,
-    "groups": []
-  },
-  "seloka-station-18-c05": {
-    "verified": true,
-    "sourceCode": "C05",
-    "sourceName": "Ayam Masak Kunyit",
-    "priceSen": 800,
-    "groups": []
-  },
-  "seloka-station-18-c06": {
-    "verified": true,
-    "sourceCode": "C06",
-    "sourceName": "Ayam Masak Kicap",
-    "priceSen": 800,
-    "groups": []
-  },
   "seloka-station-18-c1": {
     "verified": true,
     "sourceCode": "C1",
@@ -2592,83 +2503,6 @@
     "priceSen": 3690,
     "groups": []
   },
-  "seloka-station-18-cf01": {
-    "verified": true,
-    "sourceCode": "CF01",
-    "sourceName": "White Coffee (Cold)",
-    "priceSen": 690,
-    "groups": []
-  },
-  "seloka-station-18-d01": {
-    "verified": true,
-    "sourceCode": "D01",
-    "sourceName": "Aiyu Jelly Limau",
-    "priceSen": 690,
-    "groups": []
-  },
-  "seloka-station-18-d02": {
-    "verified": true,
-    "sourceCode": "D02",
-    "sourceName": "Sago Gula Melaka",
-    "priceSen": 690,
-    "groups": []
-  },
-  "seloka-station-18-e01": {
-    "verified": true,
-    "sourceCode": "E01",
-    "sourceName": "Telur Rebus",
-    "priceSen": 200,
-    "groups": []
-  },
-  "seloka-station-18-e02": {
-    "verified": true,
-    "sourceCode": "E02",
-    "sourceName": "Telur Mata",
-    "priceSen": 200,
-    "groups": []
-  },
-  "seloka-station-18-f01": {
-    "verified": true,
-    "sourceCode": "F01",
-    "sourceName": "Gulai Ikan Tongkol",
-    "priceSen": 700,
-    "groups": []
-  },
-  "seloka-station-18-f02": {
-    "verified": true,
-    "sourceCode": "F02",
-    "sourceName": "Ikan Goreng",
-    "priceSen": 550,
-    "groups": []
-  },
-  "seloka-station-18-f03": {
-    "verified": true,
-    "sourceCode": "F03",
-    "sourceName": "Kari Asam Ikan Nyok-Nyok",
-    "priceSen": 700,
-    "groups": []
-  },
-  "seloka-station-18-f04": {
-    "verified": true,
-    "sourceCode": "F04",
-    "sourceName": "Yong Tau Foo",
-    "priceSen": 190,
-    "groups": []
-  },
-  "seloka-station-18-f1": {
-    "verified": true,
-    "sourceCode": "F1",
-    "sourceName": "A&W RB",
-    "priceSen": 550,
-    "groups": []
-  },
-  "seloka-station-18-f2": {
-    "verified": true,
-    "sourceCode": "F2",
-    "sourceName": "COCA COLA (slice of lemon)",
-    "priceSen": 550,
-    "groups": []
-  },
   "seloka-station-18-hl1": {
     "verified": true,
     "sourceCode": "HL1",
@@ -2679,7 +2513,7 @@
   "seloka-station-18-hl10": {
     "verified": true,
     "sourceCode": "HL10",
-    "sourceName": "ROTI BAKOR TELUR KAMPUNG GOYANG",
+    "sourceName": "ROTI BENGALI KAYA BUTTER TOAST GOYANG",
     "priceSen": 860,
     "groups": []
   },
@@ -2742,162 +2576,8 @@
   "seloka-station-18-hl9": {
     "verified": true,
     "sourceCode": "HL9",
-    "sourceName": "ROTI BAKOR KAYA GULA MELAKA",
+    "sourceName": "ROTI BENGALI KAYA BUTTER TOAST",
     "priceSen": 460,
-    "groups": []
-  },
-  "seloka-station-18-ht01": {
-    "verified": true,
-    "sourceCode": "HT01",
-    "sourceName": "Peach Tea (Hot)",
-    "priceSen": 490,
-    "groups": []
-  },
-  "seloka-station-18-ht02": {
-    "verified": true,
-    "sourceCode": "HT02",
-    "sourceName": "Peach Tea (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-ht03": {
-    "verified": true,
-    "sourceCode": "HT03",
-    "sourceName": "Jasmine Green Tea (Hot)",
-    "priceSen": 490,
-    "groups": []
-  },
-  "seloka-station-18-ht04": {
-    "verified": true,
-    "sourceCode": "HT04",
-    "sourceName": "Jasmine Green Tea (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-ht05": {
-    "verified": true,
-    "sourceCode": "HT05",
-    "sourceName": "Chamomile Tea (Hot)",
-    "priceSen": 490,
-    "groups": []
-  },
-  "seloka-station-18-ht06": {
-    "verified": true,
-    "sourceCode": "HT06",
-    "sourceName": "Chamomile Tea (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-ht07": {
-    "verified": true,
-    "sourceCode": "HT07",
-    "sourceName": "Mint Tea (Hot)",
-    "priceSen": 490,
-    "groups": []
-  },
-  "seloka-station-18-ht08": {
-    "verified": true,
-    "sourceCode": "HT08",
-    "sourceName": "Mint Tea (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-ht1": {
-    "verified": true,
-    "sourceCode": "HT1",
-    "sourceName": "Peach Tea (Hot)",
-    "priceSen": 550,
-    "groups": []
-  },
-  "seloka-station-18-ht2": {
-    "verified": true,
-    "sourceCode": "HT2",
-    "sourceName": "Peach Tea (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-ht3": {
-    "verified": true,
-    "sourceCode": "HT3",
-    "sourceName": "Jasmine Green Tea (Hot)",
-    "priceSen": 550,
-    "groups": []
-  },
-  "seloka-station-18-ht4": {
-    "verified": true,
-    "sourceCode": "HT4",
-    "sourceName": "Jasmine Green Tea (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-ht5": {
-    "verified": true,
-    "sourceCode": "HT5",
-    "sourceName": "Chamomile Tea (Hot)",
-    "priceSen": 550,
-    "groups": []
-  },
-  "seloka-station-18-ht6": {
-    "verified": true,
-    "sourceCode": "HT6",
-    "sourceName": "Chamomile Tea (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-ht7": {
-    "verified": true,
-    "sourceCode": "HT7",
-    "sourceName": "Mint Tea (Hot)",
-    "priceSen": 550,
-    "groups": []
-  },
-  "seloka-station-18-ht8": {
-    "verified": true,
-    "sourceCode": "HT8",
-    "sourceName": "Mint Tea (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-k1": {
-    "verified": true,
-    "sourceCode": "K1",
-    "sourceName": "KOPI O (HOT)",
-    "priceSen": 450,
-    "groups": []
-  },
-  "seloka-station-18-k2": {
-    "verified": true,
-    "sourceCode": "K2",
-    "sourceName": "KOPI O (COLD)",
-    "priceSen": 490,
-    "groups": []
-  },
-  "seloka-station-18-k3": {
-    "verified": true,
-    "sourceCode": "K3",
-    "sourceName": "KOPI (HOT)",
-    "priceSen": 650,
-    "groups": []
-  },
-  "seloka-station-18-k4": {
-    "verified": true,
-    "sourceCode": "K4",
-    "sourceName": "KOPI (COLD)",
-    "priceSen": 690,
-    "groups": []
-  },
-  "seloka-station-18-l01": {
-    "verified": true,
-    "sourceCode": "L01",
-    "sourceName": "Lontong",
-    "priceSen": 850,
-    "groups": []
-  },
-  "seloka-station-18-l02": {
-    "verified": true,
-    "sourceCode": "L02",
-    "sourceName": "Nasi Himpit Kuah Kacang",
-    "priceSen": 450,
     "groups": []
   },
   "seloka-station-18-mb1": {
@@ -2991,178 +2671,31 @@
     "priceSen": 220,
     "groups": []
   },
-  "seloka-station-18-o01": {
+  "seloka-station-18-k1": {
     "verified": true,
-    "sourceCode": "O01",
-    "sourceName": "Steamed Egg",
-    "priceSen": 400,
-    "groups": []
-  },
-  "seloka-station-18-o02": {
-    "verified": true,
-    "sourceCode": "O02",
-    "sourceName": "Chicken Soup",
-    "priceSen": 800,
-    "groups": []
-  },
-  "seloka-station-18-o03": {
-    "verified": true,
-    "sourceCode": "O03",
-    "sourceName": "Coleslaw",
+    "sourceCode": "K1",
+    "sourceName": "KOPI O (HOT)",
     "priceSen": 450,
     "groups": []
   },
-  "seloka-station-18-o04": {
+  "seloka-station-18-k2": {
     "verified": true,
-    "sourceCode": "O04",
-    "sourceName": "Acar bunga kantan",
-    "priceSen": 450,
+    "sourceCode": "K2",
+    "sourceName": "KOPI O (COLD)",
+    "priceSen": 490,
     "groups": []
   },
-  "seloka-station-18-pd01": {
+  "seloka-station-18-k3": {
     "verified": true,
-    "sourceCode": "PD01",
-    "sourceName": "Sunquick Apple",
-    "priceSen": 250,
+    "sourceCode": "K3",
+    "sourceName": "KOPI (HOT)",
+    "priceSen": 650,
     "groups": []
   },
-  "seloka-station-18-pd02": {
+  "seloka-station-18-k4": {
     "verified": true,
-    "sourceCode": "PD02",
-    "sourceName": "Sunquick Orange",
-    "priceSen": 250,
-    "groups": []
-  },
-  "seloka-station-18-pd03": {
-    "verified": true,
-    "sourceCode": "PD03",
-    "sourceName": "Sunquick Mixed Berry",
-    "priceSen": 250,
-    "groups": []
-  },
-  "seloka-station-18-pd04": {
-    "verified": true,
-    "sourceCode": "PD04",
-    "sourceName": "Sunquick Manggo",
-    "priceSen": 250,
-    "groups": []
-  },
-  "seloka-station-18-r01": {
-    "verified": true,
-    "sourceCode": "R01",
-    "sourceName": "Nasi Putih",
-    "priceSen": 300,
-    "groups": []
-  },
-  "seloka-station-18-r02": {
-    "verified": true,
-    "sourceCode": "R02",
-    "sourceName": "Nasi Lemak",
-    "priceSen": 350,
-    "groups": []
-  },
-  "seloka-station-18-s01": {
-    "verified": true,
-    "sourceCode": "S01",
-    "sourceName": "Sambal Nasi Lemak",
-    "priceSen": 180,
-    "groups": []
-  },
-  "seloka-station-18-s02": {
-    "verified": true,
-    "sourceCode": "S02",
-    "sourceName": "Sambal Geprek",
-    "priceSen": 180,
-    "groups": []
-  },
-  "seloka-station-18-s03": {
-    "verified": true,
-    "sourceCode": "S03",
-    "sourceName": "Sambal Sotong",
-    "priceSen": 700,
-    "groups": []
-  },
-  "seloka-station-18-s04": {
-    "verified": true,
-    "sourceCode": "S04",
-    "sourceName": "Rendang Kerang",
-    "priceSen": 700,
-    "groups": []
-  },
-  "seloka-station-18-s05": {
-    "verified": true,
-    "sourceCode": "S05",
-    "sourceName": "Rendang Dendeng",
-    "priceSen": 1390,
-    "groups": []
-  },
-  "seloka-station-18-sd01": {
-    "verified": true,
-    "sourceCode": "SD01",
-    "sourceName": "A&W Root Beer",
-    "priceSen": 550,
-    "groups": []
-  },
-  "seloka-station-18-sd02": {
-    "verified": true,
-    "sourceCode": "SD02",
-    "sourceName": "Coca-Cola with Lemon Slice",
-    "priceSen": 550,
-    "groups": []
-  },
-  "seloka-station-18-sd03": {
-    "verified": true,
-    "sourceCode": "SD03",
-    "sourceName": "Spritzer Mineral Water",
-    "priceSen": 350,
-    "groups": []
-  },
-  "seloka-station-18-sn01": {
-    "verified": true,
-    "sourceCode": "SN01",
-    "sourceName": "1-pc Goreng Pisang Madu",
-    "priceSen": 300,
-    "groups": []
-  },
-  "seloka-station-18-sn02": {
-    "verified": true,
-    "sourceCode": "SN02",
-    "sourceName": "5-pcs Goreng Pisang Madu (Free 1)",
-    "priceSen": 1500,
-    "groups": []
-  },
-  "seloka-station-18-sn03": {
-    "verified": true,
-    "sourceCode": "SN03",
-    "sourceName": "Cekodok Pisang x 10pcs",
-    "priceSen": 500,
-    "groups": []
-  },
-  "seloka-station-18-sn04": {
-    "verified": true,
-    "sourceCode": "SN04",
-    "sourceName": "Keropok Lekor",
-    "priceSen": 700,
-    "groups": []
-  },
-  "seloka-station-18-t01": {
-    "verified": true,
-    "sourceCode": "T01",
-    "sourceName": "Teh O (Cold)",
-    "priceSen": 590,
-    "groups": []
-  },
-  "seloka-station-18-t02": {
-    "verified": true,
-    "sourceCode": "T02",
-    "sourceName": "Lemon Tea (Cold)",
-    "priceSen": 690,
-    "groups": []
-  },
-  "seloka-station-18-t03": {
-    "verified": true,
-    "sourceCode": "T03",
-    "sourceName": "Milk Tea (Cold)",
+    "sourceCode": "K4",
+    "sourceName": "KOPI (COLD)",
     "priceSen": 690,
     "groups": []
   },
@@ -3222,53 +2755,88 @@
     "priceSen": 690,
     "groups": []
   },
-  "seloka-station-18-v01": {
+  "seloka-station-18-ht1": {
     "verified": true,
-    "sourceCode": "V01",
-    "sourceName": "Sayur Lodeh",
+    "sourceCode": "HT1",
+    "sourceName": "Peach Tea (Hot)",
     "priceSen": 550,
     "groups": []
   },
-  "seloka-station-18-v02": {
+  "seloka-station-18-ht2": {
     "verified": true,
-    "sourceCode": "V02",
-    "sourceName": "Bayam Masak Lemak Putih",
+    "sourceCode": "HT2",
+    "sourceName": "Peach Tea (Cold)",
+    "priceSen": 590,
+    "groups": []
+  },
+  "seloka-station-18-ht3": {
+    "verified": true,
+    "sourceCode": "HT3",
+    "sourceName": "Jasmine Green Tea (Hot)",
     "priceSen": 550,
     "groups": []
   },
-  "seloka-station-18-v03": {
+  "seloka-station-18-ht4": {
     "verified": true,
-    "sourceCode": "V03",
-    "sourceName": "Cabbage with Salted Fish",
+    "sourceCode": "HT4",
+    "sourceName": "Jasmine Green Tea (Cold)",
+    "priceSen": 590,
+    "groups": []
+  },
+  "seloka-station-18-ht5": {
+    "verified": true,
+    "sourceCode": "HT5",
+    "sourceName": "Chamomile Tea (Hot)",
     "priceSen": 550,
     "groups": []
   },
-  "seloka-station-18-v04": {
+  "seloka-station-18-ht6": {
     "verified": true,
-    "sourceCode": "V04",
-    "sourceName": "Salted Egg Green Beans",
+    "sourceCode": "HT6",
+    "sourceName": "Chamomile Tea (Cold)",
+    "priceSen": 590,
+    "groups": []
+  },
+  "seloka-station-18-ht7": {
+    "verified": true,
+    "sourceCode": "HT7",
+    "sourceName": "Mint Tea (Hot)",
     "priceSen": 550,
     "groups": []
   },
-  "seloka-station-18-v05": {
+  "seloka-station-18-ht8": {
     "verified": true,
-    "sourceCode": "V05",
-    "sourceName": "Thai Sauce Fu Chuk Salad",
+    "sourceCode": "HT8",
+    "sourceName": "Mint Tea (Cold)",
+    "priceSen": 590,
+    "groups": []
+  },
+  "seloka-station-18-mc01": {
+    "verified": true,
+    "sourceCode": "MC01",
+    "sourceName": "MATCHA GULA MELAKA",
+    "priceSen": 990,
+    "groups": []
+  },
+  "seloka-station-18-mc02": {
+    "verified": true,
+    "sourceCode": "MC02",
+    "sourceName": "DIRTY MATCHA",
+    "priceSen": 990,
+    "groups": []
+  },
+  "seloka-station-18-f1": {
+    "verified": true,
+    "sourceCode": "F1",
+    "sourceName": "A&W RB",
     "priceSen": 550,
     "groups": []
   },
-  "seloka-station-18-w2": {
+  "seloka-station-18-f2": {
     "verified": true,
-    "sourceCode": "W2",
-    "sourceName": "SAGO GULA MELAKA",
-    "priceSen": 790,
-    "groups": []
-  },
-  "seloka-station-18-w3": {
-    "verified": true,
-    "sourceCode": "W3",
-    "sourceName": "AIYU JELLY LIMAU",
-    "priceSen": 790,
+    "sourceCode": "F2",
+    "sourceName": "COCA COLA (slice of lemon)",
+    "priceSen": 550,
     "groups": []
   },
   "seloka-station-18-y1": {
@@ -3318,6 +2886,48 @@
     "sourceCode": "Y7",
     "sourceName": "Spritzer Mineral Water",
     "priceSen": 350,
+    "groups": []
+  },
+  "seloka-station-18-w2": {
+    "verified": true,
+    "sourceCode": "W2",
+    "sourceName": "SAGO GULA MELAKA",
+    "priceSen": 790,
+    "groups": []
+  },
+  "seloka-station-18-w3": {
+    "verified": true,
+    "sourceCode": "W3",
+    "sourceName": "AIYU JELLY LIMAU",
+    "priceSen": 790,
+    "groups": []
+  },
+  "seloka-station-18-pd01": {
+    "verified": true,
+    "sourceCode": "PD01",
+    "sourceName": "Sunquick Apple",
+    "priceSen": 250,
+    "groups": []
+  },
+  "seloka-station-18-pd02": {
+    "verified": true,
+    "sourceCode": "PD02",
+    "sourceName": "Sunquick Orange",
+    "priceSen": 250,
+    "groups": []
+  },
+  "seloka-station-18-pd03": {
+    "verified": true,
+    "sourceCode": "PD03",
+    "sourceName": "Sunquick Mixed Berry",
+    "priceSen": 250,
+    "groups": []
+  },
+  "seloka-station-18-pd04": {
+    "verified": true,
+    "sourceCode": "PD04",
+    "sourceName": "Sunquick Manggo",
+    "priceSen": 250,
     "groups": []
   }
 }

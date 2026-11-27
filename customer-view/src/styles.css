@@ -49,6 +49,37 @@ svg { flex-shrink: 0; }
   line-height: 1.5;
   scrollbar-color: var(--selected-line) var(--paper);
 }
+/* Seloka (user, 27 Nov 2026): colours of the real shops, not the marketing website: black and white patterned tiles,
+   the black signboard, white walls, rattan lamps. Near-white page, white cards, black text and buttons, rattan tan
+   for the chosen card. Headings in the device's sans (Segoe UI, Roboto on Android), same sizes and weights as Nifayyi.
+   Checked: text 16.9:1, muted 7.1:1 on the page and 6.6:1 on the shaded headings, white on black buttons 18.4:1,
+   rattan outline 3.1:1 on white (non-text minimum 3:1). */
+.seloka {
+  --display: 'Segoe UI', Roboto, Arial, sans-serif; /* user: plain sans headings, same sizes as Nifayyi */
+  --paper: #F6F5F2;
+  --surface: #FFFFFF;
+  --ink: #141414;
+  --muted: #55524C;
+  --accent: #141414;
+  --accent-hover: #000000;
+  --tint: #EEECE7;
+  --badge: #EEECE7;
+  --badge-ink: #141414;
+  --line: #DEDBD4;
+  --input-line: #8C877D;
+  --selected-line: #B08D5E;
+  --focus-glow: rgb(20 20 20 / 10%);
+  --shadow: 0 6px 24px rgb(0 0 0 / 5%);
+  --shadow-hover: 0 12px 30px rgb(0 0 0 / 10%);
+  --button-shadow: 0 7px 18px rgb(0 0 0 / 16%);
+  --forward-bg: #141414;
+  --forward-hover: #000000;
+  --forward-shadow: 0 7px 18px rgb(0 0 0 / 16%);
+  --scene: #141414;
+  --photo-shade: rgb(20 20 20 / 94%);
+  --scene-ink: #FFFFFF;
+}
+.seloka .outlet-options { grid-template-columns: 1fr; }
 /* Both Nifayyi outlets share the user's white/light-grey palette. */
 .nifayyi {
   --paper: #F1F1F1;
@@ -71,7 +102,7 @@ svg { flex-shrink: 0; }
   --photo-shade: rgb(23 23 23 / 94%);
   --scene-ink: #FFFFFF;
 }
-.nifayyi .restaurant-scene {
+.nifayyi .restaurant-scene, .seloka .restaurant-scene {
   box-shadow: 0 16px 40px rgb(0 0 0 / 12%);
 }
 
@@ -749,6 +780,8 @@ div.min-spend-status p { margin: 0; }
 /* Page background matches the brand paper so overscroll and step changes never flash white */
 html { background: #F6F3EB; }
 html:has(.nifayyi) { background: #F1F1F1; }
+html:has(.seloka) { background: #F6F5F2; }
+/* Seloka front page: same card design as Nifayyi; only the colours differ. */
 /* Keyboard focus scrolls clear of the sticky order bar on step 2 (WCAG 2.4.11) */
 html:has(.order-bar) { scroll-padding-bottom: 104px; }
 /* Order bar follows its own width, not the screen: the two-column tablet panel is phone-narrow */
@@ -1015,6 +1048,9 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
 .brand-home img.outlet-logo, .outlet-home-logo .outlet-logo { display: block; width: auto; object-fit: contain; }
 .outlet-logo.nifayyi-warung { height: 52px; }
 .outlet-logo.warung-theater { height: 64px; }
+/* Seloka logo is wide (3.1:1) with the NASI LEMAK line under it, so it needs more height than the NIFAYYI lettering */
+.outlet-logo.seloka-meru, .outlet-logo.seloka-station-18 { height: 46px; }
+.seloka .brand-home img.wordmark { height: 46px; }
 @media (max-width: 760px) {
   .outlet-home { padding: 0 20px; margin-top: 4px; margin-bottom: 32px; }
   .outlet-home-list { grid-template-columns: 1fr; gap: 16px; }
@@ -1026,6 +1062,7 @@ html:has(.order-bar) { scroll-padding-bottom: 104px; }
   .brand-home img.wordmark { height: 22px; }
   .outlet-logo.nifayyi-warung { height: 44px; }
   .outlet-logo.warung-theater { height: 54px; }
+  .outlet-logo.seloka-meru, .outlet-logo.seloka-station-18, .seloka .brand-home img.wordmark { height: 38px; }
 }
 @media (max-width: 380px) { .outlet-home { padding-left: 16px; padding-right: 16px; } }
 @media (prefers-reduced-motion: reduce) { .outlet-home-cta { transition: none; } }

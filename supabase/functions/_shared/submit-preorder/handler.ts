@@ -59,7 +59,11 @@ export const MAIN_DINING_ROOM_IDS: Readonly<Record<SubmitConfig['brand'], Readon
     'warung-theater': 'theater-main-dining',
     'nifayyi-warung': 'kafe-main-dining',
   },
-  seloka: {},
+  // Seloka (user, 27 Nov 2026): main dining area only at both outlets, like Warung Kafe.
+  seloka: {
+    'seloka-meru': 'seloka-meru-main-dining',
+    'seloka-station-18': 'seloka-station-18-main-dining',
+  },
 };
 // Requests without a usable client IP: the first is logged at once, then at most one line per window
 // with how many arrived since the last line, so a hosted misconfiguration stays visible without one

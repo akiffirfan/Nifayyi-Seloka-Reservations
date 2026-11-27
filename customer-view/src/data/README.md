@@ -49,3 +49,13 @@ User request: Odaring had a new menu and price rises. Both public Dine-In pages 
 - Dropped because they are no longer on Odaring: Kafe SODA ESPRESSO (FB17); Theater KEPAK AYAM GORENG WITH SAMBAL 3PCS (SA017, two listings, both already marked unavailable).
 - Counts now: Kafe 144, Theater 184. `MENU_AS_OF` is 27 Nov 2026. Every other verified price already matched Odaring. Seloka untouched.
 - Database: `supabase/seeds/nifayyi.sql` and `04_seed_test.sql` rebuilt with `tools/build-nifayyi-seed.ts`; dry run before applying showed Kafe 10 price changes, 3 new, 1 missing and Theater 12 price changes, 3 new, 2 missing, 1 choice change; after applying locally the dry run shows no differences.
+
+## Seloka menus from the live public menus — 27 November 2026 (FE-324)
+
+User request (session 21): the Seloka site starts from fresh menus. `tools/import-seloka.py` now builds both Seloka outlets and replaces the 13 Nov Seloka part of `import-zeoniq.py` (do not rerun that part).
+
+- Seloka Meru: Odaring store 1641, Dine-In (user link 27 Nov: https://www.odaring.com/Static/store/1641/Seloka-Naso-Lemak-Ipoh?OrderType=DineIn&tableNo=S10; same menu as without the table number, checked), captured in a real browser to git-ignored `tmp/zeoniq-eorder/2026-11-27/meru`. Since 13 Nov: MATCHA GULA MELAKA (MC01) and DIRTY MATCHA (MC02) added; NEW SATAY SELOKA (DAGING TENDERLOIN) 6PCS (S19) gone; S34/S35 renamed to ROTI BENGALI KAYA BUTTER TOAST (GOYANG); old S46 gone. 104 dishes.
+- Seloka Station 18: the user's Zeoniq e-Order link (store 9, SELOKA AEON ST18), Dine-In, captured to `tmp/zeoniq-eorder/2026-11-27`. 76 dishes in 11 sections with prices and photos. Replaces the Zeoniq-only draft; Station 18 no longer shows Meru's menu (user, 27 Nov 2026).
+- Promotion sections (ALL DAY SETS, TUESDAY SPECIAL, ...) are left out at both outlets, as before.
+- Photos: every dish's listing photo saved as `customer-view/assets/seloka/menu/<outlet>/<code>.jpg` (originals, like Nifayyi's). Meru has one dish without a photo.
+- Not yet done: `supabase/seeds/seloka.sql` still holds the 13 Nov prices; it must be regenerated before Seloka bookings can be submitted.

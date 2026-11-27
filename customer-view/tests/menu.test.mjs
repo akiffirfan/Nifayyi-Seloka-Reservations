@@ -10,17 +10,18 @@ test('imported outlet menus are distinct and every photo exists', () => {
   assert.equal(getMenu('nifayyi-warung').length, 144);
   assert.equal(getMenu('warung-theater').length, 184);
   assert.equal(getSelokaMenu('seloka-meru').length, 104);
-  // Station 18 uses the same preorder items as Meru (user decision, 16 Nov 2026)
-  assert.deepEqual(getSelokaMenu('seloka-station-18'), getSelokaMenu('seloka-meru'));
+  // Station 18 has its own menu from its Zeoniq e-Order page (user, 27 Nov 2026)
+  assert.equal(getSelokaMenu('seloka-station-18').length, 76);
   assert.deepEqual(getMenu('unknown'), []);
-  const items = [...['nifayyi-warung', 'warung-theater'].flatMap(outlet => getMenu(outlet)), ...getSelokaMenu('seloka-meru')];
+  const items = [...['nifayyi-warung', 'warung-theater'].flatMap(outlet => getMenu(outlet)), ...getSelokaMenu('seloka-meru'), ...getSelokaMenu('seloka-station-18')];
   assert.equal(new Set(items.map(item => item.id)).size, items.length);
   for (const item of items) {
     assert.ok(item.name && item.category);
     assert.ok(item.code, `${item.id} has a Zeoniq code`);
     assert.ok(item.priceSen === null || Number.isSafeInteger(item.priceSen));
-    // Dishes without a photo (Seloka for now) have image null
-    if (item.image) assert.ok(existsSync(new URL(`../assets/nifayyi${item.image}`, import.meta.url)));
+    // Dishes without a photo have image null; each brand's photos live in its own assets folder
+    const brand = item.id.startsWith('seloka-') ? 'seloka' : 'nifayyi';
+    if (item.image) assert.ok(existsSync(new URL(`../assets/${brand}${item.image}`, import.meta.url)), item.id);
   }
   // Both SET JIMAT free-drink sets have their Odaring photo
   for (const code of ['KJDS01', 'KJDS01A']) assert.ok(getMenu('nifayyi-warung').find(item => item.code === code)?.image);
@@ -31,11 +32,17 @@ test('brands never share menus (user decision 16 Nov 2026)', () => {
   assert.deepEqual(getMenu('seloka-station-18'), []);
   assert.deepEqual(getSelokaMenu('nifayyi-warung'), []);
   assert.deepEqual(getSelokaMenu('warung-theater'), []);
-  // Only seloka-menu.ts may load Seloka data, and no Nifayyi code imports it
+  // Only Seloka files (seloka-*.ts) may load Seloka code, and they never load Nifayyi menus. Shared files load neither:
+  // each site passes its own menus in (BrandSite.menu), so a build only contains its own brand (session 21).
   const src = new URL('../src/', import.meta.url);
-  for (const file of readdirSync(src).filter(name => /\.(ts|tsx)$/.test(name) && name !== 'seloka-menu.ts')) {
+  for (const file of readdirSync(src).filter(name => /\.(ts|tsx)$/.test(name))) {
     const text = readFileSync(new URL(file, src), 'utf8');
-    assert.ok(!/(from|import)\s*\(?\s*['"][^'"]*seloka/.test(text), `${file} must not import Seloka menus`);
+    if (!file.startsWith('seloka-')) assert.ok(!/(from|import)\s*\(?\s*['"][^'"]*seloka/.test(text), `${file} must not import Seloka code`);
+    if (!file.startsWith('nifayyi-')) assert.ok(!/(from|import)\s*\(?\s*['"][^'"]*nifayyi-(menu|site)/.test(text), `${file} must not import Nifayyi menus`);
+  }
+  for (const [entry, other] of [['nifayyi/main.tsx', 'seloka'], ['seloka/main.tsx', 'nifayyi']]) {
+    const text = readFileSync(new URL(`../${entry}`, import.meta.url), 'utf8');
+    assert.ok(!new RegExp(`from\\s*['"][^'"]*${other}`).test(text), `${entry} must not import ${other}`);
   }
 });
 test('basket uses integer sen, removes zero quantities and excludes other outlet items', () => {

@@ -16,6 +16,10 @@ export const MIN_DAYS_AHEAD = 2; // user, 25 Nov 2026 (was 3); same as the websi
 export const MIN_GUESTS = 15;
 export const ARRIVAL_OPENS = '12:00';
 export const ARRIVAL_CLOSES = '23:00';
+// Earlier last arrival per outlet (user, 27 Nov 2026: Seloka until 10:00 PM). Same map as the website's
+// lastArrivalByOutlet (visit.ts); a test compares them. Keyed by slug: the database check that the outlet belongs
+// to this function's brand happens later, and an unknown slug falls back to ARRIVAL_CLOSES.
+export const LAST_ARRIVAL_BY_OUTLET: Readonly<Record<string, string>> = { 'seloka-meru': '22:00', 'seloka-station-18': '22:00' };
 export const TIME_ZONE = 'Asia/Kuala_Lumpur';
 
 // Technical caps (5.2): they only stop absurd values, they are not restaurant rules.
@@ -203,7 +207,8 @@ export function validateRequest(body: unknown, now: Date): ValidationResult {
     else if (visit.date < earliestVisitDate(now)) errors.add('visit.date', 'too_early');
     else visitDate = visit.date;
     if (typeof visit.time !== 'string' || !TIME.test(visit.time)) errors.add('visit.time', 'invalid');
-    else if (visit.time < ARRIVAL_OPENS || visit.time > ARRIVAL_CLOSES) errors.add('visit.time', 'out_of_range');
+    // Own keys only: a slug such as `constructor` must not read Object.prototype (self-review, session 21).
+    else if (visit.time < ARRIVAL_OPENS || visit.time > (outletSlug !== null && Object.hasOwn(LAST_ARRIVAL_BY_OUTLET, outletSlug) ? LAST_ARRIVAL_BY_OUTLET[outletSlug] : ARRIVAL_CLOSES)) errors.add('visit.time', 'out_of_range');
     else arrivalTime = visit.time;
     if (!isWholeNumber(visit.guests)) errors.add('visit.guests', 'invalid_type');
     else if (visit.guests < MIN_GUESTS) errors.add('visit.guests', 'too_few');

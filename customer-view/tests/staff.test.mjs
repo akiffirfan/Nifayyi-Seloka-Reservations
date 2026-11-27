@@ -329,7 +329,7 @@ test('filters that follow today move on at midnight (RC-11)', () => {
 });
 
 test('customer site entry never imports staff code', () => {
-  const customerFiles = ['src/main.tsx', 'src/App.tsx', 'nifayyi/main.tsx'].map(file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+  const customerFiles = ['src/main.tsx', 'src/App.tsx', 'nifayyi/main.tsx', 'seloka/main.tsx'].map(file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
   // Check import statements only: customer text may mention restaurant staff ("Our staff choose your tables", FE-159).
   for (const source of customerFiles) {
     const imports = source.split(/\r?\n/).filter(line => /^\s*import\b|\bfrom\s+['"]|\bimport\(/.test(line));

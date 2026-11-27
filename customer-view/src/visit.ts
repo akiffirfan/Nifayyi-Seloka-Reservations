@@ -2,6 +2,10 @@ import { findRoom, roomsFor } from './rooms.ts';
 import type { Room } from './rooms.ts';
 
 export const arrivalHours = { opens: '12:00', closes: '23:00' } as const;
+// Last arrival per outlet where it is earlier than arrivalHours.closes. Seloka (user, 27 Nov 2026): 10:00 PM, the
+// outlets' closing time on selokanasilemak.com. The server repeats this map (validate.ts) and a test compares them.
+export const lastArrivalByOutlet: Readonly<Record<string, string>> = { 'seloka-meru': '22:00', 'seloka-station-18': '22:00' };
+export function arrivalCloses(outlet: string) { return Object.hasOwn(lastArrivalByOutlet, outlet) ? lastArrivalByOutlet[outlet] : arrivalHours.closes; }
 /** Preorders must be made at least this many days before the visit (no same-day bookings). */
 export const minDaysAhead = 2; // user, 25 Nov 2026 (was 3, 11 Nov)
 /** FE-163: bookings are for groups of 15 or more at both Nifayyi outlets; smaller groups just walk in (user, 17 Nov 2026). */
@@ -36,13 +40,13 @@ export function kualaLumpurNow(now = new Date()) {
   return { date: `${part('year')}-${part('month')}-${part('day')}`, time: `${part('hour')}:${part('minute')}` };
 }
 
-export function bookingTimes(date: string, now = new Date()) {
+export function bookingTimes(date: string, now = new Date(), outlet = '') {
   if (!isValidDate(date) || date < earliestBookingDate(now)) return [];
   // FE-177 (user, 18 Nov 2026): every minute from 12:00 PM to 11:00 PM can be chosen (was quarter-hours only).
   return Array.from({ length: 11 * 60 + 1 }, (_, index) => {
     const minutes = 12 * 60 + index;
     return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-  });
+  }).filter(time => time <= arrivalCloses(outlet));
 }
 
 function isValidDate(value: string) {
@@ -57,7 +61,7 @@ export function validateVisit(visit: Visit, outletIds: readonly string[], now = 
   if (!isValidDate(visit.date)) errors.date = 'Choose a visit date.';
   else if (visit.date < earliestBookingDate(now)) errors.date = `Book at least ${minDaysAhead} days ahead. The earliest date is ${formatVisitDate(earliestBookingDate(now))}.`;
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(visit.time)) errors.time = 'Choose an arrival time.';
-  else if (visit.time < arrivalHours.opens || visit.time > arrivalHours.closes) errors.time = 'Choose a time between 12:00 PM and 11:00 PM.';
+  else if (visit.time < arrivalHours.opens || visit.time > arrivalCloses(visit.outlet)) errors.time = `Choose a time between 12:00 PM and ${formatVisitTime(arrivalCloses(visit.outlet))}.`;
   const needsRoom = roomsFor(visit.outlet).length > 0;
   const room = needsRoom ? findRoom(visit.outlet, visit.room) : undefined;
   if (needsRoom && !room) errors.room = 'Choose where you would like to sit.';

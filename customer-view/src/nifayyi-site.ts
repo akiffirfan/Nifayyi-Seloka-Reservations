@@ -1,6 +1,7 @@
-import type { BrandSite } from './site';
+import type { BrandSite } from './site.ts';
+import { getMenu } from './nifayyi-menu.ts';
 export const nifayyiSite: BrandSite = {
-  id: 'nifayyi', name: 'Nifayyi', heading: 'Book a group meal at Nifayyi',
+  id: 'nifayyi', name: 'Nifayyi', wordmark: '/wordmark.png', menu: getMenu, heading: 'Book a group meal at Nifayyi',
   description: 'Choose a restaurant, a date and your group size, then preorder the food.',
   image: '/interior-1600.jpg', imageLabel: 'Inside Nifayyi Warung Kafe',
   imageAlt: 'Nifayyi Warung Kafe dining room with woven lights, greenery and guests sharing a meal.',

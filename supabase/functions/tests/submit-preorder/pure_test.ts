@@ -2,7 +2,7 @@
 // Unit tests for the pure modules: config, crypto, http helpers, throttle, validation, repricing.
 // Run: deno test --config supabase/functions/submit-preorder-nifayyi/deno.json supabase/functions/tests/
 import assert from 'node:assert/strict';
-import { arrivalHours, chargesOn, earliestBookingDate, minDaysAhead, minGroupSize } from '@frontend/visit.ts';
+import { arrivalHours, lastArrivalByOutlet, chargesOn, earliestBookingDate, minDaysAhead, minGroupSize } from '@frontend/visit.ts';
 import { loadConfig, parseOrigins } from '../../_shared/submit-preorder/config.ts';
 import { bucketName, newReference, sha256Hex } from '../../_shared/submit-preorder/crypto.ts';
 import { clientIp, corsHeaders, idempotencyKey, isJsonContentType, readCappedBody } from '../../_shared/submit-preorder/http.ts';
@@ -11,7 +11,7 @@ import { getMenu } from '@frontend/nifayyi-menu.ts';
 import type { OptionGroup } from '@frontend/options.ts';
 import { Throttle } from '../../_shared/submit-preorder/throttle.ts';
 import {
-  ARRIVAL_CLOSES, ARRIVAL_OPENS, earliestVisitDate, MAX_CHOICE_COUNT, MIN_DAYS_AHEAD, MIN_GUESTS, validateRequest,
+  ARRIVAL_CLOSES, ARRIVAL_OPENS, LAST_ARRIVAL_BY_OUTLET, earliestVisitDate, MAX_CHOICE_COUNT, MIN_DAYS_AHEAD, MIN_GUESTS, validateRequest,
 } from '../../_shared/submit-preorder/validate.ts';
 import { chargeSen, reprice } from '../../_shared/submit-preorder/reprice.ts';
 import { CONTACT, dishWithOptions, NOW, plainDish, realPayload, snapshotFor } from './fixtures.ts';
@@ -139,6 +139,7 @@ Deno.test('validate: server rules equal the frontend constants (visit.ts)', () =
   assert.equal(MIN_GUESTS, minGroupSize);
   assert.equal(ARRIVAL_OPENS, arrivalHours.opens);
   assert.equal(ARRIVAL_CLOSES, arrivalHours.closes);
+  assert.deepEqual(LAST_ARRIVAL_BY_OUTLET, lastArrivalByOutlet);
   for (const iso of ['2026-11-05T00:00:00Z', '2026-11-05T15:59:59Z', '2026-11-05T16:00:00Z', '2026-12-31T20:00:00Z']) {
     assert.equal(earliestVisitDate(new Date(iso)), earliestBookingDate(new Date(iso)), iso);
   }
@@ -294,4 +295,21 @@ Deno.test('reprice: unknown or unorderable dish â†’ item_unavailable; quantity Ã
   const many = { ...snapshot, items: [{ slug: 'big', name: 'Big', zeoniq_code: null, price_sen: 90_000_000, option_groups: [] }] };
   const total = reprice([{ itemSlug: 'big', quantity: 1, choices: {}, note: null }], many, rates);
   assert.deepEqual(total.ok ? [] : total.fields, [{ path: 'totalSen', code: 'out_of_range' }], 'charges push the total over RM 1,000,000');
+});
+
+Deno.test('validate: Seloka arrivals stop at 10:00 PM, other outlets keep 11:00 PM (user, 27 Nov 2026)', () => {
+  const at = (outletId: string, time: string) => {
+    const payload = { ...realPayload(), outletId };
+    payload.visit.time = time;
+    const result = validateRequest(payload, NOW);
+    return result.ok ? 'ok' : codes(result).join(',');
+  };
+  for (const outlet of ['seloka-meru', 'seloka-station-18']) {
+    assert.equal(at(outlet, '22:00'), 'ok');
+    assert.equal(at(outlet, '22:01'), 'visit.time:out_of_range');
+  }
+  assert.equal(at('nifayyi-warung', '23:00'), 'ok');
+  // A slug that is an Object.prototype name gets the normal hours, not a prototype value.
+  assert.equal(at('constructor', '23:00'), 'ok');
+  assert.equal(at('constructor', '23:01'), 'visit.time:out_of_range');
 });
