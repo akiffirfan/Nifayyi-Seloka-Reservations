@@ -19,6 +19,10 @@ Updated 25 Nov 2026 (session 16). Older task evidence (FE-001 to FE-226, session
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-319 - staff edit: room equipment, no section for rooms, clash wording (27 Nov 2026, done; merged to master)
+
+User found on the live staff site: equipment could not be added to Private Room or Dining Hall bookings, and the section box showed for rooms; asked for plainer clash wording. edit-request.ts: equipment offered wherever the chosen seating takes it (event rooms and Theater main dining, `canChooseEquipment`); section only for the main dining area (`takesSection`, sent as null for rooms). EditRequest.tsx shows them by the chosen seating. staff-api.ts `room_unavailable`: "Another confirmed booking has the room for part of this time. A booking blocks the room for the event, its extra hours and 3 hours of cleanup. Pick another time or room." No server change (the server already took room equipment). Checks: typecheck clean, `npm test` 82 pass (equipment test updated to the new rule); local page (Playwright): no section box for Private Room, shown for main dining; 2 microphones added to a confirmed Private Room booking, database extras and total right (RM424.36); clash shows the new message once and nothing changed.
+
 ## FE-314 to FE-318 - session 18 fixes (26 Nov 2026, done; pushed to master)
 
 Primary agent, at the user's request after testing the live sites.

@@ -63,9 +63,12 @@ const roomOf = (preorder: StaffPreorder) => preorder.roomId ? findRoom(preorder.
 
 /** Pending and confirmed requests can be edited; cancelled and completed ones are final. */
 export const canEdit = (preorder: StaffPreorder) => canTransition(preorder.status, 'cancelled');
-/** Only Warung Theater has equipment (Section S). The section itself is not recorded (user's supervisor, 20 Nov 2026). */
-export const canAddEquipment = (preorder: StaffPreorder) =>
-  preorder.outletId === 'warung-theater' && roomOf(preorder)?.kind === 'main';
+/** Equipment is offered in the event rooms and in Warung Theater's main dining area (Section S). */
+export const canAddEquipment = (preorder: StaffPreorder) => equipmentAllowed(preorder.outletId, roomOf(preorder));
+/** The same, for the seating chosen in the edit form (user, 27 Nov 2026: staff add equipment to room bookings too). */
+export const canChooseEquipment = (outletId: string, roomId: string) => equipmentAllowed(outletId, findRoom(outletId, roomId));
+/** A section or tables is only for the main dining area; a room is the whole space (user, 27 Nov 2026). */
+export const takesSection = (outletId: string, roomId: string) => findRoom(outletId, roomId)?.kind === 'main';
 export function canAdjustTerms(preorder: StaffPreorder) {
   const room = roomOf(preorder);
   return room !== undefined && room.kind !== 'main';
@@ -128,7 +131,7 @@ export function editErrors(preorder: StaffPreorder, draft: EditDraft) {
   if (draft.notes.length > maxNotesLength) errors.notes = 'Use 2,000 characters or fewer.';
 
   // FE-236 (user, 23 Nov 2026): follow the package poster, one equipment option per booking.
-  if (canAddEquipment(preorder) && (draft.equipment.length > 1 || !draft.equipment.every(isEquipment)))
+  if (canChooseEquipment(preorder.outletId, draft.roomId) && (draft.equipment.length > 1 || !draft.equipment.every(isEquipment)))
     errors.equipment = 'Choose one equipment option.';
 
   if (takesExtraHours(findRoom(preorder.outletId, draft.roomId))
@@ -158,7 +161,7 @@ export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
   const room = findRoom(preorder.outletId, draft.roomId) ?? roomOf(preorder);
   const roomChanged = (room?.id ?? null) !== (preorder.roomId ?? mainDiningOf(preorder.outletId) ?? null);
   if (roomChanged) details.push(`Seating: ${preorder.roomName ?? 'Not recorded'} to ${room?.name ?? 'Not recorded'}`);
-  const section = draft.section.trim() || null;
+  const section = takesSection(preorder.outletId, draft.roomId) ? draft.section.trim() || null : null;
   if (section !== (preorder.section ?? null)) details.push(`Section: ${preorder.section || 'Not set'} to ${section || 'Not set'}`);
   // A room's weekday or weekend rate follows the new date; the amounts stay as staff set them.
   const isWeekendRate = room && room.kind !== 'main' ? roomTerms(room, visitDate).weekend : null;
@@ -190,14 +193,14 @@ export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
   }
 
   let extras: PreorderExtra[] = preorder.extras;
-  if (roomChanged) {
-    // Keep only the extras the new seating offers: equipment where it is allowed, extra hours only for a timed room.
+  if (!equipmentAllowed(preorder.outletId, room)) {
+    // The new seating offers no equipment, so any stored equipment goes.
     extras = preorder.extras.filter(extra => {
-      const keep = isEquipment(extra.extraId) ? equipmentAllowed(preorder.outletId, room) : true;
+      const keep = !isEquipment(extra.extraId);
       if (!keep) details.push(`Removed ${extra.extraName} (not offered in the new seating)`);
       return keep;
     });
-  } else if (canAddEquipment(preorder)) {
+  } else {
     const equipment: PreorderExtra[] = [];
     for (const option of equipmentOptions) {
       const stored = preorder.extras.find(extra => extra.extraId === option.id);
@@ -282,14 +285,14 @@ export function editChanges(preorder: StaffPreorder, draft: EditDraft): { change
     version: preorder.version,
     visit_date: draft.date, arrival_time: draft.time, guest_count: Number(draft.guests),
     contact_name: draft.name.trim(), contact_phone: normalisePhone(draft.phone) ?? draft.phone,
-    notes: draft.notes, seating_section: draft.section.trim() || null,
+    notes: draft.notes, seating_section: takesSection(preorder.outletId, draft.roomId) ? draft.section.trim() || null : null,
     // A main dining booking is stored with no room (BE-021).
     room_slug: room && room.kind !== 'main' ? room.id : null,
     lines: preorder.items.map((line, index) => ({ line_id: line.lineId, quantity: Number(draft.quantities[index]) })),
     added: draft.added.map(line => ({
       menu_item_slug: line.itemId, quantity: Number(line.quantity),
       choices: priceAdded(preorder.outletId, line)?.evaluated.canonical ?? line.choices, note: line.note.trim() || null })),
-    equipment_slug: draft.equipment[0] ?? null,
+    equipment_slug: canChooseEquipment(preorder.outletId, draft.roomId) ? draft.equipment[0] ?? null : null,
     extra_hours: takesExtraHours(room) ? Number(draft.extraHours) : 0,
   } };
 }

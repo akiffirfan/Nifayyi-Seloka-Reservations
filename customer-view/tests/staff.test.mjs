@@ -144,8 +144,8 @@ test('busy days: seven-day blocks from today, real dates only (FE-227)', () => {
 const sample = n => samples.find(p => p.reference === `NF-SAMP${String(n).padStart(4, '0')}`);
 const editAt = new Date('2026-11-16T04:00:00Z');
 
-test('staff equipment: Theater main dining only, one option as on the package poster, charged and logged (FE-228, FE-236)', () => {
-  for (const p of samples) assert.equal(canAddEquipment(p), p.roomId === 'theater-main-dining', p.reference);
+test('staff equipment: Theater main dining and the event rooms, one option as on the package poster, charged and logged (FE-228, FE-236)', () => {
+  for (const p of samples) assert.equal(canAddEquipment(p), p.outletId === 'warung-theater', p.reference);
   const before = sample(15);
   assert.match(editErrors(before, { ...draftOf(before), equipment: ['projector', 'microphones'] }).equipment, /one/, 'no stacking');
   const draft = { ...draftOf(before), equipment: ['projector-microphone'] };
@@ -166,7 +166,8 @@ test('staff equipment: Theater main dining only, one option as on the package po
   assert.deepEqual(previewEdit(repriced, draftOf(repriced)).next.extras.map(e => e.lineTotalSen), [4000], 'stored equipment prices stay');
   for (const equipment of [['none'], ['extra-hour'], ['projector', 'projector']]) assert.ok(editErrors(before, { ...draft, equipment }).equipment, equipment.join());
   const room = sample(1);
-  assert.deepEqual(previewEdit(room, { ...draftOf(room), equipment: [] }).next.extras, room.extras, 'room extras are left alone');
+  assert.deepEqual(previewEdit(room, draftOf(room)).next.extras, room.extras, 'room extras kept when untouched');
+  assert.deepEqual(previewEdit(room, { ...draftOf(room), equipment: [] }).next.extras.map(e => e.extraId), ['extra-hour'], 'room equipment can be removed');
 });
 
 test('staff edits keep the stored unit price, drop zero lines and recalculate (FE-230)', () => {
