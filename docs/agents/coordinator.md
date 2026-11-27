@@ -4,16 +4,16 @@ Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-27 Nov 2026, session 20 (CO-080). **Staff edit of seating and extra hours (BE-037) is live** on the dev project and merged to master: local browser test by the primary agent all PASS (user's tester out of tokens), concurrency script 20/20, migration applied (dry run first), details in [backend.md](backend.md). Local test bookings left in the local database only. Vercel staff site redeploys from master on push.
+27 Nov 2026, session 20 (CO-080). Live and merged today: BE-037 staff edit of seating and extra hours; FE-319 room equipment and section fixes; FE-320 Odaring menu update (seed applied to the dev project); FE-321 kitchen Excel (one sheet, the restaurant file's layout); FE-323 customer type scale with Gelasio only on headings and the tagline (master dfa8d02). Details in [frontend.md](frontend.md) and [backend.md](backend.md). Not done: a live booking submission after the menu change; a phone check of the new type.
 
 ## Next assignment
 
-1. Quick live check of the staff edit on the Vercel staff site (move a booking into a room, add extra hours), then delete the live test booking.
-2. Then the full rule-traced test plan and the company go-live checklist (owed, user 26 Nov), then Seloka site and step 5 handover; ask the supervisor early for company accounts/plan, data retention period, domains and Seloka details.
+1. Make one live test booking on each outlet (a cake and a Matcha drink) to confirm the server accepts the new prices, check it in the staff site and its kitchen Excel, then delete the test bookings.
+2. Then the full rule-traced test plan and the company go-live checklist (owed, user 26 Nov), then Seloka site and step 5 handover.
 
 ## Session 20 - 27 November 2026
 
-CO-080, primary agent. BE-037 tested in the browser locally (Playwright), applied to the dev project with the user's OK, committed, merged and pushed.
+CO-080, primary agent. BE-037 tested in the browser locally (Playwright, the user's tester out of tokens), applied to the dev project, merged and pushed. Then FE-319 to FE-323 at the user's requests, with subagents for a typography review and a three-agent group discussion on fonts (read-only); all merged and live (dfa8d02).
 
 ## Session 19 - 26 November 2026
 
