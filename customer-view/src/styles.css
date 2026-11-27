@@ -49,6 +49,38 @@ svg { flex-shrink: 0; }
   line-height: 1.5;
   scrollbar-color: var(--selected-line) var(--paper);
 }
+/* FE-327 (user, 27 Nov 2026): one palette for both Nifayyi outlets, from the real shops; replaces the grey palette below. */
+/* Warm cream page, white cards, ONE accent (wood brown #6B4A36; espresso looked black, user) for everything tapped or chosen:
+   buttons, step circles, radios, the chosen card, the time picker. Sand card headings with a visible line.
+   Text stays espresso #2C221E. Checked: text on cream 13.2:1, white on brown 7.9:1, brown on cream 6.7:1, muted 6.3:1 on cream and 5.7:1 on sand. */
+.brand-site.nifayyi {
+  --display: 'Segoe UI', Roboto, Arial, sans-serif; /* user: plain sans headings like Seloka, not the Gelasio serif */
+  --paper: #F3ECE1;
+  --surface: #FFFFFF;
+  --ink: #2C221E;
+  --muted: #5F5348;
+  --accent: #6B4A36;
+  --accent-hover: #573B2B;
+  --tint: #EAE0D2;
+  --badge: #EAE0D2;
+  --badge-ink: #2C221E;
+  --line: #DDD0BE;
+  --input-line: #8F8270;
+  --selected-line: #6B4A36;
+  --forward-bg: #6B4A36;
+  --forward-hover: #573B2B;
+  --forward-shadow: 0 7px 18px rgb(44 34 30 / 18%);
+  --button-shadow: 0 7px 18px rgb(44 34 30 / 18%);
+  --focus-glow: rgb(44 34 30 / 12%);
+  --scene: #2C221E;
+  --photo-shade: rgb(30 22 18 / 94%);
+}
+/* Disabled ("not ready yet") buttons: sand with readable text (#7A6E60, 3.6:1) */
+.brand-site.nifayyi .primary-button.is-incomplete, .brand-site.nifayyi .primary-button.is-incomplete:hover { color: #7A6E60; }
+/* Text is always espresso, never the brown accent (user, 27 Nov 2026: one text colour): headings on every step,
+   the current step's label and the minimum-spend note. Brown is for buttons and chosen things only. */
+.brand-site.nifayyi h1, .brand-site.nifayyi .booking-progress li.current, .brand-site.nifayyi .min-spend-status.met,
+.brand-site.nifayyi .brand-footer > span:first-child, .brand-site.nifayyi .brand-footer a { color: var(--ink); }
 /* Seloka (user, 27 Nov 2026): colours of the real shops, not the marketing website: black and white patterned tiles,
    the black signboard, white walls, rattan lamps. Near-white page, white cards, black text and buttons, rattan tan
    for the chosen card. Headings in the device's sans (Segoe UI, Roboto on Android), same sizes and weights as Nifayyi.
@@ -779,7 +811,7 @@ div.min-spend-status p { margin: 0; }
 /* FE-105 (QA-009 fixes, 13 Nov 2026) */
 /* Page background matches the brand paper so overscroll and step changes never flash white */
 html { background: #F6F3EB; }
-html:has(.nifayyi) { background: #F1F1F1; }
+html:has(.nifayyi) { background: #F3ECE1; } /* FE-327 */
 html:has(.seloka) { background: #F6F5F2; }
 /* Seloka front page: same card design as Nifayyi; only the colours differ. */
 /* Keyboard focus scrolls clear of the sticky order bar on step 2 (WCAG 2.4.11) */

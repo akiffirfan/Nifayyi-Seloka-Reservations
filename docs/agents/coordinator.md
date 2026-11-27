@@ -4,11 +4,11 @@ Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-27 Nov 2026, session 20 closed (CO-080). Live and merged (master dfa8d02, docs after): BE-037 staff edit of seating and extra hours; FE-319 room equipment, no section for rooms, clash wording; FE-320 Odaring menu of 27 Nov (seed applied to the dev project) and staff search by category; FE-321 kitchen Excel in the restaurant file's layout; FE-323 customer type scale, Gelasio only on headings and the tagline. User's live Theater test booking took the new prices; no live Kafe test since the menu change. Test bookings deleted (local all; dev project four); NF-ZWNXBN1S "Azren" (confirmed) kept until the user says. Details in [frontend.md](frontend.md) and [backend.md](backend.md).
+27 Nov 2026, session 21 (CO-081). Seloka customer site built and committed on branch `session-21-seloka` (not merged, not pushed): menus from Odaring 1641 and Zeoniq e-Order store 9 (FE-324), site with black-and-white shop palette and sans headings (FE-325, FE-326), `submit-preorder-seloka`, Seloka seed and 10 PM last arrival (BE-038), security self-check QA-031 (no findings above Low; one fixed). Nifayyi got one cream/espresso/wood-brown palette, sans headings and no photo taglines (FE-327). Everything is local only: Seloka outlets are open on the local database only; local test bookings SL-EBCS5ZZM and SL-XKZSNAMJ kept; NF-ZWNXBN1S kept online.
 
 ## Next assignment
 
-1. Seloka customer site (user, 27 Nov): plan what is copied from Nifayyi and what changes (theme, menus, outlets, `submit-preorder-seloka`, SL- references, staff scope), refresh the Meru menu from Odaring first; ask the supervisor for Seloka logo, colours and photos, outlet details, Station 18 menu and prices, rooms or not, and the web address.
+1. With the user's OK: merge and push; then online test site for Seloka in order: seed, deploy `submit-preorder-seloka` and secrets, Seloka Vercel project and CSP, origin in `SELOKA_ALLOWED_ORIGINS`, open outlets, one test booking and the hosted origin check (BACKEND.md section 13, BE-038).
 2. Still owed: the full rule-traced test plan and the company go-live checklist (user, 26 Nov).
 
 ## Session 20 - 27 November 2026
