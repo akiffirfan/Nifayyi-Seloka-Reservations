@@ -467,7 +467,7 @@ test('step 2a: database rows become the staff screens\' bookings (main dining ha
   assert.equal(booking.changes[2].actor, 'cathay');
 });
 
-test('step 2c: an edit is sent without prices, refused locally for a seating change, and its log reads in words', async () => {
+test('step 2c: an edit is sent without prices, and its log reads in words', async () => {
   const { toStaffPreorders } = await import('../src/staff/staff-api.ts');
   const { editChanges } = await import('../src/staff/edit-request.ts');
   const row = { reference: 'NF-CATHAY02', brand: 'nifayyi', outlet_slug: 'warung-theater', room_slug: null, room_name: null,
@@ -493,7 +493,48 @@ test('step 2c: an edit is sent without prices, refused locally for a seating cha
   const built = editChanges(booking, draft);
   assert.deepEqual(built.changes, { version: 4, visit_date: '2026-11-28', arrival_time: '19:00', guest_count: 3, contact_name: 'Test',
     contact_phone: '+60198765432', notes: '', seating_section: 'B', room_slug: null, lines: [{ line_id: 7, quantity: 3 }],
-    added: [], equipment_slug: null });
+    added: [], equipment_slug: null, extra_hours: 0 });
   assert.ok(!JSON.stringify(built).includes('price'), 'no price is sent: the server works them out');
-  assert.match(editChanges(booking, { ...draft, roomId: 'theater-private-room' }).refusal, /cannot be saved yet/);
+});
+
+test('BE-037: staff move a booking between seating and set extra hours; the server gets room_slug and extra_hours', async () => {
+  const { toStaffPreorders } = await import('../src/staff/staff-api.ts');
+  const { editChanges } = await import('../src/staff/edit-request.ts');
+  const row = { reference: 'NF-CATHAY03', brand: 'nifayyi', outlet_slug: 'warung-theater', room_slug: 'theater-private-room',
+    room_name: 'Private Room', visit_date: '2026-12-24', arrival_time: '19:00:00', guest_count: 20, contact_name: 'Test',
+    contact_phone: '+60123456789', notes: '', status: 'pending', confirmed_at: null, completed_at: null, cancelled_at: null,
+    cancelled_by: null, cancel_reason: null, is_weekend_rate: false, min_spend_sen: 0, deposit_sen: 0, subtotal_sen: 1000,
+    extras_sen: 20000, sst_sen: 1260, service_charge_sen: 1260, total_sen: 23520, created_at: '2026-11-25T01:00:00Z',
+    seating_section: null, version: 2 };
+  const items = [{ reference: 'NF-CATHAY03', line_id: 9, menu_item_slug: 'a', item_name: 'First', zeoniq_code: null, quantity: 2,
+    choices: {}, selection_summary: [], note: null, unit_price_sen: 500, line_total_sen: 1000 }];
+  const extras = [{ reference: 'NF-CATHAY03', extra_slug: 'extra-hour', extra_name: 'Extra hour', quantity: 2, unit_price_sen: 10000, line_total_sen: 20000 }];
+  const log = [{ reference: 'NF-CATHAY03', change_id: 5, action: 'edit', from_status: 'pending', to_status: 'pending',
+    changed_by_username: 'cathay', created_at: '2026-11-26T01:00:00Z', details: { changes: [
+      { field: 'seating', from: null, to: 'Private Room' }, { field: 'extra_hours', from: 0, to: 2, unit_price_sen: 10000 }] } }];
+  const [booking] = toStaffPreorders([row], items, extras, log);
+  assert.deepEqual(booking.changes[1].details, ['Seating: Main dining area to Private Room', 'Extra hours: 0 to 2']);
+  const draft = draftOf(booking);
+  assert.equal(draft.extraHours, '2');
+
+  // More hours: the stored hourly price stays; the preview and the sent change agree.
+  const more = { ...draft, extraHours: '4' };
+  assert.deepEqual(editErrors(booking, more), {});
+  const { next, details } = previewEdit(booking, more);
+  assert.equal(next.extrasSen, 40000);
+  assert.ok(details.includes('Extra hours: 2 to 4'));
+  assert.equal(editChanges(booking, more).changes.extra_hours, 4);
+  assert.equal(editChanges(booking, more).changes.room_slug, 'theater-private-room');
+  for (const extraHours of ['7', '-1', '1.5', '']) assert.ok(editErrors(booking, { ...draft, extraHours }).extraHours, extraHours);
+
+  // Room to room, and to the main dining area: hours go with the room, the server gets null and 0.
+  assert.equal(editChanges(booking, { ...draft, roomId: 'theater-dining-hall' }).changes.room_slug, 'theater-dining-hall');
+  const toMain = { ...draft, roomId: 'theater-main-dining', section: 'B' };
+  assert.deepEqual(editErrors(booking, toMain), {});
+  const built = editChanges(booking, toMain).changes;
+  assert.equal(built.room_slug, null);
+  assert.equal(built.extra_hours, 0);
+  assert.equal(previewEdit(booking, toMain).next.extrasSen, 0);
+  // Typed room terms are still not saved (the server sets them from the room).
+  assert.match(editChanges(booking, { ...draft, minSpend: '9' }).refusal, /cannot be changed yet/);
 });

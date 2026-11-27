@@ -129,7 +129,9 @@ returns jsonb language sql stable as $$
                          from app.preorder_items as i where i.preorder_id = p.id), '[]'::jsonb),
     'added', '[]'::jsonb,
     'equipment_slug', (select x.slug from app.preorder_extras as e join app.extras as x on x.id = e.extra_id
-                        where e.preorder_id = p.id and x.kind = 'equipment'))
+                        where e.preorder_id = p.id and x.kind = 'equipment'),
+    'extra_hours', coalesce((select e.quantity from app.preorder_extras as e join app.extras as x on x.id = e.extra_id
+                              where e.preorder_id = p.id and x.kind = 'extra_hour'), 0))
     from app.preorders as p left join app.rooms as r on r.id = p.room_id
    where p.reference = p_reference
 $$;
@@ -245,7 +247,7 @@ select throws_ok($$select test_edit.edit('NF-ED000001', test_edit.base('NF-ED000
 select throws_ok($$select test_edit.edit('NF-ED000001', test_edit.base('NF-ED000001') || jsonb_build_object('notes', repeat('x', 2001)))$$,
                  'P0001', 'notes_too_long', 'notes over 2,000 characters are refused');
 select throws_ok($$select test_edit.edit('NF-ED000001', test_edit.base('NF-ED000001') || '{"room_slug": "edit-test-room"}')$$,
-                 'P0001', 'seating_change_not_open', 'moving a main dining group into a room is refused for now');
+                 'P0001', 'room_booking_not_open', 'moving into a room with no cleanup gap set is refused (BE-037)');
 select throws_ok($$select test_edit.edit('NF-ED000006', test_edit.base('NF-ED000006') || '{"seating_section": "B"}')$$,
                  'P0001', 'section_not_for_rooms', 'a room booking gets no section');
 select throws_ok($$select test_edit.edit('NF-ED000002', test_edit.base('NF-ED000002') || '{"seating_section": " "}')$$,

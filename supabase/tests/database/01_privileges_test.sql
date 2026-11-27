@@ -30,7 +30,9 @@ where not (r = 'authenticated' and p = 'select' and c.relname in
            ('staff_members', 'outlets', 'rooms', 'extras', 'menu_items', 'preorders', 'preorder_items', 'preorder_extras',
             'preorder_changes'))
   -- Step 2c (BE-034): the edit adds, changes and removes dish lines and equipment (column grants checked in 1b).
-  and not (r = 'authenticated' and p = 'delete' and c.relname in ('preorder_items', 'preorder_extras'));
+  and not (r = 'authenticated' and p = 'delete' and c.relname in ('preorder_items', 'preorder_extras'))
+  -- Step 3 seating (BE-037): staff move a booking between rooms, so they may remove a room row.
+  and not (r = 'authenticated' and p = 'delete' and c.relname = 'room_bookings');
 
 -- A stray column grant (e.g. select (contact_phone) to authenticated) fails here.
 select ok(not has_any_column_privilege(r, c.oid, p), format('%s has no column %s on app.%s', r, p, c.relname))
@@ -48,7 +50,10 @@ where not (r = 'authenticated' and p = 'select' and c.relname in
   and not (r = 'authenticated' and p = 'insert' and c.relname in ('preorder_items', 'preorder_extras'))
   and not (r = 'authenticated' and p = 'update' and c.relname = 'preorder_items')
   -- Step 3 (BE-036): column select and update on room_bookings, listed exactly in 1b.
-  and not (r = 'authenticated' and p in ('select', 'update') and c.relname = 'room_bookings');
+  and not (r = 'authenticated' and p in ('select', 'update') and c.relname = 'room_bookings')
+  -- Step 3 seating (BE-037): column insert on room_bookings, column update on preorder_extras (1b).
+  and not (r = 'authenticated' and p = 'insert' and c.relname = 'room_bookings')
+  and not (r = 'authenticated' and p = 'update' and c.relname = 'preorder_extras');
 
 -- 1b. Step 2a (BE-031): exactly what authenticated (signed-in staff) holds. RLS then limits rows (06_*).
 select ok(has_schema_privilege('authenticated', s, 'usage'), format('authenticated has usage on schema %s', s))
@@ -66,7 +71,9 @@ select set_eq($$select a.attname::text from pg_attribute as a
                     'seating_section',
                     -- Step 2c (BE-034): the edit's columns.
                     'visit_date', 'arrival_time', 'starts_at', 'guest_count', 'contact_name', 'contact_phone', 'notes',
-                    'subtotal_sen', 'extras_sen', 'sst_sen', 'service_charge_sen', 'total_sen'],
+                    'subtotal_sen', 'extras_sen', 'sst_sen', 'service_charge_sen', 'total_sen',
+                    -- Step 3 seating (BE-037): the seating and its room terms.
+                    'room_id', 'is_weekend_rate', 'min_spend_sen', 'deposit_sen'],
               'authenticated may update only the status, section and edit columns of app.preorders');
 -- Step 2c (BE-034): exactly these columns for the edit's dish lines and equipment.
 select set_eq($$select a.attname::text from pg_attribute as a
@@ -85,8 +92,12 @@ select set_eq($$select a.attname::text from pg_attribute as a
                    and has_column_privilege('authenticated', a.attrelid, a.attnum, 'insert')$$,
               array['preorder_id', 'outlet_id', 'extra_id', 'extra_name', 'quantity', 'unit_price_sen', 'line_total_sen'],
               'authenticated may insert only these columns of app.preorder_extras (not id)');
-select ok(not has_any_column_privilege('authenticated', 'app.preorder_extras', 'update'),
-          'authenticated cannot update equipment rows (only add or remove them)');
+-- Step 3 seating (BE-037): only an extra-hour line's quantity changes (policy: extra hours only), never its price.
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.preorder_extras'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update')$$,
+              array['quantity', 'line_total_sen'],
+              'authenticated may update only the quantity and line total of an extra (never its price)');
 select set_eq($$select a.attname::text from pg_attribute as a
                  where a.attrelid = 'app.preorder_changes'::regclass and a.attnum > 0 and not a.attisdropped
                    and has_column_privilege('authenticated', a.attrelid, a.attnum, 'insert')$$,
@@ -106,8 +117,12 @@ select set_eq($$select a.attname::text from pg_attribute as a
                    and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update')$$,
               array['is_active', 'blocked_during'],
               'authenticated may update only is_active and blocked_during of app.room_bookings');
-select ok(not has_any_column_privilege('authenticated', 'app.room_bookings', 'insert'),
-          'authenticated cannot insert room rows');
+-- Step 3 seating (BE-037): a new room row when the booking moves into a room (never the id).
+select set_eq($$select a.attname::text from pg_attribute as a
+                 where a.attrelid = 'app.room_bookings'::regclass and a.attnum > 0 and not a.attisdropped
+                   and has_column_privilege('authenticated', a.attrelid, a.attnum, 'insert')$$,
+              array['preorder_id', 'room_id', 'blocked_during', 'is_active'],
+              'authenticated may insert only these columns of app.room_bookings (not id)');
 select ok(not has_table_privilege(r, c.oid, p), format('%s has no %s on api.%s', r, p, c.relname))
 from pg_class as c
 join pg_namespace as n on n.oid = c.relnamespace and n.nspname = 'api' and c.relkind = 'v',
@@ -133,7 +148,9 @@ where not (r = 'authenticated'
              'api.staff_confirm_preorder(text,text)', 'api.staff_cancel_preorder(text,text)',
              'api.staff_complete_preorder(text)', 'api.staff_set_section(text,text)',
              -- Step 2c (BE-034), tested in 08_*.
-             'api.staff_edit_preorder(text,text)', 'private.evaluate_choices(jsonb,jsonb,text)'))
+             'api.staff_edit_preorder(text,text)', 'private.evaluate_choices(jsonb,jsonb,text)',
+             -- Step 3 seating (BE-037): the held-time helper, inside the edit (tested in 10_*).
+             'private.room_block(timestamp with time zone,integer,integer,integer)'))
 -- Step 1c (BE-015): app_submitter may execute exactly its four S6 functions, tested in 05_*.
   and not (r = 'app_submitter'
            and p.oid::regprocedure::text in (

@@ -5,7 +5,7 @@
 // editChanges() below builds what is sent. The sums here are only the preview staff see before saving.
 import { money } from '../menu.ts';
 import { normalisePhone } from '../phone.ts';
-import { avOptions, findRoom, roomTerms, roomsFor } from '../rooms.ts';
+import { avOptions, extraHourSen, findRoom, maxExtraHours, roomTerms, roomsFor } from '../rooms.ts';
 import type { Room } from '../rooms.ts';
 import { getMenu } from '../nifayyi-menu.ts';
 import { evaluateChoices } from '../options.ts';
@@ -39,6 +39,8 @@ export type EditDraft = {
   quantities: string[];
   notes: string;
   equipment: string[];
+  /** BE-037: extra hours, 0 to 6, only for an event room with fixed hours. */
+  extraHours: string;
   minSpend: string; // ringgit
   deposit: string; // ringgit
 };
@@ -70,6 +72,9 @@ export function canAdjustTerms(preorder: StaffPreorder) {
 }
 
 const isEquipment = (id: string) => equipmentOptions.some(option => option.id === id);
+const extraHourId = 'extra-hour';
+/** BE-037: extra hours belong only to an event room with fixed hours (not the main dining area). */
+export const takesExtraHours = (room: Room | undefined) => !!room && room.kind !== 'main' && room.hours !== null;
 const toRinggit = (sen: number | null) => {
   const value = sen ?? 0;
   return value % 100 ? (value / 100).toFixed(2) : String(value / 100);
@@ -85,6 +90,7 @@ export function draftOf(preorder: StaffPreorder): EditDraft {
     quantities: preorder.items.map(line => String(line.quantity)),
     notes: preorder.notes,
     equipment: preorder.extras.map(extra => extra.extraId).filter(isEquipment),
+    extraHours: String(preorder.extras.find(extra => extra.extraId === extraHourId)?.quantity ?? 0),
     minSpend: toRinggit(preorder.minSpendSen),
     deposit: toRinggit(preorder.depositSen),
   };
@@ -124,6 +130,10 @@ export function editErrors(preorder: StaffPreorder, draft: EditDraft) {
   // FE-236 (user, 23 Nov 2026): follow the package poster, one equipment option per booking.
   if (canAddEquipment(preorder) && (draft.equipment.length > 1 || !draft.equipment.every(isEquipment)))
     errors.equipment = 'Choose one equipment option.';
+
+  if (takesExtraHours(findRoom(preorder.outletId, draft.roomId))
+      && (!/^\d+$/.test(draft.extraHours) || Number(draft.extraHours) > maxExtraHours))
+    errors.extraHours = `Enter a whole number from 0 to ${maxExtraHours}.`;
 
   if (canAdjustTerms(preorder)) for (const field of ['minSpend', 'deposit'] as const)
     if (!/^\d{1,6}(\.\d{1,2})?$/.test(draft[field])) errors[field] = 'Enter an amount in ringgit, for example 500 or 500.50.';
@@ -183,7 +193,7 @@ export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
   if (roomChanged) {
     // Keep only the extras the new seating offers: equipment where it is allowed, extra hours only for a timed room.
     extras = preorder.extras.filter(extra => {
-      const keep = isEquipment(extra.extraId) ? equipmentAllowed(preorder.outletId, room) : extra.extraId === 'extra-hour' ? room?.hours !== null : true;
+      const keep = isEquipment(extra.extraId) ? equipmentAllowed(preorder.outletId, room) : true;
       if (!keep) details.push(`Removed ${extra.extraName} (not offered in the new seating)`);
       return keep;
     });
@@ -199,11 +209,26 @@ export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
     extras = [...equipment, ...preorder.extras.filter(extra => !isEquipment(extra.extraId))];
   }
 
+  // BE-037: extra hours. A changed number keeps the stored hourly price; new hours take today's price (as the server).
+  const storedHours = preorder.extras.find(extra => extra.extraId === extraHourId);
+  const hours = takesExtraHours(room) ? Number(draft.extraHours) : 0;
+  if (hours !== (storedHours?.quantity ?? 0)) {
+    details.push(`Extra hours: ${storedHours?.quantity ?? 0} to ${hours}`);
+    const unitPriceSen = storedHours?.unitPriceSen ?? extraHourSen;
+    extras = extras.filter(extra => extra.extraId !== extraHourId);
+    if (hours) extras.push({ extraId: extraHourId, extraName: storedHours?.extraName ?? 'Extra hour', quantity: hours, unitPriceSen, lineTotalSen: hours * unitPriceSen });
+  }
+
   let { minSpendSen, depositSen } = preorder;
-  if (roomChanged && room) {
+  // BE-037 review fix: a new date that crosses weekday/weekend in the same room also takes that day's terms, as the
+  // server does, so the preview shows what will be saved.
+  const weekendChanged = Boolean(room && room.kind !== 'main' && preorder.isWeekendRate !== null
+    && roomTerms(room, visitDate).weekend !== preorder.isWeekendRate);
+  if ((roomChanged || weekendChanged) && room) {
     const terms = roomTerms(room, visitDate);
     minSpendSen = terms.minSpendSen || null;
     depositSen = terms.depositSen || null;
+    if (weekendChanged && !roomChanged) details.push(`${terms.weekend ? 'Weekend' : 'Weekday'} minimum spend and deposit`);
   } else if (canAdjustTerms(preorder)) {
     minSpendSen = toSen(draft.minSpend);
     depositSen = toSen(draft.deposit);
@@ -247,12 +272,12 @@ export function applyEdit(preorder: StaffPreorder, draft: EditDraft, actor: stri
  * save yet. Call it only when editErrors finds nothing. */
 export function editChanges(preorder: StaffPreorder, draft: EditDraft): { changes: Record<string, unknown> } | { refusal: string } {
   const original = draftOf(preorder);
-  // Rooms stay closed until step 3 (BACKEND.md S24), so the seating and room terms cannot be saved yet.
-  if (draft.roomId !== original.roomId) return { refusal: 'Moving the group to another room or area cannot be saved yet. Put the seating back.' };
-  if (canAdjustTerms(preorder) && (draft.minSpend !== original.minSpend || draft.deposit !== original.deposit))
+  // BE-037: the seating and extra hours are saved; a new room's terms come from the server. Typed room terms are not
+  // saved yet (the server sets them from the room and the date).
+  if (draft.roomId === original.roomId && canAdjustTerms(preorder) && (draft.minSpend !== original.minSpend || draft.deposit !== original.deposit))
     return { refusal: 'Room minimum spend and deposit cannot be changed yet. Put them back.' };
   if (preorder.version === undefined || preorder.items.some(line => line.lineId === undefined)) return { refusal: 'The order has changed. Reload the page.' };
-  const room = roomOf(preorder);
+  const room = findRoom(preorder.outletId, draft.roomId);
   return { changes: {
     version: preorder.version,
     visit_date: draft.date, arrival_time: draft.time, guest_count: Number(draft.guests),
@@ -265,5 +290,6 @@ export function editChanges(preorder: StaffPreorder, draft: EditDraft): { change
       menu_item_slug: line.itemId, quantity: Number(line.quantity),
       choices: priceAdded(preorder.outletId, line)?.evaluated.canonical ?? line.choices, note: line.note.trim() || null })),
     equipment_slug: draft.equipment[0] ?? null,
+    extra_hours: takesExtraHours(room) ? Number(draft.extraHours) : 0,
   } };
 }

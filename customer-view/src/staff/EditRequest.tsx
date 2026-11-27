@@ -3,10 +3,10 @@ import { dishName } from './format.ts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent, InputHTMLAttributes, RefObject } from 'react';
 import { money } from '../menu.ts';
-import { roomsFor } from '../rooms.ts';
+import { extraHourSen, findRoom, maxExtraHours, roomsFor } from '../rooms.ts';
 import { minSpendStatus } from './staff-logic.ts';
 import type { StaffPreorder } from './staff-logic.ts';
-import { canAddEquipment, canAdjustTerms, draftOf, editErrors, equipmentOptions, maxNotesLength, previewEdit, priceAdded } from './edit-request.ts';
+import { canAddEquipment, canAdjustTerms, draftOf, takesExtraHours, editErrors, equipmentOptions, maxNotesLength, previewEdit, priceAdded } from './edit-request.ts';
 import AddDish from './AddDish';
 import Stepper from './Stepper';
 import { formatPhoneComplete, formatPhoneInput } from '../phone.ts';
@@ -217,6 +217,18 @@ export default function EditRequest({ preorder, leaveGuard, onSave, onClose }: P
               <span>{option.name}</span><span className="nowrap">{money(stored?.unitPriceSen ?? option.priceSen)}</span>
             </label>;
           })}
+        </fieldset>}
+
+        {/* BE-037: extra hours for an event room with fixed hours; the room is held for them too */}
+        {takesExtraHours(findRoom(preorder.outletId, draft.roomId)) && <fieldset>
+          <legend>Extra hours</legend>
+          <div className="edit-line">
+            <label htmlFor="edit-extraHours">Extra hours
+              <span className="edit-help">{money(preorder.extras.find(extra => extra.extraId === 'extra-hour')?.unitPriceSen ?? extraHourSen)} each, up to {maxExtraHours}</span></label>
+            <Stepper id="edit-extraHours" label="extra hour" max={maxExtraHours} value={draft.extraHours} invalid={!!shown.extraHours}
+              describedBy={shown.extraHours ? 'edit-extraHours-error' : undefined} onChange={value => set({ extraHours: value })} />
+            {shown.extraHours && <p id="edit-extraHours-error" className="field-error">{shown.extraHours}</p>}
+          </div>
         </fieldset>}
 
         {roomUnchanged && canAdjustTerms(preorder) && <fieldset className="edit-terms">
