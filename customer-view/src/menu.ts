@@ -10,7 +10,7 @@ export interface MenuItem {
 }
 export type Basket = Record<string, number>;
 // FE-109: the menu is a dated snapshot (Odaring + Zeoniq codes) until the company's live Zeoniq link is connected at go-live.
-export const MENU_AS_OF = '13 Nov 2026';
+export const MENU_AS_OF = '27 Nov 2026';
 export type MenuRecord = Omit<MenuItem, 'groups' | 'verified'>;
 export type MenuOptions = Record<string, { verified: boolean; priceSen?: number; groups: OptionGroup[] }>;
 // Joins a brand's menu records with its choice/price configurations.

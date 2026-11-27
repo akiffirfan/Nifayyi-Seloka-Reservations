@@ -38,3 +38,14 @@ Inputs, both kept in git-ignored `tmp/`: Zeoniq Export Products CSVs per outlet 
 - Seloka Station 18 (`seloka-station-18`): no Odaring store, so a Zeoniq-only draft of active, sellable, in-store-priced items. Section names are taken from Meru dishes in the same Zeoniq category, otherwise OTHER. Sets with Zeoniq choice structures stay unverified (not orderable). Which items customers may preorder is not yet confirmed.
 - No Seloka photos exist yet. Choice thumbnails in the dish pop-up still load from Odaring's image host (`cdn.evoloper.com`, allowed only for images in the CSP).
 - Nifayyi Warung Kafe (17 Nov 2026, user): NIFAYYI FIESTA FEAST (8-10 pax) (KJDS03) removed from `menu.json` and `menu-options.json` because it is not listed on Odaring; it was already marked unavailable. Its photo `nifayyi-warung/3.jpg` stays unused. A future import from the Zeoniq export must leave it out again.
+
+## Menu update from Odaring — 27 November 2026 (FE-320)
+
+User request: Odaring had a new menu and price rises. Both public Dine-In pages (Warung Theater store 158, Warung Kafe store 1060) were opened in a real browser and the menu data each page loads was saved to git-ignored `tmp/odaring-research/2026-11-27` (the stores show "Store Closed" but still list the menu). It was compared with the 13 Nov capture by item code; the one-off script `tmp/odaring-research/apply-2026-11-27.py` applied the differences (Zeoniq files were not needed: Odaring item codes are the Zeoniq codes).
+
+- Cakes +RM1.00, both outlets: Kafe CK01, CK011, CK06, CK09, CK24, CK26, CK31, CK32, CK44, CK45 (10); Theater CK01, CK03 to CK08, CK18, CK19, CK24, CK33, CK34 (12).
+- Kafe NIFAYYI KOPI O: the Cold choice RM5.40 to RM5.50 (inside dish nifayyi-warung-82).
+- New MATCHA SERIES at both outlets: MATCHA GULA MELAKA (MC01) RM9.90, DIRTY MATCHA (MC02) RM9.90, MATCHA ESPRESSO (MC03) RM10.90; no choices; photos from Odaring saved as `<outlet>/mc01.jpg` to `mc03.jpg`; listed before OTHER DRINKS.
+- Dropped because they are no longer on Odaring: Kafe SODA ESPRESSO (FB17); Theater KEPAK AYAM GORENG WITH SAMBAL 3PCS (SA017, two listings, both already marked unavailable).
+- Counts now: Kafe 144, Theater 184. `MENU_AS_OF` is 27 Nov 2026. Every other verified price already matched Odaring. Seloka untouched.
+- Database: `supabase/seeds/nifayyi.sql` and `04_seed_test.sql` rebuilt with `tools/build-nifayyi-seed.ts`; dry run before applying showed Kafe 10 price changes, 3 new, 1 missing and Theater 12 price changes, 3 new, 2 missing, 1 choice change; after applying locally the dry run shows no differences.
