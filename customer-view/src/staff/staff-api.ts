@@ -87,6 +87,7 @@ type ExtraRow = { reference: string; extra_slug: string; extra_name: string; qua
 type EditEntry = {
   field: string; from?: string | number | null; to?: string | number | null; line?: number; item_name?: string;
   choices?: string; quantity?: number; unit_price_sen?: number | null;
+  to_min_spend_sen?: number | null; to_deposit_sen?: number | null;
 };
 type ChangeRow = {
   reference: string; change_id: number; action: 'confirm' | 'cancel' | 'complete' | 'set_section' | 'edit';
@@ -106,6 +107,9 @@ function editLine(entry: EditEntry): string {
     case 'contact_name': return 'Customer name changed';
     case 'contact_phone': return 'Phone number changed';
     case 'notes': return 'Notes changed';
+    case 'seating': return `Seating: ${entry.from ?? 'Main dining area'} to ${entry.to ?? 'Main dining area'}`;
+    case 'extra_hours': return `Extra hours: ${entry.from} to ${entry.to}`;
+    case 'room_terms': return `Minimum spend and deposit follow the room: ${sen(entry.to_min_spend_sen)} and ${sen(entry.to_deposit_sen)}`;
     case 'section': return `Section: ${entry.from || 'Not set'} to ${entry.to || 'Not set'}`;
     case 'line_quantity': return `Line ${entry.line}, ${dish}: ${entry.from} to ${entry.to}`;
     case 'line_removed': return `Removed Line ${entry.line}, ${dish}: was ${entry.quantity}`;
@@ -196,13 +200,17 @@ const refusals: Record<string, string> = {
   name_invalid: 'Enter the customer’s name (120 characters or fewer).',
   phone_invalid: 'Enter a valid phone number, for example 012-345 6789.',
   notes_too_long: 'The notes are too long. Use 2,000 characters or fewer.',
-  seating_change_not_open: 'Moving the group to another room or area cannot be saved yet.',
   quantity_invalid: 'Each quantity must be a whole number from 0 to 999 (an added dish needs at least 1).',
   item_unavailable: 'An added dish is no longer on the menu. Remove it.',
   choice_invalid: 'The choices of an added dish no longer match the menu. Remove it and add it again.',
   order_empty: 'Keep at least one item. To drop the whole order, cancel the request.',
   too_many_lines: 'An order can have at most 100 lines.',
   extra_unavailable: 'That equipment cannot be added to this booking.',
+  // Step 3 seating (BE-037): moving the group and extra hours.
+  room_booking_not_open: 'That room cannot be booked yet. Choose another seating.',
+  extra_hours_invalid: 'Extra hours must be a whole number from 0 to 6.',
+  extra_hours_need_room: 'Extra hours are only for the Private Room or the Dining Hall. Set them to 0 first.',
+  room_terms_mismatch: 'The room’s minimum spend and deposit did not match the room. Reload the page and try again.',
   total_too_large: 'The total is too large to save. Check the quantities.',
   no_changes: 'Nothing has been changed yet.',
   booking_changed: 'Someone else changed this booking. Reload to see their change.',

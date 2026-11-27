@@ -4,13 +4,20 @@ Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-26 Nov 2026, session 18 closed (CO-078). **Step 2 is done and live** on the user's own test setup: customer https://nifayyi-reservations.vercel.app and staff https://nifayyi-staff-reservation.vercel.app (open without a Vercel login), both on the dev Supabase project. Staff sign in (2a), confirm/cancel/complete/section (2b) and edit bookings (2c), all saved and logged; each step independently reviewed and tested live (see [backend.md](backend.md) BE-033 to BE-035, [frontend.md](frontend.md) FE-314 to FE-317). Master pushed at 397b044; these session-close notes are not committed yet. Dev project: all test bookings deleted; demo passwords in use (test data only).
-
-Known open: the customer site still offers Private Room and Dining Hall, which the server refuses until step 3, with a misleading "Please try again" (FE-314 entry, proposed fix waiting for the user). The user to confirm the old dev secret key was deleted.
+27 Nov 2026, session 20 (CO-080). **Staff edit of seating and extra hours (BE-037) is live** on the dev project and merged to master: local browser test by the primary agent all PASS (user's tester out of tokens), concurrency script 20/20, migration applied (dry run first), details in [backend.md](backend.md). Local test bookings left in the local database only. Vercel staff site redeploys from master on push.
 
 ## Next assignment
 
-1. Step 3 (rooms) is built on the local stack on branch `feat/backend-step-3`, not committed (BE-036 in [backend.md](backend.md)). Next: a security review against BACKEND.md section 6, then, with the user's OK, apply the migration to the dev project, deploy `submit-preorder-nifayyi`, and test a room booking end to end on the live sites (request, confirm, overlapping confirm refused, cancel frees it). Later: moving a booking between rooms and editing extra hours in the staff edit. Old dev secret key replaced (user, 26 Nov).
+1. Quick live check of the staff edit on the Vercel staff site (move a booking into a room, add extra hours), then delete the live test booking.
+2. Then the full rule-traced test plan and the company go-live checklist (owed, user 26 Nov), then Seloka site and step 5 handover; ask the supervisor early for company accounts/plan, data retention period, domains and Seloka details.
+
+## Session 20 - 27 November 2026
+
+CO-080, primary agent. BE-037 tested in the browser locally (Playwright), applied to the dev project with the user's OK, committed, merged and pushed.
+
+## Session 19 - 26 November 2026
+
+CO-079, primary agent. Room rules decided (pending holds nothing, confirm holds event + extra hours + 3 h gap, clash refused, no calendar, no room limit, minimum spend food only); step 3 built (BE-036), security review no findings, local and live tests by the user's tester (Gemini), merged and pushed; BE-037 by a developer subagent, reviewed by a reviewer subagent; staff list layout change tried and reverted at the user's request (not kept).
 
 ## Session 18 - 26 November 2026
 

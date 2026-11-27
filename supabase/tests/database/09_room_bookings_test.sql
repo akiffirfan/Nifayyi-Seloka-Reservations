@@ -4,8 +4,8 @@
 -- Rules under test (user, 26 Nov 2026): a pending request holds nothing; confirming holds start + included hours +
 -- extra hours + the cleanup gap; an overlapping confirm is refused (room_unavailable); back-to-back is fine;
 -- cancelling frees the time; one equipment option; extra hours up to the listed maximum.
--- Not tested here: two confirms at the same moment from two sessions (one pgTAP transaction cannot do that); the
--- exclusion constraint is what guarantees it, the same Postgres feature tested for one session below.
+-- Not tested here: two confirms at the same moment from two sessions (one pgTAP transaction cannot do that); see
+-- tools/test-room-confirm-concurrency.sh (BE-037), which runs them in two real sessions.
 -- All rows are invented and rolled back.
 begin;
 select plan(44);
@@ -205,7 +205,7 @@ select throws_ok($$select test_room.direct($q$update app.room_bookings
                  '23514', null, 'a held time over 24 hours is refused');
 select throws_ok($$insert into app.room_bookings (preorder_id, room_id, blocked_during)
                    values (1, 1, tstzrange(now(), now() + interval '1 hour'))$$,
-                 '42501', null, 'staff cannot insert room rows');
+                 '42501', null, 'staff cannot insert a room row for a booking in another room (policy, BE-037)');
 
 reset role; -- as owner, past the staff insert policy, to show the index itself refuses it
 select throws_ok($$insert into app.preorder_extras (preorder_id, outlet_id, extra_id, extra_name, quantity, unit_price_sen, line_total_sen)

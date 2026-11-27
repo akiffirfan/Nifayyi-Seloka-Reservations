@@ -157,6 +157,13 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - A pending room request stays until staff confirm or cancel it by hand; no automatic release. No separate room request limit; the site-wide limits apply (customers get the link from staff).
 - Minimum spend counts food and drinks only, not equipment or extra hours. No extra hint about this on the website.
 
+## Decided rules (user, 26 Nov 2026: staff edit of seating and extra hours, BE-037)
+
+- Staff can move a booking between the main dining area, the Private Room and the Dining Hall, and set extra hours 0 to 6 (rooms only). The held time and totals follow; a clash with a confirmed booking is refused.
+- Extra hour stays RM100, as on the Warung Theater event package poster. A changed number of hours keeps the booking's stored hourly price.
+- Moving a room booking between a weekday and a weekend switches it to that day's minimum spend and deposit.
+- Moving a booking into a room clears its section; equipment stays on the booking when it moves.
+
 ## Implemented frontend (unchanged)
 
 1. Visit details: Nifayyi outlets only; outlet/date/arrival/guests. Malaysia timezone, noon–11 PM inclusive, any minute (user, 18 Nov 2026, FE-177; was 15-minute choices), AM/PM, positive whole guests. Dine-in or takeaway choice added (FE-061), takeaway since removed (FE-116, 16 Nov 2026); Theater room choice with capacity limit (FE-063); no availability yet.
