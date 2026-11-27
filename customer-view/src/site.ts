@@ -1,10 +1,16 @@
+import type { MenuItem } from './menu.ts';
+
 export type OutletIdentity = {
-  appearance: 'nifayyi' | 'theater';
+  appearance: 'nifayyi' | 'theater' | 'seloka';
   image: string; imageAlt: string; caption: string;
   heading: string; description: string; welcome: string; // FE-172: photo tagline restored (user, 18 Nov 2026)
 };
 export type BrandSite = {
-  id: 'nifayyi'; name: string; heading: string; description: string;
+  id: 'nifayyi' | 'seloka'; name: string;
+  /** Front-page header image (Nifayyi: the plain NIFAYYI lettering; Seloka: its logo). */
+  wordmark: string;
+  /** This brand's menus only. Each site loads its own menu file, so one brand never ships the other's menu. */
+  menu: (outletId: string) => MenuItem[]; heading: string; description: string;
   image: string; imageLabel: string; imageAlt: string; caption: string; footer: string; welcome: string;
   /** FE-146: each outlet has its own page (path) and logo; the front page lists them.
    *  FE-167: shortName is used in the front-page button ("Book Warung Kafe"). */

@@ -16,7 +16,7 @@ select is((select count(*)::int from app.menu_items m join app.outlets o on o.id
 
 -- Every stored name, category, description and Zeoniq code matches the website data exactly.
 select is((select md5(string_agg(concat_ws(chr(31), m.name, m.category, m.description, coalesce(m.zeoniq_code, '')), chr(30) order by o.slug collate "C", m.slug collate "C"))
-             from app.menu_items m join app.outlets o on o.id = m.outlet_id), 'fa0251882ea3dfd0da1e4bc179ec2203', 'all dish texts round-trip unchanged');
+             from app.menu_items m join app.outlets o on o.id = m.outlet_id where o.brand = 'nifayyi'), 'fa0251882ea3dfd0da1e4bc179ec2203', 'all Nifayyi dish texts round-trip unchanged');
 
 -- QA-019-L3: hostile values round-trip through both literal forms. Standard literals with the setting on
 -- (as the seed sets it); E'' literals (the dry run's form) with the setting OFF, to prove they do not depend on it.
@@ -47,9 +47,10 @@ line three	tab'), '29b257caf2451898ac2cf06c1aebb885', 'hostile value 9: E'''' li
 select is(md5(E'emoji 🍛🍜 and é ñ 中   separator'), '16af8e34de7bf9a95b5fce8b017fbece', 'hostile value 10: E'''' literal round-trips with standard_conforming_strings off');
 set local standard_conforming_strings = on;
 
--- No Seloka data in the Nifayyi import (BACKEND.md 2.4, S16).
-select is((select count(*)::int from app.outlets where brand <> 'nifayyi'), 0, 'no Seloka outlet seeded');
-select is((select count(*)::int from app.menu_items m join app.outlets o on o.id = m.outlet_id where o.brand <> 'nifayyi' or m.slug like 'seloka%'), 0, 'no Seloka dish seeded');
+-- No Seloka data in the Nifayyi import (BACKEND.md 2.4, S16). Seloka's own seed (seloka.sql) also runs on a reset
+-- (session 21), so these check that no Nifayyi outlet holds Seloka data, not that Seloka is absent.
+select is((select count(*)::int from app.outlets where slug in ('nifayyi-warung', 'warung-theater') and brand <> 'nifayyi'), 0, 'every Nifayyi outlet is a Nifayyi outlet');
+select is((select count(*)::int from app.menu_items m join app.outlets o on o.id = m.outlet_id where o.brand = 'nifayyi' and m.slug like 'seloka%'), 0, 'no Seloka dish at a Nifayyi outlet');
 
 -- Rooms and extras hold the PRODUCT.md values.
 select results_eq(
@@ -486,9 +487,10 @@ update app.menu_items m
 
 select results_eq($$select slug, price_version from app.outlets order by slug$$, $$select slug, price_version from versions_before order by slug$$,
   'an unchanged re-import leaves every price_version as it was');
-select is((select count(*)::int from app.menu_items where updated_at = now()), 0, 'an unchanged re-import rewrites no dish');
+select is((select count(*)::int from app.menu_items m join app.outlets o on o.id = m.outlet_id where o.brand = 'nifayyi' and m.updated_at = now()), 0, 'an unchanged re-import rewrites no dish');
 select set_eq($$select * from app.rooms$$, $$select * from rooms_before$$, 'an unchanged re-import rewrites no room');
-select is((select count(*)::int from app.menu_items where not is_available), 0, 'no dish marked off the menu by an unchanged re-import');
+create temporary table off_menu_before on commit drop as select id from app.menu_items where not is_available;
+select is((select count(*)::int from app.menu_items m join app.outlets o on o.id = m.outlet_id where o.brand = 'nifayyi' and not m.is_available), 0, 'no Nifayyi dish marked off the menu by an unchanged re-import');
 
 -- One price change through the real import path bumps that outlet once and leaves the other alone.
 update nifayyi_menu_import set price_sen = price_sen + 100 where slug = 'nifayyi-warung-10';
@@ -566,7 +568,7 @@ update app.menu_items m
    and not exists (select 1 from nifayyi_menu_import s where s.outlet_slug = o.slug and s.slug = m.slug);
 
 select is((select is_available from app.menu_items where slug = 'theater-source-1'), false, 'a dish missing from an import is kept, marked off the menu');
-select is((select count(*)::int from app.menu_items where not is_available), 1, 'only that dish is marked off the menu');
+select is((select count(*)::int from app.menu_items where not is_available and id not in (select id from off_menu_before)), 1, 'only that dish is marked off the menu');
 select set_eq($$select * from app.menu_items where slug = 'test-seloka-dish'$$, $$select * from seloka_before$$, 'another brand''s dish is untouched by the Nifayyi import');
 
 -- QA-019-L2: a re-import never reopens a closed outlet or reverts a room value changed by reviewed SQL,

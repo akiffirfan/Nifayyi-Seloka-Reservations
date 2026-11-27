@@ -2,7 +2,6 @@ import ChoiceLines from './ChoiceLines';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Minus, Plus, RefreshCw, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { basketLines, money, fromPriceSen } from './menu';
-import { getMenu } from './nifayyi-menu';
 import type { Basket, MenuItem } from './menu';
 import CategoryBar from './CategoryBar';
 import OptionGroups from './OptionGroups';
@@ -31,10 +30,10 @@ const visibleArea = () => {
 };
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function Preorder({ outlet, outletName, basket, onQuantity, onReplace, onClear, basketOpen, onBasketClose, onContinue, editKey, onEditOpened }: {
+export default function Preorder({ menu, outletName, basket, onQuantity, onReplace, onClear, basketOpen, onBasketClose, onContinue, editKey, onEditOpened }: {
   // FE-246: Edit on a review-step line comes back here with that basket line's key; it opens in place once
   editKey?: string | null; onEditOpened?: () => void;
-  outlet: string; outletName: string; basket: Basket; onQuantity: (item: MenuItem, delta: number, choices?: Choices, note?: string) => void;
+  menu: MenuItem[]; outletName: string; basket: Basket; onQuantity: (item: MenuItem, delta: number, choices?: Choices, note?: string) => void;
   onClear: () => void; basketOpen: boolean; onBasketClose: () => void; onContinue: () => void;
   // FE-104: Update swaps a basket line in one step, so a rejected new line never deletes the old one
   onReplace: (item: MenuItem, from: { choices: Choices; quantity: number; note: string }, to: { choices: Choices; quantity: number; note: string }) => void;
@@ -246,7 +245,6 @@ export default function Preorder({ outlet, outletName, basket, onQuantity, onRep
       </div>
     </div>;
   }
-  const menu = getMenu(outlet);
   const browsingMenu = menu.filter(item => item.category !== 'CHEF RECOMMENDATION');
   const visible = browsingMenu.filter(item => `${item.name} ${item.category}`.toLowerCase().includes(search.trim().toLowerCase()));
   const groups = [...new Set(visible.map(item => item.category))].map(name => ({ name, items: visible.filter(item => item.category === name) }));

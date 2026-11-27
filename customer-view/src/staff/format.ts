@@ -4,7 +4,7 @@ import { formatPhoneComplete } from '../phone.ts';
 import { kualaLumpurNow } from '../visit.ts';
 
 // FE-293 (user, 25 Nov 2026; PRODUCT.md 19 Nov: one staff site for both brands): Seloka's two outlets are in the staff
-// site too. Seloka's customer site is not built yet, so they have no bookings and no rooms here.
+// site too. Seloka's customer site (session 21) sends main dining bookings only, so Seloka has no rooms here.
 export const outlets = [
   ...nifayyiSite.outlets.map(outlet => ({ id: outlet.id, name: outlet.name, shortName: outlet.shortName ?? outlet.name, brand: 'nifayyi' as const })),
   { id: 'seloka-station-18', name: 'Seloka Station 18', shortName: 'Seloka Station 18', brand: 'seloka' as const },

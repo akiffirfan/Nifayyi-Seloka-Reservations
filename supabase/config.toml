@@ -396,6 +396,10 @@ deno_version = 2
 [functions.submit-preorder-nifayyi]
 verify_jwt = false
 
+# Session 21 (27 Nov 2026): the Seloka submit function, same checks as Nifayyi's, own deno.json (S18).
+[functions.submit-preorder-seloka]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

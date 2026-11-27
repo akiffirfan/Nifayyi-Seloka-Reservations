@@ -22,9 +22,15 @@ function readSecurityHeaders(): Record<string, string> {
 }
 const securityHeaders = readSecurityHeaders();
 
-export default defineConfig({
-    root: resolve(project, 'nifayyi'), publicDir: resolve(project, 'assets', 'nifayyi'), plugins: [react()],
-    server: { host: '127.0.0.1', port: 5173, strictPort: true, fs: { allow: [project] } },
-    preview: { headers: securityHeaders },
-    build: { outDir: resolve(project, 'dist', 'nifayyi'), emptyOutDir: true },
+// One config, two customer websites: `--mode nifayyi` (default) or `--mode seloka`. Each has its own entry folder,
+// its own public assets and its own output, so a build only contains that brand's menus and photos.
+const sites = { nifayyi: 5173, seloka: 5175 } as const;
+export default defineConfig(({ mode }) => {
+    const site = mode === 'seloka' ? 'seloka' : 'nifayyi';
+    return {
+        root: resolve(project, site), publicDir: resolve(project, 'assets', site), plugins: [react()],
+        server: { host: '127.0.0.1', port: sites[site], strictPort: true, fs: { allow: [project] } },
+        preview: { headers: securityHeaders, ...(site === 'seloka' ? { port: 4175 } : {}) },
+        build: { outDir: resolve(project, 'dist', site), emptyOutDir: true },
+    };
 });

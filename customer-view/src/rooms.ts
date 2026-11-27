@@ -70,6 +70,12 @@ export const rooms: Room[] = [
     capacity: null, minGuests: 15, hours: null, equipment: false,
     features: [], // FE-312
     minSpendSen: { weekday: 0, weekend: 0 }, depositSen: { weekday: 0, weekend: 0 }, gallery: [] },
+  // Seloka (user, 27 Nov 2026): both outlets are like Warung Kafe, main dining area only, chosen on load. No rooms,
+  // deposit, minimum spend or equipment have been stated, so none are shown.
+  ...(['seloka-meru', 'seloka-station-18'] as const).map((outletId): Room => ({
+    id: `${outletId}-main-dining`, outletId, name: 'Main dining area', kind: 'main', note: 'Staff will choose a section for you.',
+    capacity: null, minGuests: 15, hours: null, equipment: false, features: [],
+    minSpendSen: { weekday: 0, weekend: 0 }, depositSen: { weekday: 0, weekend: 0 }, gallery: [] })),
 ];
 
 export function roomsFor(outletId: string) { return rooms.filter(room => room.outletId === outletId); }
