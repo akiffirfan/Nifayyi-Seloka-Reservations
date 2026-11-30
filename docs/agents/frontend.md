@@ -19,9 +19,13 @@ Updated 25 Nov 2026 (session 16). Older task evidence (FE-001 to FE-226, session
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-330 - Warung Theater page photo: Cathay entrance from Google Maps (30 Nov 2026, session 22)
+
+User request. `assets/nifayyi/warung-theater.jpg` replaced with the Google Maps photo of the entrance under the CATHAY sign (user's thumbnail was 195x325; full 1506x2000 fetched from the same photo ID, saved 1200x1594, 306 KB); alt text in `nifayyi-site.ts`; ASSET_SOURCES.md updated (uploader not checked, confirm use before go-live). Same file is used on every step of /warung-theater. Checks: `build:nifayyi` ok; local preview Playwright desktop 1280 (photo 549x744, sharp) and phone 390 (335x240 crop shows the blind with the logo). Not committed.
+
 ## FE-329 - Seloka Vercel project files (30 Nov 2026, session 22)
 
-CO-082 step 1c. `seloka/vercel.json` (staff pattern: install/build from `..`, output `dist`, rewrites `/meru` `/station-18`, Nifayyi headers and CSP with the dev Supabase origin). Seloka build output moved from `dist/seloka` to `seloka/dist`; vite preview reads each site's own vercel.json. Nifayyi vercel.json ignoreCommand skips `seloka` and `assets/seloka`. Checks: `build:seloka` ok, no secret strings in the bundle; `vite preview --mode seloka`: `/`, `/meru`, `/station-18` 200 with the CSP header; `seloka/dist` git-ignored. Waiting: commit and push (user OK), then the Vercel project in the dashboard.
+CO-082 step 1c. `seloka/vercel.json` (staff pattern: install/build from `..`, output `dist`, rewrites `/meru` `/station-18`, Nifayyi headers and CSP with the dev Supabase origin). Seloka build output moved from `dist/seloka` to `seloka/dist`; vite preview reads each site's own vercel.json. Nifayyi vercel.json ignoreCommand skips `seloka` and `assets/seloka`. Checks: `build:seloka` ok, no secret strings in the bundle; `vite preview --mode seloka`: `/`, `/meru`, `/station-18` 200 with the CSP header; `seloka/dist` git-ignored. Committed and pushed 7c1fd47 (user OK). User created Vercel project at https://seloka-reservation.vercel.app (env `VITE_RESERVATION_API_URL`). Live: `/`, `/meru`, `/station-18` 200, CSP header present, bundle calls only `submit-preorder-seloka`, no secret strings.
 
 ## FE-328 - Charge rates by outlet: Seloka no SST (30 Nov 2026, session 22)
 

@@ -16,7 +16,7 @@ export const nifayyiSite: BrandSite = {
     } },
     { id: 'warung-theater', name: 'Warung Theater @ Cathay', detail: 'Kampung Jawa', path: '/warung-theater', logo: '/logo-theater.png', shortName: 'Warung Theater',
       summary: 'Book an event room or the main dining area and preorder your dishes.', identity: {
-      appearance: 'theater', image: '/warung-theater.jpg', imageAlt: 'Warung Theater dining room with warm woven lights, wood finishes and greenery, from its official venue gallery.',
+      appearance: 'theater', image: '/warung-theater.jpg', imageAlt: 'The Warung Theater entrance under the CATHAY sign, with a woven bamboo blind printed with its logo and potted plants at the door.',
       caption: 'Warung Theater @ Cathay, Kampung Jawa', heading: 'Book Warung Theater',
       description: 'Choose a room or area, a date and your group size, then preorder the food.', welcome: '', // user, 27 Nov 2026: photo taglines removed (were "Good food. Better together." / "Set the scene for good company.")
     } },

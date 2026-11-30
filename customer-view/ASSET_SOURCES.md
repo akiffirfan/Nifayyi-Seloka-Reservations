@@ -15,7 +15,7 @@ User authorised existing official brand website/social imagery. No generated or 
 | `assets/nifayyi/wordmark.png` | The central NIFAYYI lettering only, cut from `logo.png` and resized to 480x80 on 17 Nov 2026 (FE-147); front page header. |
 | `assets/nifayyi/interior.jpg` | Same official website — Wix media `884c16_3f75706e18f84512a624bd596a23d9f5~mv2.jpg`; Fair Park dining room |
 | `assets/nifayyi/detail.jpg` | Same official website — Wix media `884c16_951960f1fc844e389ab5598a21a11116~mv2.jpg`; interior lighting, not a food photograph; retained source asset |
-| `assets/nifayyi/warung-theater.jpg` | Warung Theater venue gallery on https://www.nifayyi.com/services-4 — Wix media `884c16_3386f75617ca4ac286da13f49bbe46b7~mv2.jpg`; downloaded and visually inspected on 4 November 2026; used for the Warung Theater card and selected outlet scene |
+| `assets/nifayyi/warung-theater.jpg` | Warung Theater @ Cathay by Nifayyi on Google Maps (entrance under the CATHAY sign); the user saved the thumbnail on 30 November 2026 and the full photo (1506 × 2000) was fetched from the same Google photo ID, resized to 1200 × 1594; replaces the earlier nifayyi.com venue-gallery photo (FE-330, user request). Uploader not checked: confirm the company may use it before go-live |
 | `assets/nifayyi/display.ttf` | Gelasio medium, Google Fonts stylesheet https://fonts.googleapis.com/css2?family=Gelasio:wght@400;500&display=swap ; fonts.gstatic.com/s/gelasio/v14/cIfiMaFfvUQxTTqS3iKJkLGbI41wQL86lycs.ttf ; OFL.txt from Google Fonts repository accompanies font |
 
 

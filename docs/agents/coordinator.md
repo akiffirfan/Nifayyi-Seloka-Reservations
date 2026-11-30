@@ -8,7 +8,7 @@ Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Next assignment
 
-1. Seloka online (user, 27 Nov: "continue full seloka later"), each step with the user's OK, outlets opened last: (a) done 30 Nov (BE-039: 104 + 76 dishes, outlets closed); (b) done 30 Nov (function deployed, rates 600/600 unconfirmed, placeholder origin to replace); (c) second Vercel project from the repo: root `customer-view`, build `npm run build:seloka`, output `dist/seloka`, own vercel.json (rewrites `/meru`, `/station-18`, CSP connect-src), env `VITE_RESERVATION_API_URL`; user may need to create it in the dashboard; (d) open the outlets, one test booking, staff view check, hosted foreign-origin check (QA-031 open item).
+1. Seloka online (user, 27 Nov: "continue full seloka later"), each step with the user's OK, outlets opened last: (a) done 30 Nov (BE-039: 104 + 76 dishes, outlets closed); (b) done 30 Nov (function deployed, rates 600/600 unconfirmed, placeholder origin to replace); (c) done 30 Nov: https://seloka-reservation.vercel.app (FE-329), origin set, hosted origin check passed; (d) outlets open, test bookings SL-WQC2KDQP (Meru) and SL-F30R0AYZ (Station 18) correct in the database; left: user checks them in the staff site, then keep or delete.
 2. Still owed: the full rule-traced test plan and the company go-live checklist (user, 26 Nov).
 
 ## Session 20 - 27 November 2026
