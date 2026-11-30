@@ -93,7 +93,7 @@ export function buildSamplePreorders(today: string, now = new Date(`${today}T15:
     const terms = roomTerms(room, visitDate);
     const extras = extraLines(allowedExtras(room, { av: spec.av ?? 'none', extraHours: spec.extraHours ?? 0 }));
     const extrasSen = extras.reduce((sum, line) => sum + line.totalSen, 0);
-    const { sstSen, serviceChargeSen } = chargesOn(subtotalSen + extrasSen);
+    const { sstSen, serviceChargeSen } = chargesOn(subtotalSen + extrasSen, spec.outletId);
     const planned = Date.parse(`${addDays(today, -spec.receivedDaysAgo)}T${String(1 + spec.n % 9).padStart(2, '0')}:${String((spec.n * 7) % 60).padStart(2, '0')}:00Z`);
     const received = new Date(Math.min(planned, now.getTime() - spec.n * 60000)); // RC-10: never later than now
     const reference = `NF-SAMP${String(spec.n).padStart(4, '0')}`;

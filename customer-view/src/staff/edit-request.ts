@@ -246,7 +246,7 @@ export function previewEdit(preorder: StaffPreorder, draft: EditDraft) {
 
   const subtotalSen = items.reduce((sum, line) => sum + line.lineTotalSen, 0);
   const extrasSen = extras.reduce((sum, extra) => sum + extra.lineTotalSen, 0);
-  const { sstSen, serviceChargeSen } = chargesOn(subtotalSen + extrasSen);
+  const { sstSen, serviceChargeSen } = chargesOn(subtotalSen + extrasSen, preorder.outletId);
   const totalSen = subtotalSen + sstSen + serviceChargeSen + extrasSen;
   if (totalSen !== preorder.totalSen) details.push(`Estimated total: ${money(preorder.totalSen)} to ${money(totalSen)}`);
 

@@ -47,7 +47,7 @@ test('sample totals match basketLines and the customer charge logic', () => {
     const lines = basketLines(menu, basket);
     assert.deepEqual(p.items.map(i => [i.itemId, i.quantity, i.unitPriceSen, i.lineTotalSen]), lines.map(l => [l.item.id, l.quantity, l.unitPriceSen, l.totalSen]));
     const subtotal = lines.reduce((sum, l) => sum + l.totalSen, 0);
-    const { sstSen, serviceChargeSen } = chargesOn(subtotal + p.extrasSen); // extras are charged too
+    const { sstSen, serviceChargeSen } = chargesOn(subtotal + p.extrasSen, p.outletId); // extras are charged too
     assert.equal(p.subtotalSen, subtotal);
     assert.equal(p.sstSen, sstSen);
     assert.equal(p.serviceChargeSen, serviceChargeSen);
@@ -152,7 +152,7 @@ test('staff equipment: Theater main dining and the event rooms, one option as on
   const after = applyEdit(before, draft, 'Tester', editAt);
   assert.deepEqual(after.extras.map(e => [e.extraId, e.quantity, e.lineTotalSen]), [['projector-microphone', 1, 15000]]);
   assert.equal(after.extrasSen, 15000);
-  const charges = chargesOn(before.subtotalSen + 15000);
+  const charges = chargesOn(before.subtotalSen + 15000, before.outletId);
   assert.equal(after.totalSen, before.subtotalSen + 15000 + charges.sstSen + charges.serviceChargeSen);
   assert.equal(after.changes.at(-1).action, 'edited');
   assert.equal(after.changes.at(-1).details.filter(d => d.startsWith('Added')).length, 1);

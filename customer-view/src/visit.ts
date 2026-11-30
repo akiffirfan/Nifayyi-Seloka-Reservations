@@ -22,12 +22,27 @@ export function earliestBookingDate(now = new Date()) {
 /** Every request is dine-in; there is no order-type choice (user decision, 16 Nov 2026). */
 export type Visit = { outlet: string; room: string; date: string; time: string; guests: string };
 
-/** Charges from PRODUCT.md: 6% SST + 6% service charge, each on the menu subtotal plus any
- *  room extras (extras are charged the same way as the package: user decision, 16 Nov 2026). */
-export function chargesOn(chargeableSen: number) {
-  const sstSen = Math.round(chargeableSen * 0.06);
-  const serviceChargeSen = Math.round(chargeableSen * 0.06);
+/** Charge rates in percent for an outlet (PRODUCT.md). Nifayyi: 6% SST + 6% service charge (user, 16 Nov 2026).
+ *  Seloka: no SST added, menu prices already include tax; 6% service charge (user, 30 Nov 2026, from Seloka's own
+ *  Odaring and Zeoniq carts). Must match the booking function's SELOKA_ / NIFAYYI_ rate settings. */
+export function chargeRates(outletId: string) {
+  return outletId.startsWith('seloka-') ? { sst: 0, serviceCharge: 6 } : { sst: 6, serviceCharge: 6 };
+}
+
+/** Charges on the menu subtotal plus any room extras (extras are charged the same way as the package: user, 16 Nov 2026). */
+export function chargesOn(chargeableSen: number, outletId: string) {
+  const rates = chargeRates(outletId);
+  const sstSen = Math.round(chargeableSen * rates.sst / 100);
+  const serviceChargeSen = Math.round(chargeableSen * rates.serviceCharge / 100);
   return { sstSen, serviceChargeSen };
+}
+
+/** Plain note under the totals, e.g. "6% SST and 6% service charge on menu items." */
+export function chargesNote(outletId: string, withExtras: boolean) {
+  const rates = chargeRates(outletId);
+  const what = withExtras ? 'menu items and extras' : 'menu items';
+  return rates.sst ? `${rates.sst}% SST and ${rates.serviceCharge}% service charge on ${what}.`
+    : `${rates.serviceCharge}% service charge on ${what}. Prices include tax.`;
 }
 export type VisitErrors = Partial<Record<keyof Visit, string>>;
 

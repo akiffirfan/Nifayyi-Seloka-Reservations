@@ -5,7 +5,7 @@ import type { FormEvent, RefObject } from 'react';
 import { ArrowLeft, MessageCircle, PencilLine, Phone } from 'lucide-react';
 import { money } from '../menu.ts';
 import { findRoom, roomsFor } from '../rooms.ts';
-import { formatVisitTime, guestRange } from '../visit.ts';
+import { chargeRates, chargesNote, formatVisitTime, guestRange } from '../visit.ts';
 import { canTransition, itemCount, maxReasonLength, minSpendStatus, visitLabel, waLink } from './staff-logic.ts';
 import type { StaffAction, StaffPreorder } from './staff-logic.ts';
 import { dishName, endTime, phoneDisplay, receivedTime, dayLabel } from './format.ts';
@@ -64,10 +64,11 @@ export function Lines({ preorder }: { preorder: StaffPreorder }) {
 }
 
 function Totals({ preorder }: { preorder: StaffPreorder }) {
+  const rates = chargeRates(preorder.outletId);
   return <dl className="totals">
     <div><dt>Menu subtotal</dt><dd>{money(preorder.subtotalSen)}</dd></div>
-    <div><dt>SST 6%</dt><dd>{money(preorder.sstSen)}</dd></div>
-    <div><dt>Service charge 6%</dt><dd>{money(preorder.serviceChargeSen)}</dd></div>
+    {rates.sst > 0 && <div><dt>SST {rates.sst}%</dt><dd>{money(preorder.sstSen)}</dd></div>}
+    <div><dt>Service charge {rates.serviceCharge}%</dt><dd>{money(preorder.serviceChargeSen)}</dd></div>
     {preorder.extras.length > 0 && <div><dt>Extras</dt><dd>{money(preorder.extrasSen)}</dd></div>}
     <div className="grand"><dt>Estimated total</dt><dd>{money(preorder.totalSen)}</dd></div>
   </dl>;
@@ -199,7 +200,7 @@ export default function RequestDetail({ back, headingRef, preorder, today, leave
           <h2 id="order-title">Order <span className="muted">({itemCount(preorder)} items)</span></h2>
           <Lines preorder={preorder} />
           <Totals preorder={preorder} />
-          <p className="fine">SST 6% and service charge 6%, each on the menu subtotal plus extras.</p>
+          <p className="fine">{chargesNote(preorder.outletId, true)}</p>
         </section>
         {/* FE-290: the activity log sits under the order, so the left column is not left short and empty */}
         <section className="panel log-panel" aria-labelledby="log-title">

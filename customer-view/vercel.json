@@ -3,7 +3,7 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/nifayyi",
-  "ignoreCommand": "if git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . ':(exclude)staff' ':(exclude)src/staff' ':(exclude)vite.staff.config.ts' ':(exclude)tests/staff.test.mjs' 2>/dev/null; then exit 0; else exit 1; fi",
+  "ignoreCommand": "if git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . ':(exclude)staff' ':(exclude)src/staff' ':(exclude)vite.staff.config.ts' ':(exclude)tests/staff.test.mjs' ':(exclude)seloka' ':(exclude)assets/seloka' 2>/dev/null; then exit 0; else exit 1; fi",
   "rewrites": [
     { "source": "/warung-kafe", "destination": "/index.html" },
     { "source": "/warung-theater", "destination": "/index.html" }

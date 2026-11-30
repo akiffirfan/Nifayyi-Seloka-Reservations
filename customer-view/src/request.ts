@@ -26,7 +26,7 @@ export function prepareRequest(visit: Visit, outletIds: readonly string[], menu:
   const room = findRoom(visit.outlet, visit.room);
   const extrasPriced = room ? extraLines(allowedExtras(room, extras)) : []; // extras belong to a room booking, and only those it allows
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
-  const { sstSen, serviceChargeSen } = chargesOn(subtotalSen + extrasSen);
+  const { sstSen, serviceChargeSen } = chargesOn(subtotalSen + extrasSen, visit.outlet);
   const totalSen = subtotalSen + sstSen + serviceChargeSen + extrasSen;
   if (!Number.isSafeInteger(subtotalSen) || !Number.isSafeInteger(totalSen)) throw new Error('Your preorder total needs updating. Please edit your preorder.');
   return {

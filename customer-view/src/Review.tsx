@@ -9,7 +9,7 @@ import { revealField } from './reveal';
 import { allowedExtras, avOptions, extraHourSen, extraLines, findRoom, maxExtraHours, roomTerms } from './rooms';
 import type { AvOption, Extras } from './rooms';
 import type { Contact, ContactErrors } from './request';
-import { chargesOn, formatVisitDate, formatVisitTime, guestRange, overCapacityNote } from './visit';
+import { chargeRates, chargesNote, chargesOn, formatVisitDate, formatVisitTime, guestRange, overCapacityNote } from './visit';
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
 import CopyReference from './CopyReference';
@@ -78,7 +78,8 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
   const terms = room ? roomTerms(room, visit.date) : undefined;
   const extrasPriced = room ? extraLines(allowedExtras(room, extras)) : []; // FE-159: only extras this room/section allows
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
-  const charges = chargesOn(subtotalSen + extrasSen);
+  const charges = chargesOn(subtotalSen + extrasSen, visit.outlet);
+  const rates = chargeRates(visit.outlet);
   const totalSen = subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen;
   // FE-222/FE-225 (user, 20 Nov 2026): plain wording, no booking link. (BE-029, 25 Nov 2026: main dining area bookings now also wait for staff, who give the section);
   // event rooms wait for staff to decide. FE-226 (user, 20 Nov 2026): a summary of what was sent, so the customer can
@@ -103,7 +104,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
         <dl className="received-facts">{facts.filter(([, value]) => value).map(([label, value]) => <div key={label} className={label === 'Notes' || label === 'Outlet' ? 'wide' : undefined}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
       <section className="received-card" aria-labelledby="received-preorder"><h2 id="received-preorder">Your preorder</h2>
         {lines.length ? <ul className="review-lines">{lines.map(line => <li key={line.key}><div><strong>{line.quantity} × {line.item.name}</strong><ChoiceLines parts={line.parts} note={line.note} /></div><strong>{money(line.totalSen)}</strong></li>)}</ul> : <p className="review-help">No dishes selected.</p>}
-        <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(totalSen)}</dd></div></dl>
+        <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div>{rates.sst > 0 && <div><dt>SST ({rates.sst}%)</dt><dd>{money(charges.sstSen)}</dd></div>}<div><dt>Service charge ({rates.serviceCharge}%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(totalSen)}</dd></div></dl>
         {room && terms && room.kind !== 'main' && (terms.minSpendSen > 0 || terms.depositSen > 0) && <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}{terms.depositSen > 0 && <div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div>}</dl>}
       </section></section>; }
   return <form ref={form} noValidate onSubmit={submit} className="review-form" aria-busy={pending}>
@@ -130,7 +131,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
       {room.hours !== null && <><p className="group-label" id="extra-hours-label">Need more time? <span className="optional">(optional)</span></p><div className="extra-hours" role="group" aria-labelledby="extra-hours-label"><span><strong>{extras.extraHours ? `${extras.extraHours} extra ${extras.extraHours === 1 ? 'hour' : 'hours'}` : `No extra hours`}</strong><small>Includes {room.hours} hours. Add more at {money(extraHourSen)} per hour.</small></span><div className="quantity-control" aria-label="Extra hours"><button type="button" disabled={pending || !extras.extraHours} onClick={() => onExtras({ ...extras, extraHours: extras.extraHours - 1 })} aria-label="Remove one extra hour">−</button><span aria-live="polite">{extras.extraHours}</span><button type="button" disabled={pending || extras.extraHours >= maxExtraHours} onClick={() => onExtras({ ...extras, extraHours: extras.extraHours + 1 })} aria-label="Add one extra hour">+</button></div></div></>}
     </section>}
     <section className="review-totals" aria-labelledby="totals-heading"><h2 id="totals-heading" className="card-title">Estimated cost</h2>
-      <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div><div><dt>SST (6%)</dt><dd>{money(charges.sstSen)}</dd></div><div><dt>Service charge (6%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen)}</dd></div></dl><p className="review-help">{extrasPriced.length ? '6% SST and 6% service charge on menu items and extras.' : '6% SST and 6% service charge on menu items.'}</p>
+      <dl className="request-totals"><div><dt>Menu subtotal</dt><dd>{money(subtotalSen)}</dd></div>{rates.sst > 0 && <div><dt>SST ({rates.sst}%)</dt><dd>{money(charges.sstSen)}</dd></div>}<div><dt>Service charge ({rates.serviceCharge}%)</dt><dd>{money(charges.serviceChargeSen)}</dd></div>{extrasPriced.map(line => <div key={line.id}><dt>{line.name}{line.quantity > 1 ? ` × ${line.quantity}` : ''}</dt><dd>{money(line.totalSen)}</dd></div>)}<div className="request-total"><dt>Estimated total</dt><dd>{money(subtotalSen + charges.sstSen + charges.serviceChargeSen + extrasSen)}</dd></div></dl><p className="review-help">{chargesNote(visit.outlet, extrasPriced.length > 0)}</p>
     </section>
     <fieldset disabled={pending} className="contact-details"><legend><span className="card-title">Your contact details</span></legend>
       <div className="contact-grid">{([

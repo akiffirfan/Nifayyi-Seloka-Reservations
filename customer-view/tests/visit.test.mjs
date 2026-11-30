@@ -70,9 +70,18 @@ test('user-provided opening and closing boundaries are enforced', () => {
 
 test('every request is dine-in: SST and service charge both apply', async () => {
   const { chargesOn } = await import('../src/visit.ts');
-  assert.deepEqual(chargesOn(10000), { sstSen: 600, serviceChargeSen: 600 });
-  assert.deepEqual(chargesOn(20710), { sstSen: 1243, serviceChargeSen: 1243 });
-  assert.deepEqual(chargesOn(0), { sstSen: 0, serviceChargeSen: 0 });
+  assert.deepEqual(chargesOn(10000, 'warung-theater'), { sstSen: 600, serviceChargeSen: 600 });
+  assert.deepEqual(chargesOn(20710, 'nifayyi-warung'), { sstSen: 1243, serviceChargeSen: 1243 });
+  assert.deepEqual(chargesOn(0, 'warung-theater'), { sstSen: 0, serviceChargeSen: 0 });
+});
+
+test('Seloka adds no SST (prices include tax) and a 6% service charge (user, 30 Nov 2026)', async () => {
+  const { chargesOn, chargesNote } = await import('../src/visit.ts');
+  // RM11.90 set on Seloka's own Odaring cart: service charge RM0.71, no SST line.
+  assert.deepEqual(chargesOn(1190, 'seloka-meru'), { sstSen: 0, serviceChargeSen: 71 });
+  assert.deepEqual(chargesOn(890, 'seloka-station-18'), { sstSen: 0, serviceChargeSen: 53 });
+  assert.match(chargesNote('seloka-meru', false), /^6% service charge on menu items\. Prices include tax\.$/);
+  assert.match(chargesNote('warung-theater', true), /6% SST and 6% service charge/);
 });
 
 test('takeaway is not offered anywhere on the site or staff view (user decision, 16 Nov 2026)', async () => {

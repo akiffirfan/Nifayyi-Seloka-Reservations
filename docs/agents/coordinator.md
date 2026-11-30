@@ -4,11 +4,11 @@ Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-27 Nov 2026, session 21 (CO-081). Seloka customer site built and committed on branch `session-21-seloka` (not merged, not pushed): menus from Odaring 1641 and Zeoniq e-Order store 9 (FE-324), site with black-and-white shop palette and sans headings (FE-325, FE-326), `submit-preorder-seloka`, Seloka seed and 10 PM last arrival (BE-038), security self-check QA-031 (no findings above Low; one fixed). Nifayyi got one cream/espresso/wood-brown palette, sans headings and no photo taglines (FE-327). Everything is local only: Seloka outlets are open on the local database only; local test bookings SL-EBCS5ZZM and SL-XKZSNAMJ kept; NF-ZWNXBN1S kept online.
+27 Nov 2026, session 21 closed (CO-081). Merged and pushed (master fc5b46d): Seloka customer site, menus and photos (FE-324 to FE-326), `submit-preorder-seloka`, Seloka seed, 10 PM last arrival (BE-038), security self-check QA-031; Nifayyi palette from the real shops, sans headings, no taglines (FE-327), live on nifayyi-reservations.vercel.app (stylesheet checked). Seloka is NOT online: dev project has no Seloka menu or function, no Seloka Vercel project; its outlets are open on the local database only. Kept test bookings: SL-EBCS5ZZM, SL-XKZSNAMJ (local), NF-ZWNXBN1S (dev project).
 
 ## Next assignment
 
-1. With the user's OK: merge and push; then online test site for Seloka in order: seed, deploy `submit-preorder-seloka` and secrets, Seloka Vercel project and CSP, origin in `SELOKA_ALLOWED_ORIGINS`, open outlets, one test booking and the hosted origin check (BACKEND.md section 13, BE-038).
+1. Seloka online (user, 27 Nov: "continue full seloka later"), each step with the user's OK, outlets opened last: (a) done 30 Nov (BE-039: 104 + 76 dishes, outlets closed); (b) done 30 Nov (function deployed, rates 600/600 unconfirmed, placeholder origin to replace); (c) second Vercel project from the repo: root `customer-view`, build `npm run build:seloka`, output `dist/seloka`, own vercel.json (rewrites `/meru`, `/station-18`, CSP connect-src), env `VITE_RESERVATION_API_URL`; user may need to create it in the dashboard; (d) open the outlets, one test booking, staff view check, hosted foreign-origin check (QA-031 open item).
 2. Still owed: the full rule-traced test plan and the company go-live checklist (user, 26 Nov).
 
 ## Session 20 - 27 November 2026

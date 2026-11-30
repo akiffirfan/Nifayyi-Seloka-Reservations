@@ -4,6 +4,7 @@
 // 27 Nov 2026: tidy it up, remove Sheet2): one sheet only, prices written in (no lookup), no text squeezed. Amounts are
 // written as formulas, like the original, so staff can still change a quantity in Excel and the totals follow.
 // exceljs is loaded only when someone downloads, so the staff page stays light.
+import { chargeRates } from '../visit.ts';
 import { sheetDate, sheetTime, linesByCategory, fileDate, safeFileName } from './documents.ts';
 import type { DocumentDetails } from './documents.ts';
 import type { StaffPreorder } from './staff-logic.ts';
@@ -94,17 +95,19 @@ export async function downloadPreorderSheet(preorder: StaffPreorder, details: Do
   }
   const last = row;
 
-  // Totals: Sub Total, Service 6%, SST 6%, Total, rounding to 5 sen, Grand Total
+  // Totals: Sub Total, Service, SST (rates by outlet: Seloka 0% SST, user 30 Nov 2026),
+  const rates = chargeRates(preorder.outletId);
+  // Total, rounding to 5 sen, Grand Total
   const sub = ++row;
   put(`E${sub}`, 'Sub Total', { bold: true, border: true, align: 'right' });
   put(`F${sub}`, { formula: `SUM(F${first}:F${last})`, result: (preorder.subtotalSen + preorder.extrasSen) / 100 }, { border: true, align: 'center', fmt: RM });
   const service = ++row;
   put(`D${service}`, 'Service', { bold: true, border: true });
-  put(`E${service}`, 0.06, { bold: true, border: true, fmt: '0%' });
+  put(`E${service}`, rates.serviceCharge / 100, { bold: true, border: true, fmt: '0%' });
   put(`F${service}`, { formula: `ROUND(F${sub}*E${service},2)`, result: preorder.serviceChargeSen / 100 }, { border: true, align: 'center', fmt: RM });
   const sst = ++row;
   put(`D${sst}`, 'SST', { bold: true, border: true });
-  put(`E${sst}`, 0.06, { bold: true, border: true, fmt: '0%' });
+  put(`E${sst}`, rates.sst / 100, { bold: true, border: true, fmt: '0%' });
   put(`F${sst}`, { formula: `ROUND(F${sub}*E${sst},2)`, result: preorder.sstSen / 100 }, { border: true, align: 'center', fmt: RM });
   const total = ++row;
   put(`E${total}`, 'Total', { bold: true, border: true, align: 'right' });
