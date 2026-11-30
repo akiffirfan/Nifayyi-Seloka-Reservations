@@ -19,6 +19,10 @@ Updated 25 Nov 2026 (session 16). Older task evidence (FE-001 to FE-226, session
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-331 - Seloka tab and home-screen icons (30 Nov 2026, session 22)
+
+User: the live Seloka tab icon looked like a grey blob. New icons from the logo's sun emblem, white on dark #2B2B26 (favicon.ico 16/32/48, favicon-32.png, favicon.png 64, apple-touch-icon.png 180); `seloka/index.html` links them like Nifayyi. Checked as previews at 16 and 32 px on dark and light tabs; `build:seloka` ok. Note: Vercel had not published 55d29fd for the Nifayyi project (live still 7c1fd47 at 10:46); user to check the dashboard.
+
 ## FE-330 - Warung Theater page photo: Cathay entrance from Google Maps (30 Nov 2026, session 22)
 
 User request. `assets/nifayyi/warung-theater.jpg` replaced with the Google Maps photo of the entrance under the CATHAY sign (user's thumbnail was 195x325; full 1506x2000 fetched from the same photo ID, saved 1200x1594, 306 KB); alt text in `nifayyi-site.ts`; ASSET_SOURCES.md updated (uploader not checked, confirm use before go-live). Same file is used on every step of /warung-theater. Checks: `build:nifayyi` ok; local preview Playwright desktop 1280 (photo 549x744, sharp) and phone 390 (335x240 crop shows the blind with the logo). Not committed.
