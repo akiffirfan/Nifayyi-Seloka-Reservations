@@ -8,7 +8,7 @@ Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Next assignment
 
-1. Seloka online (user, 27 Nov: "continue full seloka later"), each step with the user's OK, outlets opened last: (a) done 30 Nov (BE-039: 104 + 76 dishes, outlets closed); (b) done 30 Nov (function deployed, rates 600/600 unconfirmed, placeholder origin to replace); (c) done 30 Nov: https://seloka-reservation.vercel.app (FE-329), origin set, hosted origin check passed; (d) outlets open, test bookings SL-WQC2KDQP (Meru) and SL-F30R0AYZ (Station 18) correct in the database; left: user checks them in the staff site, then keep or delete.
+1. Seloka online (user, 27 Nov: "continue full seloka later"), each step with the user's OK, outlets opened last: (a) done 30 Nov (BE-039: 104 + 76 dishes, outlets closed); (b) done 30 Nov (function deployed, rates 600/600 unconfirmed, placeholder origin to replace); (c) done 30 Nov: https://seloka-reservation.vercel.app (FE-329), origin set, hosted origin check passed; (d) outlets open, test bookings SL-WQC2KDQP (Meru) and SL-F30R0AYZ (Station 18) correct in the database; test bookings deleted (user). Seloka online done; Station 18 6% until the supervisor confirms. Open: Nifayyi Vercel project did not publish 55d29fd/46ddd89 (Warung Theater photo not live), user to check the dashboard.
 2. Still owed: the full rule-traced test plan and the company go-live checklist (user, 26 Nov).
 
 ## Session 20 - 27 November 2026

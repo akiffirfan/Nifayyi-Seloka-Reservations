@@ -21,7 +21,7 @@ Commands and API boundaries: [application guide](../../customer-view/README.md).
 
 ## FE-331 - Seloka tab and home-screen icons (30 Nov 2026, session 22)
 
-User: the live Seloka tab icon looked like a grey blob. New icons from the logo's sun emblem, white on dark #2B2B26 (favicon.ico 16/32/48, favicon-32.png, favicon.png 64, apple-touch-icon.png 180); `seloka/index.html` links them like Nifayyi. Checked as previews at 16 and 32 px on dark and light tabs; `build:seloka` ok. Note: Vercel had not published 55d29fd for the Nifayyi project (live still 7c1fd47 at 10:46); user to check the dashboard.
+User: the live Seloka tab icon looked like a grey blob. New icons from the logo's sun emblem, white on dark #2B2B26 (favicon.ico 16/32/48, favicon-32.png, favicon.png 64, apple-touch-icon.png 180); `seloka/index.html` links them like Nifayyi. Checked as previews at 16 and 32 px on dark and light tabs; `build:seloka` ok. Reverted the same day at the user's request (keep the earlier light icon): files back to 55d29fd, extra icon files removed. Note: Vercel had not published 55d29fd for the Nifayyi project (live still 7c1fd47 at 10:46); user to check the dashboard.
 
 ## FE-330 - Warung Theater page photo: Cathay entrance from Google Maps (30 Nov 2026, session 22)
 
