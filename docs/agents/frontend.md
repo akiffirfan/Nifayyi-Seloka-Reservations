@@ -19,6 +19,10 @@ Updated 25 Nov 2026 (session 16). Older task evidence (FE-001 to FE-226, session
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-332 - Nifayyi Vercel deploys failing since 7c1fd47 (30 Nov 2026, session 22)
+
+Cause: FE-329 added two Seloka excludes to the Nifayyi `vercel.json` `ignoreCommand`, making it 258 characters; Vercel allows 256, so every Nifayyi Production deploy errored (7c1fd47, 55d29fd, 46ddd89, 1a77ee6; live stayed on fc5b46d). Fix: dropped `2>/dev/null` (246 chars). Checks: fresh clone + `npm ci` + `npm run build` ok; command exits 1 (build) since fc5b46d and 0 (skip) for the Seloka-only range 46ddd89..1a77ee6. Staff 202, Seloka 203 chars.
+
 ## FE-331 - Seloka tab and home-screen icons (30 Nov 2026, session 22)
 
 User: the live Seloka tab icon looked like a grey blob. New icons from the logo's sun emblem, white on dark #2B2B26 (favicon.ico 16/32/48, favicon-32.png, favicon.png 64, apple-touch-icon.png 180); `seloka/index.html` links them like Nifayyi. Checked as previews at 16 and 32 px on dark and light tabs; `build:seloka` ok. Reverted the same day at the user's request (keep the earlier light icon): files back to 55d29fd, extra icon files removed. Note: Vercel had not published 55d29fd for the Nifayyi project (live still 7c1fd47 at 10:46); user to check the dashboard.
