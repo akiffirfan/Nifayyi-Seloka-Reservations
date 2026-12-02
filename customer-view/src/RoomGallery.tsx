@@ -43,7 +43,8 @@ export default function RoomGallery({ title, photos, onClose }: { title: string;
     {count > 1 && <div className="room-gallery-thumbs" ref={thumbs}>
       {photos.map((item, position) => <button key={item.src} type="button" className={position === index ? 'active' : undefined}
         aria-label={`Photo ${position + 1}: ${item.caption}`} aria-current={position === index ? 'true' : undefined} onClick={() => setIndex(position)}>
-        <img src={item.src} alt="" loading="lazy" decoding="async" />
+        {/* FE-339: 240 px copy for the 72 x 54 preview button (tools/make-dish-thumbnails.py); the big photo above keeps the original */}
+        <img src={item.src.replace('/rooms/', '/rooms-240/')} alt="" loading="lazy" decoding="async" />
       </button>)}
     </div>}
   </dialog>;

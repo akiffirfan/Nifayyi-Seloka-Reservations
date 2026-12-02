@@ -76,7 +76,10 @@ export function evaluateChoices(groups: OptionGroup[], choices: Choices, prefix 
     group.options.forEach((option, oi) => {
       const path = optionPath(gp, oi), quantity = choices[path] || 0;
       if (!quantity) return;
-      if (!option.available || !Number.isSafeInteger(quantity) || quantity < 0 || (option.maximum > 0 && quantity > option.maximum)) {
+      // F2 (test plan, 1 Dec 2026): only a counter group (one option, such as sharing glasses) can hold more than one;
+      // a pick-one or tick-box option is 0 or 1, exactly as the dish panel lets customers choose (OptionGroups.tsx).
+      if (!option.available || !Number.isSafeInteger(quantity) || quantity < 0 || (option.maximum > 0 && quantity > option.maximum)
+          || (quantity > 1 && !isQuantityOnly(group))) {
         errors.push(`Check ${option.name}.`); return;
       }
       count += quantity;

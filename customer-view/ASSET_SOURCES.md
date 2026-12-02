@@ -12,11 +12,14 @@ User authorised existing official brand website/social imagery. No generated or 
 | `assets/seloka/outlet-meru.webp`, `assets/seloka/outlet-aeon.webp` | Outlet photos from the official site https://selokanasilemak.com/ (`images/outlet-meru.webp` 1000x1067, `images/outlet-aeon.webp` 1200x797), saved unchanged on 27 Nov 2026 (FE-325). |
 | `assets/seloka/favicon.png` | The round sun emblem cut from the official logo (`images/seloka-logo.png`, 1154x383) on a near-white #F6F5F2 circle, 64x64, 27 Nov 2026 (FE-325). |
 | `assets/seloka/menu/seloka-meru/*.jpg`, `assets/seloka/menu/seloka-station-18/*.jpg` | Dish listing photos from the public menus (Odaring store 1641 for Meru; Zeoniq e-Order store 9 for Station 18, link from the user), image host `cdn.evoloper.com`, saved unchanged by `tools/import-seloka.py` on 27 Nov 2026 (FE-324). |
+| `assets/nifayyi/rooms-240/*` | Smaller copies (longest side 240 px) of the room photos in `rooms/`, made by `tools/make-dish-thumbnails.py` on 1 Dec 2026 (FE-339) for the gallery preview strip. Same source and permission as the original; resized only. |
+| `assets/nifayyi/menu-480/**`, `assets/seloka/menu-480/**` | Smaller copies (longest side 480 px) of every dish photo under the matching `menu/` folder, made by `tools/make-dish-thumbnails.py` on 1 Dec 2026 (FE-334) for the menu cards and basket. Same source and permission as the original; resized only. |
 | `assets/nifayyi/wordmark.png` | The central NIFAYYI lettering only, cut from `logo.png` and resized to 480x80 on 17 Nov 2026 (FE-147); front page header. |
 | `assets/nifayyi/interior.jpg` | Same official website — Wix media `884c16_3f75706e18f84512a624bd596a23d9f5~mv2.jpg`; Fair Park dining room |
 | `assets/nifayyi/detail.jpg` | Same official website — Wix media `884c16_951960f1fc844e389ab5598a21a11116~mv2.jpg`; interior lighting, not a food photograph; retained source asset |
 | `assets/nifayyi/warung-theater.jpg` | Warung Theater @ Cathay by Nifayyi on Google Maps (entrance under the CATHAY sign); the user saved the thumbnail on 30 November 2026 and the full photo (1506 × 2000) was fetched from the same Google photo ID, resized to 1200 × 1594; replaces the earlier nifayyi.com venue-gallery photo (FE-330, user request). Uploader not checked: confirm the company may use it before go-live |
 | `assets/nifayyi/display.ttf` | Gelasio medium, Google Fonts stylesheet https://fonts.googleapis.com/css2?family=Gelasio:wght@400;500&display=swap ; fonts.gstatic.com/s/gelasio/v14/cIfiMaFfvUQxTTqS3iKJkLGbI41wQL86lycs.ttf ; OFL.txt from Google Fonts repository accompanies font |
+| `assets/nifayyi/display.woff2` | The same Gelasio file as `display.ttf`, converted to WOFF2 with fontTools on 1 Dec 2026 (FE-336) to cut the download from 101 KB to 41 KB. Format change only; SIL Open Font License 1.1 (`FONT-LICENSE.txt`). |
 
 
 Nifayyi source evidence remains in design-evidence/. No reference restaurant assets ship.

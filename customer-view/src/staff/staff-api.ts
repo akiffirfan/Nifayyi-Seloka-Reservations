@@ -14,7 +14,7 @@ import { money } from '../menu.ts';
 import { formatVisitTime } from '../visit.ts';
 import { editChanges } from './edit-request.ts';
 import type { EditDraft } from './edit-request.ts';
-import type { PreorderChange, PreorderStatus, StaffPreorder } from './staff-logic.ts';
+import type { PreorderChange, PreorderItem, PreorderStatus, StaffPreorder } from './staff-logic.ts';
 
 // `import.meta.env` is filled in by Vite; under plain Node (the tests) it is missing, so the site counts as not connected.
 const env: Partial<Record<string, string>> = import.meta.env ?? {};
@@ -75,7 +75,7 @@ type PreorderRow = {
   cancelled_by: 'customer' | 'staff' | null; cancel_reason: string | null;
   is_weekend_rate: boolean | null; min_spend_sen: number | null; deposit_sen: number | null;
   subtotal_sen: number; extras_sen: number; sst_sen: number; service_charge_sen: number; total_sen: number; created_at: string;
-  seating_section: string | null; version?: number;
+  seating_section: string | null; version?: number; item_count?: number;
 };
 type ItemRow = {
   reference: string; line_id: number; menu_item_slug: string; item_name: string; zeoniq_code: string | null; quantity: number;
@@ -137,6 +137,12 @@ function changesOf(row: PreorderRow, logRows: ChangeRow[]): PreorderChange[] {
   return changes;
 }
 
+/** One stored dish line in the shape the staff screens use. */
+const itemOf = (item: ItemRow): PreorderItem => ({
+  lineId: item.line_id, itemId: item.menu_item_slug, itemName: item.item_name, zeoniqCode: item.zeoniq_code, quantity: item.quantity,
+  choices: item.choices ?? {}, selectionSummary: item.selection_summary ?? [], note: item.note,
+  unitPriceSen: item.unit_price_sen, lineTotalSen: item.line_total_sen });
+
 /** Turns database rows into the shape the staff screens already use. */
 export function toStaffPreorders(rows: PreorderRow[], items: ItemRow[], extras: ExtraRow[], logRows: ChangeRow[] = []): StaffPreorder[] {
   return rows.map(row => {
@@ -149,10 +155,7 @@ export function toStaffPreorders(rows: PreorderRow[], items: ItemRow[], extras: 
       visitDate: row.visit_date, arrivalTime: row.arrival_time.slice(0, 5), guestCount: row.guest_count,
       contactName: row.contact_name, contactPhone: row.contact_phone, notes: row.notes, status: row.status,
       isWeekendRate: row.is_weekend_rate, minSpendSen: row.min_spend_sen, depositSen: row.deposit_sen,
-      items: items.filter(item => item.reference === row.reference).sort((a, b) => a.line_id - b.line_id).map(item => ({
-        lineId: item.line_id, itemId: item.menu_item_slug, itemName: item.item_name, zeoniqCode: item.zeoniq_code, quantity: item.quantity,
-        choices: item.choices ?? {}, selectionSummary: item.selection_summary ?? [], note: item.note,
-        unitPriceSen: item.unit_price_sen, lineTotalSen: item.line_total_sen })),
+      items: items.filter(item => item.reference === row.reference).sort((a, b) => a.line_id - b.line_id).map(itemOf),
       extras: extras.filter(extra => extra.reference === row.reference).map(extra => ({
         extraId: extra.extra_slug, extraName: extra.extra_name, quantity: extra.quantity,
         unitPriceSen: extra.unit_price_sen, lineTotalSen: extra.line_total_sen })),
@@ -162,17 +165,56 @@ export function toStaffPreorders(rows: PreorderRow[], items: ItemRow[], extras: 
   });
 }
 
-/** Every booking this account may see (the database limits it to the account's outlet, or all for admin). */
+// FE-337 (user, 1 Dec 2026): the list loads every booking's summary, never all dish lines and history at once.
+// Supabase answers at most 1,000 rows per request (max_rows), so the list is read in pages of 1,000. Before this,
+// a single request silently stopped at 1,000 bookings (and 1,000 dish lines), oldest first, so new ones went missing.
+const PAGE_ROWS = 1000;
+const summaryColumns = 'reference, brand, outlet_slug, room_slug, room_name, visit_date, arrival_time, guest_count, '
+  + 'contact_name, contact_phone, notes, status, confirmed_at, completed_at, cancelled_at, cancelled_by, cancel_reason, '
+  + 'is_weekend_rate, min_spend_sen, deposit_sen, subtotal_sen, extras_sen, sst_sen, service_charge_sen, total_sen, '
+  + 'created_at, seating_section, version, item_count';
+
+/** Every booking this account may see, as summaries (the database limits it to the account's outlet, or all for admin). */
 export async function loadPreorders(): Promise<StaffPreorder[]> {
+  // Visit date, time, then reference: a fixed order, so pages never overlap or skip a booking.
+  const page = (from: number, withCount: boolean) => api().from('staff_preorders')
+    .select(summaryColumns, withCount ? { count: 'exact' } : undefined)
+    .order('visit_date').order('arrival_time').order('reference')
+    .range(from, from + PAGE_ROWS - 1).returns<PreorderRow[]>();
+  const first = await page(0, true);
+  if (first.error) throw new Error('Could not load the bookings.');
+  const total = first.count ?? first.data?.length ?? 0;
+  const rest = await Promise.all(Array.from({ length: Math.max(0, Math.ceil(total / PAGE_ROWS) - 1) }, (_, index) => page((index + 1) * PAGE_ROWS, false)));
+  if (rest.some(result => result.error)) throw new Error('Could not load the bookings.');
+  const rows = [first, ...rest].flatMap(result => result.data ?? []);
+  // toStaffPreorders keeps the row order, so rows[index] is the same booking.
+  return toStaffPreorders(rows, [], []).map((preorder, index) => ({ ...preorder, detailsLoaded: false, itemCount: rows[index].item_count ?? 0 }));
+}
+
+/** FE-341: the dish lines of one calendar day's bookings (the day sheet lists every dish for the kitchen), read when
+ *  that day is chosen. At most 100 lines per booking, so one request covers a day. Keyed by reference. */
+export async function loadDayLines(references: string[]): Promise<Map<string, PreorderItem[]>> {
+  const lines = new Map<string, PreorderItem[]>(references.map(reference => [reference, []]));
+  if (!references.length) return lines;
+  const { data, error } = await api().from('staff_preorder_items').select('*').in('reference', references)
+    .order('reference').order('line_id').range(0, 4999).returns<ItemRow[]>();
+  if (error) throw new Error('Could not load the dishes.');
+  for (const row of data ?? []) lines.get(row.reference)?.push(itemOf(row));
+  return lines;
+}
+
+/** One booking in full (dish lines, extras, change history), read when staff open it; null when not found here. */
+export async function loadPreorder(reference: string): Promise<StaffPreorder | null> {
   const db = api();
   const [preorders, items, extras, changes] = await Promise.all([
-    db.from('staff_preorders').select('*').order('visit_date').order('arrival_time').returns<PreorderRow[]>(),
-    db.from('staff_preorder_items').select('*').order('line_id').returns<ItemRow[]>(),
-    db.from('staff_preorder_extras').select('*').returns<ExtraRow[]>(),
-    db.from('staff_preorder_changes').select('*').order('change_id').returns<ChangeRow[]>(),
+    db.from('staff_preorders').select(summaryColumns).eq('reference', reference).returns<PreorderRow[]>(),
+    db.from('staff_preorder_items').select('*').eq('reference', reference).order('line_id').returns<ItemRow[]>(),
+    db.from('staff_preorder_extras').select('*').eq('reference', reference).returns<ExtraRow[]>(),
+    db.from('staff_preorder_changes').select('*').eq('reference', reference).order('change_id').returns<ChangeRow[]>(),
   ]);
-  if (preorders.error || items.error || extras.error || changes.error) throw new Error('Could not load the bookings.');
-  return toStaffPreorders(preorders.data ?? [], items.data ?? [], extras.data ?? [], changes.data ?? []);
+  if (preorders.error || items.error || extras.error || changes.error) throw new Error('Could not load the booking.');
+  const found = toStaffPreorders(preorders.data ?? [], items.data ?? [], extras.data ?? [], changes.data ?? [])[0];
+  return found ? { ...found, detailsLoaded: true } : null;
 }
 
 // Step 2b (BE-033): status changes and the section are saved by checked database functions. The database decides

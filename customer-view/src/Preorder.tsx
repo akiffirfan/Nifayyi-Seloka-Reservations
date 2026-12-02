@@ -7,7 +7,7 @@ import CategoryBar from './CategoryBar';
 import OptionGroups from './OptionGroups';
 import { evaluateChoices, finishedGroups, initialChoices } from './options';
 import type { Choices } from './options';
-import { getPhotoStyle } from './photo-framing';
+import { dishSrcSet, dishThumb, getPhotoStyle } from './photo-framing';
 import ConfirmDialog from './ConfirmDialog';
 
 // FE-129: categories arrive in capitals from the POS; shown in title case (all-caps labels read as template design)
@@ -322,7 +322,7 @@ export default function Preorder({ menu, outletName, basket, onQuantity, onRepla
       return <Fragment key={item.id}><article className={`menu-card${totalQuantity ? ' is-in-basket' : ''}${isOpen ? ' is-expanded' : ''}`} data-dish={item.id} onClick={event => { if (!(event.target as HTMLElement).closest('button')) openFromCard(item); }}>
       <div className="dish-photo-wrap">
       <button type="button" className="dish-photo-button" onClick={() => openFromCard(item)} aria-label={`${isOpen ? 'Close' : 'Open'} ${item.name}`} aria-expanded={isOpen} aria-controls={isOpen ? `dish-inline-${item.id}` : undefined}>
-        {item.image && <img src={item.image} style={getPhotoStyle(item.image)} alt={item.name} width="360" height="360" loading="lazy" decoding="async" />}
+        {item.image && <img src={dishThumb(item.image)} srcSet={dishSrcSet(item.image)} sizes="(max-width: 760px) 104px, 300px" style={getPhotoStyle(item.image)} alt={item.name} width="360" height="360" loading="lazy" decoding="async" />}
       </button>
       {orderable && (totalQuantity && openPill !== item.id
         ? <button type="button" className="card-count" onClick={() => showPill(item.id)} aria-label={`${totalQuantity} ${item.name} in your preorder. Change quantity`}>{totalQuantity}</button>
@@ -360,7 +360,7 @@ export default function Preorder({ menu, outletName, basket, onQuantity, onRepla
         {lines.length > 0 && <button type="button" className="basket-clear" onClick={() => setClearing(true)} aria-label="Remove all dishes"><Trash2 size={18} strokeWidth={1.8} aria-hidden="true" /></button>}
       </div>
       <div className="basket-body">
-        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, parts, note: lineNote, quantity, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => editLine(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); editLine(item, { choices: selectedChoices, quantity, note: lineNote }); } }}>{item.image && <span className="basket-line-photo" aria-hidden="true"><img src={item.image} style={getPhotoStyle(item.image)} alt="" width="64" height="64" loading="lazy" decoding="async" /></span>}<span className="basket-line-text"><span className="basket-line-head"><strong>{item.name}</strong><span className="basket-line-price">{money(totalSen)}</span></span><ChoiceLines parts={parts} note={lineNote} />
+        {lines.length ? <ul className="basket-lines">{lines.map(({ key, item, choices: selectedChoices, parts, note: lineNote, quantity, totalSen }) => <li key={key}><div className="basket-line-edit" role="button" tabIndex={0} aria-label={`Edit ${item.name}`} onClick={() => editLine(item, { choices: selectedChoices, quantity, note: lineNote })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); editLine(item, { choices: selectedChoices, quantity, note: lineNote }); } }}>{item.image && <span className="basket-line-photo" aria-hidden="true"><img src={dishThumb(item.image)} style={getPhotoStyle(item.image)} alt="" width="64" height="64" loading="lazy" decoding="async" /></span>}<span className="basket-line-text"><span className="basket-line-head"><strong>{item.name}</strong><span className="basket-line-price">{money(totalSen)}</span></span><ChoiceLines parts={parts} note={lineNote} />
             {/* FE-246 (user, 23 Nov 2026; Grab): the line total sits beside the name; a visible "Edit" under the choices
                 (every line, FE-260) says the line can be changed; the stepper keeps its own row on the right */}
             <span className="basket-line-foot"><span className="basket-line-edit-link" aria-hidden="true">Edit</span></span></span></div>{controls(item, selectedChoices, quantity, lineNote, key)}</li>)}</ul> : <div className="basket-empty"><ShoppingBag size={44} strokeWidth={1.4} aria-hidden="true" /><p>Choose something delicious. Your selected dishes will appear here.</p></div>}

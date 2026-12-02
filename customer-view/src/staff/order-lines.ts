@@ -1,7 +1,7 @@
 // FE-280 (user, 24 Nov 2026): staff see a line's choices exactly as the customer saw them on the website (the same
 // rows the customer site builds with evaluateChoices: plain names, indented inside a set, "2 × NAME" only when more
 // than one). No React here, so tests can import it.
-import { getMenu } from '../nifayyi-menu.ts';
+import { getMenu } from './staff-menu.ts';
 import { evaluateChoices } from '../options.ts';
 import type { ChoicePart } from '../options.ts';
 import type { PreorderItem } from './staff-logic.ts';

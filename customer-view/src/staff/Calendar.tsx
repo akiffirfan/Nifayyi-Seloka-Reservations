@@ -1,7 +1,7 @@
 // FE-268 (user, 24 Nov 2026): month calendar. Each day shows how many pax are booked; choosing a day opens its
 // "day sheet" with every preorder that day in arrival order, dishes included. Replaces the busy-days page and
 // keeps its route (#/days/YYYY-MM-DD) and its rule: cancelled bookings are listed but never counted.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { ChevronLeft, ChevronRight, SquarePen } from 'lucide-react';
 import { money } from '../menu.ts';
@@ -12,6 +12,9 @@ import type { StaffPreorder } from './staff-logic.ts';
 import { count } from './format.ts';
 import { StatusBadge } from './RequestList';
 import { Lines } from './RequestDetail';
+import { loadDayLines } from './staff-api.ts';
+import { loadStaffMenu, menuReady } from './staff-menu.ts';
+import type { PreorderItem } from './staff-logic.ts';
 
 type Props = { headingRef: RefObject<HTMLHeadingElement | null>; preorders: StaffPreorder[]; today: string; date: string };
 
@@ -53,6 +56,23 @@ export default function Calendar({ headingRef, preorders, today, date }: Props) 
   const counted = dayList.filter(item => item.status !== 'cancelled');
   const cancelled = dayList.filter(item => item.status === 'cancelled');
   const load = loadOf(dayList);
+
+  // FE-341: the live list holds summaries, so the chosen day's dish lines (and the menu that names their choices) are
+  // read when the day is shown. Demo bookings already carry their lines.
+  const needLines = counted.filter(item => item.detailsLoaded === false);
+  const linesKey = needLines.map(item => `${item.reference}:${item.version ?? ''}:${item.totalSen}`).join(',');
+  const [dayLines, setDayLines] = useState<{ key: string; lines: Map<string, PreorderItem[]> | null; failed: boolean } | null>(null);
+  const readLines = () => {
+    const key = linesKey;
+    setDayLines({ key, lines: null, failed: false });
+    Promise.all([loadDayLines(needLines.map(item => item.reference)), loadStaffMenu()])
+      .then(([lines]) => setDayLines(current => current?.key === key ? { key, lines, failed: false } : current),
+        () => setDayLines(current => current?.key === key ? { key, lines: null, failed: true } : current));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (linesKey) readLines(); }, [linesKey]);
+  const linesOf = (item: StaffPreorder) => item.detailsLoaded !== false ? item.items
+    : dayLines?.key === linesKey && menuReady() ? dayLines.lines?.get(item.reference) ?? null : null;
 
   // A tapped day moves focus to its sheet, which on a phone sits below the month.
   useEffect(() => {
@@ -105,10 +125,17 @@ export default function Calendar({ headingRef, preorders, today, date }: Props) 
           <div className="event-body">
             <p className="event-head"><a href={`#/requests/${item.reference}`} className="ref">{item.reference}</a><StatusBadge status={item.status} /></p>
             <p className="event-who">{item.contactName}<span className="muted">, {item.roomName ?? 'seating not recorded'}</span></p>
+            {/* FE-341 (user, 1 Dec 2026): the section or tables given at confirmation, so staff need not open the request */}
+            {item.section && <p className="event-section"><strong>Section:</strong> {item.section}</p>}
             {item.status === 'cancelled'
               ? <p className="muted">Cancelled. Not counted in the day's pax or dishes.</p>
               : <>
-                <Lines preorder={item} />
+                {(() => {
+                  const lines = linesOf(item);
+                  if (lines) return <Lines preorder={{ ...item, items: lines }} />;
+                  if (dayLines?.key === linesKey && dayLines.failed) return <p className="muted">The dishes could not load. <button type="button" className="text-button" onClick={readLines}>Try again</button></p>;
+                  return <p className="muted" role="status">Loading dishes…</p>;
+                })()}
                 {item.notes && <p className="event-notes"><strong>Notes:</strong> {item.notes}</p>}
                 <p className="event-total">{dishes(itemCount(item))}, estimated total <strong>{money(item.totalSen)}</strong></p>
               </>}

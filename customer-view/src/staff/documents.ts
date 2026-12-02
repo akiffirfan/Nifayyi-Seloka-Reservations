@@ -1,7 +1,7 @@
 // FE-276/FE-278 (user, 24 Nov 2026): the kitchen and bar "PRE ORDER" Excel file, generated from a request in the
 // restaurant's own layout (two sheets: the order, and the price list it looks prices up from). The quotation was
 // dropped (FE-278): it is for buffets only. No React and no images here, so tests can import it.
-import { getMenu } from '../nifayyi-menu.ts';
+import { getMenu } from './staff-menu.ts';
 import type { StaffPreorder } from './staff-logic.ts';
 
 export const defaultPosition = 'Event cum Sales Coordinator';

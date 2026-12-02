@@ -319,6 +319,7 @@ a.ref:hover { text-decoration: underline; }
 .event-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .event-who { font-weight: 600; }
 .event-who .muted { font-weight: 400; }
+.event-section { margin: 2px 0 0; }
 .event-body .lines { margin-top: 2px; font-size: .88rem; }
 .event-body .lines thead th:nth-child(3), .event-body .lines td:nth-child(3) { display: none; } /* "Each" is on the request page */
 .event-notes { padding: 8px 10px; border-radius: 6px; background: var(--pending-bg); color: var(--pending-ink); font-size: .9rem; overflow-wrap: anywhere; }
@@ -529,3 +530,4 @@ a.ref:hover { text-decoration: underline; }
 .optional { font-weight: 400; color: var(--muted); } /* FE-302: marks a part staff may skip */
 .req-table th.num + th, .req-table td.num + .ref-cell { padding-left: 32px; } /* FE-307 (user): more room between Estimated total and Reference */
 .event-open { width: fit-content; justify-self: start; margin-top: 10px; text-decoration: none; } /* FE-309 */
+

@@ -1,6 +1,6 @@
 @font-face {
   font-family: RestaurantDisplay;
-  src: url('/display.ttf') format('truetype');
+  src: url('/display.woff2') format('woff2'), url('/display.ttf') format('truetype'); /* FE-336: woff2 41 KB first, ttf 101 KB fallback */
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -1582,3 +1582,7 @@ button.opt-control:focus-visible { outline: 2px solid var(--accent); outline-off
    so Edit always sits under it, as on dishes with choices */
 .review-lines > li > div > strong { display: block; }
 .review-line-edit { display: flex; width: fit-content; }
+
+/* FE-335: shown on step 2 only while the menu file is still downloading, or if it failed */
+.menu-loading { margin: 32px 0; color: var(--muted, inherit); font-size: 1rem; }
+.menu-loading button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

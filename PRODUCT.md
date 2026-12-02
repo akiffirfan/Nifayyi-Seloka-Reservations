@@ -21,7 +21,7 @@ Confirmed by the user: customers arrange events through WhatsApp; staff manually
 - Order types: dine-in only at every outlet. **Takeaway is removed from scope for both brands** (user, 16 Nov 2026: "no need for reservation involving take away"; superseding the 10 Nov dine-in-or-takeaway rule). Private events with room booking, minimum spend, deposit and extras exist only at Warung Theater @ Cathay; Warung Kafe, Seloka Station 18 and Seloka Meru are preorder only, with no rooms (organisation staff, 11 Nov 2026).
 - Lead time: bookings/preorders at least **2 days** before the visit date; no same-day (user, 25 Nov 2026; was 3 days, 11 Nov 2026).
 - Charges: 6% SST + 6% service charge. Extras are charged SST and service charge the same way as the package (user, 16 Nov 2026).
-- Seloka charges: no SST added (menu prices already include tax) and 6% service charge, as on Seloka's own Odaring dine-in cart and Zeoniq pick-up cart ("Net Total (incl.tax)"). Kept until the company explains how it works (user, 30 Nov 2026). Station 18 confirmed the same on 30 Nov: Zeoniq dine-in cart (store 9, `?OrderType=DineIn&tableNo=1`) priced "Service Charge @6%" (tax code SC, taxRate 6.00, exclusive) and RM0.00 tax; the admin Tax list has an unused SST8 code and the 29 Nov sales report shows Tax 0.00.
+- Seloka charges: no SST added (menu prices already include tax) and 6% service charge, as on Seloka's own Odaring dine-in cart and Zeoniq pick-up cart ("Net Total (incl.tax)"). Kept until the company explains how it works (user, 30 Nov 2026). Station 18 confirmed the same on 30 Nov: Zeoniq dine-in cart (store 9, `?OrderType=DineIn&tableNo=1`) priced "Service Charge @6%" (tax code SC, taxRate 6.00, exclusive) and RM0.00 tax; the admin Tax list has an unused SST8 code and the 29 Nov sales report shows Tax 0.00. Station 18 service charge 6% confirmed by the supervisor (user, 30 Nov 2026).
 - Warung Theater packages (source: user's Desktop "Nifayyi Common Package" images): Private Room max 25 pax, Dining Hall max 60 pax, 3 hours each, PA system included, a la carte (Dining Hall buffet excluded from this project). Minimum spend weekday/weekend: Private Room RM500/RM1,000, Dining Hall RM1,200/RM3,000. Deposit weekday/weekend: Private Room RM300/RM500, Dining Hall RM600/RM1,500. Extras: extra hour RM100/hour, 2x microphone RM50, projector and white screen RM100, projector, white screen and microphone RM150.
 - Minimum spend is shown as guidance, not a hard block; staff may tolerate shortfalls (especially weekdays) and adjust minimum spend and deposit amounts in the admin view. It is checked against the amount **before** SST and service charge (user, 16 Nov 2026).
 - Availability: a booking blocks the room for the event time plus a preparation/cleanup gap (cooking, cleanup, plates); the gap is 3 hours for both the Private Room and the Dining Hall when they are used twice on the same day (user, 17 Nov 2026). Dish availability is not tracked (kitchen is informed in advance).
@@ -49,7 +49,7 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - One booking per room per time slot, including the Dining Hall (no shared use).
 - Gap between events: same-day reuse of a room is rare (realistic case: a noon event then a night event); the gap is 3 hours for each event, for both the Private Room and the Dining Hall (user, 17 Nov 2026: "3 jam gap for each event to clean up"). Stored as a per-room setting.
 - Staff edits keep the original prices; they are not repriced from the current menu.
-- Staff outputs: the kitchen sheet must not show the customer's phone number; an Excel export is wanted, format to be provided by the user.
+- Staff outputs: an Excel export is wanted, format provided by the user. *Changed 1 Dec 2026 (user, test plan finding F5):* the kitchen PRE ORDER Excel **keeps** the customer's phone number, exactly as the restaurant's own PRE ORDER file it copies (replaces the 16 Nov "must not show the phone" rule).
 - Menu imports are approved by Ms Azreen and Mr Jon (company staff).
 - Station 18 preorders the same items as Seloka Meru (whether prices are identical is to confirm).
 - Menu availability (user, 17 Nov 2026, replaces the 16 Nov rule that followed Odaring's daily availability): a preorder may include any dish on the outlet's menu; the restaurant prepares it for the visit, so a dish's day-to-day "unavailable" status does not block it. Dishes not listed on Odaring at all are removed from the menu (e.g. Nifayyi Fiesta Feast, FE-131). Option choices inside a dish still follow their own availability.
@@ -143,6 +143,13 @@ Answers to BACKEND.md section 9; the backend design for each is in BACKEND.md.
 - Test site (user, 25 Nov 2026; link renamed 26 Nov 2026): customer https://nifayyi-reservations.vercel.app and staff https://nifayyi-staff-reservation.vercel.app on the user's own Vercel books into the user's own dev Supabase, for the user and their supervisor only; the company setup later starts with a fresh database and no test bookings.
 - Leavers: not handled for now (user, 25 Nov 2026: keep it a simple login and logout). Later item.
 
+## Decided rules (user, 1 Dec 2026: staff passwords)
+
+- Staff passwords must be at least 12 characters with a lower-case letter, an upper-case letter, a number and a symbol; Supabase refuses weaker ones. No simple logins such as "Admin / Admin123" on the live site.
+- No 2-step login (phone-app code) for now. No "Change password" screen on the staff site (user, 1 Dec 2026): the admin sets and changes passwords in Supabase, where the same rule applies.
+- Nobody can sign themselves up; the admin creates every staff account.
+- One shared staff account per outlet (user, 1 Dec 2026, option A): for example `fairpark` (Warung Kafe), `cathay` (Warung Theater), `station18`, `meru`, plus one `admin` for all outlets. Known gap the user raised: the activity log then shows the outlet account, not the person. Accepted by the user (1 Dec 2026): no "who is working" name entry (too much work for little practical gain); the log shows the outlet account. Per-person accounts (option B) stay a later option.
+
 ## Decided rules (user, 26 Nov 2026: staff changes and editing)
 
 - Guest minimum stays 15 at every outlet on the website; the "−" button stops at 15 (staff are not limited). The exact number per outlet is to be confirmed with the supervisor.
@@ -180,7 +187,7 @@ Submission is disabled without a real backend endpoint. No reference/success is 
 
 ## Data and integration
 
-142 Kafe and 183 Theater source records/photos imported; 324 of 325 Odaring mappings verified; SET JIMAT WESTERN (2 pax) since replaced by the two free-drink sets (FE-109). Seloka menu data imported 13 Nov 2026 (Meru from Odaring, Station 18 Zeoniq-only draft) but no Seloka website view is built yet. Station 18 will preorder Meru's items (user, 16 Nov 2026). Each brand's menus are kept in separate files and never combined (user decision, 16 Nov 2026): the Nifayyi site cannot load Seloka menus. Snapshot data does not auto-sync; nfy-hub/Zeoniq integration not yet available. See customer-view/src/data/README.md.
+142 Kafe and 183 Theater source records/photos imported; 324 of 325 Odaring mappings verified; SET JIMAT WESTERN (2 pax) since replaced by the two free-drink sets (FE-109). Seloka menu data imported 13 Nov 2026 (Meru from Odaring, Station 18 Zeoniq-only draft) but no Seloka website view is built yet. Station 18 has its own menu from its Zeoniq e-Order page (27 Nov 2026, FE-324; replaces the 16 Nov plan to use Meru's items). Each brand's menus are kept in separate files and never combined (user decision, 16 Nov 2026): the Nifayyi site cannot load Seloka menus. Snapshot data does not auto-sync; nfy-hub/Zeoniq integration not yet available. See customer-view/src/data/README.md.
 
 PostgreSQL is selected. Backend: Supabase (Postgres, staff Auth, Row Level Security); the frontend is hosted on Vercel (user, 13 Nov 2026). Schema, server logic placement and credentials are not yet built; the plan is BACKEND.md (the 13 Nov draft in tmp/overnight-2026-11-13/ is history only). Prices, charges, availability and request contents must be validated/recalculated on a trusted server.
 
@@ -188,6 +195,6 @@ PostgreSQL is selected. Backend: Supabase (Postgres, staff Auth, Row Level Secur
 
 Focus: customer submits an order, server validates/reprices and saves it atomically with room-availability check, staff view and edit in a protected admin view.
 
-To confirm: real room photos; gap length between events; whether Station 18 prices equal Meru's; nfy-hub/Zeoniq menu access (staff sign-in no longer depends on it, 19 Nov 2026); retention period and personal-data contact; Excel export format; production domains; reference format. Preserve original branding and the incremental React/TypeScript/CSS learning workflow.
+To confirm: real room photos; gap length between events; nfy-hub/Zeoniq menu access (staff sign-in no longer depends on it, 19 Nov 2026); retention period and personal-data contact; Excel export format; production domains; reference format. Preserve original branding and the incremental React/TypeScript/CSS learning workflow.
 
 - Entry route (user, 12 Nov 2026): customers first message the outlet on WhatsApp, and staff reply with the link to this website. So the site does not show a "WhatsApp us" fallback. Likely implication (not measured): most visitors open it on a phone; WhatsApp hands links to the phone's own browser (Chrome or Safari), not an in-app browser.

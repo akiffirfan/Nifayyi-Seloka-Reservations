@@ -25,7 +25,19 @@ import { recentRequests } from './recent-requests';
 
 // FE-146: each outlet has its own page, so the outlet is fixed by the address and there is no outlet chooser.
 export default function App({ site, outletId }: { site: BrandSite; outletId: string }) {
-  const getMenu = site.menu; // this brand's menus only
+  // FE-335 (1 Dec 2026): this brand's menus only, downloaded in the background as the page opens so step 1 shows at once.
+  // Until it arrives every outlet's menu is empty: the basket can only fill on step 2, and step 2 waits for the menu.
+  const [menuLookup, setMenuLookup] = useState<((outletId: string) => MenuItem[]) | null>(null);
+  const [menuFailed, setMenuFailed] = useState(false);
+  const menuRef = useRef(menuLookup);
+  menuRef.current = menuLookup;
+  const getMenu = (outletId: string): MenuItem[] => menuRef.current ? menuRef.current(outletId) : [];
+  function loadMenu() {
+    setMenuFailed(false);
+    site.loadMenu().then(lookup => setMenuLookup(() => lookup), () => setMenuFailed(true));
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(loadMenu, []);
   // FE-174: starts at the 15-guest minimum (user). FE-218: an outlet with only one card (Warung Kafe, later Seloka)
   // has its main dining area chosen on load.
   const [visit, setVisit] = useState<Visit>(() => { const only = roomsFor(outletId); return { outlet: outletId, room: only.length === 1 ? only[0].id : '', date: '', time: '', guests: String(minGroupSize) }; });
@@ -61,7 +73,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   const stepRef = useRef(step);
   stepRef.current = step;
   const draftRef = useRef(false);
-  draftRef.current = Object.keys(basket).length > 0;
+  // F1 (test plan, 1 Dec 2026): once the booking is sent nothing is unsaved, so no leave warning after "Request sent".
+  draftRef.current = Object.keys(basket).length > 0 && !submitted;
   // FE-258 (QA-025, 23 Nov 2026): Back/Forward must not reach the review step with an empty basket (after "Remove all")
   const basketRef = useRef(basket);
   basketRef.current = basket;
@@ -109,7 +122,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Leaving or reloading the page would lose an unsent preorder: let the browser ask first
-  const hasDraft = Object.keys(basket).length > 0;
+  const hasDraft = Object.keys(basket).length > 0 && !submitted;
   // FE-154: the leave sheet opened by the phone's own Back (see the guard entry above). FE-155 removed the separate
   // on-page Back button (FE-150): the browser's Back already does this, and two back controls were repetitive.
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -162,7 +175,9 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   function moveToStep(target: 1 | 2 | 3, scroll = true) {
     const entry = { ...history.state, nifayyiStep: target, nifayyiSession: historySession.current, nifayyiBasket: undefined };
     // From the phone basket screen, replace its entry so one Back still returns to the menu, not the closed basket.
-    if (history.state?.nifayyiBasket) history.replaceState(entry, ''); else history.pushState(entry, '');
+    // F6 (test plan, 1 Dec 2026): a double tap calls this twice before the page redraws; when the current history entry
+    // is already this step, replace it, so one phone Back still goes back one step.
+    if (history.state?.nifayyiBasket || history.state?.nifayyiStep === target) history.replaceState(entry, ''); else history.pushState(entry, '');
     showStep(target, scroll);
   }
   function showStep(target: 1 | 2 | 3, scroll = true) {
@@ -236,7 +251,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
           {step !== 2 && <p>{step === 3 ? 'Check your dishes and add your contact details.' : identity.description}</p>}
         </div>}
         {step > 1 && !submitted && <section className="visit-strip" aria-label="Your visit details">{summary}<button type="button" className="strip-edit" onClick={() => moveToStep(1)} aria-label="Edit visit details"><Pencil size={15} strokeWidth={2} aria-hidden="true" />Edit</button></section>}
-        {step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2, false); }} onSubmitted={() => setSubmitted(true)} /> : step === 2 ? <><Preorder key={visit.outlet} menu={getMenu(visit.outlet)} editKey={editKey} onEditOpened={() => setEditKey(null)} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => replaceLine(current, item, from, to))} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
+        {step > 1 && !menuLookup ? <p className="menu-loading" role="status">{menuFailed ? <>The menu could not load. Check your connection, then <button type="button" onClick={loadMenu}>try again</button>.</> : 'Loading the menu…'}</p> : step === 3 ? <Review visit={visit} outletName={selected?.name ?? ''} outletIds={site.outlets.map(outlet => outlet.id)} menu={getMenu(visit.outlet)} basket={basket} contact={contact} onContact={setContact} extras={extras} onExtras={setExtras} onEditPreorder={() => moveToStep(2)} onEditLine={key => { setEditKey(key); moveToStep(2, false); }} onSubmitted={() => setSubmitted(true)} /> : step === 2 ? <><Preorder key={visit.outlet} menu={getMenu(visit.outlet)} editKey={editKey} onEditOpened={() => setEditKey(null)} outletName={selected?.name ?? ''} basket={basket} onQuantity={changeBasket} onReplace={(item, from, to) => setBasket(current => replaceLine(current, item, from, to))} onClear={() => setBasket({})} basketOpen={basketOpen} onBasketClose={() => setBasketOpen(false)} onContinue={continueToReview} />{/* FE-241 (user, 23 Nov 2026; foodpanda): below 1024px the order bar is a white strip fixed to the bottom edge with
             one button: count, "View your preorder", total. Continue to Review is on the basket screen. FE-255: no bar
             until there is a dish (an empty basket cannot be submitted). Hidden on desktop, where the basket panel is always shown. */}
         {orderCount > 0 && <div className="order-bar" role="region" aria-label="Order summary"><button type="button" className="primary-button order-bar-button" onClick={() => setBasketOpen(true)} aria-label={`View your preorder: ${orderCount} ${orderCount === 1 ? 'item' : 'items'}, ${money(orderSubtotal)}`}><span className="order-bar-count" aria-hidden="true">{orderCount}</span><span className="order-bar-label" aria-hidden="true">View your preorder</span><span className="order-bar-total" aria-hidden="true">{money(orderSubtotal)}</span></button></div>}</> : <form noValidate ref={formRef} onSubmit={continueToPreorder}>

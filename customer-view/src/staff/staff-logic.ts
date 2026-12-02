@@ -31,6 +31,9 @@ export type StaffPreorder = {
   // Set only when a room is booked (BACKEND.md: null without a room).
   isWeekendRate: boolean | null; minSpendSen: number | null; depositSen: number | null;
   items: PreorderItem[]; extras: PreorderExtra[];
+  /** FE-337: the live list holds summaries only (detailsLoaded false): items, extras and the change history are
+   *  empty there and itemCount comes from the database. Opening a booking loads the full one. Sample data has no flag. */
+  detailsLoaded?: boolean; itemCount?: number;
   subtotalSen: number; sstSen: number; serviceChargeSen: number; extrasSen: number; totalSen: number;
   createdAt: string; // when the request was received (ISO, UTC)
   changes: PreorderChange[];
@@ -158,7 +161,8 @@ export function minSpendStatus(preorder: Pick<StaffPreorder, 'minSpendSen' | 'su
   return { met: shortSen === 0, shortSen };
 }
 
-export const itemCount = (preorder: Pick<StaffPreorder, 'items'>) => preorder.items.reduce((sum, item) => sum + item.quantity, 0);
+export const itemCount = (preorder: Pick<StaffPreorder, 'items' | 'detailsLoaded' | 'itemCount'>) =>
+  preorder.detailsLoaded === false ? preorder.itemCount ?? 0 : preorder.items.reduce((sum, item) => sum + item.quantity, 0);
 export const statusLabels: Record<PreorderStatus, string> = { pending: 'Pending', confirmed: 'Confirmed', cancelled: 'Cancelled', completed: 'Completed' };
 
 /** The value (0-9) of a decimal digit in any script. Each script's ten digits sit together in Unicode, 0 first. */

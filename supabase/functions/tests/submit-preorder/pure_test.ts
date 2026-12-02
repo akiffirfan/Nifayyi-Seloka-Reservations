@@ -2,16 +2,22 @@
 // Unit tests for the pure modules: config, crypto, http helpers, throttle, validation, repricing.
 // Run: deno test --config supabase/functions/submit-preorder-nifayyi/deno.json supabase/functions/tests/
 import assert from 'node:assert/strict';
-import { arrivalHours, lastArrivalByOutlet, chargesOn, earliestBookingDate, minDaysAhead, minGroupSize } from '@frontend/visit.ts';
+import { arrivalHours, lastArrivalByOutlet, chargesOn, earliestBookingDate, maxGuests, minDaysAhead, minGroupSize } from '@frontend/visit.ts';
 import { loadConfig, parseOrigins } from '../../_shared/submit-preorder/config.ts';
 import { bucketName, newReference, sha256Hex } from '../../_shared/submit-preorder/crypto.ts';
 import { clientIp, corsHeaders, idempotencyKey, isJsonContentType, readCappedBody } from '../../_shared/submit-preorder/http.ts';
 import { sslFor } from '../../_shared/submit-preorder/db.ts';
 import { getMenu } from '@frontend/nifayyi-menu.ts';
+import { getSelokaMenu } from '@frontend/seloka-menu.ts';
+import { changeQuantity } from '@frontend/menu.ts';
+import { evaluateChoices, initialChoices } from '@frontend/options.ts';
+import { prepareRequest } from '@frontend/request.ts';
+import { rooms } from '@frontend/rooms.ts';
+import type { Snapshot } from '../../_shared/submit-preorder/reprice.ts';
 import type { OptionGroup } from '@frontend/options.ts';
 import { Throttle } from '../../_shared/submit-preorder/throttle.ts';
 import {
-  ARRIVAL_CLOSES, ARRIVAL_OPENS, LAST_ARRIVAL_BY_OUTLET, earliestVisitDate, MAX_CHOICE_COUNT, MIN_DAYS_AHEAD, MIN_GUESTS, validateRequest,
+  ARRIVAL_CLOSES, ARRIVAL_OPENS, LAST_ARRIVAL_BY_OUTLET, earliestVisitDate, MAX_CHOICE_COUNT, MAX_GUESTS, MIN_DAYS_AHEAD, MIN_GUESTS, validateRequest,
 } from '../../_shared/submit-preorder/validate.ts';
 import { chargeSen, reprice } from '../../_shared/submit-preorder/reprice.ts';
 import { CONTACT, dishWithOptions, NOW, plainDish, realPayload, snapshotFor } from './fixtures.ts';
@@ -137,6 +143,7 @@ Deno.test('throttle: burst then refill, per key, bounded memory', () => {
 Deno.test('validate: server rules equal the frontend constants (visit.ts)', () => {
   assert.equal(MIN_DAYS_AHEAD, minDaysAhead);
   assert.equal(MIN_GUESTS, minGroupSize);
+  assert.equal(MAX_GUESTS, maxGuests, 'F3: the website stops at the same guest maximum as the server');
   assert.equal(ARRIVAL_OPENS, arrivalHours.opens);
   assert.equal(ARRIVAL_CLOSES, arrivalHours.closes);
   assert.deepEqual(LAST_ARRIVAL_BY_OUTLET, lastArrivalByOutlet);
@@ -221,10 +228,14 @@ Deno.test('validate: error answers never echo submitted values', () => {
 // ---- repricing ------------------------------------------------------------------------------------
 Deno.test('reprice: section 3 rounding equals the frontend chargesOn for 0..2,000,000 sen', () => {
   for (let sen = 0; sen <= 2_000_000; sen += 7) {
-    const front = chargesOn(sen);
+    const front = chargesOn(sen, 'warung-theater');
     assert.equal(chargeSen(sen, 600), front.sstSen, String(sen));
+    assert.equal(chargeSen(sen, 600), front.serviceChargeSen, String(sen));
+    const seloka = chargesOn(sen, 'seloka-meru');
+    assert.equal(chargeSen(sen, 0), seloka.sstSen, String(sen));
+    assert.equal(chargeSen(sen, 600), seloka.serviceChargeSen, String(sen));
   }
-  for (const sen of [0, 8, 9, 25, 75, 125, 1_999_999, 2_000_000]) assert.equal(chargeSen(sen, 600), chargesOn(sen).sstSen);
+  for (const sen of [0, 8, 9, 25, 75, 125, 1_999_999, 2_000_000]) assert.equal(chargeSen(sen, 600), chargesOn(sen, 'warung-theater').sstSen);
 });
 
 Deno.test('reprice: the server total equals the real frontend total (charges on subtotal + extras)', () => {
@@ -312,4 +323,68 @@ Deno.test('validate: Seloka arrivals stop at 10:00 PM, other outlets keep 11:00 
   // A slug that is an Object.prototype name gets the normal hours, not a prototype value.
   assert.equal(at('constructor', '23:00'), 'ok');
   assert.equal(at('constructor', '23:01'), 'visit.time:out_of_range');
+});
+
+// ---- Seloka money check (BE-041, user 1 Dec 2026: Seloka adds no SST, 6% service charge) ---------
+Deno.test('reprice: Seloka full basket, both outlets: no SST, 6% service, server equals website, hand-worked total', () => {
+  const selokaRates = { sstRateBp: 0, serviceChargeRateBp: 600 };
+  for (const outlet of ['seloka-meru', 'seloka-station-18']) {
+    const menu = getSelokaMenu(outlet);
+    const priced = menu.filter(item => item.verified && item.priceSen !== null);
+    const withOptions = priced.find(item => item.groups.length > 0 &&
+      !evaluateChoices(item.groups, initialChoices(item.groups, '', true)).errors.length);
+    const plain = priced.filter(item => item.groups.length === 0).slice(0, 3);
+    const items = [...(withOptions ? [withOptions] : []), ...plain];
+    assert.ok(items.length >= 2, `${outlet} has priced dishes`);
+    let basket = {};
+    for (const item of items) basket = changeQuantity(basket, item, 3, initialChoices(item.groups, '', true));
+    const room = rooms.find(r => r.outletId === outlet && r.kind === 'main')!.id;
+    const payload = prepareRequest({ outlet, room, date: '2026-11-10', time: '19:30', guests: '20' }, [outlet], menu, basket, CONTACT, NOW);
+
+    // The website's own figures: no SST, service = 6% of subtotal rounded to the nearest sen, total = subtotal + service.
+    assert.equal(payload.sstSen, 0, `${outlet} website SST`);
+    assert.equal(payload.serviceChargeSen, Math.round(payload.subtotalSen * 6 / 100), `${outlet} website service`);
+    assert.equal(payload.totalSen, payload.subtotalSen + payload.serviceChargeSen, `${outlet} website total`);
+
+    // The server reprices from its own snapshot and must reach the same sen.
+    const checked = validateRequest(payload, NOW);
+    assert.ok(checked.ok, `${outlet} payload valid: ${codes(checked)}`);
+    if (!checked.ok) continue;
+    const snapshot: Snapshot = {
+      outlet: { slug: outlet, name: outlet, price_version: 1, is_room_required: false }, room: null, extras: [],
+      items: priced.map(item => ({ slug: item.id, name: item.name, zeoniq_code: item.code ?? null, price_sen: item.priceSen!, option_groups: item.groups })),
+    };
+    const server = reprice(checked.value.items, snapshot, selokaRates);
+    assert.ok(server.ok, outlet);
+    if (!server.ok) continue;
+    assert.equal(server.value.subtotalSen, payload.subtotalSen, `${outlet} subtotal`);
+    assert.equal(server.value.sstSen, 0, `${outlet} server SST`);
+    assert.equal(server.value.serviceChargeSen, payload.serviceChargeSen, `${outlet} service`);
+    assert.equal(server.value.totalSen, payload.totalSen, `${outlet} total`);
+  }
+});
+
+Deno.test('reprice: Seloka rounding equals the website for every sen from 0 to RM20,000', () => {
+  for (let sen = 0; sen <= 2_000_000; sen++) {
+    const front = chargesOn(sen, 'seloka-station-18');
+    if (front.sstSen !== 0 || chargeSen(sen, 600) !== front.serviceChargeSen) assert.fail(`differs at ${sen} sen`);
+  }
+  // Worked examples: RM11.90 → RM0.71 service; RM100.00 → RM6.00; half sen rounds up (RM0.25 → 1.5 sen → 2 sen).
+  assert.equal(chargeSen(1190, 600), 71);
+  assert.equal(chargeSen(10000, 600), 600);
+  assert.equal(chargeSen(25, 600), 2);
+  assert.equal(chargeSen(123456, 0), 0);
+});
+
+Deno.test('F2: a tick-box or pick-one option is 0 or 1; only counter groups (sharing glasses) take more', () => {
+  const premium = getSelokaMenu('seloka-meru').find(i => i.name === 'NASI LEMAK AYAM CRISPY PREMIUM (WHOLE LEG CHICKEN)')!;
+  assert.deepEqual(evaluateChoices(premium.groups, { 'g1/o0': 1 }).errors, [], 'one Sambal Sotong is fine');
+  assert.ok(evaluateChoices(premium.groups, { 'g1/o0': 2 }).errors.length, 'two of a tick-box add-on is refused');
+  assert.ok(evaluateChoices(premium.groups, { 'g1/o0': 50 }).errors.length, 'fifty is refused');
+  const evian = getMenu('nifayyi-warung').find(i => i.name === 'EVIAN STILL WATER (750ML)')!;
+  assert.deepEqual(evaluateChoices(evian.groups, { 'g0/o0': 4 }).errors, [], 'four sharing glasses (a counter group) are fine');
+  // Every dish's own default order still passes (nothing the website sends is refused).
+  for (const menu of [getMenu('nifayyi-warung'), getMenu('warung-theater'), getSelokaMenu('seloka-meru'), getSelokaMenu('seloka-station-18')]) {
+    for (const item of menu) assert.deepEqual(evaluateChoices(item.groups, initialChoices(item.groups, '', true)).errors.filter(e => e.startsWith('Check ')), [], item.name);
+  }
 });

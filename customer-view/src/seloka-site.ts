@@ -1,5 +1,4 @@
 import type { BrandSite } from './site.ts';
-import { getSelokaMenu } from './seloka-menu.ts';
 
 // Seloka Nasi Lemak website (session 21, 27 Nov 2026). Same booking as the Nifayyi site (user: the dish pop-up, basket,
 // review and confirmation work exactly like the live Nifayyi site); only the brand, colours, photos and menus differ.
@@ -8,7 +7,7 @@ import { getSelokaMenu } from './seloka-menu.ts';
 // Both outlets have only the main dining area, like Warung Kafe (user, 27 Nov 2026).
 // Addresses are from the official site selokanasilemak.com; photos are its outlet photos (ASSET_SOURCES.md).
 export const selokaSite: BrandSite = {
-  id: 'seloka', name: 'Seloka Nasi Lemak', wordmark: '/logo.png', menu: getSelokaMenu,
+  id: 'seloka', name: 'Seloka Nasi Lemak', wordmark: '/logo.png', loadMenu: () => import('./seloka-menu.ts').then(module => module.getSelokaMenu),
   heading: 'Book a group meal at Seloka',
   description: 'Choose an outlet, a date and your group size, then preorder the food.',
   image: '/outlet-aeon.webp', imageLabel: 'Inside Seloka Nasi Lemak, AEON Station 18',

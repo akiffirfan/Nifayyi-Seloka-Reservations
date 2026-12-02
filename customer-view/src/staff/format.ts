@@ -18,15 +18,21 @@ export const outletName = (id: string) => outlets.find(outlet => outlet.id === i
  *  Real accounts and passwords come with staff sign-in on the server (BACKEND.md step 2, S15); never put a real
  *  password here. */
 export type StaffAccount = { username: string; name: string; outletId: string | null };
-const demoLogins: (StaffAccount & { password: string })[] = [
+// FE-340: in a build Vite turns `import.meta.env?.DEV` into false, so the list below is left out of the deployed file.
+export const demoAllowed = import.meta.env?.DEV !== false;
+const demoLogins: (StaffAccount & { password: string })[] = !demoAllowed ? [] : [
   { username: 'cathay', password: 'cathay123', name: 'Cathay staff', outletId: 'warung-theater' },
   { username: 'fairpark', password: 'fairpark123', name: 'Fair Park staff', outletId: 'nifayyi-warung' },
   { username: 'station18', password: 'station18123', name: 'Station 18 staff', outletId: 'seloka-station-18' },
   { username: 'meru', password: 'meru123', name: 'Meru staff', outletId: 'seloka-meru' },
   { username: 'admin', password: 'admin123', name: 'Admin', outletId: null },
 ];
+// FE-340 (user, 1 Dec 2026): the demo logins work only on the developer's PC (`npm run dev:staff`) and in the tests.
+// A built site (what is deployed) never accepts them: without its Supabase settings it says it is not set up.
+// Vite sets DEV to false in a build; under plain Node (the tests) import.meta.env is missing, so it counts as dev.
 /** The account for this username and password, or null. The username ignores case and outer spaces. */
 export function signInWith(username: string, password: string): StaffAccount | null {
+  if (!demoAllowed) return null;
   const found = demoLogins.find(login => login.username === username.trim().toLowerCase() && login.password === password);
   return found ? { username: found.username, name: found.name, outletId: found.outletId } : null;
 }
@@ -61,3 +67,4 @@ export function dishName(name: string) {
   return name.toLowerCase().replace(/(^|[\s(/])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase())
     .replace(/\b\w*\d\w*\b/g, word => word.toUpperCase());
 }
+

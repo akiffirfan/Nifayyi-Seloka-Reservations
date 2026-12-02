@@ -92,3 +92,13 @@ test('takeaway is not offered anywhere on the site or staff view (user decision,
       assert.doesNotMatch(readFileSync(new URL(file, dir), 'utf8'), /take ?away|collection time|orderType/i, `${folder}${file} mentions takeaway`);
   }
 });
+
+test('F3: the website stops at 9,999 guests, like the booking server', async () => {
+  const { validateVisit, maxGuests } = await import('../src/visit.ts');
+  const base = { outlet: 'nifayyi-warung', room: 'kafe-main-dining', date: '2026-12-09', time: '19:30' };
+  const now = new Date('2026-12-01T02:00:00Z');
+  assert.equal(maxGuests, 9999);
+  assert.equal(validateVisit({ ...base, guests: '9999' }, ['nifayyi-warung'], now).guests, undefined);
+  assert.equal(validateVisit({ ...base, guests: '10000' }, ['nifayyi-warung'], now).guests, 'Enter 9,999 guests or fewer.');
+  assert.equal(validateVisit({ ...base, guests: '100000' }, ['nifayyi-warung'], now).guests, 'Enter 9,999 guests or fewer.');
+});

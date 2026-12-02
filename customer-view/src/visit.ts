@@ -10,6 +10,8 @@ export function arrivalCloses(outlet: string) { return Object.hasOwn(lastArrival
 export const minDaysAhead = 2; // user, 25 Nov 2026 (was 3, 11 Nov)
 /** FE-163: bookings are for groups of 15 or more at both Nifayyi outlets; smaller groups just walk in (user, 17 Nov 2026). */
 export const minGroupSize = 15;
+/** The most guests a booking can have; must equal the booking server's MAX_GUESTS (F3). */
+export const maxGuests = 9999;
 
 /** Earliest bookable date (YYYY-MM-DD) in Malaysia time: today + minDaysAhead. */
 export function earliestBookingDate(now = new Date()) {
@@ -84,6 +86,10 @@ export function validateVisit(visit: Visit, outletIds: readonly string[], now = 
     errors.guests = 'Enter how many guests are coming.'; // FE-165: plain wording (user, 18 Nov 2026)
   else if (Number(visit.guests) < minGroupSize)
     errors.guests = `Minimum ${minGroupSize} guests. Smaller groups can walk in.`; // FE-164: short wording (user)
+  // F3 (test plan, 1 Dec 2026): the booking server refuses more than 9,999 guests (validate.ts MAX_GUESTS), so the
+  // website stops there too with a clear message instead of failing at Submit with "Please try again".
+  else if (Number(visit.guests) > maxGuests)
+    errors.guests = 'Enter 9,999 guests or fewer.';
   // FE-235 (user, 23 Nov 2026): a room's own minimum (Dining Hall 40) is a recommendation, not a block, with no note (user).
   // FE-163: a room's capacity is not a hard limit (staff can sometimes fit more, user 17 Nov 2026); see overCapacity().
   return errors;

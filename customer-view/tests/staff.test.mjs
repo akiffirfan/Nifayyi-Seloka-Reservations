@@ -3,9 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSamplePreorders } from '../src/staff/sample-data.ts';
-import { addDays, applyTransition, canTransition, countWaiting, filterPreorders, needsCompleting, hidePhone, isDayDate, minSpendStatus, noFilters, rollFilters, sortByVisit, statusLabels } from '../src/staff/staff-logic.ts';
+import { addDays, applyTransition, canTransition, countWaiting, filterPreorders, itemCount, needsCompleting, hidePhone, isDayDate, minSpendStatus, noFilters, rollFilters, sortByVisit, statusLabels } from '../src/staff/staff-logic.ts';
 import { basketLines, changeQuantity } from '../src/menu.ts';
 import { getMenu } from '../src/nifayyi-menu.ts';
+import { loadStaffMenu } from '../src/staff/staff-menu.ts';
+await loadStaffMenu(); // FE-338: the staff screens' menu loads separately; tests load it first
 import { chargesOn } from '../src/visit.ts';
 import { findRoom } from '../src/rooms.ts';
 import { applyEdit, canAddEquipment, canAdjustTerms, canEdit, draftOf, editErrors, previewEdit } from '../src/staff/edit-request.ts';
@@ -538,4 +540,54 @@ test('BE-037: staff move a booking between seating and set extra hours; the serv
   assert.equal(previewEdit(booking, toMain).next.extrasSen, 0);
   // Typed room terms are still not saved (the server sets them from the room).
   assert.match(editChanges(booking, { ...draft, minSpend: '9' }).refusal, /cannot be changed yet/);
+});
+
+test('FE-337: a live summary (no dish lines loaded) counts dishes from the database, a full booking from its lines', () => {
+  const [full] = buildSamplePreorders('2026-12-01', new Date('2026-12-01T00:00:00Z'));
+  const fromLines = full.items.reduce((sum, line) => sum + line.quantity, 0);
+  assert.ok(fromLines > 0);
+  assert.equal(itemCount(full), fromLines, 'sample data: no flag, lines are counted');
+  assert.equal(itemCount({ ...full, items: [], detailsLoaded: false, itemCount: 42 }), 42, 'summary: the database count');
+  assert.equal(itemCount({ ...full, items: [], detailsLoaded: false }), 0, 'summary without a count shows 0, never crashes');
+  assert.equal(itemCount({ ...full, detailsLoaded: true, itemCount: 999 }), fromLines, 'opened booking: its real lines win');
+  // The busy-day load (calendar) adds the same numbers.
+  assert.equal(loadOf([{ ...full, items: [], detailsLoaded: false, itemCount: fromLines }]).items, loadOf([full]).items);
+});
+
+test('FE-337: the staff list is read in pages of 1,000 in a fixed order, and a booking in full only when opened', () => {
+  const api = readFileSync(new URL('../src/staff/staff-api.ts', import.meta.url), 'utf8');
+  assert.match(api, /PAGE_ROWS = 1000/);
+  assert.match(api, /\.order\('visit_date'\)\.order\('arrival_time'\)\.order\('reference'\)\s*\.range\(/);
+  const list = api.slice(api.indexOf('export async function loadPreorders'), api.indexOf('export async function loadDayLines'));
+  // FE-341: the calendar reads only the chosen day's lines, filtered by those bookings' references.
+  const day = api.slice(api.indexOf('export async function loadDayLines'), api.indexOf('export async function loadPreorder('));
+  assert.ok(day.includes(".in('reference', references)"), "the day sheet reads only that day's bookings");
+  assert.ok(!/staff_preorder_items|staff_preorder_changes|staff_preorder_extras/.test(list), 'the list never reads lines, extras or history');
+  const one = api.slice(api.indexOf('export async function loadPreorder('));
+  for (const view of ['staff_preorder_items', 'staff_preorder_extras', 'staff_preorder_changes']) {
+    assert.ok(one.includes(`from('${view}').select('*').eq('reference', reference)`), `${view} is filtered to the opened booking`);
+  }
+});
+
+test('FE-338: the staff site loads the menu file separately (only staff-menu.ts and the demo data import it)', async () => {
+  const { readdirSync } = await import('node:fs');
+  const dir = new URL('../src/staff/', import.meta.url);
+  for (const file of readdirSync(dir).filter(name => /\.(ts|tsx)$/.test(name))) {
+    const text = readFileSync(new URL(file, dir), 'utf8');
+    if (/from '\.\.\/nifayyi-menu\.ts'/.test(text)) assert.equal(file, 'sample-data.ts', `${file} must use ./staff-menu.ts, not the menu file`);
+    if (/from '\.\/sample-data\.ts'/.test(text)) assert.fail(`${file} imports the demo data (and so the menu) up front`);
+  }
+  const loader = readFileSync(new URL('staff-menu.ts', dir), 'utf8');
+  assert.match(loader, /import\('\.\.\/nifayyi-menu\.ts'\)/, 'staff-menu.ts downloads the menu with import()');
+});
+
+test('FE-340: Supabase enforces strong staff passwords and no sign-ups; demo logins only in development', async () => {
+  const { demoAllowed } = await import('../src/staff/format.ts');
+  const config = readFileSync(new URL('../../supabase/config.toml', import.meta.url), 'utf8');
+  assert.match(config, /^minimum_password_length = 12$/m);
+  assert.match(config, /^password_requirements = "lower_upper_letters_digits_symbols"$/m);
+  // [auth] enable_signup must be false (no sign-ups); [auth.email] enable_signup stays true (it switches email login on).
+  const authSection = config.slice(config.search(/^\[auth\]$/m), config.search(/^\[auth\.rate_limit\]$/m));
+  assert.match(authSection, /^enable_signup = false$/m, 'nobody can sign themselves up');
+  assert.equal(demoAllowed, true, 'tests run as development, so the demo logins still work here');
 });

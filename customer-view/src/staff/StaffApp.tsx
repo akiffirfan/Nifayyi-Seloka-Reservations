@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { kualaLumpurNow } from '../visit.ts';
-import { buildSamplePreorders } from './sample-data.ts';
+import { loadStaffMenu, menuReady } from './staff-menu.ts';
 import { applyTransition, countWaiting, isDayDate, noFilters, rollFilters } from './staff-logic.ts';
 import type { StaffAction, StaffFilters, StaffPreorder } from './staff-logic.ts';
 import { applyEdit, draftOf } from './edit-request.ts';
@@ -18,7 +18,7 @@ import RequestDetail from './RequestDetail';
 import OutletMark from './OutletMark';
 import { outletName, outlets } from './format.ts';
 import type { StaffAccount } from './format.ts';
-import { signInWith } from './format.ts';
+import { demoAllowed, signInWith } from './format.ts';
 import * as staffApi from './staff-api.ts';
 
 function readRoute() {
@@ -35,9 +35,26 @@ function readRoute() {
 export default function StaffApp() {
   const [today, setToday] = useState(() => kualaLumpurNow().date);
   // Step 2a: real bookings when the site is connected to Supabase, otherwise the demo bookings.
-  const [preorders, setPreorders] = useState<StaffPreorder[]>(() => staffApi.isLive ? [] : buildSamplePreorders(today, new Date()));
+  const [preorders, setPreorders] = useState<StaffPreorder[]>([]);
+  // FE-338: the menu downloads in the background from the start. The demo site (not connected) builds its sample
+  // bookings from the menu, so it fills its list once the menu has arrived.
+  const [menuState, setMenuState] = useState<'loading' | 'ready' | 'failed'>(() => menuReady() ? 'ready' : 'loading');
+  const loadMenu = () => {
+    setMenuState(menuReady() ? 'ready' : 'loading');
+    loadStaffMenu().then(async () => {
+      if (!staffApi.isLive && demoAllowed) {
+        const { buildSamplePreorders } = await import('./sample-data.ts');
+        setPreorders(current => current.length ? current : buildSamplePreorders(kualaLumpurNow().date, new Date()));
+      }
+      setMenuState('ready');
+    }, () => setMenuState('failed'));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(loadMenu, []);
   const [checkingSession, setCheckingSession] = useState(staffApi.isLive);
-  const [notice, setNotice] = useState('');
+  // FE-340: a deployed staff site without its Supabase settings must not fall back to the demo logins.
+  const notSetUp = 'This staff site is not set up yet (its Supabase settings are missing). Ask the person who installed it.';
+  const [notice, setNotice] = useState(() => !staffApi.isLive && !demoAllowed ? notSetUp : '');
   const [filters, setFilters] = useState<StaffFilters>({ ...noFilters, from: today });
   const [account, setAccount] = useState<StaffAccount | null>(null);
   // FE-273: a staff account is fixed to its outlet; the admin (outletId null) picks one in the top bar.
@@ -55,6 +72,10 @@ export default function StaffApp() {
     else if (route.name === 'days') setBackTo({ href: window.location.hash, label: 'Calendar' });
   }, [route]);
   const [lastDay, setLastDay] = useState(today);
+  // FE-337: on the live site the list holds summaries; the open booking is read in full when it is opened.
+  const [opened, setOpened] = useState<{ reference: string; preorder: StaffPreorder | null; failed: boolean; done: boolean } | null>(null);
+  // `done`: the server has answered. A finished read with no booking means "not found" (another outlet, or a wrong
+  // reference), which must show "Request not found", never "Loading…" forever (FE-343, found by the test plan).
   const [menuOpen, setMenuOpen] = useState(false); // FE-272: the sidebar as a drawer on phones
   const heading = useRef<HTMLHeadingElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -111,11 +132,35 @@ export default function StaffApp() {
 
   const go = (hash: string) => { window.location.hash = hash; };
   // Step 2a: load the signed-in account and its outlet's bookings. Returns an error message, or null.
+  // FE-337: when the list was read in the last 15 seconds (for example just after signing in), coming back to the
+  // tab does not read it again; the window focus event often fires right after sign-in.
+  const lastLoad = useRef(0);
+  const openReference = route.name === 'detail' ? route.reference : null;
+  // FE-337: reads the open booking in full. A failure keeps what was shown and offers Try again.
+  const loadOpened = async (reference: string) => {
+    try {
+      const preorder = await staffApi.loadPreorder(reference);
+      setOpened(current => current && current.reference !== reference ? current : { reference, preorder, failed: false, done: true });
+    } catch {
+      setOpened(current => current && current.reference !== reference ? current
+        : { reference, preorder: current?.preorder ?? null, failed: true, done: true });
+    }
+  };
+  useEffect(() => {
+    if (!staffApi.isLive || !account || !openReference) { setOpened(null); return; }
+    setOpened(current => current?.reference === openReference ? current : { reference: openReference, preorder: null, failed: false, done: false });
+    void loadOpened(openReference);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openReference, account]);
   const loadLive = async (): Promise<string | null> => {
+    lastLoad.current = Date.now();
     try {
       const me = await staffApi.loadAccount();
       if (!me) { await staffApi.signOut(); return 'This account cannot use the staff site. Ask the admin.'; }
       setPreorders(await staffApi.loadPreorders());
+      // The open booking is refreshed too, as before when everything was read again.
+      const reading = window.location.hash.match(/^#\/requests\/([^/?#]+)/)?.[1];
+      if (reading) void loadOpened(decodeURIComponent(reading));
       setAccount(current => current?.username === me.username ? current : me);
       return null;
     } catch {
@@ -137,7 +182,7 @@ export default function StaffApp() {
   // New website bookings show up when staff come back to the tab.
   useEffect(() => {
     if (!staffApi.isLive || !account) return;
-    const refresh = () => { void loadLive(); };
+    const refresh = () => { if (Date.now() - lastLoad.current > 15_000) void loadLive(); };
     window.addEventListener('focus', refresh);
     return () => window.removeEventListener('focus', refresh);
   }, [account]);
@@ -146,6 +191,7 @@ export default function StaffApp() {
   const submitSignIn = async (username: string, password: string): Promise<string | null> => {
     setNotice('');
     if (!staffApi.isLive) {
+      if (!demoAllowed) return notSetUp;
       const demo = signInWith(username, password);
       if (!demo) return 'Wrong username or password.';
       signIn(demo); return null;
@@ -167,7 +213,10 @@ export default function StaffApp() {
   const saveLive = async (save: () => Promise<string | null>): Promise<string | null> => {
     const problem = await save();
     if (problem) return problem;
-    try { setPreorders(await staffApi.loadPreorders()); } catch { return 'Saved, but the list could not be refreshed. Reload the page.'; }
+    try {
+      const [list] = await Promise.all([staffApi.loadPreorders(), openReference ? loadOpened(openReference) : null]);
+      setPreorders(list);
+    } catch { return 'Saved, but the list could not be refreshed. Reload the page.'; }
     return null;
   };
   const change = async (reference: string, to: StaffAction, extra: { reason?: string; section?: string } = {}): Promise<string | null> => {
@@ -189,7 +238,8 @@ export default function StaffApp() {
   // Step 2c (BE-034): the real site saves the edit on the server first, then reads the bookings again.
   const edit = async (reference: string, draft: EditDraft): Promise<string | null> => {
     if (staffApi.isLive) {
-      const item = preorders.find(candidate => candidate.reference === reference);
+      // The edit needs the full booking (lines and version), which only the opened booking has.
+      const item = opened?.reference === reference ? opened.preorder : null;
       return item ? saveLive(() => staffApi.editPreorder(item, draft)) : 'This request was not found. Reload the page.';
     }
     const at = new Date();
@@ -207,7 +257,15 @@ export default function StaffApp() {
     const base = account ? `Staff · ${outletName(activeOutlet)}` : 'Staff requests | Nifayyi';
     document.title = account && waitingCount > 0 ? `(${waitingCount}) ${base}` : base;
   }, [account, activeOutlet, waitingCount]);
-  const selected = route.name === 'detail' ? mine.find(item => item.reference === route.reference) : undefined;
+  // Live: the booking read in full, shown only when it belongs to the outlet being viewed. Demo: from the sample list.
+  const selected = route.name !== 'detail' ? undefined
+    : staffApi.isLive ? (opened?.reference === route.reference && opened.preorder?.outletId === activeOutlet ? opened.preorder : undefined)
+    : mine.find(item => item.reference === route.reference);
+  const detailLoading = route.name === 'detail' && ((staffApi.isLive && !selected && (!opened || opened.reference !== route.reference || (!opened.done && !opened.failed)))
+    || (menuState === 'loading' && !(staffApi.isLive && opened?.reference === route.reference && opened.failed)));
+  const detailFailed = route.name === 'detail' && ((staffApi.isLive && !selected && opened?.reference === route.reference && opened.failed) || menuState === 'failed');
+  // When the opened booking arrives its page heading is new, so keyboard and screen-reader focus moves to it.
+  useEffect(() => { if (route.name === 'detail' && !detailLoading) heading.current?.focus({ preventScroll: true }); }, [detailLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // FE-272 (user, 24 Nov 2026: "a generic design that looks like an actual admin website, easy to learn"): a standard
   // admin shell. Desktop: a dark sidebar with the pages and a top bar with the signed-in staff member. Phones: the
@@ -257,7 +315,9 @@ export default function StaffApp() {
         : route.name === 'days'
           ? <Calendar headingRef={heading} preorders={mine} today={today} date={route.date ?? today} />
         : route.name === 'detail'
-          ? (selected ? <RequestDetail key={selected.reference} back={backTo} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onSetSection={saveSection} onEdit={edit} staffName={actor} />
+          ? (detailLoading ? <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request {route.reference}</h1><p role="status">Loading…</p></section>
+            : detailFailed ? <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request {route.reference}</h1><p role="alert">Could not load this request. Check the internet connection.</p><p><button type="button" className="small-button" onClick={() => { if (menuState === 'failed') loadMenu(); if (staffApi.isLive && opened?.failed) { setOpened({ reference: route.reference, preorder: null, failed: false, done: false }); void loadOpened(route.reference); } }}>Try again</button></p></section>
+            : selected ? <RequestDetail key={selected.reference} back={backTo} headingRef={heading} preorder={selected} today={today} leaveGuard={leaveGuard} onChange={change} onSetSection={saveSection} onEdit={edit} staffName={actor} />
             : <section className="staff-page"><h1 ref={heading} tabIndex={-1}>Request not found</h1><p>There is no request {route.reference} at {outletName(activeOutlet)}.</p><p><a href="#/requests">Back to requests</a></p></section>)
           : <RequestList headingRef={heading} preorders={mine} today={today} filters={filters} onFilters={setFilters} />}
     </main>

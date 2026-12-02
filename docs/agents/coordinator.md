@@ -4,12 +4,16 @@ Updated: 26 November 2026 (Asia/Kuala_Lumpur). Primary agent acting as coordinat
 
 ## Where work stopped
 
-27 Nov 2026, session 21 closed (CO-081). Merged and pushed (master fc5b46d): Seloka customer site, menus and photos (FE-324 to FE-326), `submit-preorder-seloka`, Seloka seed, 10 PM last arrival (BE-038), security self-check QA-031; Nifayyi palette from the real shops, sans headings, no taglines (FE-327), live on nifayyi-reservations.vercel.app (stylesheet checked). Seloka is NOT online: dev project has no Seloka menu or function, no Seloka Vercel project; its outlets are open on the local database only. Kept test bookings: SL-EBCS5ZZM, SL-XKZSNAMJ (local), NF-ZWNXBN1S (dev project).
+1 Dec 2026, session 23 closed (CO-083). All uncommitted. Done: Seloka money check (BE-041); speed fixes FE-334 to FE-336 and FE-339; staff list summaries and 1,000-row fix (FE-337, BE-042); staff menu split (FE-338); strong passwords, sign-up off, no demo logins in builds (FE-340); calendar section and day dishes (FE-341); Kaw Kaw names (FE-342). Test plan written ([docs/TEST-PLAN.md](../TEST-PLAN.md)) and run ([results](../test-runs/2026-12-01-phone.md)): money to the sen on phone and desktop, server/security, 10 simulations, keyboard; findings F1-F4, F6 fixed (FE-343 to FE-345), F5 closed (Excel keeps the phone). Test scripts only in the scratchpad (not saved).
 
 ## Next assignment
 
-1. Seloka online (user, 27 Nov: "continue full seloka later"), each step with the user's OK, outlets opened last: (a) done 30 Nov (BE-039: 104 + 76 dishes, outlets closed); (b) done 30 Nov (function deployed, rates 600/600 unconfirmed, placeholder origin to replace); (c) done 30 Nov: https://seloka-reservation.vercel.app (FE-329), origin set, hosted origin check passed; (d) outlets open, test bookings SL-WQC2KDQP (Meru) and SL-F30R0AYZ (Station 18) correct in the database; test bookings deleted (user). Seloka online done; Station 18 6% until the supervisor confirms. Open: Nifayyi Vercel project did not publish 55d29fd/46ddd89 (Warung Theater photo not live), user to check the dashboard.
-2. Still owed: the full rule-traced test plan and the company go-live checklist (user, 26 Nov).
+1. User is choosing the outlet logins/passwords (their draft follows a login + "#77" pattern; advice given, user decides). Nothing created yet. Then: create them locally on request, set the online password rule by hand (Authentication settings; keep the Email provider on).
+2. Save the test scripts into `tools/test-plan/`, then commit in topic batches when the user says; supervisor guide and zip later.
+
+## Session 22 - 30 Nov and 1 Dec 2026
+
+CO-082, primary agent. Seloka online steps (a) to (d) with the user's OK; charges checked at source (Odaring, Zeoniq dine-in cart); Warung Theater photo, Seloka icons; Nifayyi Vercel ignoreCommand over 256 characters fixed; menu check; integration needs explained; pre-handover checks. Commits 7c1fd47 to 6daa9cc pushed.
 
 ## Session 20 - 27 November 2026
 

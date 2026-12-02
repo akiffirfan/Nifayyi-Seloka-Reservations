@@ -7,7 +7,7 @@ import { money } from '../menu.ts';
 import { normalisePhone } from '../phone.ts';
 import { avOptions, extraHourSen, findRoom, maxExtraHours, roomTerms, roomsFor } from '../rooms.ts';
 import type { Room } from '../rooms.ts';
-import { getMenu } from '../nifayyi-menu.ts';
+import { getMenu } from './staff-menu.ts';
 import { evaluateChoices } from '../options.ts';
 import type { Choices } from '../options.ts';
 import type { PreorderItem } from './staff-logic.ts';
