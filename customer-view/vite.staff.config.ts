@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { assertNoSecretsInBrowserEnv } from './build-guard';
 
 // FE-113/FE-114: separate build for the staff view (prototype: sample data, no backend).
 // It has its own entry (staff/index.html), its own output folder (staff/dist) and its own
@@ -29,9 +30,12 @@ const staffHeaders = readSecurityHeaders();
 // and dev styles are inline, so the page stayed blank. Dev (127.0.0.1 only) gets every header except the CSP.
 const devHeaders = Object.fromEntries(Object.entries(staffHeaders).filter(([key]) => key.toLowerCase() !== 'content-security-policy'));
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  assertNoSecretsInBrowserEnv(mode, staffRoot); // no server secret may reach the browser
+  return {
     root: staffRoot, publicDir: false, plugins: [react()],
     server: { host: '127.0.0.1', port: 5174, strictPort: true, fs: { allow: [project] }, headers: devHeaders },
     preview: { host: '127.0.0.1', port: 4174, strictPort: true, headers: staffHeaders },
     build: { outDir: resolve(staffRoot, 'dist'), emptyOutDir: true },
+  };
 });

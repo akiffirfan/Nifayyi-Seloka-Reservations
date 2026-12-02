@@ -7,13 +7,13 @@ function parse(value: string) {
 
 // Google's number list (inside libphonenumber-js) misses some real Malaysian mobile ranges,
 // such as 0151, 0153, 0154, 0156 and 0158, so any Malaysian number shaped like a mobile number
-// (01 then 8 or 9 more digits, e.g. 012-345 6789 or 015-6342 9736) is accepted as well.
+// (01 then 8 or 9 more digits, e.g. 012-345 6789 or 015-1234 5678) is accepted as well.
 function isMalaysianMobileShape(number: NonNullable<ReturnType<typeof parse>>) {
   return number.countryCallingCode === '60' && /^1\d{8,9}$/.test(number.nationalNumber);
 }
 
 // Malaysian mobile layout, the way people write it: 011 and 015 numbers have 11 digits and are
-// written 3-4-4 (011-1234 5678, 015-1291 3719); the other 01x numbers have 10 and are written
+// written 3-4-4 (011-1234 5678, 015-8765 4321); the other 01x numbers have 10 and are written
 // 3-3-4 (012-345 6789). Works on partly typed numbers too, so the box lays out as you type.
 function layoutMalaysianMobile(local: string) {
   const long = /^01[15]/.test(local);

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { assertNoSecretsInBrowserEnv } from './build-guard';
 
 const project = fileURLToPath(new URL('.', import.meta.url));
 
@@ -26,6 +27,7 @@ function readSecurityHeaders(file: string): Record<string, string> {
 const sites = { nifayyi: 5173, seloka: 5175 } as const;
 export default defineConfig(({ mode }) => {
     const site = mode === 'seloka' ? 'seloka' : 'nifayyi';
+    assertNoSecretsInBrowserEnv(mode, resolve(project, site)); // no server secret may reach the browser
     return {
         root: resolve(project, site), publicDir: resolve(project, 'assets', site), plugins: [react()],
         server: { host: '127.0.0.1', port: sites[site], strictPort: true, fs: { allow: [project] } },

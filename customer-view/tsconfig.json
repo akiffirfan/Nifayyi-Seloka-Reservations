@@ -13,5 +13,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "nifayyi", "staff", "vite.config.ts", "vite.staff.config.ts"]
+  "include": ["src", "nifayyi", "staff", "vite.config.ts", "vite.staff.config.ts", "build-guard.ts"]
 }

@@ -72,7 +72,7 @@ export type StaffFilters = { status: PreorderStatus | 'all' | 'not-cancelled'; o
 export const noFilters: StaffFilters = { status: 'all', outletId: 'all', from: '', to: '', search: '' };
 
 // Phone numbers compared by digits only, with Malaysia's +60 read as a leading 0,
-// so "012-348 1912", "0123481912" and "+60 12-348 1912" all match each other.
+// so "012-345 6789", "0123456789" and "+60 12-345 6789" all match each other.
 function phoneDigits(value: string) {
   const digits = value.replace(/\D/g, '');
   return digits.startsWith('60') ? `0${digits.slice(2)}` : digits;
