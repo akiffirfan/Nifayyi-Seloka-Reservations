@@ -17,13 +17,10 @@ test('Warung Theater rooms use the package weekday and weekend rates', () => {
 });
 
 test('Warung Theater needs a room; capacity is a soft limit (FE-163)', async () => {
-  const { overCapacity } = await import('../src/visit.ts');
   assert.deepEqual(validateVisit(base, ids, now), {});
   assert.ok(validateVisit({ ...base, room: '' }, ids, now).room);
   assert.ok(validateVisit({ ...base, room: 'unknown' }, ids, now).room);
   assert.deepEqual(validateVisit({ ...base, guests: '26' }, ids, now), {}); // staff can sometimes fit more
-  assert.equal(overCapacity({ ...base, guests: '26' })?.name, 'Private Room');
-  assert.equal(overCapacity({ ...base, guests: '25' }), undefined);
   assert.deepEqual(validateVisit({ ...base, room: 'theater-dining-hall', guests: '60' }, ids, now), {});
   assert.deepEqual(validateVisit({ ...base, outlet: 'nifayyi-warung', room: 'kafe-main-dining' }, ids, now), {}); // FE-218: chosen on load
   assert.ok(validateVisit({ ...base, outlet: 'nifayyi-warung', room: '' }, ids, now).room);
@@ -68,18 +65,23 @@ test('the main dining area needs at least 15 guests and has no maximum', async (
 });
 
 test('FE-166/FE-235: Dining Hall recommends 40 guests (not a block); Private Room is best at 25 and up to 30 on request', async () => {
-  const { validateVisit, overCapacity, overCapacityNote } = await import('../src/visit.ts');
+  const { validateVisit } = await import('../src/visit.ts');
   const ids = ['nifayyi-warung', 'warung-theater'];
   const now = new Date('2026-11-01T04:00:00Z');
   const visit = (room, guests) => ({ outlet: 'warung-theater', room, date: '2026-11-09', time: '12:00', guests });
-  assert.equal(validateVisit(visit('theater-dining-hall', '20'), ids, now).guests, undefined, 'below 40 can be submitted');
-  assert.match(validateVisit(visit('theater-dining-hall', '14'), ids, now).guests, /Minimum 15 guests/, 'the 15 group minimum stays');
+  // FE-347 (user, 2 Dec 2026): 5 either side of the usual range. Dining Hall 35-65, Private Room 10-30.
+  const guests = (room, n) => validateVisit(visit(room, String(n)), ids, now).guests;
+  assert.equal(guests('theater-dining-hall', 35), undefined, '35 is the fewest for the Dining Hall');
+  assert.equal(guests('theater-dining-hall', 65), undefined, '65 is the most for the Dining Hall');
+  assert.equal(guests('theater-dining-hall', 34), 'The Dining Hall is for 40–60 guests.');
+  assert.equal(guests('theater-dining-hall', 66), 'The Dining Hall is for 40–60 guests.');
+  assert.equal(guests('theater-private-room', 10), undefined, '10 is the fewest for the Private Room');
+  assert.equal(guests('theater-private-room', 30), undefined, '30 is the most for the Private Room');
+  assert.equal(guests('theater-private-room', 9), 'The Private Room is for 15–25 guests.');
+  assert.equal(guests('theater-private-room', 31), 'The Private Room is for 15–25 guests.');
+  assert.match(guests('theater-main-dining', 14), /Minimum 15 guests/, 'the main dining area keeps the 15 minimum');
 
   assert.equal(validateVisit(visit('theater-private-room', '15'), ids, now).guests, undefined);
-  assert.equal(overCapacity(visit('theater-private-room', '25')), undefined);
-  const room = overCapacity(visit('theater-private-room', '30'));
-  assert.match(overCapacityNote(room, 30), /Up to 30 can fit but it will be crowded/);
-  assert.match(overCapacityNote(room, 31), /Usually fits 25/);
 });
 
 test('FE-169: room cards, review and staff view share one guest range wording', async () => {

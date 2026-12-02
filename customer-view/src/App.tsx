@@ -1,7 +1,7 @@
 import { DoorClosed, Images, Maximize2, Pencil, Store, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { bookingTimes, kualaLumpurNow, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead, minGroupSize, overCapacity, overCapacityNote, guestRange } from './visit';
+import { bookingTimes, kualaLumpurNow, formatVisitDate, formatVisitTime, validateVisit, earliestBookingDate, minDaysAhead, minGroupSize, roomGuestLimits, guestRange } from './visit';
 import type { Visit, VisitErrors } from './visit';
 import type { BrandSite } from './site';
 import { getOutletIdentity } from './site';
@@ -204,6 +204,8 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
   }
   const outletRooms = roomsFor(visit.outlet);
   const chosenRoom = outletRooms.find(room => room.id === visit.room);
+  // FE-347: the guest stepper stops at the chosen event room's lowest (Private Room 10, Dining Hall 35), else 15
+  const fewestGuests = chosenRoom && chosenRoom.kind !== 'main' ? roomGuestLimits(chosenRoom).fewest : minGroupSize;
   const orderLines = step === 2 ? basketLines(getMenu(visit.outlet), basket) : [];
   const orderCount = orderLines.reduce((sum, line) => sum + line.quantity, 0);
   const orderSubtotal = orderLines.reduce((sum, line) => sum + line.totalSen, 0);
@@ -320,7 +322,7 @@ export default function App({ site, outletId }: { site: BrandSite; outletId: str
             <p className="booking-notice" id="time-help">For {minGroupSize} or more guests. Book at least {minDaysAhead} days ahead.</p>
             <div className="field-grid">
               <div className="field"><label id="visit-date-label" htmlFor="visit-date">Visit date<span className="req" aria-hidden="true">*</span></label><DatePicker id="visit-date" name="date" labelId="visit-date-label" value={visit.date} min={earliestBookingDate()} onChange={value => update('date', value)} invalid={Boolean(errors.date)} describedBy={errors.date ? 'date-error' : undefined} note={`Book at least ${minDaysAhead} days ahead.`} />{errors.date && <p className="field-error" id="date-error" role="alert">{errors.date}</p>}</div>
-              <div className="field guest-field"><label htmlFor="visit-guests">Guests<span className="req" aria-hidden="true">*</span></label><div className="guest-stepper"><button type="button" aria-label="Fewer guests" disabled={Number(visit.guests) <= minGroupSize} onClick={() => update('guests', String(Math.max(minGroupSize, (Number(visit.guests) || minGroupSize) - 1)))}>−</button><input id="visit-guests" name="guests" type="number" min={minGroupSize} step="1" inputMode="numeric" required value={visit.guests} placeholder="0" onChange={(event) => update('guests', event.target.value)} aria-invalid={Boolean(errors.guests)} aria-describedby={errors.guests ? 'guests-error' : undefined} /><button type="button" aria-label="More guests" onClick={() => update('guests', String(Number(visit.guests) >= minGroupSize ? Number(visit.guests) + 1 : minGroupSize))}>+</button></div>{errors.guests && <p className="field-error" id="guests-error" role="alert">{errors.guests}</p>}{!errors.guests && overCapacity(visit) && <p className="field-note">{overCapacityNote(overCapacity(visit)!, Number(visit.guests))}</p>}</div>
+              <div className="field guest-field"><label htmlFor="visit-guests">Guests<span className="req" aria-hidden="true">*</span></label><div className="guest-stepper"><button type="button" aria-label="Fewer guests" disabled={Number(visit.guests) <= fewestGuests} onClick={() => update('guests', String(Math.max(fewestGuests, (Number(visit.guests) || fewestGuests) - 1)))}>−</button><input id="visit-guests" name="guests" type="number" min={fewestGuests} step="1" inputMode="numeric" required value={visit.guests} placeholder="0" onChange={(event) => update('guests', event.target.value)} aria-invalid={Boolean(errors.guests)} aria-describedby={errors.guests ? 'guests-error' : undefined} /><button type="button" aria-label="More guests" onClick={() => update('guests', String(Number(visit.guests) >= fewestGuests ? Number(visit.guests) + 1 : fewestGuests))}>+</button></div>{errors.guests && <p className="field-error" id="guests-error" role="alert">{errors.guests}</p>}</div>
               <div className="field time-field"><span className="field-label" id="visit-time-label">Arrival time<span className="req" aria-hidden="true">*</span></span><ArrivalTime labelId="visit-time-label" value={times.includes(visit.time) ? visit.time : ''} times={times} onChange={value => update('time', value)} invalid={Boolean(errors.time)} describedBy={errors.time ? 'time-error' : 'time-help'} />{errors.time && <p className="field-error" id="time-error" role="alert">{errors.time}</p>}</div>
             </div>
           </fieldset>

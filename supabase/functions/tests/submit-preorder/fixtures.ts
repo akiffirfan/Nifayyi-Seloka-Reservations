@@ -24,7 +24,7 @@ export const dishWithOptions = warungMenu.find(item => item.verified && item.pri
 /** A verified, priced dish without options. */
 export const plainDish = warungMenu.find(item => item.verified && item.priceSen !== null && item.groups.length === 0)!;
 
-export function realPayload(options: { outlet?: string; room?: string; date?: string; items?: MenuItem[]; extras?: Extras } = {}) {
+export function realPayload(options: { outlet?: string; room?: string; date?: string; items?: MenuItem[]; extras?: Extras; guests?: number } = {}) {
   let basket = {};
   for (const item of options.items ?? [dishWithOptions, plainDish]) {
     basket = changeQuantity(basket, item, 2, initialChoices(item.groups, '', true));
@@ -33,7 +33,9 @@ export function realPayload(options: { outlet?: string; room?: string; date?: st
   const menu = outlet === 'nifayyi-warung' ? warungMenu : getMenu(outlet);
   return prepareRequest(
     // Every outlet now has a main dining area card (FE-218), so the website always sends a room; default to it.
-    { outlet, room: options.room ?? rooms.find(room => room.outletId === outlet && room.kind === 'main')?.id ?? '', date: options.date ?? '2026-11-10', time: '19:30', guests: '20' },
+    { outlet, room: options.room ?? rooms.find(room => room.outletId === outlet && room.kind === 'main')?.id ?? '', date: options.date ?? '2026-11-10', time: '19:30',
+      // FE-347: the Dining Hall takes 35-65 guests, so its default group is 40
+      guests: String(options.guests ?? (options.room?.includes('dining-hall') ? 40 : 20)) },
     [outlet], menu, basket, CONTACT, NOW, options.extras,
   );
 }
@@ -67,7 +69,7 @@ export function theaterRoomSnapshot(roomSlug: string, turnaroundMinutes: number 
   return {
     ...snapshot,
     outlet: { ...snapshot.outlet, slug: 'warung-theater', name: 'Warung Theater @ Cathay' },
-    room: { slug: roomSlug, included_hours: 3, accepts_equipment: true, turnaround_minutes: turnaroundMinutes },
+    room: { slug: roomSlug, capacity: roomSlug.includes('hall') ? 60 : 25, min_guests: roomSlug.includes('hall') ? 40 : 15, included_hours: 3, accepts_equipment: true, turnaround_minutes: turnaroundMinutes },
     extras: THEATER_EXTRAS,
   };
 }

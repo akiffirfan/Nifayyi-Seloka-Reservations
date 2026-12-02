@@ -14,6 +14,9 @@ import { normalisePhone } from '@frontend/phone.ts';
 // compares them with the frontend's own constants.
 export const MIN_DAYS_AHEAD = 2; // user, 25 Nov 2026 (was 3); same as the website (customer-view/src/visit.ts)
 export const MIN_GUESTS = 15;
+// FE-347 / BE-045 (user, 2 Dec 2026): an event room takes 5 guests fewer than its usual minimum and 5 more than its
+// capacity (Private Room 10-30, Dining Hall 35-65). Checked against the room in handler.ts; same as rooms.ts.
+export const ROOM_GUEST_MARGIN = 5;
 export const ARRIVAL_OPENS = '12:00';
 export const ARRIVAL_CLOSES = '23:00';
 // Earlier last arrival per outlet (user, 27 Nov 2026: Seloka until 10:00 PM). Same map as the website's
@@ -211,7 +214,8 @@ export function validateRequest(body: unknown, now: Date): ValidationResult {
     else if (visit.time < ARRIVAL_OPENS || visit.time > (outletSlug !== null && Object.hasOwn(LAST_ARRIVAL_BY_OUTLET, outletSlug) ? LAST_ARRIVAL_BY_OUTLET[outletSlug] : ARRIVAL_CLOSES)) errors.add('visit.time', 'out_of_range');
     else arrivalTime = visit.time;
     if (!isWholeNumber(visit.guests)) errors.add('visit.guests', 'invalid_type');
-    else if (visit.guests < MIN_GUESTS) errors.add('visit.guests', 'too_few');
+    // The room's own range is checked once the room is known (handler.ts); here only the lowest any booking may have.
+    else if (visit.guests < MIN_GUESTS - ROOM_GUEST_MARGIN) errors.add('visit.guests', 'too_few');
     else if (visit.guests > MAX_GUESTS) errors.add('visit.guests', 'out_of_range');
     else guestCount = visit.guests;
     if (visit.timeZone !== TIME_ZONE) errors.add('visit.timeZone', 'invalid');

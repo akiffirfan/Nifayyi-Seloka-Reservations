@@ -84,29 +84,33 @@ export function validateVisit(visit: Visit, outletIds: readonly string[], now = 
   if (needsRoom && !room) errors.room = 'Choose where you would like to sit.';
   if (!/^\d+$/.test(visit.guests) || !Number.isSafeInteger(Number(visit.guests)) || Number(visit.guests) < 1)
     errors.guests = 'Enter how many guests are coming.'; // FE-165: plain wording (user, 18 Nov 2026)
-  else if (Number(visit.guests) < minGroupSize)
+  // FE-347 (user, 2 Dec 2026): an event room takes 5 fewer than its usual minimum up to 5 more than its capacity
+  // (Private Room 10-30, Dining Hall 35-65), checked by the booking server too (handler.ts, ROOM_GUEST_MARGIN).
+  else if (room && room.kind !== 'main' && outsideRoomRange(room, Number(visit.guests)))
+    errors.guests = `The ${room.name} is for ${guestRange(room)}.`; // user: show the usual range only, not the 5 either side
+  else if (!(room && room.kind !== 'main') && Number(visit.guests) < minGroupSize)
     errors.guests = `Minimum ${minGroupSize} guests. Smaller groups can walk in.`; // FE-164: short wording (user)
   // F3 (test plan, 1 Dec 2026): the booking server refuses more than 9,999 guests (validate.ts MAX_GUESTS), so the
   // website stops there too with a clear message instead of failing at Submit with "Please try again".
   else if (Number(visit.guests) > maxGuests)
     errors.guests = 'Enter 9,999 guests or fewer.';
   // FE-235 (user, 23 Nov 2026): a room's own minimum (Dining Hall 40) is a recommendation, not a block, with no note (user).
-  // FE-163: a room's capacity is not a hard limit (staff can sometimes fit more, user 17 Nov 2026); see overCapacity().
+  // FE-163: a room's capacity is not a hard limit (staff can sometimes fit more, user 17 Nov 2026); now limited to 5 over (FE-347).
   return errors;
 }
 
-/** FE-163: the room the group is larger than, if any, so the page can say staff will confirm it fits. */
-export function overCapacity(visit: Visit) {
-  const room = findRoom(visit.outlet, visit.room);
-  return room && room.capacity !== null && Number(visit.guests) > room.capacity ? room : undefined;
+/** FE-347 (user, 2 Dec 2026): 5 guests either side of an event room's usual range. Same margin as the server. */
+export const roomGuestMargin = 5;
+export function roomGuestLimits(room: Room) {
+  return { fewest: (room.minGuests ?? minGroupSize) - roomGuestMargin, most: room.capacity === null ? Infinity : room.capacity + roomGuestMargin };
+}
+function outsideRoomRange(room: Room, guests: number) {
+  const { fewest, most } = roomGuestLimits(room);
+  return guests < fewest || guests > most;
 }
 
-/** FE-166: the note shown when a group is larger than a room usually holds. */
-export function overCapacityNote(room: Room, guests: number) {
-  if (room.maxOnRequest && room.capacity !== null && guests <= room.maxOnRequest)
-    return `Best for up to ${room.capacity}. Up to ${room.maxOnRequest} can fit but it will be crowded. Staff will confirm.`;
-  return `Usually fits ${room.capacity}. Staff will confirm.`;
-}
+// FE-347 (user, 2 Dec 2026): the "over the usual size" note (FE-163, FE-166) is removed; numbers inside the room's
+// range are simply accepted.
 
 /** FE-169: one guest-range wording for the room card, the review step and the staff view ("15–25 guests", "From 15 guests"). */
 export function guestRange(room: Room) {

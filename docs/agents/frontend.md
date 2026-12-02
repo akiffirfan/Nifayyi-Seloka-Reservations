@@ -19,6 +19,14 @@ Updated 25 Nov 2026 (session 16). Older task evidence (FE-001 to FE-226, session
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-347 - room guest ranges 5 either side (2 Dec 2026, session 24, uncommitted)
+
+User decision (PRODUCT.md). `visit.ts` `roomGuestLimits` (minGuests or 15, minus 5; capacity plus 5): Private Room 10-30, Dining Hall 35-65; outside it the guests field shows only the usual range (user, same day: "The Private Room is for 15–25 guests."); the "over the usual size" note is removed (user, same day, after two wordings), with `overCapacity`/`overCapacityNote`; main dining keeps the 15 minimum. `App.tsx` guest stepper stops at the room's fewest. `tests/rooms.test.mjs` updated (old "Dining Hall below 40 down to 15" rule replaced). Checks: typecheck clean, 89 pass. Real-page check by the user pending.
+
+## FE-346 - strict minimum spend on the review step (2 Dec 2026, session 24, uncommitted)
+
+User decision (PRODUCT.md line 26, with BE-044). `Review.tsx`: `belowMinSpend` (event room, minimum spend set, dishes subtotal below it) blocks the submit. After the user's first look (same day): Submit looks grey (`is-incomplete`, as Continue in FE-192, with aria-disabled) but stays clickable; pressing it below the minimum scrolls to the room card (`revealField`) and turns the "Add RM… more" box into a warning (2px error border, warning icon, "Minimum spend not reached. Add RM… more in dishes before you can submit.", role alert); the Add dishes button stays. `request.ts`: a 422 `below_min_spend` from the server shows "Your dishes are below this room's minimum spend. Add dishes, then submit again." Main dining area and outlets without rooms unchanged. Checks: typecheck clean, 89 tests pass. Real-page check by the user pending.
+
 ## FE-345 - double-tap Continue no longer needs two Backs (F6) (1 Dec 2026, session 23, uncommitted)
 
 Found by test plan SIM-1 on the real phone. `App.tsx` moveToStep: when the current history entry is already the target step (the second tap of a double tap, before the page redraws), replace it instead of pushing. Checks (actual): typecheck pass, `npm test` 89 pass; phone-size browser: 1 tap adds 1 history entry, 2 taps now add 1 (were 2), one Back returns to step 1; review → Back → Back → Forward → Edit visit → Back go review, menu, step 1, menu, step 1, menu. Keyboard-only booking (C502) passed after the change.

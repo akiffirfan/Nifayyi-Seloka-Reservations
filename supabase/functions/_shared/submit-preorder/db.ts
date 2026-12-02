@@ -47,6 +47,7 @@ export class DbError extends Error {
 const CODE_WORDS = new Set([
   'idempotency_key_reused', 'price_changed', 'item_unavailable', 'outlet_unavailable',
   'room_booking_not_open', 'rate_limited', 'reference_taken', 'validation_failed',
+  'below_min_spend', // BE-044 (user, 2 Dec 2026): trigger preorders_check_min_spend
 ]);
 
 function toDbError(error: unknown): DbError {

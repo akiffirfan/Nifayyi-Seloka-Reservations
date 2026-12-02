@@ -454,6 +454,7 @@ Deno.test('handler: database code words map to the 5.4 contract', async () => {
     [new DbError('price_changed', 'P0001', null), 409, { error: 'price_changed' }],
     [new DbError('rate_limited', 'P0001', null), 429, { error: 'rate_limited' }],
     [new DbError('item_unavailable', 'P0001', null), 422, { error: 'validation_failed', fields: [{ path: 'items', code: 'item_unavailable' }] }],
+    [new DbError('below_min_spend', 'P0001', null), 422, { error: 'validation_failed', fields: [{ path: 'items', code: 'below_min_spend' }] }],
     [new DbError('outlet_unavailable', 'P0001', null), 422, { error: 'validation_failed', fields: [{ path: 'outletId', code: 'outlet_unavailable' }] }],
     [new DbError('room_booking_not_open', 'P0001', null), 409, { error: 'room_booking_not_open' }],
     [new DbError('validation_failed', '23514', 'preorders_notes_check'), 422, { error: 'validation_failed', fields: [{ path: 'body', code: 'invalid' }] }],
@@ -506,3 +507,27 @@ Deno.test('handler: missing configuration fails closed with 500 and no CORS head
   assert.deepEqual(logs[0].config, ['NIFAYYI_SST_RATE_BP']);
 });
 
+
+Deno.test('handler: room guest ranges are 5 either side of the usual range; elsewhere 15 at least (FE-347, BE-045)', async () => {
+  const cases: [string | undefined, number, number, string | null][] = [
+    ['theater-private-room', 10, 200, null], ['theater-private-room', 30, 200, null],
+    ['theater-private-room', 9, 422, 'too_few'], ['theater-private-room', 31, 422, 'out_of_range'],
+    ['theater-dining-hall', 35, 200, null], ['theater-dining-hall', 65, 200, null],
+    ['theater-dining-hall', 34, 422, 'too_few'], ['theater-dining-hall', 66, 422, 'out_of_range'],
+  ];
+  for (const [room, guests, status, code] of cases) {
+    const { db, handle } = setup();
+    db.snapshot = theaterRoomSnapshot(room!);
+    const payload = theaterRoomPayload(room!);
+    payload.visit.guests = guests;
+    const response = await handle(post(payload));
+    assert.equal(response.status, status, `${room} ${guests}`);
+    if (code) assert.deepEqual((await response.json()).fields, [{ path: 'visit.guests', code }]);
+  }
+  const { handle } = setup();
+  const payload = realPayload();
+  payload.visit.guests = 14;
+  const response = await handle(post(payload));
+  assert.equal(response.status, 422, 'main dining area with 14 guests');
+  assert.deepEqual((await response.json()).fields, [{ path: 'visit.guests', code: 'too_few' }]);
+});

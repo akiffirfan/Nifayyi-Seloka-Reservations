@@ -1,5 +1,5 @@
 import ChoiceLines from './ChoiceLines';
-import { Check, Pencil, Plus } from 'lucide-react';
+import { Check, Pencil, Plus, TriangleAlert } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { basketLines, money, wholeMoney } from './menu';
@@ -9,7 +9,7 @@ import { revealField } from './reveal';
 import { allowedExtras, avOptions, extraHourSen, extraLines, findRoom, maxExtraHours, roomTerms } from './rooms';
 import type { AvOption, Extras } from './rooms';
 import type { Contact, ContactErrors } from './request';
-import { chargeRates, chargesNote, chargesOn, formatVisitDate, formatVisitTime, guestRange, overCapacityNote } from './visit';
+import { chargeRates, chargesNote, chargesOn, formatVisitDate, formatVisitTime, guestRange } from './visit';
 import type { Visit } from './visit';
 import { formatPhoneInput, formatPhoneComplete } from './phone';
 import CopyReference from './CopyReference';
@@ -41,18 +41,22 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
     return () => window.removeEventListener('resize', resize);
   }, [contact.notes, reference]);
   const failureRef = useRef<HTMLParagraphElement>(null);
+  // FE-346: pressing Submit below the minimum spend scrolls up to the room card and shows the warning there
+  const minSpendRef = useRef<HTMLDivElement>(null);
+  const [minSpendWarned, setMinSpendWarned] = useState(false);
   const successRef = useRef<HTMLHeadingElement>(null);
   const attempt = useRef({ payload: '', key: '' });
   const lines = basketLines(menu, basket);
   const endpoint = import.meta.env.VITE_RESERVATION_API_URL?.trim() ?? '';
-  const ready = lines.length > 0 && !Object.keys(validateContact(contact)).length;
   function update(field: keyof Contact, value: string) {
     onContact({ ...contact, [field]: value }); setErrors(current => ({ ...current, [field]: undefined })); setFailure('');
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
     // FE-255 (user, 23 Nov 2026): an empty basket cannot be submitted
+    // FE-346 (user, 2 Dec 2026): an event room booking below its minimum spend cannot be submitted
     if (pending || reference || !lines.length) return;
+    if (belowMinSpend) { setMinSpendWarned(true); requestAnimationFrame(() => revealField(minSpendRef.current)); return; }
     const validation = validateContact(contact); setErrors(validation); setFailure('');
     const firstError = (['name', 'phone', 'notes'] as const).find(field => validation[field]);
     if (firstError) { revealField(form.current?.querySelector<HTMLElement>(`[name="${firstError}"]`)); return; }
@@ -76,6 +80,9 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
   const subtotalSen = lines.reduce((sum, line) => sum + line.totalSen, 0);
   const room = findRoom(visit.outlet, visit.room);
   const terms = room ? roomTerms(room, visit.date) : undefined;
+  // FE-346 (user, 2 Dec 2026): minimum spend is now a strict rule. Dishes only (extras do not count), before charges.
+  const belowMinSpend = Boolean(room && room.kind !== 'main' && terms && terms.minSpendSen > 0 && subtotalSen < terms.minSpendSen);
+  const ready = lines.length > 0 && !Object.keys(validateContact(contact)).length;
   const extrasPriced = room ? extraLines(allowedExtras(room, extras)) : []; // FE-159: only extras this room/section allows
   const extrasSen = extrasPriced.reduce((sum, line) => sum + line.totalSen, 0);
   const charges = chargesOn(subtotalSen + extrasSen, visit.outlet);
@@ -118,12 +125,13 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
     {room && terms && room.kind !== 'main' && <section className="review-room" aria-labelledby="room-heading"><h2 id="room-heading">{room.name}</h2>
       {/* FE-221: no extra line for the main dining area (user: the card heading is enough) */}
       {room.hours !== null && <p className="review-help">{guestRange(room)} for {room.hours + extras.extraHours} hours, {terms.weekend ? 'weekend' : 'weekday'} rate.</p>}
-      {room.capacity !== null && Number(visit.guests) > room.capacity && <p className="review-help">{overCapacityNote(room, Number(visit.guests))}</p>}
       {/* FE-218: Warung Kafe has no stated minimum spend or deposit, so nothing is listed there */}
       {(terms.minSpendSen > 0 || terms.depositSen > 0) && <dl className="request-totals">{terms.minSpendSen > 0 && <div><dt>Minimum spend</dt><dd>{wholeMoney(terms.minSpendSen)}</dd></div>}{terms.depositSen > 0 && <div><dt>Deposit</dt><dd>{wholeMoney(terms.depositSen)}</dd></div>}</dl>}
       {terms.minSpendSen === 0 ? null : subtotalSen >= terms.minSpendSen
         ? <p className="min-spend-status met">Minimum spend reached.</p>
-        : <div className="min-spend-status"><p>Add <strong>{money(terms.minSpendSen - subtotalSen)}</strong> more to reach the minimum spend.</p><button type="button" className="strip-edit" disabled={pending} onClick={onEditPreorder}><Plus size={15} strokeWidth={2} aria-hidden="true" />Add dishes</button>{/* FE-199: same outlined button as Edit */}</div>}
+        : <div ref={minSpendRef} tabIndex={-1} className={`min-spend-status${minSpendWarned ? ' warn' : ''}`} role={minSpendWarned ? 'alert' : undefined}>{minSpendWarned
+            ? <p><TriangleAlert size={18} strokeWidth={2} aria-hidden="true" /><span><strong>Minimum spend not reached.</strong> Add <strong>{money(terms.minSpendSen - subtotalSen)}</strong> more in dishes before you can submit.</span></p>
+            : <p>Add <strong>{money(terms.minSpendSen - subtotalSen)}</strong> more to reach the minimum spend.</p>}<button type="button" className="strip-edit" disabled={pending} onClick={onEditPreorder}><Plus size={15} strokeWidth={2} aria-hidden="true" />Add dishes</button>{/* FE-199: same outlined button as Edit */}</div>}
       {terms.depositSen > 0 && <p className="review-help">The deposit is paid separately through the restaurant's payment method.</p>}
     </section>}
     {room && (room.equipment || room.hours !== null) && <section className="review-equipment" aria-labelledby="equipment-heading"><h2 id="equipment-heading">Extras</h2>
@@ -157,6 +165,7 @@ export default function Review({ visit, outletName, outletIds, menu, basket, con
     {failure && <p className="field-error submission-error" ref={failureRef} tabIndex={-1} role="alert">{failure}</p>}
     {/* FE-265 (user, 24 Nov 2026): the button stays grey until the required details are filled in */}
     {endpoint && !ready && <p className="review-help" id="submit-help">{lines.length ? 'Enter your name and a valid phone number to submit.' : 'Add at least one dish to submit.'}</p>}
-    <button type="submit" className="primary-button review-submit" disabled={pending || !endpoint || !ready} aria-describedby={endpoint && !ready ? 'submit-help' : undefined}>{pending ? 'Sending request…' : 'Submit request'}</button>
+    {/* FE-346 (user, 2 Dec 2026): grey below the minimum spend (FE-192 look) but still tappable: it scrolls to the warning */}
+    <button type="submit" className={`primary-button review-submit${belowMinSpend ? ' is-incomplete' : ''}`} aria-disabled={belowMinSpend || undefined} disabled={pending || !endpoint || (!ready && !belowMinSpend)} aria-describedby={endpoint && !ready ? 'submit-help' : undefined}>{pending ? 'Sending request…' : 'Submit request'}</button>
   </form>;
 }

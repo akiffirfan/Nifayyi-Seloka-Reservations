@@ -46,6 +46,11 @@ export async function sendRequest(endpoint: string, payload: ReturnType<typeof p
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey }, body: JSON.stringify(payload), signal: controller.signal });
+    // FE-346 (user, 2 Dec 2026): the server refuses a room booking below its minimum spend
+    if (response.status === 422) {
+      const refusal = await response.json().catch(() => null);
+      if (refusal?.fields?.some((field: { code?: string }) => field?.code === 'below_min_spend')) throw new Error('Your dishes are below this room’s minimum spend. Add dishes, then submit again.');
+    }
     if (!response.ok) throw new Error('We couldn’t submit your request. Your details are still here. Please try again.');
     let result;
     try { result = await response.json(); } catch { throw new Error('We couldn’t verify receipt of your request. Please contact the restaurant before trying again.'); }

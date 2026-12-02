@@ -19,7 +19,7 @@ import { clientIp, corsHeaders, idempotencyKey, isJsonContentType, json, readCap
 import type { LogEntry, Logger } from './log.ts';
 import { priceExtras, reprice } from './reprice.ts';
 import { Throttle } from './throttle.ts';
-import { validateRequest } from './validate.ts';
+import { MIN_GUESTS, ROOM_GUEST_MARGIN, validateRequest } from './validate.ts';
 import type { FieldError } from './validate.ts';
 
 export interface HandlerDeps {
@@ -203,6 +203,14 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
         if (snapshot.room.turnaround_minutes === null) {
           return answer(409, { error: 'room_booking_not_open' }, { code: 'room_booking_not_open', outlet });
         }
+        // FE-347 / BE-045 (user, 2 Dec 2026): 5 fewer than the room's usual minimum up to 5 more than its capacity.
+        const fewest = (snapshot.room.min_guests ?? MIN_GUESTS) - ROOM_GUEST_MARGIN;
+        const most = snapshot.room.capacity === null ? null : snapshot.room.capacity + ROOM_GUEST_MARGIN;
+        if (order.guestCount < fewest) return invalid([{ path: 'visit.guests', code: 'too_few' }], outlet);
+        if (most !== null && order.guestCount > most) return invalid([{ path: 'visit.guests', code: 'out_of_range' }], outlet);
+      } else if (order.guestCount < MIN_GUESTS) {
+        // Not an event room: the usual 15-guest group minimum.
+        return invalid([{ path: 'visit.guests', code: 'too_few' }], outlet);
       } else if (snapshot.outlet.is_room_required && !isMainDining) {
         // At an outlet with rooms (Warung Theater) the request must name a room or the main dining area (5.2).
         return invalid([{ path: 'room', code: 'required' }], outlet);
@@ -282,6 +290,9 @@ export function createHandler(deps: HandlerDeps): (request: Request) => Promise<
             error: 'validation_failed',
             fields: [{ path: error.codeWord === 'item_unavailable' ? 'items' : 'outletId', code: error.codeWord }],
           }, { code: error.codeWord, ...safe });
+        case 'below_min_spend': // BE-044 (user, 2 Dec 2026): room dishes below the room's minimum spend
+          return answer(422, { error: 'validation_failed', fields: [{ path: 'items', code: 'below_min_spend' }] },
+            { code: 'below_min_spend', ...safe });
         case 'rate_limited': // only the phone's daily limit is checked inside the database
           return answer(429, { error: 'rate_limited' }, { code: 'rate_limited', ...safe },
             { 'Retry-After': String(secondsToMalaysiaMidnight(now())) });

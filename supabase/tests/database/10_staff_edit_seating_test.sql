@@ -4,6 +4,9 @@
 -- and rolled back.
 begin;
 select plan(50);
+-- Small invented totals in RM500 rooms: the strict minimum spend (BE-044, tested in 13_min_spend_test.sql) is
+-- switched off for this file only; the rollback restores it.
+alter table app.preorders disable trigger preorders_check_min_spend;
 
 -- Test data, as postgres -----------------------------------------------------------------------------------------
 insert into app.menu_imports (brand, source_label, menu_as_of_date, item_count)

@@ -17,6 +17,8 @@ const MAX_CHOICES_BYTES = 4000;
 /** An event room as private.pricing_snapshot returns it (step 3, BE-036; only the fields used here). */
 export interface SnapshotRoom {
   slug: string;
+  capacity: number | null;
+  min_guests: number | null;
   included_hours: number | null;
   accepts_equipment: boolean;
   /** Cleanup gap; null means the room stays closed (S24, Q1). */

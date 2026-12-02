@@ -9,6 +9,9 @@
 -- All rows are invented and rolled back.
 begin;
 select plan(44);
+-- Small invented totals in RM500 rooms: the strict minimum spend (BE-044, tested in 13_min_spend_test.sql) is
+-- switched off for this file only; the rollback restores it.
+alter table app.preorders disable trigger preorders_check_min_spend;
 
 -- Test-only scaffolding ---------------------------------------------------------------------------------------------
 grant usage on schema extensions to app_submitter;

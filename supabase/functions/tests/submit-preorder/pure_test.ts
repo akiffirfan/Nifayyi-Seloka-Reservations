@@ -180,7 +180,8 @@ Deno.test('validate: refusals named in BACKEND.md section 7 row 1d', () => {
     ['not a real date', p => { p.visit.date = '2026-02-30'; }, 'visit.date:invalid'],
     ['11:10 PM', p => { p.visit.time = '23:10'; }, 'visit.time:out_of_range'],
     ['11:59 AM', p => { p.visit.time = '11:59'; }, 'visit.time:out_of_range'],
-    ['14 guests', p => { p.visit.guests = 14; }, 'visit.guests:too_few'],
+    // FE-347: 10 is the lowest any booking may have (Private Room); each room's own range is checked in the handler
+    ['9 guests', p => { p.visit.guests = 9; }, 'visit.guests:too_few'],
     ['guests as text', p => { p.visit.guests = '20'; }, 'visit.guests:invalid_type'],
     ['wrong time zone', p => { p.visit.timeZone = 'UTC'; }, 'visit.timeZone:invalid'],
     ['201-character item note', p => { p.items[0].note = 'x'.repeat(201); }, 'items[0].note:too_long'],

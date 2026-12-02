@@ -521,6 +521,11 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 /* Review: room terms and extras */
 .review-room, .review-totals { margin-top: 24px; }
 .min-spend-status.met { color: var(--accent); font-weight: 500; }
+/* FE-346: shown after Submit is pressed below the minimum spend; icon and words, not colour alone */
+.min-spend-status.warn { border: 2px solid var(--error); background: var(--surface, #fff); }
+.min-spend-status.warn p { display: flex; gap: 8px; align-items: flex-start; color: var(--error); }
+.min-spend-status.warn svg { flex: none; margin-top: 2px; }
+.min-spend-status:focus { outline: none; }
 .extras-options { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .extras-options input { accent-color: var(--accent); }
 .extra-hours { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
