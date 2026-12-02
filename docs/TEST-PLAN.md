@@ -248,12 +248,12 @@ Format: **ID — title** · persona · device · rule. Steps. **Expect:** what m
 - **C104 — Date picker by keyboard** · P7 · [D]. Arrow keys, Page Up/Down, Escape. **Expect:** moves days/months, Escape closes, the chosen date fills the field (DD/MM/YYYY).
 - **C105 — Arrival time limits** · P1 · [P] · noon–11 PM. Open the time picker. **Expect:** AM greyed; 12:00 PM to 10:59 PM any minute; at 11 PM only :00; PM preselected; Done enabled only once a bookable time is chosen.
 - **C106 — Seloka last arrival** · P5 · [P] · Seloka 10 PM. **Expect:** latest time 10:00 PM at Meru and Station 18 (11 PM greyed).
-- **C107 — Guest minimum** · P1 · [P] · 15 minimum. **Expect:** counter starts at 15; "−" stops at 15; typing 14 shows "Minimum 15 guests. Smaller groups can walk in." and Continue does not move on.
+- **C107 — Guest minimum** · P1 · [P] · rule 2 Dec 2026: main dining 15, Private Room 10, Dining Hall 35. **Expect:** main dining: "−" stops at 15; typing 14 shows "Minimum 15 guests. Smaller groups can walk in." and Continue does not move on. Private Room: "−" stops at 10. Dining Hall: "−" stops at 35.
 - **C108 — Guests nonsense** · P9 · [PD]. Type 0, −5, 2.5, "abc", 100000. **Expect:** each is refused with a clear message; never moves on with an invalid number.
-- **C109 — Private Room usual size** · P3 · [PD]. Private Room, 28 guests. **Expect:** grey note (not an error) "Usually fits 25. Staff will confirm."; can continue.
-- **C110 — Private Room above 30** · P3 · [D]. 35 guests. **Expect:** soft-limit note; staff decide; record exactly what the page says.
-- **C111 — Dining Hall fills 40** · P3 · [PD]. Choose Dining Hall. **Expect:** guests jump to 40; lowering to 15 is allowed with no error and no note.
-- **C112 — Dining Hall above 60** · P3 · [D]. 70 guests. **Expect:** grey note about the usual size, can continue.
+- **C109 — Private Room a little over** · P3 · [PD] · rule 2 Dec 2026. Private Room, 28 guests, then 12. **Expect:** no note and no error for either; can continue.
+- **C110 — Private Room outside 10–30** · P3 · [D] · rule 2 Dec 2026. 31 guests, then 9. **Expect:** "The Private Room is for 15–25 guests." under Guests; Continue does not move on.
+- **C111 — Dining Hall fills 40** · P3 · [PD] · rule 2 Dec 2026. Choose Dining Hall. **Expect:** guests jump to 40; 35 is allowed with no note; 34 shows "The Dining Hall is for 40–60 guests." and Continue does not move on.
+- **C112 — Dining Hall above 60** · P3 · [D] · rule 2 Dec 2026. 65 guests, then 66. **Expect:** 65 accepted with no note; 66 shows "The Dining Hall is for 40–60 guests.".
 - **C113 — Main dining no maximum** · P4 · [P]. 120 guests at Warung Kafe. **Expect:** accepted, no note.
 - **C114 — Missing fields** · P2 · [P]. Tap Continue with no date. **Expect:** the page scrolls to the first missing field and names it; no move to step 2.
 - **C115 — Today shown** · P10 · [P]. Leave the page open past midnight, then continue. **Expect:** a date that has become too close is refused (validation rechecks the date).
@@ -288,7 +288,7 @@ Format: **ID — title** · persona · device · rule. Steps. **Expect:** what m
 - **C302 — Money M01–M17** · P3 · [PD]. Build each order from section 2.2 (one at a time). **Expect:** every amount on the review step exactly as in the table, to the sen.
 - **C303 — Seloka shows no SST** · P5 · [PD]. M14. **Expect:** no SST line (or RM0.00 if shown); the note under the totals reads "6% service charge on menu items. Prices include tax."
 - **C304 — Nifayyi charges note** · P4 · [P]. **Expect:** "6% SST and 6% service charge on menu items." (with extras: "on menu items and extras.")
-- **C305 — Minimum spend shortfall** · P3 · [D]. M08. **Expect:** a highlighted note showing RM 66.50 below the minimum spend, with "Add dishes"; Submit still allowed.
+- **C305 — Minimum spend shortfall** · P3 · [PD] · rule 2 Dec 2026 (strict). M08 with name and phone filled. **Expect:** beige box "Add RM 66.50 more to reach the minimum spend." with "Add dishes"; Submit looks grey; tapping it sends nothing, scrolls up to the box and turns its line red with a warning icon: "Minimum spend not reached. Add RM 66.50 more in dishes before you can submit."; after adding 3 more chops the box says "Minimum spend reached." and Submit turns brown and sends.
 - **C306 — Minimum spend ignores extras** · P3 · [D]. M10. **Expect:** minimum spend shows as met with RM 520.20 of food; the RM 350 of extras is not counted toward it.
 - **C307 — Weekend vs weekday** · P3 · [D]. M08 then M09 (only the date changes), then a **Friday** and a public holiday on a weekday. **Expect:** Saturday and Sunday use RM 1,000 / RM 500; Friday and weekday holidays use the weekday RM 500 / RM 300; totals unchanged (RM 485.52).
 - **C308 — Equipment only for rooms** · P9 · [PD]. **Expect:** equipment choice appears only for Private Room and Dining Hall; never at Theater main dining, Warung Kafe or Seloka.
@@ -309,7 +309,7 @@ Format: **ID — title** · persona · device · rule. Steps. **Expect:** what m
 - **C323 — Review Edit buttons** · P10 · [P]. From review, Edit the visit, then a dish line. **Expect:** returns to the right step with drafts kept, then back to review with changes applied.
 - **C324 — No customer cancel or status page** · P10 · [P] · rule: no booking link (20 Nov). **Expect:** the success screen has only the reference and "WhatsApp us with this reference"; no cancel button, status page or account.
 - **C325 — Pending until staff confirm** · P4 · [P] · rule: every booking pending (25 Nov). **Expect:** every booking (main dining and rooms) says "Request sent" and arrives in the staff view as Pending.
-- **C326 — Two requests, same room and time** · P3 · [D] · rule: pending blocks nobody. Submit two Private Room requests for the same Saturday 7:00 PM. **Expect:** both are accepted and saved as Pending (staff decide later, T307).
+- **C326 — Two requests, same room and time** · P3 · [D] · rule: pending blocks nobody. Submit two Private Room requests for the same Saturday 7:00 PM, each with at least RM 1,000 of food (weekend minimum spend). **Expect:** both are accepted and saved as Pending (staff decide later, T307).
 
 ### 5.5 Back button, leaving, refresh
 
@@ -438,7 +438,7 @@ request body.
 - **V004 — Cheap option swap** · P9. Send a cheaper option id for an expensive choice. **Expect:** priced by the option actually chosen.
 - **V005 — Cross-brand** · P9. Send a Seloka dish or outlet to the Nifayyi function, and the reverse. **Expect:** refused both ways.
 - **V006 — Too soon / past / bad time** · P9. Date today, yesterday, `2026-02-30`; time `09:00`, `23:30`, `25:00`. **Expect:** each refused with a field error that does not echo the value.
-- **V007 — Guests** · P9. 14, 0, 10000, "15". **Expect:** refused.
+- **V007 — Guests** · P9 · rule 2 Dec 2026. Main dining 14; Private Room 9 and 31; Dining Hall 34 and 66; 0, 10000, "15". **Expect:** refused (`visit.guests` too_few / out_of_range / invalid_type).
 - **V008 — Empty basket** · P9. `items: []`. **Expect:** refused.
 - **V009 — Over 100 lines / quantity 1000** · P9. **Expect:** refused.
 - **V010 — Same Idempotency-Key twice** · P2. **Expect:** the same reference returned, one booking saved; same key with a different body → 409.
@@ -468,11 +468,12 @@ calendar for 13 Dec shows "Section: C3-C5" and 40 dishes (T202).
 
 **SIM-2 — Ms Tan's company dinner (P3, S2).** Desktop. Dining Hall, Wednesday, 40 guests, 40 × CRISPY CHICKEN CHOP
 (M11): review shows RM 44.00 below the RM 1,200 minimum spend (C305). She adds a projector and 1 extra hour and checks
-that the minimum spend does not change (C306). Submits. The Cathay coordinator moves it to Saturday (T420): minimum
+that the minimum spend does not change (C306). Submit is grey; tapping it scrolls to the red warning (rule 2 Dec 2026).
+She adds 2 more chops and submits. The Cathay coordinator moves it to Saturday (T420): minimum
 spend RM 3,000, deposit RM 1,500; downloads the Excel (T501–T504) and checks the rounding line.
 
 **SIM-3 — Two parties, one room (P3, S2).** Two customers request the Private Room on the same Saturday at 12:00 PM
-and 1:00 PM. Staff confirm the first; the second is refused (T307); staff move the second to 7:00 PM and confirm (T308).
+and 1:00 PM, each with at least RM 1,000 of food (weekend minimum spend, strict since 2 Dec 2026). Staff confirm the first; the second is refused (T307); staff move the second to 7:00 PM and confirm (T308).
 
 **SIM-4 — Jason from Singapore at Seloka (P5, S4).** Seloka outlets open. iPhone, +65 number, Meru, Wednesday,
 M16 order. **Check:** no SST anywhere, RM 83.95, reference `SL-…`, latest arrival 10:00 PM. `meru` staff confirm; the

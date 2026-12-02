@@ -19,6 +19,10 @@ Updated 25 Nov 2026 (session 16). Older task evidence (FE-001 to FE-226, session
 
 Commands and API boundaries: [application guide](../../customer-view/README.md). QA evidence: [qa-review.md](qa-review.md).
 
+## FE-348 - live rerun of the changed test cases (2 Dec 2026, session 24)
+
+TEST-PLAN.md C107, C109-C112, C305, C326, V007, SIM-2, SIM-3 updated to the 2 Dec rules. Run on the live site, desktop and the user's phone: all PASS ([results](../test-runs/2026-12-01-phone.md) for the earlier run; [this run](../test-runs/2026-12-02-rules.md)). 5 test bookings deleted from the dev project. Incident: the phone run's `browser.close()` quit Chrome on the phone and closed the user's tabs; script fixed, memory updated.
+
 ## FE-347 - room guest ranges 5 either side (2 Dec 2026, session 24, uncommitted)
 
 User decision (PRODUCT.md). `visit.ts` `roomGuestLimits` (minGuests or 15, minus 5; capacity plus 5): Private Room 10-30, Dining Hall 35-65; outside it the guests field shows only the usual range (user, same day: "The Private Room is for 15–25 guests."); the "over the usual size" note is removed (user, same day, after two wordings), with `overCapacity`/`overCapacityNote`; main dining keeps the 15 minimum. `App.tsx` guest stepper stops at the room's fewest. `tests/rooms.test.mjs` updated (old "Dining Hall below 40 down to 15" rule replaced). Checks: typecheck clean, 89 pass. Real-page check by the user pending.
