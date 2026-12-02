@@ -522,8 +522,9 @@ label.dish-option-row { cursor: pointer; min-height: 44px; }
 .review-room, .review-totals { margin-top: 24px; }
 .min-spend-status.met { color: var(--accent); font-weight: 500; }
 /* FE-346: shown after Submit is pressed below the minimum spend; icon and words, not colour alone */
-.min-spend-status.warn { border: 2px solid var(--error); background: var(--surface, #fff); }
-.min-spend-status.warn p { display: flex; gap: 8px; align-items: flex-start; color: var(--error); }
+/* Same beige box and layout as before the warning (user, 2 Dec 2026: red text only, no border); the icon and
+   wording carry the warning, not colour alone. */
+.min-spend-status.warn p { display: flex; flex: 1 1 240px; gap: 8px; align-items: flex-start; margin: 0; color: var(--error); }
 .min-spend-status.warn svg { flex: none; margin-top: 2px; }
 .min-spend-status:focus { outline: none; }
 .extras-options { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
